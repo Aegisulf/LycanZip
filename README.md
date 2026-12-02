@@ -106,6 +106,7 @@ Requirements: Visual Studio 2022 Build Tools (Desktop development with C++ and t
 ```powershell
 .\scripts\check-env.ps1         # checks the tools and tells what is missing
 .\scripts\fetch-7zip.ps1        # downloads the 7-Zip interface headers (once); add -Binaries for 7z.dll
+.\scripts\fetch-zstd.ps1        # downloads the Zstandard source (once)
 .\scripts\build.ps1 -Test       # builds the Core and the CLI and runs the unit tests (Debug by default)
 .\build\debug\bin\lycanzip-cli.exe l archive.zip
 ```

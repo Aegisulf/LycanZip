@@ -31,11 +31,12 @@ jobs:
       - name: Python packages for the tests
         run: python -m pip install pillow
 
-      - name: 7-Zip headers and binaries (fixed SHA-256)
+      - name: 7-Zip headers and binaries, Zstandard source (fixed SHA-256)
         shell: powershell
         run: |
           .\scripts\fetch-7zip.ps1
           .\scripts\fetch-7zip.ps1 -Binaries
+          .\scripts\fetch-zstd.ps1
 
       - name: Environment check
         shell: powershell

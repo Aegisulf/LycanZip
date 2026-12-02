@@ -60,7 +60,7 @@ bool IEquals(const std::wstring& a, const wchar_t* b) { return _wcsicmp(a.c_str(
 bool ParseFormatName(const std::wstring& name, ArchiveType& out) {
     struct F { const wchar_t* n; ArchiveType t; };
     static const F kF[] = {{L"zip", ArchiveType::Zip},       {L"7z", ArchiveType::SevenZip},    {L"tar.gz", ArchiveType::TarGz},
-                           {L"tar.xz", ArchiveType::TarXz}, {L"tar.bz2", ArchiveType::TarBz2}, {L"iso", ArchiveType::Iso}};
+                           {L"tar.xz", ArchiveType::TarXz}, {L"tar.bz2", ArchiveType::TarBz2}, {L"tar.zst", ArchiveType::TarZst}, {L"iso", ArchiveType::Iso}};
     for (auto& f : kF) if (IEquals(name, f.n)) { out = f.t; return true; }
     return false;
 }
@@ -71,6 +71,7 @@ const wchar_t* FormatName(ArchiveType t) {
         case ArchiveType::TarGz: return L"tar.gz";
         case ArchiveType::TarXz: return L"tar.xz";
         case ArchiveType::TarBz2: return L"tar.bz2";
+        case ArchiveType::TarZst: return L"tar.zst";
         case ArchiveType::Iso: return L"iso";
         default: return L"zip";
     }

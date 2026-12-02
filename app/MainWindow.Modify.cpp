@@ -301,7 +301,11 @@ namespace winrt::LycanZip::implementation
         modes.Margin(ThicknessHelper::FromLengths(28, 0, 0, 0));
         auto showModes = [&] { modes.Visibility(canUpdate && rb.SelectedIndex() >= 0 && kinds[static_cast<size_t>(rb.SelectedIndex())] == 3 ? Visibility::Visible : Visibility::Collapsed); };
         showModes();
-        rb.SelectionChanged([&](auto&&, auto&&) { showModes(); });
+        // by value: the handler belongs to the dialog, not to this coroutine (the buttons are given by the sender, holding rb would keep it alive)
+        rb.SelectionChanged([modes, kinds, canUpdate](Windows::Foundation::IInspectable const& sender, auto&&) {
+            const int i = sender.as<RadioButtons>().SelectedIndex();
+            modes.Visibility(canUpdate && i >= 0 && static_cast<size_t>(i) < kinds.size() && kinds[static_cast<size_t>(i)] == 3 ? Visibility::Visible : Visibility::Collapsed);
+        });
         sp.Children().Append(modes);
         dlg.Content(sp);
         dlg.PrimaryButtonText(lycan::Tr(L"main.ok"));

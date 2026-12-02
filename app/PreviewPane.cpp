@@ -8,10 +8,9 @@
 
 #include <winrt/Windows.Data.Pdf.h>
 #include <winrt/Windows.Media.Core.h>
+#include <winrt/Microsoft.UI.Xaml.Documents.h>
 
-#include "AltBeep.h"
 #include "AudioPreview.h"
-#include "Foreground.h"
 #include "ImagePreview.h"
 #include "lycan/audiotags.h"
 #include "lycan/diag.h"
@@ -267,10 +266,16 @@ private:
             root_.RowDefinitions().Append(rd);
         }
         if (large_) root_.Padding(ThicknessHelper::FromLengths(16, 8, 16, 14));
+        else root_.Padding(ThicknessHelper::FromLengths(6, 4, 6, 4));
 
         stage_ = Grid{};
         stage_.MinHeight(48);
-        stage_.SizeChanged([weak = weak_from_this()](auto&&, auto&&) { if (auto s = weak.lock()) s->LayoutPicture(); });
+        stage_.SizeChanged([weak = weak_from_this()](auto&&, auto&&) {
+            if (auto s = weak.lock()) {
+                s->LayoutPicture();
+                s->LayoutPdfSlots();
+            }
+        });
         root_.Children().Append(stage_);
 
         canvas_ = Canvas{};
@@ -279,6 +284,34 @@ private:
         img_.RenderTransformOrigin(Windows::Foundation::Point{0.5f, 0.5f});
         canvas_.Children().Append(img_);
         stage_.Children().Append(canvas_);
+
+        if (large_) {
+            pdfScroll_ = ScrollViewer{};
+            pdfScroll_.Visibility(Visibility::Collapsed);
+            pdfScroll_.HorizontalScrollBarVisibility(ScrollBarVisibility::Auto);
+            pdfScroll_.HorizontalScrollMode(ScrollMode::Auto);
+            pdfScroll_.VerticalScrollBarVisibility(ScrollBarVisibility::Auto);
+            pdfScroll_.ZoomMode(ZoomMode::Disabled);
+            pdfStack_ = StackPanel{};
+            pdfStack_.Orientation(Orientation::Vertical);
+            pdfStack_.Spacing(12);
+            pdfStack_.HorizontalAlignment(HorizontalAlignment::Center);
+            pdfStack_.Margin(ThicknessHelper::FromLengths(8, 8, 8, 16));
+            pdfScroll_.Content(pdfStack_);
+            pdfScroll_.ViewChanged([weak = weak_from_this()](auto&&, auto&&) { if (auto s = weak.lock()) s->OnPdfScrolled(); });
+            pdfScroll_.SizeChanged([weak = weak_from_this()](auto&&, auto&&) { if (auto s = weak.lock()) s->LayoutPdfSlots(); });
+            pdfScroll_.AddHandler(UIElement::PointerWheelChangedEvent(), box_value(Input::PointerEventHandler(
+                [weak = weak_from_this()](Windows::Foundation::IInspectable const&, Input::PointerRoutedEventArgs const& e) {
+                    auto s = weak.lock();
+                    if (!s || !s->pdf_) return;
+                    if (static_cast<uint32_t>(e.KeyModifiers()) & static_cast<uint32_t>(Windows::System::VirtualKeyModifiers::Control)) {
+                        const int delta = e.GetCurrentPoint(s->pdfScroll_).Properties().MouseWheelDelta();
+                        s->AdjustPdfZoom(std::pow(1.1, delta / 120.0));
+                        e.Handled(true);
+                    }
+                })), true);
+            stage_.Children().Append(pdfScroll_);
+        }
 
         // Text: a scroll area with a text block (in the larger window the text can be selected and copied). Not a read-only TextBox:
         // that one shows the text cursor over its scroll bars too.
@@ -365,7 +398,7 @@ private:
 
         details_ = Grid{};
         details_.ColumnSpacing(8);
-        details_.RowSpacing(1);
+        details_.RowSpacing(4);
         ColumnDefinition c0, c1;
         c0.Width(GridLength{0, GridUnitType::Auto});
         c1.Width(GridLength{1, GridUnitType::Star});
@@ -374,29 +407,81 @@ private:
         Grid::SetRow(details_, 2);
         root_.Children().Append(details_);
 
-        if (large_) {   // pages of a PDF
+        if (large_) {   // full PDF reading toolbar: page jump, zoom, continuous scroll
             pdfBar_ = StackPanel{};
             pdfBar_.Orientation(Orientation::Horizontal);
-            pdfBar_.Spacing(8);
+            pdfBar_.Spacing(6);
             pdfBar_.HorizontalAlignment(HorizontalAlignment::Center);
-            auto nav = [&](const wchar_t* glyph, const wchar_t* tip, int step) {
+            auto iconBtn = [&](const wchar_t* glyph, const wchar_t* tip, auto&& fn) {
                 Button b;
+                b.MinWidth(30);
+                b.Height(28);
+                b.Padding(ThicknessHelper::FromLengths(6, 2, 6, 2));
                 FontIcon g;
                 g.Glyph(glyph);
                 g.FontSize(12);
                 b.Content(g);
                 Controls::ToolTipService::SetToolTip(b, box_value(hstring{lycan::Tr(tip)}));
                 Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(b, hstring{lycan::Tr(tip)});
-                b.Click([weak = weak_from_this(), step](auto&&, auto&&) { if (auto s = weak.lock()) s->TurnPage(step); });
+                b.Click([weak = weak_from_this(), fn](auto&&, auto&&) { if (auto s = weak.lock()) fn(*s); });
                 return b;
             };
-            pdfPrev_ = nav(L"", L"preview.pane_previous_page", -1);
-            pdfNext_ = nav(L"", L"preview.pane_next_page", +1);
-            pdfLabel_ = TextBlock{};
-            pdfLabel_.VerticalAlignment(VerticalAlignment::Center);
-            pdfBar_.Children().Append(pdfPrev_);
-            pdfBar_.Children().Append(pdfLabel_);
-            pdfBar_.Children().Append(pdfNext_);
+            pdfPrev_ = iconBtn(L"\uE76B", L"preview.pane_previous_page", [](PaneView& s) { s.TurnPage(-1); });
+            pdfPageBox_ = TextBox{};
+            pdfPageBox_.Width(52);
+            pdfPageBox_.MinWidth(44);
+            pdfPageBox_.MinHeight(28);
+            pdfPageBox_.Padding(ThicknessHelper::FromLengths(4, 3, 4, 3));
+            pdfPageBox_.TextAlignment(TextAlignment::Center);
+            pdfPageBox_.VerticalAlignment(VerticalAlignment::Center);
+            Controls::ToolTipService::SetToolTip(pdfPageBox_, box_value(hstring{lycan::Tr(L"preview.pdf_page_jump")}));
+            Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(pdfPageBox_, hstring{lycan::Tr(L"preview.pdf_page_jump")});
+            pdfPageBox_.KeyDown([weak = weak_from_this()](auto&&, Input::KeyRoutedEventArgs const& e) {
+                if (e.Key() == Windows::System::VirtualKey::Enter) {
+                    if (auto s = weak.lock()) s->JumpToPageBox();
+                    e.Handled(true);
+                }
+            });
+            pdfPageBox_.LostFocus([weak = weak_from_this()](auto&&, auto&&) { if (auto s = weak.lock()) s->JumpToPageBox(); });
+            pdfTotalLabel_ = TextBlock{};
+            pdfTotalLabel_.VerticalAlignment(VerticalAlignment::Center);
+            pdfTotalLabel_.Opacity(0.75);
+            pdfNext_ = iconBtn(L"\uE76C", L"preview.pane_next_page", [](PaneView& s) { s.TurnPage(+1); });
+
+            pdfZoomOut_ = iconBtn(L"\uE71F", L"preview.zoom_out", [](PaneView& s) { s.AdjustPdfZoom(0.8); });
+            pdfZoomOut_.Margin(ThicknessHelper::FromLengths(10, 0, 0, 0));
+            pdfZoomReset_ = Button{};
+            pdfZoomReset_.Height(28);
+            pdfZoomReset_.Padding(ThicknessHelper::FromLengths(8, 2, 8, 2));
+            Controls::ToolTipService::SetToolTip(pdfZoomReset_, box_value(hstring{lycan::Tr(L"preview.fit_window")}));
+            Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(pdfZoomReset_, hstring{lycan::Tr(L"preview.fit_window")});
+            pdfZoomReset_.Click([weak = weak_from_this()](auto&&, auto&&) { if (auto s = weak.lock()) s->ResetPdfZoom(); });
+            pdfZoomIn_ = iconBtn(L"\uE8A3", L"preview.zoom", [](PaneView& s) { s.AdjustPdfZoom(1.25); });
+
+            pdfScrollToggle_ = Primitives::ToggleButton{};
+            pdfScrollToggle_.Height(28);
+            pdfScrollToggle_.Padding(ThicknessHelper::FromLengths(8, 2, 8, 2));
+            pdfScrollToggle_.Margin(ThicknessHelper::FromLengths(10, 0, 0, 0));
+            {
+                StackPanel sp;
+                sp.Orientation(Orientation::Horizontal);
+                sp.Spacing(6);
+                FontIcon ic;
+                ic.Glyph(L"\uE8CB");
+                ic.FontSize(12);
+                TextBlock tb;
+                tb.Text(hstring{lycan::Tr(L"preview.pdf_continuous_scroll")});
+                tb.FontSize(12);
+                sp.Children().Append(ic);
+                sp.Children().Append(tb);
+                pdfScrollToggle_.Content(sp);
+            }
+            Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(pdfScrollToggle_, hstring{lycan::Tr(L"preview.pdf_continuous_scroll")});
+            pdfScrollToggle_.Click([weak = weak_from_this()](auto&&, auto&&) { if (auto s = weak.lock()) s->TogglePdfContinuous(); });
+
+            for (UIElement e : {UIElement{pdfPrev_}, UIElement{pdfPageBox_}, UIElement{pdfTotalLabel_}, UIElement{pdfNext_},
+                                UIElement{pdfZoomOut_}, UIElement{pdfZoomReset_}, UIElement{pdfZoomIn_}, UIElement{pdfScrollToggle_}})
+                pdfBar_.Children().Append(e);
             pdfBar_.Visibility(Visibility::Collapsed);
             Grid::SetRow(pdfBar_, 3);
             root_.Children().Append(pdfBar_);
@@ -405,10 +490,11 @@ private:
     }
 
     // ---- showing ----
-    enum class Stage { Nothing, Picture, Text, Icon };
+    enum class Stage { Nothing, Picture, Text, Icon, Pdf };
 
     void ShowStage(Stage s) {
         canvas_.Visibility(s == Stage::Picture ? Visibility::Visible : Visibility::Collapsed);
+        if (pdfScroll_) pdfScroll_.Visibility(s == Stage::Pdf ? Visibility::Visible : Visibility::Collapsed);
         textScroll_.Visibility(s == Stage::Text ? Visibility::Visible : Visibility::Collapsed);
         iconPanel_.Visibility(s == Stage::Icon ? Visibility::Visible : Visibility::Collapsed);
         ring_.IsActive(false);
@@ -458,6 +544,8 @@ private:
                 Grid::SetRow(t, r);
             }
             l.Opacity(0.65);
+            v.HorizontalAlignment(HorizontalAlignment::Right);
+            Microsoft::UI::Xaml::Documents::Typography::SetNumeralAlignment(v, FontNumeralAlignment::Tabular);
             Grid::SetColumn(v, 1);
             details_.Children().Append(l);
             details_.Children().Append(v);
@@ -492,8 +580,7 @@ private:
         textBlock_.Text(L"");
         if (lines_) lines_.ItemsSource(nullptr);
         if (enlarge_) enlarge_.Visibility(Visibility::Collapsed);
-        if (pdfBar_) pdfBar_.Visibility(Visibility::Collapsed);
-        pdf_ = nullptr;
+        ClearPdfReader();
         SetHeader(info, {});
         if (info.kind == PaneKind::Empty) { ShowStage(Stage::Nothing); return; }
         std::wstring note = error;
@@ -539,7 +626,7 @@ private:
                 if (g != gen_) co_return;
                 Done(g);
                 shown_ = info;
-                pdf_ = nullptr;
+                ClearPdfReader();
                 SetPicture(out->image, out->w, out->h, out->rotate, out->mirror);
                 SetPictureName(info.title + L", " + std::to_wstring(out->w) + L" × " + std::to_wstring(out->h) + L" px");
                 HideHeader();   // something to look at: the whole pane is for it
@@ -555,21 +642,30 @@ private:
                 ras.Seek(0);
                 auto doc = co_await Windows::Data::Pdf::PdfDocument::LoadFromStreamAsync(ras);
                 if (g != gen_) co_return;
+                ClearPdfReader();
                 pdf_ = doc;
                 page_ = 0;
+                pdfFit_ = true;
+                pdfZoom_ = 1.0;
                 shown_ = info;
-                co_await RenderPage(g);
-                if (g != gen_) co_return;
-                Done(g);
-                HideHeader();
-                ShowEnlarge(true);
+                if (large_) {
+                    Done(g);
+                    HideHeader();
+                    OpenPdfReader();
+                } else {
+                    co_await RenderPage(g);
+                    if (g != gen_) co_return;
+                    Done(g);
+                    HideHeader();
+                    ShowEnlarge(true);
+                }
             } else if (c == Content::Text) {
                 bool binary = false;
                 std::wstring text = DecodeText(*data.bytes, data.complete, binary);
                 Done(g);
                 if (binary) { Apply(info, c, lycan::Tr(L"preview.pane_not_text")); co_return; }
                 shown_ = info;
-                pdf_ = nullptr;
+                ClearPdfReader();
                 if (!data.complete) text += L"\n\n" + lycan::Tf(L"preview.pane_text_truncated", SizeText(limit));
                 if (lines_) {
                     auto pieces = single_threaded_vector<Windows::Foundation::IInspectable>();
@@ -689,21 +785,334 @@ private:
         Windows::Data::Pdf::PdfPageRenderOptions opt;
         opt.DestinationWidth(DecodeWidth());
         Windows::Storage::Streams::InMemoryRandomAccessStream out;
-        co_await page.RenderToStreamAsync(out, opt);
-        if (g != gen_) co_return;
+        try {
+            co_await page.RenderToStreamAsync(out, opt);
+        } catch (...) {
+            try { page.Close(); } catch (...) {}
+            try { out.Close(); } catch (...) {}
+            throw;
+        }
+        try { page.Close(); } catch (...) {}
+        if (g != gen_) {
+            try { out.Close(); } catch (...) {}
+            co_return;
+        }
         Microsoft::UI::Xaml::Media::Imaging::BitmapImage bi;
         out.Seek(0);
-        co_await bi.SetSourceAsync(out);
+        try {
+            co_await bi.SetSourceAsync(out);
+        } catch (...) {
+            try { out.Close(); } catch (...) {}
+            throw;
+        }
+        try { out.Close(); } catch (...) {}
         if (g != gen_) co_return;
         const uint32_t w = opt.DestinationWidth(), h = size.Width > 0 ? static_cast<uint32_t>(w * size.Height / size.Width) : w;
         SetPicture(bi, w, h, 0, false);
         SetPictureName(shown_.title + L", " + lycan::Tf(L"preview.pane_page_of", page_ + 1, pdf_.PageCount()));
-        if (pdfBar_) {
-            pdfBar_.Visibility(pdf_.PageCount() > 1 ? Visibility::Visible : Visibility::Collapsed);
-            pdfLabel_.Text(hstring{lycan::Tf(L"preview.pane_page_of", page_ + 1, pdf_.PageCount())});
-            pdfPrev_.IsEnabled(page_ > 0);
-            pdfNext_.IsEnabled(page_ + 1 < pdf_.PageCount());
+    }
+
+    struct PdfSlot {
+        uint32_t pageIndex = 0;
+        Border box{nullptr};
+        Image img{nullptr};
+        double aspect = 1.414;
+        bool aspectKnown = false;
+        bool loaded = false;
+        bool failed = false;
+        uint32_t renderedW = 0;
+    };
+
+    void ClearPdfReader() {
+        ++pdfGen_;
+        pdfPumping_ = false;
+        pdfScrollingTo_ = false;
+        pdf_ = nullptr;
+        for (auto& s : pdfSlots_)
+            if (s.img) s.img.Source(nullptr);
+        pdfSlots_.clear();
+        if (pdfStack_) pdfStack_.Children().Clear();
+        if (pdfBar_) pdfBar_.Visibility(Visibility::Collapsed);
+    }
+
+    void OpenPdfReader() {
+        if (!large_ || !pdfScroll_ || !pdfStack_ || !pdf_ || pdf_.PageCount() == 0) return;
+        page_ = std::min(page_, pdf_.PageCount() - 1);
+        ShowStage(Stage::Pdf);
+        RebuildPdfSlots();
+        UpdatePdfBar();
+        if (pdfContinuous_ && page_ > 0) ScrollPdfTo(page_);
+        else pdfScroll_.ChangeView(0.0, 0.0, nullptr, true);
+        UpdatePdfVisible();
+    }
+
+    void RebuildPdfSlots() {
+        ++pdfGen_;
+        pdfPumping_ = false;
+        pdfStack_.Children().Clear();
+        pdfSlots_.clear();
+        if (!pdf_ || pdf_.PageCount() == 0) return;
+        const uint32_t total = pdf_.PageCount();
+        const size_t count = pdfContinuous_ ? total : 1;
+        pdfSlots_.resize(count);
+        const bool probeAll = !pdfContinuous_ || total <= 200;
+        for (size_t i = 0; i < count; ++i) {
+            auto& slot = pdfSlots_[i];
+            slot.pageIndex = pdfContinuous_ ? static_cast<uint32_t>(i) : page_;
+            if (probeAll) {
+                try {
+                    auto pg = pdf_.GetPage(slot.pageIndex);
+                    const auto sz = pg.Size();
+                    pg.Close();
+                    if (sz.Width > 0 && sz.Height > 0) {
+                        slot.aspect = sz.Height / sz.Width;
+                        slot.aspectKnown = true;
+                    }
+                } catch (...) {}
+            }
+            slot.box = Border{};
+            slot.box.BorderThickness(ThicknessHelper::FromUniformLength(1));
+            slot.box.BorderBrush(Microsoft::UI::Xaml::Media::SolidColorBrush{Windows::UI::Color{48, 128, 128, 128}});
+            slot.box.Background(Microsoft::UI::Xaml::Media::SolidColorBrush{Windows::UI::Color{255, 255, 255, 255}});
+            slot.box.CornerRadius(CornerRadiusHelper::FromUniformRadius(2));
+            slot.img = Image{};
+            slot.img.Stretch(Microsoft::UI::Xaml::Media::Stretch::Uniform);
+            slot.img.HorizontalAlignment(HorizontalAlignment::Stretch);
+            slot.img.VerticalAlignment(VerticalAlignment::Stretch);
+            slot.box.Child(slot.img);
+            pdfStack_.Children().Append(slot.box);
         }
+        LayoutPdfSlots();
+    }
+
+    std::pair<double, double> PdfSlotSize(PdfSlot const& slot) const {
+        const double sw = std::max(260.0, (pdfScroll_ && pdfScroll_.ActualWidth() > 40 ? pdfScroll_.ActualWidth() : (stage_.ActualWidth() > 40 ? stage_.ActualWidth() : 860.0)) - 24.0);
+        const double sh = std::max(200.0, (pdfScroll_ && pdfScroll_.ActualHeight() > 40 ? pdfScroll_.ActualHeight() : (stage_.ActualHeight() > 40 ? stage_.ActualHeight() : 580.0)) - 24.0);
+        if (!pdfContinuous_) {
+            const double fitW = (sw * slot.aspect > sh) ? (sh / slot.aspect) : sw;
+            const double w = std::clamp(fitW * (pdfFit_ ? 1.0 : pdfZoom_), 200.0, 3200.0);
+            return {w, w * slot.aspect};
+        }
+        const double baseW = std::min(sw, 920.0);
+        const double w = std::clamp(baseW * (pdfFit_ ? 1.0 : pdfZoom_), 220.0, 3200.0);
+        return {w, w * slot.aspect};
+    }
+
+    void LayoutPdfSlots() {
+        if (!large_ || !pdfScroll_ || pdfScroll_.Visibility() != Visibility::Visible || pdfSlots_.empty()) return;
+        for (auto& slot : pdfSlots_) {
+            auto [w, h] = PdfSlotSize(slot);
+            slot.box.Width(w);
+            slot.box.Height(std::max(60.0, h));
+        }
+        UpdatePdfVisible();
+    }
+
+    void UpdatePdfBar() {
+        if (!pdfBar_ || !pdf_ || pdf_.PageCount() == 0) return;
+        const uint32_t total = pdf_.PageCount();
+        pdfBar_.Visibility(Visibility::Visible);
+        if (pdfPageBox_ && pdfPageBox_.FocusState() == FocusState::Unfocused)
+            pdfPageBox_.Text(hstring{std::to_wstring(page_ + 1)});
+        if (pdfTotalLabel_)
+            pdfTotalLabel_.Text(hstring{L"/ " + std::to_wstring(total)});
+        pdfPrev_.IsEnabled(page_ > 0);
+        pdfNext_.IsEnabled(page_ + 1 < total);
+        if (pdfScrollToggle_) {
+            pdfScrollToggle_.IsEnabled(total > 1);
+            pdfScrollToggle_.IsChecked(pdfContinuous_);
+        }
+        if (pdfZoomReset_) {
+            if (pdfFit_) {
+                pdfZoomReset_.Content(box_value(hstring{lycan::Tr(L"preview.fit_window")}));
+            } else {
+                wchar_t pct[32];
+                swprintf_s(pct, L"%d%%", static_cast<int>(std::lround(pdfZoom_ * 100)));
+                pdfZoomReset_.Content(box_value(hstring{pct}));
+            }
+        }
+        if (pdfScroll_)
+            Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(pdfScroll_, hstring{shown_.title + L", " + lycan::Tf(L"preview.pane_page_of", page_ + 1, total)});
+    }
+
+    void AdjustPdfZoom(double factor) {
+        if (!large_ || !pdf_) return;
+        pdfFit_ = false;
+        pdfZoom_ = std::clamp(pdfZoom_ * factor, 0.4, 3.0);
+        LayoutPdfSlots();
+        UpdatePdfBar();
+        if (!pdfPumping_) PumpPdfPagesAsync(pdfGen_);
+    }
+
+    void ResetPdfZoom() {
+        if (!large_ || !pdf_) return;
+        pdfFit_ = true;
+        pdfZoom_ = 1.0;
+        LayoutPdfSlots();
+        UpdatePdfBar();
+        if (!pdfContinuous_) pdfScroll_.ChangeView(0.0, 0.0, nullptr, true);
+    }
+
+    void TogglePdfContinuous() {
+        if (!large_ || !pdf_ || pdf_.PageCount() <= 1) return;
+        pdfContinuous_ = !pdfContinuous_;
+        RebuildPdfSlots();
+        UpdatePdfBar();
+        if (pdfContinuous_) ScrollPdfTo(page_);
+        else pdfScroll_.ChangeView(0.0, 0.0, nullptr, true);
+        UpdatePdfVisible();
+    }
+
+    void ScrollPdfTo(uint32_t targetPage) {
+        if (!pdfContinuous_ || targetPage >= pdfSlots_.size()) return;
+        double y = pdfStack_.Margin().Top;
+        for (uint32_t i = 0; i < targetPage; ++i)
+            y += pdfSlots_[i].box.Height() + pdfStack_.Spacing();
+        pdfScrollingTo_ = true;
+        pdfScroll_.UpdateLayout();
+        pdfScroll_.ChangeView(nullptr, y, nullptr, true);
+        dq_.TryEnqueue([weak = weak_from_this()] {
+            if (auto s = weak.lock()) {
+                s->pdfScrollingTo_ = false;
+                s->UpdatePdfVisible();
+            }
+        });
+    }
+
+    void OnPdfScrolled() {
+        if (!large_ || !pdf_ || !pdfContinuous_ || pdfSlots_.empty()) return;
+        if (!pdfScrollingTo_) {
+            const double probeY = pdfScroll_.VerticalOffset() + std::max(1.0, pdfScroll_.ViewportHeight()) * 0.35;
+            double y = pdfStack_.Margin().Top;
+            uint32_t hit = 0;
+            for (size_t i = 0; i < pdfSlots_.size(); ++i) {
+                const double h = pdfSlots_[i].box.Height() + pdfStack_.Spacing();
+                if (probeY < y + h || i + 1 == pdfSlots_.size()) { hit = static_cast<uint32_t>(i); break; }
+                y += h;
+            }
+            if (hit != page_) {
+                page_ = hit;
+                UpdatePdfBar();
+            }
+        }
+        UpdatePdfVisible();
+    }
+
+    void UpdatePdfVisible() {
+        if (!large_ || !pdf_ || pdfSlots_.empty() || !pdfScroll_ || pdfScroll_.Visibility() != Visibility::Visible) return;
+        if (pdfContinuous_) {
+            const double vwTop = pdfScroll_.VerticalOffset();
+            const double vh = std::max(400.0, pdfScroll_.ViewportHeight());
+            size_t firstVis = SIZE_MAX, lastVis = 0;
+            double y = pdfStack_.Margin().Top;
+            for (size_t i = 0; i < pdfSlots_.size(); ++i) {
+                const double h = pdfSlots_[i].box.Height();
+                if (y + h >= vwTop && y <= vwTop + vh) {
+                    if (firstVis == SIZE_MAX) firstVis = i;
+                    lastVis = i;
+                }
+                y += h + pdfStack_.Spacing();
+            }
+            if (firstVis != SIZE_MAX) {
+                for (size_t i = 0; i < pdfSlots_.size(); ++i) {
+                    if (i + 4 < firstVis || i > lastVis + 4) {
+                        if (pdfSlots_[i].loaded) {
+                            pdfSlots_[i].img.Source(nullptr);
+                            pdfSlots_[i].loaded = false;
+                            pdfSlots_[i].renderedW = 0;
+                        }
+                    }
+                }
+            }
+        }
+        if (!pdfPumping_) PumpPdfPagesAsync(pdfGen_);
+    }
+
+    fire_and_forget PumpPdfPagesAsync(uint64_t g) {
+        if (pdfPumping_) co_return;
+        pdfPumping_ = true;
+        auto self = shared_from_this();
+        double scale = 1.0;
+        if (auto xr = root_.XamlRoot()) scale = xr.RasterizationScale();
+        for (;;) {
+            if (!pdf_ || g != pdfGen_ || pdfSlots_.empty() || pdfScroll_.Visibility() != Visibility::Visible) break;
+            const double vwTop = pdfScroll_.VerticalOffset();
+            const double vh = std::max(400.0, pdfScroll_.ViewportHeight());
+            const double bufTop = pdfContinuous_ ? vwTop - vh * 1.0 : -1e9;
+            const double bufBot = pdfContinuous_ ? vwTop + vh * 2.0 : 1e9;
+            const double center = vwTop + vh * 0.5;
+            size_t pick = SIZE_MAX;
+            double bestDist = 1e18;
+            double y = pdfStack_.Margin().Top;
+            for (size_t i = 0; i < pdfSlots_.size(); ++i) {
+                const double h = pdfSlots_[i].box.Height();
+                const uint32_t wantW = std::clamp<uint32_t>(static_cast<uint32_t>(pdfSlots_[i].box.Width() * scale), 600, 2400);
+                const bool needRender = !pdfSlots_[i].loaded || wantW > pdfSlots_[i].renderedW + 120;
+                if (!pdfSlots_[i].failed && needRender && y + h >= bufTop && y <= bufBot) {
+                    const double dist = std::abs((y + h * 0.5) - center);
+                    if (dist < bestDist) { bestDist = dist; pick = i; }
+                }
+                y += h + pdfStack_.Spacing();
+            }
+            if (pick == SIZE_MAX) break;
+
+            const uint32_t pageIdx = pdfSlots_[pick].pageIndex;
+            const uint32_t destW = std::clamp<uint32_t>(static_cast<uint32_t>(pdfSlots_[pick].box.Width() * scale), 600, 2400);
+            try {
+                auto page = pdf_.GetPage(pageIdx);
+                const auto sz = page.Size();
+                Windows::Data::Pdf::PdfPageRenderOptions opt;
+                opt.DestinationWidth(destW);
+                Windows::Storage::Streams::InMemoryRandomAccessStream out;
+                try {
+                    co_await page.RenderToStreamAsync(out, opt);
+                } catch (...) {
+                    try { page.Close(); } catch (...) {}
+                    try { out.Close(); } catch (...) {}
+                    throw;
+                }
+                try { page.Close(); } catch (...) {}
+                if (!pdf_ || g != pdfGen_ || pick >= pdfSlots_.size()) {
+                    try { out.Close(); } catch (...) {}
+                    break;
+                }
+                Microsoft::UI::Xaml::Media::Imaging::BitmapImage bi;
+                out.Seek(0);
+                try {
+                    co_await bi.SetSourceAsync(out);
+                } catch (...) {
+                    try { out.Close(); } catch (...) {}
+                    throw;
+                }
+                try { out.Close(); } catch (...) {}
+                if (!pdf_ || g != pdfGen_ || pick >= pdfSlots_.size()) break;
+                auto& slot = pdfSlots_[pick];
+                slot.img.Source(bi);
+                slot.loaded = true;
+                slot.renderedW = destW;
+                if (sz.Width > 0 && sz.Height > 0 && !slot.aspectKnown) {
+                    const double oldH = slot.box.Height();
+                    slot.aspect = sz.Height / sz.Width;
+                    slot.aspectKnown = true;
+                    auto [nw, nh] = PdfSlotSize(slot);
+                    slot.box.Width(nw);
+                    slot.box.Height(std::max(60.0, nh));
+                    const double deltaH = slot.box.Height() - oldH;
+                    if (pdfContinuous_ && std::abs(deltaH) > 1.0) {
+                        double slotTop = pdfStack_.Margin().Top;
+                        for (size_t j = 0; j < pick; ++j) slotTop += pdfSlots_[j].box.Height() + pdfStack_.Spacing();
+                        if (slotTop < pdfScroll_.VerticalOffset()) {
+                            pdfScrollingTo_ = true;
+                            pdfScroll_.ChangeView(nullptr, std::max(0.0, pdfScroll_.VerticalOffset() + deltaH), nullptr, true);
+                            pdfScrollingTo_ = false;
+                        }
+                    }
+                }
+            } catch (...) {
+                if (g == pdfGen_ && pick < pdfSlots_.size()) pdfSlots_[pick].failed = true;
+            }
+        }
+        if (g == pdfGen_) pdfPumping_ = false;
     }
 
     fire_and_forget TurnPage(int step) {
@@ -711,10 +1120,71 @@ private:
         if (!pdf_) co_return;
         const int64_t next = static_cast<int64_t>(page_) + step;
         if (next < 0 || next >= static_cast<int64_t>(pdf_.PageCount())) co_return;
-        page_ = static_cast<uint32_t>(next);
-        try { co_await RenderPage(gen_); } catch (...) {}
+        JumpToPage(static_cast<uint32_t>(next));
     }
 
+    void JumpToPage(uint32_t target) {
+        if (!pdf_ || pdf_.PageCount() == 0) return;
+        target = std::min(target, pdf_.PageCount() - 1);
+        if (large_ && pdfScroll_) {
+            page_ = target;
+            if (pdfContinuous_) {
+                UpdatePdfBar();
+                ScrollPdfTo(page_);
+            } else if (!pdfSlots_.empty()) {
+                RebuildPdfSlots();
+                UpdatePdfBar();
+                pdfScroll_.ChangeView(0.0, 0.0, nullptr, true);
+                UpdatePdfVisible();
+            }
+            return;
+        }
+        page_ = target;
+        RenderPage(gen_);
+    }
+
+    void JumpToPageBox() {
+        if (!pdf_ || !pdfPageBox_) return;
+        const std::wstring text = pdfPageBox_.Text().c_str();
+        const int parsed = _wtoi(text.c_str());
+        if (parsed >= 1) {
+            const uint32_t target = std::min(static_cast<uint32_t>(parsed - 1), pdf_.PageCount() - 1);
+            if (target != page_) JumpToPage(target);
+        }
+        pdfPageBox_.Text(hstring{std::to_wstring(page_ + 1)});
+    }
+
+public:
+    bool HandleKey(Windows::System::VirtualKey k) {
+        if (!large_ || !pdf_ || pdf_.PageCount() == 0 || !pdfScroll_ || pdfScroll_.Visibility() != Visibility::Visible) return false;
+        using VK = Windows::System::VirtualKey;
+        if (k == VK::PageDown) {
+            if (pdfContinuous_) pdfScroll_.ChangeView(nullptr, pdfScroll_.VerticalOffset() + std::max(120.0, pdfScroll_.ViewportHeight() * 0.85), nullptr, false);
+            else TurnPage(+1);
+            return true;
+        }
+        if (k == VK::PageUp) {
+            if (pdfContinuous_) pdfScroll_.ChangeView(nullptr, std::max(0.0, pdfScroll_.VerticalOffset() - std::max(120.0, pdfScroll_.ViewportHeight() * 0.85)), nullptr, false);
+            else TurnPage(-1);
+            return true;
+        }
+        if (k == VK::Down && (pdfContinuous_ || pdfScroll_.ScrollableHeight() > 1.0)) {
+            pdfScroll_.ChangeView(nullptr, pdfScroll_.VerticalOffset() + 100.0, nullptr, false);
+            return true;
+        }
+        if (k == VK::Up && (pdfContinuous_ || pdfScroll_.ScrollableHeight() > 1.0)) {
+            pdfScroll_.ChangeView(nullptr, std::max(0.0, pdfScroll_.VerticalOffset() - 100.0), nullptr, false);
+            return true;
+        }
+        if (k == VK::Add || k == static_cast<VK>(187)) { AdjustPdfZoom(1.25); return true; }
+        if (k == VK::Subtract || k == static_cast<VK>(189)) { AdjustPdfZoom(0.8); return true; }
+        if (k == VK::Number0) { ResetPdfZoom(); return true; }
+        if (k == VK::Home && pdf_.PageCount() > 1) { JumpToPage(0); return true; }
+        if (k == VK::End && pdf_.PageCount() > 1) { JumpToPage(pdf_.PageCount() - 1); return true; }
+        return false;
+    }
+
+private:
     std::shared_ptr<PaneSource> src_;
     bool large_ = false;
     Microsoft::UI::Dispatching::DispatcherQueue dq_{nullptr};
@@ -728,20 +1198,26 @@ private:
     bool mirror_ = false;
     Windows::Data::Pdf::PdfDocument pdf_{nullptr};
     uint32_t page_ = 0;
+    uint64_t pdfGen_ = 0;
+    bool pdfFit_ = true, pdfContinuous_ = false, pdfPumping_ = false, pdfScrollingTo_ = false;
+    double pdfZoom_ = 1.0;
+    std::vector<PdfSlot> pdfSlots_;
 
     Grid root_{nullptr}, stage_{nullptr}, details_{nullptr};
     Canvas canvas_{nullptr};
     Image img_{nullptr}, iconImg_{nullptr};
-    ScrollViewer textScroll_{nullptr};
+    ScrollViewer textScroll_{nullptr}, pdfScroll_{nullptr};
     ItemsRepeater lines_{nullptr};   // the text of the larger window, in pieces
-    TextBlock textBlock_{nullptr}, title_{nullptr}, note_{nullptr}, pdfLabel_{nullptr};
-    StackPanel iconPanel_{nullptr}, pdfBar_{nullptr};
+    TextBlock textBlock_{nullptr}, title_{nullptr}, note_{nullptr}, pdfTotalLabel_{nullptr};
+    TextBox pdfPageBox_{nullptr};
+    StackPanel iconPanel_{nullptr}, pdfBar_{nullptr}, pdfStack_{nullptr};
     FontIcon iconGlyph_{nullptr};
-    Button action_{nullptr}, enlarge_{nullptr}, pdfPrev_{nullptr}, pdfNext_{nullptr};
+    Button action_{nullptr}, enlarge_{nullptr}, pdfPrev_{nullptr}, pdfNext_{nullptr}, pdfZoomOut_{nullptr}, pdfZoomReset_{nullptr}, pdfZoomIn_{nullptr};
+    Primitives::ToggleButton pdfScrollToggle_{nullptr};
     ProgressRing ring_{nullptr};
 };
 
-// ---- the pane and its larger window ----------------------------------------------------------------------------
+// ---- the pane and Quick Look view ------------------------------------------------------------------------------
 
 PreviewPane::PreviewPane() : source_(std::make_shared<PaneSource>()) {
     view_ = PaneView::Make(source_, false);
@@ -751,9 +1227,8 @@ PreviewPane::PreviewPane() : source_(std::make_shared<PaneSource>()) {
 }
 
 PreviewPane::~PreviewPane() {
-    life_.reset();          // the Closed handler of the larger window must not touch this object any more
-    largeClosed_ = nullptr;
-    if (largeWin_) { try { largeWin_.Close(); } catch (...) {} }
+    if (view_) view_->Clear();
+    if (quick_) quick_->Clear();
 }
 
 FrameworkElement PreviewPane::Root() const { return view_->Root(); }
@@ -762,14 +1237,13 @@ void PreviewPane::Reset(const std::filesystem::path& archive, const lycan::OpenO
     source_->Reset(archive, open);
     last_ = {};
     view_->Clear();
-    if (large_) large_->Clear();
+    if (quick_) quick_->Clear();
 }
 
 void PreviewPane::Show(PaneInfo info) {
     last_ = info;
-    if (largeWin_) largeWin_.Title(hstring{info.title.empty() ? std::wstring(lycan::Tr(L"preview.pane_window_title")) : lycan::Tf(L"preview.pane_window_title_name", info.title)});
     if (active_) view_->Show(info);
-    if (large_) large_->Show(std::move(info));
+    if (quickActive_ && quick_) quick_->Show(std::move(info));
 }
 
 void PreviewPane::SetActive(bool on) {
@@ -779,74 +1253,28 @@ void PreviewPane::SetActive(bool on) {
     else view_->Clear();
 }
 
-std::string PreviewPane::LargeRect() const {
-    if (!largeWin_) return {};
-    const auto pos = largeWin_.AppWindow().Position();
-    const auto size = largeWin_.AppWindow().Size();
-    return std::to_string(pos.X) + "," + std::to_string(pos.Y) + "," + std::to_string(size.Width) + "," + std::to_string(size.Height);
+FrameworkElement PreviewPane::QuickLookRoot() {
+    if (!quick_) {
+        quick_ = PaneView::Make(source_, true);
+        quick_->onPassword = [this] { if (onPassword) onPassword(); };
+        quick_->onPlay = [this](uint32_t node) { if (onPlayAudio) onPlayAudio(node); };
+    }
+    return quick_->Root();
 }
 
-void PreviewPane::OpenLarge(LargeOptions o) {
-    if (largeWin_) {
-        largeWin_.Activate();
-        return;
-    }
-    large_ = PaneView::Make(source_, true);
-    large_->onPassword = [this] { if (onPassword) onPassword(); };
-    largeClosed_ = std::move(o.onClosed);
-    largeWin_ = Window{};
-    largeWin_.SystemBackdrop(Microsoft::UI::Xaml::Media::MicaBackdrop{});
-    Grid root;
-    root.RequestedTheme(o.theme);
-    root.Children().Append(large_->Root());
-    Input::KeyboardAccelerator esc;
-    esc.Key(Windows::System::VirtualKey::Escape);
-    esc.Invoked([this, life = std::weak_ptr<int>(life_)](auto&&, Input::KeyboardAcceleratorInvokedEventArgs const& a) {
-        a.Handled(true);
-        // not inside the key handler of the window that goes away
-        Microsoft::UI::Dispatching::DispatcherQueue::GetForCurrentThread().TryEnqueue([this, life] { if (life.lock()) CloseLarge(); });
-    });
-    root.KeyboardAccelerators().Append(esc);
-    root.KeyboardAcceleratorPlacementMode(Input::KeyboardAcceleratorPlacementMode::Hidden);
-    if (auto tag = lycan::i18n::UiLanguageTag(); !tag.empty()) root.Language(hstring{tag});  // the font fallback picks the fonts by the language
-    largeWin_.Content(root);
-    largeWin_.Title(hstring{lycan::Tr(L"preview.pane_window_title")});
-
-    HWND h{};
-    check_hresult(largeWin_.as<::IWindowNative>()->get_WindowHandle(&h));
-    SuppressAltBeep(h);
-    int x = 0, y = 0, w = 0, ht = 0;
-    if (sscanf_s(o.rect.c_str(), "%d,%d,%d,%d", &x, &y, &w, &ht) == 4 && w >= 200 && ht >= 150) {
-        RECT r{x, y, x + w, y + ht};   // only when it is still on a monitor (the monitors may have changed)
-        if (MonitorFromRect(&r, MONITOR_DEFAULTTONULL)) largeWin_.AppWindow().MoveAndResize(Windows::Graphics::RectInt32{x, y, w, ht});
-        else w = 0;
+void PreviewPane::SetQuickLookActive(bool on) {
+    if (quickActive_ == on) return;
+    quickActive_ = on;
+    if (!quick_) return;
+    if (on) {
+        if (last_.kind != PaneKind::Empty) quick_->Show(last_);
     } else {
-        w = 0;
+        quick_->Clear();
     }
-    if (w == 0) {
-        const double scale = GetDpiForWindow(o.owner ? o.owner : h) / 96.0;
-        largeWin_.AppWindow().Resize(Windows::Graphics::SizeInt32{static_cast<int32_t>(900 * scale), static_cast<int32_t>(680 * scale)});
-    }
-    largeWin_.Closed([this, life = std::weak_ptr<int>(life_)](auto&&, auto&&) {
-        if (!life.lock()) return;
-        std::string rect;
-        try { rect = LargeRect(); } catch (...) {}
-        // the window and its view are let go on the next turn, not while the window is still handling its own Closed event
-        Microsoft::UI::Dispatching::DispatcherQueue::GetForCurrentThread().TryEnqueue([win = largeWin_, view = large_] {});
-        largeWin_ = nullptr;
-        large_.reset();
-        if (auto done = std::move(largeClosed_)) done(rect);
-    });
-    largeWin_.Activate();
-    ForceForeground(h);
-    if (!last_.title.empty()) largeWin_.Title(hstring{lycan::Tf(L"preview.pane_window_title_name", last_.title)});
-    large_->Show(last_);
 }
 
-void PreviewPane::CloseLarge() {
-    if (largeWin_) largeWin_.Close();   // Closed does the rest
+bool PreviewPane::HandleQuickLookKey(Windows::System::VirtualKey key) {
+    return quickActive_ && quick_ && quick_->HandleKey(key);
 }
-
-bool PreviewPane::LargeOpen() const { return static_cast<bool>(largeWin_); }
 
 }  // namespace lycan_app

@@ -550,8 +550,13 @@ bool LooksTarred(const std::filesystem::path& file, const std::vector<Entry>& en
 
 class HandleSink final : public ByteSink {
 public:
-    HandleSink(HANDLE h, std::filesystem::path dir) : h_(h), dir_(std::move(dir)) {}
+    HandleSink(HANDLE h, std::filesystem::path dir, uint64_t limit) : h_(h), dir_(std::move(dir)), limit_(limit) {}
     void Write(const void* d, size_t n) override {
+        if (n > limit_ - written_) {
+            tooBig = true;
+            throw Error(E_ABORT, Message::Make(L"core.cancelled"));
+        }
+        written_ += n;
         auto p = static_cast<const char*>(d);
         while (n) {
             DWORD chunk = static_cast<DWORD>(std::min<size_t>(n, 1u << 20)), w = 0;
@@ -575,9 +580,11 @@ private:
     }
 public:
     Message message;
+    bool tooBig = false;
 private:
     HANDLE h_;
     std::filesystem::path dir_;
+    uint64_t limit_, written_ = 0;
 };
 
 // Unpacks the content of a single-stream archive (gz/xz/bz2 ...) into a delete-on-close temporary file and opens it again as tar.
@@ -587,11 +594,18 @@ bool ExpandInnerTar(ArchiveSource::Impl& impl, const OpenOptions& options) {
     if (h == INVALID_HANDLE_VALUE) return false;
     CMyComPtr<IInStream> backing(new FileInStream(h));  // owns the handle; the temporary file is deleted when it is released
 
-    HandleSink sink(h, ScratchDirectory(options.tempDir));
+    // Only opening the archive must not fill the disk: an inner layer that comes out as suspicious as ExtractOptions::onLarge
+    // would ask about (1 GB and 500 times the archive, or 1 TB) is not unpacked; the single-stream view stays, and extracting
+    // the inner .tar from it asks as usual.
+    std::error_code ec;
+    const uint64_t packed = std::filesystem::file_size(ToLongPath(impl.file), ec);
+    const uint64_t byRatio = !ec && packed < (UINT64_MAX / 500) ? packed * 500 : UINT64_MAX;
+    HandleSink sink(h, ScratchDirectory(options.tempDir), std::min(std::max(byRatio, uint64_t{1} << 30), uint64_t{1} << 40));
     SingleSinkTarget target(sink, 0);
     try {
         RunExtract(impl, {0}, false, target, options.progress, options.password);
     } catch (const Error& e) {
+        if (sink.tooBig) return false;
         if (e.tempSpace() && !sink.message.empty()) throw Error(Error::kTempSpace, sink.message);
         throw;
     }

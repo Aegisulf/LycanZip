@@ -599,7 +599,7 @@ private:
         add(lycan::Tr(L"main.show_preview_pane"), lycan::Tr(L"welcome.preview_pane_hint"), s_.previewPane, [](lycan::Settings& s, bool v) { s.previewPane = v; });
 
         formatCombo_ = ComboBox{};
-        for (auto const* n : {L"ZIP", L"7z", L"TAR.GZ", L"TAR.XZ", L"TAR.BZ2", L"TAR"}) formatCombo_.Items().Append(box_value(hstring{n}));
+        for (auto const* n : {L"ZIP", L"7z", L"TAR.GZ", L"TAR.XZ", L"TAR.BZ2", L"TAR.ZST", L"TAR"}) formatCombo_.Items().Append(box_value(hstring{n}));
         formatCombo_.SelectedIndex(FormatIndex(s_.defaultFormat));
         formatCombo_.MinWidth(130);
         Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(formatCombo_, hstring{lycan::Tr(L"welcome.default_format")});
@@ -623,14 +623,15 @@ private:
             case lycan::ArchiveType::TarGz: return 2;
             case lycan::ArchiveType::TarXz: return 3;
             case lycan::ArchiveType::TarBz2: return 4;
-            case lycan::ArchiveType::Tar: return 5;
+            case lycan::ArchiveType::TarZst: return 5;
+            case lycan::ArchiveType::Tar: return 6;
             default: return 0;
         }
     }
     static lycan::ArchiveType FormatAt(int i) {
         static const lycan::ArchiveType all[] = {lycan::ArchiveType::Zip, lycan::ArchiveType::SevenZip, lycan::ArchiveType::TarGz, lycan::ArchiveType::TarXz,
-                                                 lycan::ArchiveType::TarBz2, lycan::ArchiveType::Tar};
-        return all[std::clamp(i, 0, 5)];
+                                                 lycan::ArchiveType::TarBz2, lycan::ArchiveType::TarZst, lycan::ArchiveType::Tar};
+        return all[std::clamp(i, 0, 6)];
     }
 
     // ---- step 3: Windows ----
@@ -682,6 +683,16 @@ private:
         Microsoft::UI::Xaml::Controls::ToolTipService::SetToolTip(extText, box_value(hstring{all}));
         extText.Margin(ThicknessHelper::FromLengths(0, 0, 0, 8));
         col.Children().Append(extText);
+        if (host_.openDefaultApps) {
+            auto hint = Label(lycan::Tr(L"welcome.store_default_apps_hint"), 12, 0.78);
+            hint.Margin(ThicknessHelper::FromLengths(0, 0, 0, 6));
+            col.Children().Append(hint);
+            Button btn;
+            btn.Content(box_value(hstring{lycan::Tr(L"main.open_default_apps_settings")}));
+            btn.Margin(ThicknessHelper::FromLengths(0, 0, 0, 8));
+            btn.Click([fn = host_.openDefaultApps](auto&&, auto&&) { fn(); });
+            col.Children().Append(btn);
+        }
         col.Children().Append(Label(lycan::Tr(L"welcome.which_items_right_click_menu_shows"), 12, 0.65));
         two.Children().Append(col);
 

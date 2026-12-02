@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cstring>
 #include <fstream>
+#include <unordered_set>
 
 namespace fs = std::filesystem;
 
@@ -287,13 +288,14 @@ std::vector<std::wstring> ParsePasswordLines(const std::string& bytes) {
         if (text.empty() && bytes.size() > start) text = FromCodePage(bytes.data() + start, bytes.size() - start, CP_ACP);
     }
     std::vector<std::wstring> out;
+    std::unordered_set<std::wstring> seen;   // the same password twice is kept once (a set: files of many thousands of lines)
     size_t a = 0;
     while (a <= text.size()) {
         size_t e = text.find(L'\n', a);
         if (e == std::wstring::npos) e = text.size();
         std::wstring line = text.substr(a, e - a);
         if (!line.empty() && line.back() == L'\r') line.pop_back();
-        if (!line.empty() && std::find(out.begin(), out.end(), line) == out.end()) out.push_back(std::move(line));
+        if (!line.empty() && seen.insert(line).second) out.push_back(std::move(line));
         a = e + 1;
     }
     return out;

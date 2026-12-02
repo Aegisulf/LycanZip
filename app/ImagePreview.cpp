@@ -53,6 +53,7 @@ constexpr uint64_t kMaxBytes = 64ull << 20;
 constexpr uint64_t kMaxThumbSourceBytes = 32ull << 20;  // above this the whole file is not read just for a thumbnail
 constexpr uint64_t kMaxPixels = 100ull * 1000 * 1000;
 constexpr uint32_t kMaxDecodeWidth = 4096;
+constexpr uint32_t kMaxTextureSide = 16384;  // the largest texture of Direct3D 11 (feature level 11)
 constexpr uint64_t kMaxAnimBytes = 256ull * 1024 * 1024;  // upper limit of all frames of an animated WebP after they are unpacked
 constexpr uint32_t kThumbWidth = 96;
 constexpr double kSlowLoadMs = 1500;  // if the current picture takes longer than this to read (solid / large file), the read-ahead pauses
@@ -140,7 +141,11 @@ Windows::Foundation::IAsyncAction DecodeInto(std::shared_ptr<std::vector<uint8_t
     }
     ras.Seek(0);
     Microsoft::UI::Xaml::Media::Imaging::BitmapImage bi;
-    if (w > maxWidth) bi.DecodePixelWidth(maxWidth);
+    // A very tall picture (under the pixel limit, such as 100 x 1,000,000) would still be taller than the largest texture at
+    // that width and could not be shown at all: it is decoded at that height. A long comic strip of a normal height keeps its size.
+    const uint64_t hAtWidth = w > maxWidth ? static_cast<uint64_t>(h) * maxWidth / w : h;
+    if (hAtWidth > kMaxTextureSide) bi.DecodePixelHeight(kMaxTextureSide);
+    else if (w > maxWidth) bi.DecodePixelWidth(maxWidth);
     co_await bi.SetSourceAsync(ras);
     out.image = bi;
     out.w = w;
@@ -233,6 +238,8 @@ Windows::Foundation::IAsyncOperation<Windows::Storage::Streams::IBuffer> Convert
     std::vector<uint8_t>().swap(bytes);
     in.Seek(0);
     auto dec = co_await BitmapDecoder::CreateAsync(in);
+    // the same limit as the preview (DecodeInto); it also keeps w * h * 4 below 2^32 for the buffer of `flatten`
+    if (static_cast<uint64_t>(dec.PixelWidth()) * dec.PixelHeight() > kMaxPixels) throw hresult_error(E_FAIL, L"too large");
     SoftwareBitmap sb = co_await dec.GetSoftwareBitmapAsync(BitmapPixelFormat::Bgra8, BitmapAlphaMode::Premultiplied);
     if (flatten) {
         const int32_t w = sb.PixelWidth(), h = sb.PixelHeight();
@@ -313,10 +320,16 @@ public:
     // Release the picture data on close: WinUI keeps the Image element after the window closes, with the decoded data of its BitmapImage,
     // and without releasing it each open/close of a preview keeps about 5 MB (measured; per round 6.0 MB -> 1.4 MB)
     void ReleaseImages() {
+        ++webtoonGen_;
+        webtoonPumping_ = false;
         try {
             if (img0_) img0_.Source(nullptr);
             if (img1_) img1_.Source(nullptr);
+            for (auto& s : webtoonSlots_)
+                if (s.img) s.img.Source(nullptr);
+            if (webtoonPanel_) webtoonPanel_.Children().Clear();
         } catch (...) {}
+        webtoonSlots_.clear();
         cache_.clear();
         thumbs_.clear();
         anim_ = nullptr;
@@ -413,7 +426,9 @@ private:
             menuBtn_.Content(ic);
             Microsoft::UI::Xaml::Controls::ToolTipService::SetToolTip(menuBtn_, box_value(lycan::Tr(L"preview.menu_you_can_also_right_click")));
             Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(menuBtn_, lycan::Tr(L"preview.menu"));
-            menuBtn_.Flyout(BuildMenu());
+            auto m = BuildMenu();
+            m.Placement(Microsoft::UI::Xaml::Controls::Primitives::FlyoutPlacementMode::BottomEdgeAlignedRight);
+            menuBtn_.Flyout(m);
         }
         Grid::SetColumn(menuBtn_, 8);
         bar_.Children().Append(prev_);
@@ -553,6 +568,36 @@ private:
             body.ColumnDefinitions().Append(b1);
         }
         body.Children().Append(scroll_);
+        // Webtoon vertical continuous scroll stage (shown only when spread_ == 3 in reading mode)
+        webtoonScroll_ = ScrollViewer{};
+        webtoonScroll_.Visibility(Visibility::Collapsed);
+        webtoonScroll_.HorizontalScrollBarVisibility(ScrollBarVisibility::Auto);
+        webtoonScroll_.VerticalScrollBarVisibility(ScrollBarVisibility::Auto);
+        webtoonScroll_.ZoomMode(ZoomMode::Disabled);
+        webtoonPanel_ = StackPanel{};
+        webtoonPanel_.Orientation(Orientation::Vertical);
+        webtoonPanel_.Spacing(0);
+        webtoonPanel_.HorizontalAlignment(HorizontalAlignment::Center);
+        webtoonPanel_.Margin(ThicknessHelper::FromLengths(0, 8, 0, 24));
+        webtoonPanel_.ContextFlyout(BuildMenu());
+        lycan_app::RefreshCursorWhenOpened(webtoonPanel_.ContextFlyout());
+        webtoonScroll_.Content(webtoonPanel_);
+        webtoonScroll_.ViewChanged([self = weak_from_this()](auto&&, auto&&) {
+            if (auto s = self.lock()) s->OnWebtoonScrolled();
+        });
+        webtoonScroll_.SizeChanged([self = weak_from_this()](auto&&, auto&&) {
+            if (auto s = self.lock(); s && s->IsVertical()) {
+                s->LayoutWebtoonSlots();
+                if (s->pendingWebtoonScroll_ != SIZE_MAX && s->webtoonScroll_.ActualWidth() > 40) {
+                    const size_t target = s->pendingWebtoonScroll_;
+                    s->pendingWebtoonScroll_ = SIZE_MAX;
+                    s->ScrollWebtoonTo(target);
+                } else {
+                    s->UpdateWebtoonVisible();
+                }
+            }
+        });
+        body.Children().Append(webtoonScroll_);
         // Picture information panel (right side, hidden by default)
         infoPanel_ = Border{};
         infoPanel_.Background(dim(0x77));
@@ -603,11 +648,16 @@ private:
                 if (!s) return;
                 const int delta = e.GetCurrentPoint(body).Properties().MouseWheelDelta();
                 if (static_cast<uint32_t>(e.KeyModifiers()) & static_cast<uint32_t>(Windows::System::VirtualKeyModifiers::Control)) {
-                    auto p = e.GetCurrentPoint(s->scroll_).Position();  // Ctrl + wheel: zoom around the cursor position
-                    s->ZoomBy(std::pow(1.1, delta / 120.0), p.X, p.Y);
+                    if (s->IsVertical()) {
+                        s->ZoomBy(std::pow(1.1, delta / 120.0));
+                    } else {
+                        auto p = e.GetCurrentPoint(s->scroll_).Position();  // Ctrl + wheel: zoom around the cursor position
+                        s->ZoomBy(std::pow(1.1, delta / 120.0), p.X, p.Y);
+                    }
                     e.Handled(true);
                     return;
                 }
+                if (s->IsVertical()) return;  // vertical scroll mode lets webtoonScroll_ handle mouse wheel scrolling natively
                 if (s->CanPan()) return;  // picture larger than the window: the wheel is for scrolling
                 s->wheelAcc_ += delta;
                 while (s->wheelAcc_ >= 120) { s->wheelAcc_ -= 120; s->Navigate(-1); }
@@ -647,14 +697,14 @@ private:
         key(VK::Escape, [](PreviewWindow& s) { if (s.fullscreen_) s.ToggleFullscreen(); else s.Close(); });
         // Arrow keys: pan when the picture is larger than the window, otherwise page
         // (reading right to left: the left arrow is the next page)
-        key(VK::Left, [](PreviewWindow& s) { if (s.CanPan()) s.Pan(-80, 0); else s.Navigate(s.reading_ && s.rtl_ ? +1 : -1); });
-        key(VK::Up, [](PreviewWindow& s) { if (s.CanPan()) s.Pan(0, -80); else s.Navigate(-1); });
-        key(VK::Right, [](PreviewWindow& s) { if (s.CanPan()) s.Pan(80, 0); else s.Navigate(s.reading_ && s.rtl_ ? -1 : +1); });
-        key(VK::Down, [](PreviewWindow& s) { if (s.CanPan()) s.Pan(0, 80); else s.Navigate(+1); });
+        key(VK::Left, [](PreviewWindow& s) { if (s.IsVertical()) s.Navigate(-1); else if (s.CanPan()) s.Pan(-80, 0); else s.Navigate(s.reading_ && s.rtl_ ? +1 : -1); });
+        key(VK::Up, [](PreviewWindow& s) { if (s.IsVertical()) s.ScrollWebtoonBy(-140); else if (s.CanPan()) s.Pan(0, -80); else s.Navigate(-1); });
+        key(VK::Right, [](PreviewWindow& s) { if (s.IsVertical()) s.Navigate(+1); else if (s.CanPan()) s.Pan(80, 0); else s.Navigate(s.reading_ && s.rtl_ ? -1 : +1); });
+        key(VK::Down, [](PreviewWindow& s) { if (s.IsVertical()) s.ScrollWebtoonBy(140); else if (s.CanPan()) s.Pan(0, 80); else s.Navigate(+1); });
         // (Space: in PreviewKeyDown below, so that a focused button does not take it)
-        key(VK::PageDown, [](PreviewWindow& s) { s.Navigate(+1); });
+        key(VK::PageDown, [](PreviewWindow& s) { if (s.IsVertical()) s.ScrollWebtoonPage(+1); else s.Navigate(+1); });
         key(VK::Back, [](PreviewWindow& s) { s.Navigate(-1); });
-        key(VK::PageUp, [](PreviewWindow& s) { s.Navigate(-1); });
+        key(VK::PageUp, [](PreviewWindow& s) { if (s.IsVertical()) s.ScrollWebtoonPage(-1); else s.Navigate(-1); });
         key(VK::Home, [](PreviewWindow& s) { s.GoTo(0); });
         key(VK::End, [](PreviewWindow& s) { s.GoTo(s.req_.items.empty() ? 0 : s.req_.items.size() - 1); });
         key(VK::F, [](PreviewWindow& s) { s.ToggleFit(); });
@@ -688,9 +738,13 @@ private:
         root_.PreviewKeyDown([self = weak_from_this()](auto&&, Input::KeyRoutedEventArgs const& a) {
             using Microsoft::UI::Input::InputKeyboardSource;
             using Windows::UI::Core::CoreVirtualKeyStates;
-            // Space too: a focused button (the reading mode switch, previous / next) would take it as a press; Space is the next page
+            // Space too: a focused button (the reading mode switch, previous / next) would take it as a press; Space is the next page (or page down in vertical mode)
             if (a.Key() == Windows::System::VirtualKey::Space) {
-                if (auto s = self.lock()) { s->Navigate(+1); a.Handled(true); }
+                if (auto s = self.lock()) {
+                    if (s->IsVertical()) s->ScrollWebtoonPage(+1);
+                    else s->Navigate(+1);
+                    a.Handled(true);
+                }
                 return;
             }
             if (a.Key() != Windows::System::VirtualKey::Enter) return;
@@ -751,6 +805,7 @@ private:
     void UseList(size_t start) {
         ++gen_;
         ++prefetchEpoch_;
+        LeaveWebtoon();
         cache_.clear();
         thumbs_.clear();
         wanted_.clear();
@@ -766,10 +821,12 @@ private:
         strip_.ItemsSource(names);
         syncingStrip_ = false;
         pos_ = std::min(start, req_.items.empty() ? size_t{0} : req_.items.size() - 1);
-        GoTo(pos_);
+        if (IsVertical()) EnterWebtoon();
+        else GoTo(pos_);
     }
 
     // ---- Reading mode
+    bool IsVertical() const { return reading_ && spread_ == 3; }
     void ToggleReading() {
         const uint32_t entry = pos_ < req_.items.size() ? req_.items[pos_].entryIndex : UINT32_MAX;
         if (reading_) SaveReading();
@@ -790,26 +847,30 @@ private:
         ShowToast(hstring{lycan::Tr(rtl_ ? L"preview.reading_rtl" : L"preview.reading_ltr")});
     }
     void CycleSpread() {
-        spread_ = (spread_ + 1) % 3;
+        spread_ = (spread_ + 1) % 4;
         forceSingle_ = false;
         UpdateReadingUi();
-        UpdatePair();
+        SyncVerticalMode();
         ShowToast(hstring{SpreadName()});
     }
     // "Shift by one page": a book whose spreads are off by one (a missing cover page, an inserted page)
     void ShiftPage() {
+        if (IsVertical()) return;
         if (pairPos_ != SIZE_MAX) { forceSingle_ = true; HidePair(); Reflow(); }   // this page alone: the next spread starts one later
         else if (SpreadWanted() && pos_ >= 2) GoTo(pos_ - 1);                       // the page before and this one together
         ShowToast(hstring{lycan::Tr(L"preview.reading_shift")});
     }
     std::wstring SpreadName() const {
-        return lycan::Tr(spread_ == 1 ? L"preview.reading_spread_single" : spread_ == 2 ? L"preview.reading_spread_double" : L"preview.reading_spread_auto");
+        return lycan::Tr(spread_ == 1 ? L"preview.reading_spread_single"
+                       : spread_ == 2 ? L"preview.reading_spread_double"
+                       : spread_ == 3 ? L"preview.reading_spread_vertical"
+                                      : L"preview.reading_spread_auto");
     }
     void UpdateReadingUi() {
         if (!readBtn_) return;
         readBtn_.IsChecked(reading_);
         const auto vis = reading_ ? Visibility::Visible : Visibility::Collapsed;
-        dirBtn_.Visibility(vis);
+        dirBtn_.Visibility(reading_ && !IsVertical() ? Visibility::Visible : Visibility::Collapsed);
         spreadBtn_.Visibility(vis);
         const hstring dir{lycan::Tr(rtl_ ? L"preview.reading_rtl" : L"preview.reading_ltr")};
         dirBtn_.Content(box_value(dir));
@@ -819,13 +880,286 @@ private:
     }
     // -1 left side, +1 right side, 0 elsewhere (or not reading / the picture can be panned / zoomed in)
     int PageTurnZone(double x) {
-        if (!reading_ || !hasImage_ || !fitMode_ || CanPan()) return 0;
+        if (!reading_ || IsVertical() || !hasImage_ || !fitMode_ || CanPan()) return 0;
         const double w = scroll_.ActualWidth();
         return x < w * 0.3 ? -1 : x > w * 0.7 ? +1 : 0;
     }
     bool SpreadWanted() {
-        if (!reading_ || rot_ != 0 || spread_ == 1) return false;
+        if (!reading_ || rot_ != 0 || spread_ == 1 || spread_ == 3) return false;
         return spread_ == 2 || scroll_.ActualWidth() > scroll_.ActualHeight();
+    }
+
+    // ---- Webtoon vertical continuous scroll mode (reading_ && spread_ == 3)
+    double WebtoonTargetWidth() const {
+        const double vw = webtoonScroll_ && webtoonScroll_.ActualWidth() > 40 ? webtoonScroll_.ActualWidth() - 28.0 : 880.0;
+        return std::clamp(std::min(vw, 1000.0) * webtoonZoom_, 220.0, 4096.0);
+    }
+    void SyncWebtoonHeader() {
+        if (pos_ >= req_.items.size()) return;
+        const PreviewItem& item = req_.items[pos_];
+        win_.Title(hstring{req_.archive.empty() ? item.name : item.name + L" — " + req_.archive.filename().wstring()});
+        name_.Text(hstring{item.name});
+        UpdateCounter();
+        prev_.IsEnabled(req_.items.size() > 1);
+        next_.IsEnabled(req_.items.size() > 1);
+        msg_.Visibility(Visibility::Collapsed);
+        UpdateWebtoonZoomUi();
+        if (infoVisible_) InfoAsync(pos_);
+    }
+    void UpdateWebtoonZoomUi() {
+        if (!fit_ || !status_) return;
+        wchar_t pct[32];
+        swprintf_s(pct, L"%d%%", static_cast<int>(std::lround(webtoonZoom_ * 100)));
+        fit_.IsChecked(std::abs(webtoonZoom_ - 1.0) > 1e-6);
+        const hstring label{lycan::Tf(L"fmt.value_paren", lycan::Tr(L"preview.reading_spread_vertical"), pct)};
+        fit_.Content(box_value(label));
+        Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(fit_, label);
+        if (flashTimer_ && flashTimer_.IsRunning()) return;
+        if (pos_ < req_.items.size()) {
+            const auto& item = req_.items[pos_];
+            statusBase_ = SizeText(item.size) + std::wstring{lycan::Tr(L"fmt.dot_gap")} + item.path;
+            status_.Text(hstring{statusBase_ + std::wstring{lycan::Tr(L"fmt.dot_gap")} + pct});
+        }
+    }
+    void EnterWebtoon() {
+        if (!webtoonScroll_ || !webtoonPanel_) return;
+        ++gen_;
+        ++pairGen_;
+        ++prefetchEpoch_;
+        ++webtoonGen_;
+        webtoonPumping_ = false;
+        EndLoading();
+        StopWebp();
+        HidePair();
+        ClearImages();
+        msg_.Visibility(Visibility::Collapsed);
+        scroll_.Visibility(Visibility::Collapsed);
+        webtoonPanel_.Children().Clear();
+        webtoonSlots_.clear();
+        webtoonSlots_.resize(req_.items.size());
+        const double tw = WebtoonTargetWidth();
+        for (size_t i = 0; i < req_.items.size(); ++i) {
+            auto& slot = webtoonSlots_[i];
+            slot.box = Border{};
+            slot.box.Width(tw);
+            slot.img = Image{};
+            slot.img.Stretch(Microsoft::UI::Xaml::Media::Stretch::Uniform);
+            slot.img.HorizontalAlignment(HorizontalAlignment::Stretch);
+            slot.img.VerticalAlignment(VerticalAlignment::Stretch);
+            if (auto it = cache_.find(i); it != cache_.end() && it->second.dec.image && it->second.dec.w > 0 && it->second.dec.h > 0) {
+                slot.w = it->second.dec.w;
+                slot.h = it->second.dec.h;
+                slot.aspect = static_cast<double>(slot.h) / static_cast<double>(slot.w);
+                slot.img.Source(it->second.dec.image);
+                slot.loaded = true;
+            } else {
+                slot.aspect = 1.4;
+            }
+            slot.box.Height(std::max(80.0, tw * slot.aspect));
+            slot.box.Child(slot.img);
+            webtoonPanel_.Children().Append(slot.box);
+        }
+        webtoonScroll_.Visibility(Visibility::Visible);
+        syncingStrip_ = true;
+        strip_.SelectedIndex(static_cast<int32_t>(pos_));
+        if (auto item = strip_.SelectedItem()) strip_.ScrollIntoView(item);
+        syncingStrip_ = false;
+        SyncWebtoonHeader();
+        if (webtoonScroll_.ActualWidth() > 40) {
+            pendingWebtoonScroll_ = SIZE_MAX;
+            ScrollWebtoonTo(pos_);
+        } else {
+            pendingWebtoonScroll_ = pos_;
+            UpdateWebtoonVisible();
+        }
+    }
+    void LeaveWebtoon() {
+        ++webtoonGen_;
+        webtoonPumping_ = false;
+        pendingWebtoonScroll_ = SIZE_MAX;
+        if (webtoonPanel_) webtoonPanel_.Children().Clear();
+        for (auto& s : webtoonSlots_)
+            if (s.img) s.img.Source(nullptr);
+        webtoonSlots_.clear();
+        if (webtoonScroll_) webtoonScroll_.Visibility(Visibility::Collapsed);
+        if (scroll_) scroll_.Visibility(Visibility::Visible);
+    }
+    void SyncVerticalMode() {
+        if (IsVertical()) EnterWebtoon();
+        else if (webtoonScroll_ && webtoonScroll_.Visibility() == Visibility::Visible) { LeaveWebtoon(); GoTo(pos_); }
+        else UpdatePair();
+    }
+    void LayoutWebtoonSlots() {
+        if (!IsVertical() || webtoonSlots_.empty()) return;
+        const double tw = WebtoonTargetWidth();
+        for (auto& slot : webtoonSlots_) {
+            slot.box.Width(tw);
+            slot.box.Height(std::max(80.0, tw * slot.aspect));
+        }
+        UpdateWebtoonZoomUi();
+        UpdateWebtoonVisible();
+    }
+    void ScrollWebtoonTo(size_t pos) {
+        if (pos >= webtoonSlots_.size()) return;
+        double y = webtoonPanel_.Margin().Top;
+        for (size_t i = 0; i < pos; ++i) y += webtoonSlots_[i].box.Height();
+        webtoonScrollingTo_ = true;
+        webtoonScroll_.UpdateLayout();
+        webtoonScroll_.ChangeView(nullptr, y, nullptr, true);
+        dq_.TryEnqueue([weak = weak_from_this()] {
+            if (auto s = weak.lock()) {
+                s->webtoonScrollingTo_ = false;
+                s->UpdateWebtoonVisible();
+            }
+        });
+    }
+    void ScrollWebtoonBy(double dy) {
+        if (!IsVertical()) return;
+        webtoonScroll_.ChangeView(nullptr, std::max(0.0, webtoonScroll_.VerticalOffset() + dy), nullptr, false);
+    }
+    void ScrollWebtoonPage(int dir) {
+        if (!IsVertical()) return;
+        const double step = std::max(120.0, webtoonScroll_.ViewportHeight() * 0.85);
+        ScrollWebtoonBy(dir * step);
+    }
+    void OnWebtoonScrolled() {
+        if (!IsVertical() || webtoonSlots_.empty()) return;
+        if (!webtoonScrollingTo_) {
+            const double probeY = webtoonScroll_.VerticalOffset() + std::max(1.0, webtoonScroll_.ViewportHeight()) * 0.35;
+            double y = webtoonPanel_.Margin().Top;
+            size_t hit = 0;
+            for (size_t i = 0; i < webtoonSlots_.size(); ++i) {
+                const double h = webtoonSlots_[i].box.Height();
+                if (probeY < y + h || i + 1 == webtoonSlots_.size()) { hit = i; break; }
+                y += h;
+            }
+            if (hit != pos_) {
+                if (hit < req_.items.size() && pos_ < req_.items.size()) {
+                    const std::wstring folder = FolderOf(req_.items[hit].path);
+                    if (folder != FolderOf(req_.items[pos_].path)) {
+                        const auto slash = folder.find_last_of(L"/\\");
+                        ShowToast(hstring{folder.empty() ? req_.archive.filename().wstring() : folder.substr(slash == std::wstring::npos ? 0 : slash + 1)});
+                    }
+                }
+                pos_ = hit;
+                syncingStrip_ = true;
+                strip_.SelectedIndex(static_cast<int32_t>(pos_));
+                if (auto item = strip_.SelectedItem()) strip_.ScrollIntoView(item);
+                syncingStrip_ = false;
+                SyncWebtoonHeader();
+            }
+        }
+        UpdateWebtoonVisible();
+    }
+    void UpdateWebtoonVisible() {
+        if (!IsVertical() || webtoonSlots_.empty()) return;
+        const double vwTop = webtoonScroll_.VerticalOffset();
+        const double vh = std::max(400.0, webtoonScroll_.ViewportHeight());
+        const double bufTop = vwTop - vh * 1.5;
+        const double bufBot = vwTop + vh * 2.5;
+        double y = webtoonPanel_.Margin().Top;
+        size_t firstVis = SIZE_MAX, lastVis = 0;
+        for (size_t i = 0; i < webtoonSlots_.size(); ++i) {
+            const double h = webtoonSlots_[i].box.Height();
+            if (y + h >= vwTop && y <= vwTop + vh) {
+                if (firstVis == SIZE_MAX) firstVis = i;
+                lastVis = i;
+            }
+            y += h;
+        }
+        if (firstVis != SIZE_MAX) {
+            for (size_t i = 0; i < webtoonSlots_.size(); ++i) {
+                if (i + 8 < firstVis || i > lastVis + 8) {
+                    if (webtoonSlots_[i].loaded) {
+                        webtoonSlots_[i].img.Source(nullptr);
+                        webtoonSlots_[i].loaded = false;
+                    }
+                }
+            }
+        }
+        if (!webtoonPumping_) PumpWebtoonQueueAsync(webtoonGen_.load(), bufTop, bufBot);
+    }
+    fire_and_forget PumpWebtoonQueueAsync(uint32_t gen, double, double) {
+        if (webtoonPumping_) co_return;
+        webtoonPumping_ = true;
+        auto self = shared_from_this();
+        const uint32_t session = session_;
+        for (;;) {
+            if (closed_ || !IsVertical() || gen != webtoonGen_.load() || session != session_ || webtoonSlots_.size() != req_.items.size()) break;
+            const double vwTop = webtoonScroll_.VerticalOffset();
+            const double vh = std::max(400.0, webtoonScroll_.ViewportHeight());
+            const double bufTop = vwTop - vh * 1.5;
+            const double bufBot = vwTop + vh * 2.5;
+            const double center = vwTop + vh * 0.5;
+            size_t pick = SIZE_MAX;
+            double bestDist = 1e18;
+            double y = webtoonPanel_.Margin().Top;
+            for (size_t i = 0; i < webtoonSlots_.size(); ++i) {
+                const double h = webtoonSlots_[i].box.Height();
+                if (!webtoonSlots_[i].loaded && !webtoonSlots_[i].failed && y + h >= bufTop && y <= bufBot) {
+                    const double dist = std::abs((y + h * 0.5) - center);
+                    if (dist < bestDist) { bestDist = dist; pick = i; }
+                }
+                y += h;
+            }
+            if (pick == SIZE_MAX) break;
+
+            const PreviewItem item = req_.items[pick];
+            Decoded d;
+            if (auto it = cache_.find(pick); it != cache_.end() && it->second.dec.image) {
+                d = it->second.dec;
+            } else {
+                if (item.size > kMaxBytes) { webtoonSlots_[pick].failed = true; continue; }
+                std::shared_ptr<std::vector<uint8_t>> bytes;
+                if (auto cit = cache_.find(pick); cit != cache_.end()) bytes = cit->second.bytes;
+                if (!bytes) {
+                    co_await resume_background();
+                    auto data = std::make_shared<std::vector<uint8_t>>();
+                    data->reserve(static_cast<size_t>(std::min<uint64_t>(item.size, kMaxBytes)));
+                    std::wstring error;
+                    const bool ok = readerA_.Read(item.entryIndex, kMaxBytes, *data, [self, gen] { return self->webtoonGen_.load() == gen && !self->closed_; }, error);
+                    co_await resume_ui{dq_};
+                    if (closed_ || !IsVertical() || gen != webtoonGen_.load() || session != session_) break;
+                    if (!ok) { webtoonSlots_[pick].failed = true; continue; }
+                    bytes = data;
+                    cache_[pick].bytes = bytes;
+                    OnBytes(pick);
+                }
+                try {
+                    co_await DecodeInto(bytes, kMaxDecodeWidth, d, true);
+                    if (closed_ || !IsVertical() || gen != webtoonGen_.load() || session != session_) break;
+                    cache_[pick].dec = d;
+                    Evict();
+                } catch (hresult_error const&) {
+                    if (closed_ || !IsVertical() || gen != webtoonGen_.load() || session != session_) break;
+                    webtoonSlots_[pick].failed = true;
+                    continue;
+                }
+            }
+            if (pick >= webtoonSlots_.size()) break;
+            auto& slot = webtoonSlots_[pick];
+            slot.img.Source(d.image);
+            slot.loaded = true;
+            if (d.w > 0 && d.h > 0) {
+                const double oldH = slot.box.Height();
+                slot.w = d.w;
+                slot.h = d.h;
+                slot.aspect = static_cast<double>(d.h) / static_cast<double>(d.w);
+                const double newH = std::max(80.0, WebtoonTargetWidth() * slot.aspect);
+                slot.box.Height(newH);
+                const double deltaH = newH - oldH;
+                if (std::abs(deltaH) > 1.0) {
+                    double slotTop = webtoonPanel_.Margin().Top;
+                    for (size_t j = 0; j < pick; ++j) slotTop += webtoonSlots_[j].box.Height();
+                    if (slotTop < webtoonScroll_.VerticalOffset()) {
+                        webtoonScrollingTo_ = true;
+                        webtoonScroll_.ChangeView(nullptr, std::max(0.0, webtoonScroll_.VerticalOffset() + deltaH), nullptr, true);
+                        webtoonScrollingTo_ = false;
+                    }
+                }
+            }
+        }
+        webtoonPumping_ = false;
     }
     static std::wstring FolderOf(std::wstring const& path) {
         const auto slash = path.find_last_of(L"/\\");
@@ -970,7 +1304,7 @@ private:
                 a = t + 1;
             }
             if (f.size() < 4 || f[0].empty()) continue;
-            out.push_back({f[0], f[1], f[2] != L"0", std::clamp(_wtoi(f[3].c_str()), 0, 2)});
+            out.push_back({f[0], f[1], f[2] != L"0", std::clamp(_wtoi(f[3].c_str()), 0, 3)});
         }
         return out;
     }
@@ -1024,6 +1358,13 @@ private:
 
     void Navigate(int d) {
         if (req_.items.size() < 2) return;
+        if (IsVertical()) {
+            const int64_t next = static_cast<int64_t>(pos_) + d;
+            if (next < 0) { ShowToast(lycan::Tr(L"preview.this_is_first")); return; }
+            if (next >= static_cast<int64_t>(req_.items.size())) { ShowToast(lycan::Tr(L"preview.this_is_last")); return; }
+            GoTo(static_cast<size_t>(next));
+            return;
+        }
         if (reading_) {   // a book: no wrapping around; a spread moves by two pages
             size_t target;
             if (d > 0) {
@@ -1079,6 +1420,11 @@ private:
         strip_.SelectedIndex(static_cast<int32_t>(pos_));
         if (auto item = strip_.SelectedItem()) strip_.ScrollIntoView(item);
         syncingStrip_ = false;
+        if (IsVertical()) {
+            SyncWebtoonHeader();
+            ScrollWebtoonTo(pos_);
+            return;
+        }
         LoadAsync(pos_);
     }
 
@@ -1190,7 +1536,13 @@ private:
             flashTimer_ = dq_.CreateTimer();
             flashTimer_.IsRepeating(false);
             flashTimer_.Interval(std::chrono::milliseconds(2500));
-            flashTimer_.Tick([self = weak_from_this()](auto&&, auto&&) { if (auto s = self.lock()) { s->flashTimer_.Stop(); if (s->hasImage_) s->UpdateZoomUi(s->ZoomNow()); } });
+            flashTimer_.Tick([self = weak_from_this()](auto&&, auto&&) {
+                if (auto s = self.lock()) {
+                    s->flashTimer_.Stop();
+                    if (s->IsVertical()) s->UpdateWebtoonZoomUi();
+                    else if (s->hasImage_) s->UpdateZoomUi(s->ZoomNow());
+                }
+            });
         }
         flashTimer_.Stop();
         flashTimer_.Start();
@@ -1213,15 +1565,30 @@ private:
         scroll_.ChangeView(scroll_.HorizontalOffset() + dx, scroll_.VerticalOffset() + dy, nullptr, true);
         (void)z0;
     }
-    void ZoomBy(double factor, double fx = -1, double fy = -1) { if (hasImage_) ZoomTo(ZoomNow() * factor, fx, fy); }
+    void ZoomBy(double factor, double fx = -1, double fy = -1) {
+        if (IsVertical()) {
+            webtoonZoom_ = std::clamp(webtoonZoom_ * factor, 0.35, 3.0);
+            LayoutWebtoonSlots();
+            return;
+        }
+        if (hasImage_) ZoomTo(ZoomNow() * factor, fx, fy);
+    }
     void SetFit(int kind = -1) {
+        if (IsVertical()) {
+            webtoonZoom_ = 1.0;
+            LayoutWebtoonSlots();
+            return;
+        }
         if (!hasImage_) return;
         if (kind >= 0) fitKind_ = kind;
         fitMode_ = true;
         Reflow();
         scroll_.ChangeView(0.0, 0.0, nullptr, true);
     }
-    void ActualSize(double fx = -1, double fy = -1) { ZoomTo(1.0, fx, fy); }
+    void ActualSize(double fx = -1, double fy = -1) {
+        if (IsVertical()) { SetFit(0); return; }
+        ZoomTo(1.0, fx, fy);
+    }
     // Menu: "enlarge small images" (same setting as the settings page). Only the fit modes depend on it.
     void ToggleEnlargeSmall() {
         req_.enlargeSmall = !req_.enlargeSmall;
@@ -1229,6 +1596,11 @@ private:
         if (hasImage_ && fitMode_) Reflow();
     }
     void ToggleFit(double fx = -1, double fy = -1) {
+        if (IsVertical()) {
+            webtoonZoom_ = std::abs(webtoonZoom_ - 1.0) < 1e-6 ? 1.35 : 1.0;
+            LayoutWebtoonSlots();
+            return;
+        }
         if (!hasImage_) return;
         if (fitMode_) ActualSize(fx, fy); else SetFit();
     }
@@ -1236,7 +1608,7 @@ private:
         scroll_.ChangeView(scroll_.HorizontalOffset() + dx, scroll_.VerticalOffset() + dy, nullptr, false);
     }
     void Rotate(int dir) {
-        if (!hasImage_) return;
+        if (IsVertical() || !hasImage_) return;
         rot_ = (rot_ + dir + 4) % 4;
         if (reading_) UpdatePair(); else Reflow();   // a turned page is shown alone
         scroll_.ChangeView(0.0, 0.0, nullptr, true);
@@ -1248,7 +1620,8 @@ private:
         statusBar_.Visibility(bars ? Visibility::Visible : Visibility::Collapsed);
         strip_.Visibility(strip ? Visibility::Visible : Visibility::Collapsed);
         root_.ColumnDefinitions().GetAt(0).Width(GridLength{strip ? 128.0 : 0.0, GridUnitType::Pixel});
-        Reflow();
+        if (IsVertical()) LayoutWebtoonSlots();
+        else Reflow();
     }
     void ToggleThumbs() { thumbsHidden_ = !thumbsHidden_; UpdateChrome(); }
     // ---- Animated WebP: WIC decodes frame by frame into a SoftwareBitmapSource and the picture is switched by the ANMF timing (if the total is too large only the first frame is shown)
@@ -1546,7 +1919,9 @@ private:
             if (auto s = weak.lock()) {
                 readItem.IsChecked(s->reading_);
                 rtlItem.IsChecked(s->rtl_);
-                for (MenuFlyoutItemBase it : {MenuFlyoutItemBase{rtlItem}, MenuFlyoutItemBase{spreadItem}, MenuFlyoutItemBase{shiftItem}}) it.Visibility(s->reading_ ? Visibility::Visible : Visibility::Collapsed);
+                spreadItem.Visibility(s->reading_ ? Visibility::Visible : Visibility::Collapsed);
+                for (MenuFlyoutItemBase it : {MenuFlyoutItemBase{rtlItem}, MenuFlyoutItemBase{shiftItem}})
+                    it.Visibility(s->reading_ && !s->IsVertical() ? Visibility::Visible : Visibility::Collapsed);
                 openExt.IsEnabled(static_cast<bool>(s->req_.openExternal));   // a preview that was started from a file (no main window to hand the file to) cannot open it with the associated program
                 full.IsChecked(s->fullscreen_);
                 thumbs.IsChecked(!s->thumbsHidden_);
@@ -2308,7 +2683,7 @@ private:
 
     // ---- Reading mode (DESIGN.md "閱讀模式")
     bool reading_ = false, rtl_ = true;
-    int spread_ = 0;                              // 0 automatic (two pages when the window is wider than high), 1 one page, 2 two pages
+    int spread_ = 0;                              // 0 automatic (two pages when the window is wider than high), 1 one page, 2 two pages, 3 vertical scroll (webtoon)
     std::vector<PreviewItem> otherItems_;         // the list of the other mode (the folder while reading, the book otherwise)
     Image pair_{nullptr};                         // the second page of a spread
     size_t pairPos_ = SIZE_MAX;                   // its page (SIZE_MAX = one page shown)
@@ -2319,6 +2694,23 @@ private:
     Primitives::ToggleButton readBtn_{nullptr};
     Button dirBtn_{nullptr}, spreadBtn_{nullptr};
     std::wstring bookKey_;                        // the archive as the reading store knows it (path | size | time)
+
+    // ---- Webtoon vertical scroll state
+    struct WebtoonSlot {
+        Border box{nullptr};
+        Image img{nullptr};
+        double aspect = 1.4;
+        uint32_t w = 0, h = 0;
+        bool loaded = false;
+        bool failed = false;
+    };
+    ScrollViewer webtoonScroll_{nullptr};
+    StackPanel webtoonPanel_{nullptr};
+    std::vector<WebtoonSlot> webtoonSlots_;
+    std::atomic<uint32_t> webtoonGen_{0};
+    bool webtoonPumping_ = false, webtoonScrollingTo_ = false;
+    size_t pendingWebtoonScroll_ = SIZE_MAX;
+    double webtoonZoom_ = 1.0;
 };
 
 // Each main window (owner) has one preview window: previewing again from the same main window reuses it, another main window has its own (several windows, can be compared side by side)

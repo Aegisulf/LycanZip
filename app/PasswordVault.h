@@ -19,6 +19,7 @@ public:
     void SetFile(std::filesystem::path file);   // passwords.dat (the first window sets it)
     lycan::PasswordFileState State();           // of the saved list (read the first time it is asked)
     std::vector<lycan::SavedPassword> Saved();  // a copy, in the order of trying (empty while locked)
+    bool HasSaved();                            // Saved() is not empty (without the copy)
     bool SetSaved(std::vector<lycan::SavedPassword> items);   // the settings page changed the list (saved at once)
     bool ClearUnreadable();                     // deletes a file that cannot be read (another account / PC)
     // The passwords to try, the most likely first: this run's, then the saved ones (no duplicates), at most `limit`

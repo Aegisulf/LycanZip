@@ -1,4 +1,17 @@
+file(GLOB LYCAN_ZSTD_SOURCES
+  "${LYCAN_ZSTD_SRC}/lib/common/*.c"
+  "${LYCAN_ZSTD_SRC}/lib/compress/*.c"
+  "${LYCAN_ZSTD_SRC}/lib/decompress/*.c"
+)
+add_library(zstd_obj OBJECT ${LYCAN_ZSTD_SOURCES})
+target_include_directories(zstd_obj PRIVATE "${LYCAN_ZSTD_SRC}/lib" "${LYCAN_ZSTD_SRC}/lib/common")
+target_compile_definitions(zstd_obj PRIVATE ZSTD_DISABLE_ASM=1 ZSTD_MULTITHREAD=1)
+if(MSVC)
+  target_compile_options(zstd_obj PRIVATE /W0)
+endif()
+
 add_library(lycan_core STATIC
+  $<TARGET_OBJECTS:zstd_obj>
   sevenzip.cpp
   archive_source.cpp
   security.cpp
@@ -6,6 +19,7 @@ add_library(lycan_core STATIC
   util.cpp
   encoding.cpp
   compress.cpp
+  zstd_stream.cpp
   probe.cpp
   scan.cpp
   diag.cpp
@@ -35,7 +49,7 @@ add_library(lycan_core STATIC
 )
 target_include_directories(lycan_core
   PUBLIC  ${CMAKE_CURRENT_SOURCE_DIR}/include
-  PRIVATE ${LYCAN_7ZIP_SRC}/CPP ${LYCAN_7ZIP_SRC}/C)
+  PRIVATE ${LYCAN_7ZIP_SRC}/CPP ${LYCAN_7ZIP_SRC}/C ${LYCAN_ZSTD_SRC}/lib)
 target_link_libraries(lycan_core PUBLIC oleaut32 ole32 shell32 shlwapi advapi32 cabinet wevtapi bcrypt winhttp crypt32)
 if(LYCAN_7Z_PIN_SHA256)
   target_compile_definitions(lycan_core PRIVATE LYCAN_PINNED_7Z_SHA256="${LYCAN_7Z_PIN_SHA256}")

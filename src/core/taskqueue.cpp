@@ -266,7 +266,7 @@ uint64_t TaskQueue::EnqueueCompress(fs::path output, std::vector<fs::path> input
     return id;
 }
 
-uint64_t TaskQueue::EnqueueRepack(fs::path archive, fs::path output, CompressOptions target, OpenOptions source, bool inPlace, bool skipDamaged, bool test) {
+uint64_t TaskQueue::EnqueueRepack(fs::path archive, fs::path output, CompressOptions target, OpenOptions source, bool inPlace, bool skipDamaged, bool test, bool stripJunk, bool unwrapSingleDir) {
     auto t = std::make_shared<Task>();
     t->info.kind = TaskKind::Repack;
     t->info.title = archive.filename().wstring();
@@ -280,6 +280,8 @@ uint64_t TaskQueue::EnqueueRepack(fs::path archive, fs::path output, CompressOpt
     t->spec.repackInPlace = inPlace;
     t->spec.repackSkipDamaged = skipDamaged;
     t->spec.repackTest = test;
+    t->spec.repackStripJunk = stripJunk;
+    t->spec.repackUnwrapSingleDir = unwrapSingleDir;
     TaskInfo copy;
     uint64_t id;
     {

@@ -17,15 +17,15 @@ No ads, no bundled software, no telemetry.
 
 | Home | Browsing an archive |
 |---|---|
-| ![Home](assets/screenshots/1.2-home.webp) | ![Details view](assets/screenshots/1.2-details.webp) |
-| **Picture preview** | **Creating an archive** |
-| ![Picture preview](assets/screenshots/1.2-preview.webp) | ![Compress](assets/screenshots/1.2-compress.webp) |
+| ![Home](assets/screenshots/1.3-home.webp) | ![Details view](assets/screenshots/1.3-details.webp) |
+| **Quick Look (Space)** | **Creating an archive** |
+| ![Quick Look](assets/screenshots/1.3-quicklook.webp) | ![Compress](assets/screenshots/1.3-compress.webp) |
 
 ## Why LycanZip
 
 - **Everything 7-Zip opens, in a modern window.** The packing and unpacking is done by the [7-Zip](https://www.7-zip.org/) engine; the interface is WinUI 3, in eight languages.
 - **Old archives with readable names.** File names in Big5, GBK, Shift-JIS and EUC-KR are detected automatically, and an old zip or tar can be upgraded to UTF-8 names.
-- **Look inside without unpacking.** Pictures, text, PDF and audio in a preview pane; a picture viewer and an audio player; a reading mode for comic books.
+- **Look inside without unpacking.** Press Space for Quick Look, or keep a preview pane open: pictures, text, audio and PDF (with continuous scrolling); a picture viewer and an audio player; a reading mode for comic books and tall strips.
 - **Careful with what comes out.** Unsafe paths are refused, links are not followed, decompression bombs are caught, and the "downloaded from the internet" mark is passed on to every file.
 - **Yours.** Nothing is collected. The only network request is an optional check for a new version, off by default.
 
@@ -46,16 +46,18 @@ Only the Store version is code-signed (by the Store); for the others, check the 
 **Open and browse**
 - zip, 7z, rar (extract only), tar, gz, xz, bz2, zst, iso, cab and everything else the 7-Zip engine reads, including split archives (`.7z.001`, `.part1.rar`, `.z01`) and double-layer formats such as `.tar.gz` (opened as one tar).
 - Folder tree, breadcrumb, details / list / icon views, search, check boxes, band selection.
+- Quick Look: press Space on an item for an instant preview over the list; PDFs scroll continuously, with zoom and page jump.
 - Preview pane under the folder tree (pictures, text, PDF, audio), with a larger window that follows the selection.
 - Picture preview with a thumbnail strip, EXIF orientation and animated GIF / WebP; pictures can be saved in another format and set as the desktop picture. Audio player with tags and technical information.
-- Reading mode: a whole book in order, two pages side by side, right to left, the page remembered per book; `.cbz`, `.cbr`, `.cb7` and `.cbt` open in it.
+- Reading mode: a whole book in order, two pages side by side, right to left, a vertical scroll for tall strips, the page remembered per book; `.cbz`, `.cbr`, `.cb7` and `.cbt` open in it.
 - File names of old zip / tar archives are detected automatically, and you can choose the encoding yourself.
 
 **Create and change**
-- zip, 7z, tar, tar.gz, tar.xz, tar.bz2 and iso; templates, levels, solid blocks, split volumes, AES-256, encrypted file names in 7z, checksum files written next to the archive.
+- zip, 7z, tar, tar.gz, tar.xz, tar.bz2, zst, tar.zst and iso; a New archive page that estimates how well the files will compress; templates, levels, solid blocks, split volumes, AES-256, encrypted file names in 7z, checksum files written next to the archive.
 - Add, delete, rename and replace items inside zip, 7z and tar archives, with a safe temporary copy and an optional backup.
 - Convert an archive to another format, one or several at once; the new archive is tested and the original stays until you delete it.
 - Upgrade an old zip or tar to UTF-8 file names, after a preview of how they will look; the data is copied as it is.
+- One-click clean: removes `__MACOSX`, `.DS_Store` and `Thumbs.db`, unwraps a needless single top folder and changes old zip file names to UTF-8.
 
 **Extract**
 - Smart extraction (one root folder goes in directly, several items get a folder named like the archive), conflict handling per file, extract only the selection.

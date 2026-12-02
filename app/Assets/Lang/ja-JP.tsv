@@ -1406,7 +1406,6 @@ preview.pane_audio_album	アルバム	dfb4c9a1
 preview.pane_length	長さ	3bade34e
 preview.pane_pdf_failed	この PDF は表示できません。破損しているか保護されている可能性があります。	a741ecac
 preview.pane_window_title	プレビュー	f1fbb2b4
-preview.pane_window_title_name	プレビュー – {0}	d4bdfa4a
 welcome.preview_pane_hint	フォルダー ツリーの下に、選択した画像、テキスト、PDF を表示します	9066fd16
 preview.reading_mode	閲覧モード	d75871a6
 preview.reading_mode_tip	閲覧モード (B): 圧縮ファイル全体を順番に、2 ページ見開き、右から左へ	d7b46a5e
@@ -1528,3 +1527,42 @@ main.safety_both	{0} 個のファイルが別の種類を装い、{1} 個のパ�
 win11.trust_title	LycanZip の証明書を信頼しますか?	9d36cd0b
 win11.trust_text	Windows 11 の新しいコンテキスト メニューには署名済みのパッケージが必要です。LycanZip は独自の証明書で署名していますが、Windows はまだこの証明書を知りません。このあと Windows が管理者権限を求め、この証明書をこの PC の「信頼されたユーザー」に追加します。\n\nその後、この証明書で署名されたパッケージは、この PC に警告なしでインストールされます。LycanZip が署名するのは自身のメニュー パッケージだけです。証明書は後で削除できます (certlm.msc の「信頼されたユーザー」)。Microsoft Store 版では不要です。	6d4479fc
 win11.trust_button	信頼してメニューを追加	0c5d5389
+main.copy_tree	フォルダー ツリーをコピー	acea5f18
+main.copy_tree_text	プレーンテキスト ツリー	0f85a1a9
+main.copy_tree_markdown	Markdown リスト	94e22505
+main.copy_tree_copied	フォルダー ツリー（{0} 項目）をクリップボードにコピーしました	59b16418
+main.copy_tree_truncated	… 他 {0} 項目	88cb7cb4
+main.safety_details	詳細を表示	badd3851
+main.safety_dialog_title	この圧縮ファイル内の不審な項目	4f840fbd
+main.safety_reason_bidi	非表示の書字方向制御文字を含む	613d42d3
+main.safety_reason_disguised	偽装された二重拡張子	511d2fd9
+main.safety_reason_unsafe_path	安全でないパス（展開時にスキップ）	2f29e198
+main.safety_lookup_vt	VirusTotal で確認	43a0dc49
+main.list_font_size	リストのフォント サイズ	a2eaa935
+main.list_font_size_desc	ファイル リストとアイコン表示の文字サイズ	f68a932e
+main.font_small	小 (12 px)	09c6beb0
+main.font_medium	中 (14 px)	7685e9ce
+main.font_large	大 (16 px)	a2e86cb2
+preview.open_image_viewer	画像ビューアーで開く	62d518a5
+preview.reading_spread_vertical	縦スクロール	9d96cf39
+preview.pdf_continuous_scroll	連続スクロール	bf2bf036
+preview.pdf_page_jump	ページへ移動	15e97338
+main.smart_estimate_bar	圧縮可能 {0}%（{1}）・圧縮済みスキップ {2}%（{3}）	d17c1654
+main.smart_estimate_all_compressed	すべて圧縮済み形式（{0}）のため、スマート保存でそのまま格納して時間を節約します	88a12e6a
+main.smart_estimate_all_compressible	すべて圧縮可能（{0}）	c2875a4e
+main.normalize_archive	アーカイブを整理・クリーンアップ…	69ffdbcf
+main.normalize_title	アーカイブを整理・クリーンアップ	f53ac5af
+main.normalize_intro	システムのごみファイルや不要な単一ルートフォルダーを取り除き、UTF-8 形式で再パックします。	afb680cf
+main.normalize_strip_junk	macOS / Windows のごみファイルを削除（__MACOSX、.DS_Store、Thumbs.db、desktop.ini）	a1afb67a
+main.normalize_unwrap_root	不要な単一ルートフォルダーを展開	e4c5f418
+main.normalize_in_place	元のアーカイブを直接置き換える（整合性テスト後に置換）	c2c417fd
+main.normalize_output_hint	出力ファイル：{0}	33bf7452
+main.normalize_summary_found	検出結果：ごみ項目 {0} 件、単一ルートフォルダー：{1}	b734986b
+main.normalize_do	整理を実行	67b991b2
+main.normalize_done	アーカイブの整理と更新が完了しました	248cc2ac
+main.normalize_nothing_to_do	この書庫はすでに整理済みで、変更する項目はありません。	ab4e01d9
+welcome.store_default_apps_hint	Microsoft Store 版では、Windows の設定から LycanZip を既定のアプリに選択してください。	54ce397c
+main.store_removed_title	右クリックメニューと関連付けを復元しますか？	fdef8d9c
+main.store_removed_text	Microsoft Store 版の LycanZip がアンインストールされました。以前は重複を避けるためこのコピーの右クリックメニューと関連付けを無効にしていました。今すぐ復元しますか？	e2b5c532
+main.store_removed_restore	今すぐ復元	1e4932de
+main.store_removed_restored	右クリックメニューとファイル関連付けを復元しました。	8f80624f

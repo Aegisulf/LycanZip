@@ -2,6 +2,7 @@
 // The main window: the "New archive" page and repacking (convert the format, remove the password, upgrade an archive).
 #include "MainWindowShared.h"
 #include "ProtectedMove.h"
+#include "lycan/junk.h"
 
 namespace winrt::LycanZip::implementation
 {
@@ -28,7 +29,7 @@ namespace winrt::LycanZip::implementation
     namespace
     {
         struct ValueItem { const wchar_t* text; int64_t value; };
-        constexpr const wchar_t* kFormatNames[] = {L"ZIP", L"7z", L"TAR.GZ", L"TAR.XZ", L"TAR.BZ2", L"TAR", L"ISO"};
+        constexpr const wchar_t* kFormatNames[] = {L"ZIP", L"7z", L"TAR.GZ", L"TAR.XZ", L"TAR.BZ2", L"TAR.ZST", L"TAR", L"ISO"};
         constexpr const wchar_t* kProfileNames[] = {L"main.balanced_recommended", L"main.compatibility_first", L"main.smallest_size", L"main.fastest"};
         constexpr const wchar_t* kProfileShort[] = {L"main.balanced", L"main.compatibility_first", L"main.smallest_size", L"main.fastest"};
 
@@ -186,7 +187,7 @@ namespace winrt::LycanZip::implementation
             auto s = weak.get();
             if (!s || s->cLoading_) return;
             s->cLoading_ = true;
-            s->RebuildMethodItems(kFormatOrder[std::clamp(s->CFormatCombo().SelectedIndex(), 0, 6)]);
+            s->RebuildMethodItems(kFormatOrder[std::clamp(s->CFormatCombo().SelectedIndex(), 0, static_cast<int>(std::size(kFormatOrder)) - 1)]);
             s->RebuildWordItems(false);
             s->cLoading_ = false;
             s->RefreshCompressUi();
@@ -209,15 +210,15 @@ namespace winrt::LycanZip::implementation
         CParamsBox().TextChanged(changed);
         CEncNames().Toggled(changed);
         CStoreCompressed().Toggled(changed);
-        CTestAfter().Toggled([weak](auto&&, auto&&) {
+        CTestAfter().Click([weak](auto&&, auto&&) {
             auto s = weak.get();
             if (!s || s->cLoading_) return;
-            s->settings_.testAfterCompress = s->CTestAfter().IsOn();  // remembered (the same setting as the compact window and the settings page)
+            s->settings_.testAfterCompress = s->CTestAfter().IsChecked() && s->CTestAfter().IsChecked().Value();  // remembered (the same setting as the compact window and the settings page)
             s->SaveSettings();
             s->LoadSettingsToUi();
         });
-        CSumsArchive().Toggled(changed);   // part of the template (the settings page has the defaults for the right-click compress without a template)
-        CSumsFiles().Toggled(changed);
+        CSumsArchive().Click(changed);   // part of the template (the settings page has the defaults for the right-click compress without a template)
+        CSumsFiles().Click(changed);
         CNameBox().TextChanged([weak](auto&&, auto&&) {
             auto s = weak.get();
             if (!s || s->cLoading_) return;
@@ -261,6 +262,7 @@ namespace winrt::LycanZip::implementation
 
         // Preset menu
         MenuFlyout menu;
+        menu.Placement(Primitives::FlyoutPlacementMode::BottomEdgeAlignedRight);
         auto add = [&](const wchar_t* text, auto&& handler) {
             MenuFlyoutItem item;
             item.Text(text);
@@ -344,7 +346,7 @@ namespace winrt::LycanZip::implementation
     lycan::CompressPreset MainWindow::ReadCompressUi()
     {
         lycan::CompressPreset p;
-        p.type = kFormatOrder[std::clamp(CFormatCombo().SelectedIndex(), 0, 6)];
+        p.type = kFormatOrder[std::clamp(CFormatCombo().SelectedIndex(), 0, static_cast<int>(std::size(kFormatOrder)) - 1)];
         p.profile = kProfileOrder[std::clamp(CProfileCombo().SelectedIndex(), 0, 3)];
         p.level = static_cast<int>(ComboValue(CLevelCombo(), -1));
         if (auto it = CMethodCombo().SelectedItem().try_as<ComboBoxItem>()) p.method = std::wstring{unbox_value_or<hstring>(it.Tag(), L"")};
@@ -355,8 +357,8 @@ namespace winrt::LycanZip::implementation
         p.zipEncryption = ze == 1 ? L"AES256" : ze == 2 ? L"ZipCrypto" : L"";
         p.encryptFileNames = CEncNames().IsOn();
         p.storeCompressed = CStoreCompressed().IsOn();
-        p.sumsArchive = CSumsArchive().IsOn();
-        p.sumsFiles = CSumsFiles().IsOn();
+        p.sumsArchive = CSumsArchive().IsChecked() && CSumsArchive().IsChecked().Value();
+        p.sumsFiles = CSumsFiles().IsChecked() && CSumsFiles().IsChecked().Value();
         const int64_t vol = ComboValue(CVolCombo(), 0);
         cVolInvalid_ = false;
         if (vol == kVolCustom)
@@ -408,9 +410,9 @@ namespace winrt::LycanZip::implementation
         }
         CPathModeCombo().SelectedIndex(p.pathMode == lycan::PathMode::Full ? 1 : 0);
         CParamsBox().Text(hstring{p.customParams});
-        CTestAfter().IsOn(settings_.testAfterCompress);
-        CSumsArchive().IsOn(p.sumsArchive);
-        CSumsFiles().IsOn(p.sumsFiles);
+        CTestAfter().IsChecked(settings_.testAfterCompress);
+        CSumsArchive().IsChecked(p.sumsArchive);
+        CSumsFiles().IsChecked(p.sumsFiles);
         cLoading_ = false;
         cBaseNorm_ = ReadCompressUi();
         RefreshCompressUi();
@@ -453,7 +455,7 @@ namespace winrt::LycanZip::implementation
         {
             // "Use a saved password": when there are saved ones (or they are locked by the master password)
             auto& vault = lycan_app::PasswordVault::Get();
-            const bool any = vault.Locked() || (vault.State() == lycan::PasswordFileState::Ok && !vault.Saved().empty());
+            const bool any = vault.Locked() || (vault.State() == lycan::PasswordFileState::Ok && vault.HasSaved());
             CPwPick().Visibility(any ? Visibility::Visible : Visibility::Collapsed);
             CPwPick().IsEnabled(arch);
         }
@@ -467,6 +469,7 @@ namespace winrt::LycanZip::implementation
         CSolidCombo().IsEnabled(sz);
         CZipEncCombo().IsEnabled(zip);
         CEncNames().IsEnabled(sz);
+        CEncNames().Visibility(sz && (!cConvert_ || CConvertPwCombo().SelectedIndex() != 1) ? Visibility::Visible : Visibility::Collapsed);
         CStoreCompressed().IsEnabled(arch);
         if (!arch && !CompressPassword().empty()) SetCompressPassword(L"");
 
@@ -593,7 +596,38 @@ namespace winrt::LycanZip::implementation
         }
         if (cSources_.size() > kMaxShown) list.Children().Append(Caption(lycan::Tf(L"main.and_n_more_sources", cSources_.size() - kMaxShown), 0.65));
         CSourcesInfo().Text(lycan::Tr(L"main.calculating"));
-        ScanSources(cSources_, CSourcesInfo(), dispatcher_);
+        CSmartEstimatePanel().Visibility(Visibility::Collapsed);
+        const uint64_t scanGen = ++cScanGen_;
+        if (cConvert_ || cSources_.empty())
+        {
+            ScanSources(cSources_, CSourcesInfo(), dispatcher_);
+            return;
+        }
+        ScanSources(cSources_, CSourcesInfo(), dispatcher_, [weak, scanGen](uint64_t compBytes, uint64_t storeBytes) {
+            auto s = weak.get();
+            if (!s || s->cScanGen_ != scanGen || s->cConvert_) return;
+            const uint64_t total = compBytes + storeBytes;
+            if (total == 0)
+            {
+                s->CSmartEstimatePanel().Visibility(Visibility::Collapsed);
+                return;
+            }
+            s->CSmartCompCol().Width({static_cast<double>(compBytes), GridUnitType::Star});
+            s->CSmartStoreCol().Width({static_cast<double>(storeBytes), GridUnitType::Star});
+            std::wstring desc;
+            if (storeBytes == 0)
+                desc = lycan::Tf(L"main.smart_estimate_all_compressible", FormatSize(compBytes));
+            else if (compBytes == 0)
+                desc = lycan::Tf(L"main.smart_estimate_all_compressed", FormatSize(storeBytes));
+            else
+            {
+                const unsigned compPct = static_cast<unsigned>(std::lround(100.0 * static_cast<double>(compBytes) / static_cast<double>(total)));
+                const unsigned storePct = 100u - compPct;
+                desc = lycan::Tf(L"main.smart_estimate_bar", compPct, FormatSize(compBytes), storePct, FormatSize(storeBytes));
+            }
+            s->CSmartEstimateText().Text(hstring{desc});
+            s->CSmartEstimatePanel().Visibility(Visibility::Visible);
+        });
     }
 
     void MainWindow::OnSourcesChanged()
@@ -644,50 +678,64 @@ namespace winrt::LycanZip::implementation
     }
 
     // Ctrl+V: files and folders copied in Explorer go into the sources of the new-archive page, or into the archive that is
-    // shown (as a drop would). While a text box has the focus the paste is the text box's own, never taken over.
+    // shown (as a drop would). While a text box has focus and the clipboard holds text, normal text paste stays intact.
+    namespace
+    {
+        std::vector<fs::path> ReadClipboardFiles(HWND owner)
+        {
+            std::vector<fs::path> paths;
+            if (!OpenClipboard(owner)) return paths;
+            if (HANDLE h = GetClipboardData(CF_HDROP))
+            {
+                if (auto hDrop = static_cast<HDROP>(GlobalLock(h)))
+                {
+                    const UINT count = DragQueryFileW(hDrop, 0xFFFFFFFFu, nullptr, 0);
+                    for (UINT i = 0; i < count; ++i)
+                    {
+                        const UINT len = DragQueryFileW(hDrop, i, nullptr, 0);
+                        if (len == 0) continue;
+                        std::wstring buf(len + 1, L'\0');
+                        if (DragQueryFileW(hDrop, i, buf.data(), len + 1) > 0)
+                        {
+                            buf.resize(len);
+                            paths.emplace_back(std::move(buf));
+                        }
+                    }
+                    GlobalUnlock(h);
+                }
+            }
+            CloseClipboard();
+            return paths;
+        }
+    }
+
     bool MainWindow::TryPasteFiles()
     {
-        using Windows::ApplicationModel::DataTransfer::StandardDataFormats;
-        const bool compress = view_ == View::Compress;
+        const bool compress = view_ == View::Compress && cPageActive_;
         const bool archive = view_ == View::Archive && current_ && tree_ && !compact_ && current_->Caps().canModify;
-        if (dialogOpen_ || (!compress && !archive) || FocusInTextInput()) return false;
-        try
-        {
-            auto view = Windows::ApplicationModel::DataTransfer::Clipboard::GetContent();
-            if (!view.Contains(StandardDataFormats::StorageItems())) return false;
-        }
-        catch (...) { return false; }
+        if (dialogOpen_ || (!compress && !archive)) return false;
+        if (!ClipboardHasFiles()) return false;
+        if (FocusInTextInput() && IsClipboardFormatAvailable(CF_UNICODETEXT)) return false;
         PasteFilesAsync();
         return true;
     }
 
     bool MainWindow::ClipboardHasFiles()
     {
-        try { return Windows::ApplicationModel::DataTransfer::Clipboard::GetContent().Contains(Windows::ApplicationModel::DataTransfer::StandardDataFormats::StorageItems()); }
-        catch (...) { return false; }
+        return IsClipboardFormatAvailable(CF_HDROP) != FALSE;
     }
 
     fire_and_forget MainWindow::PasteFilesAsync(std::wstring into, bool targeted)
     {
         auto strong = get_strong();
-        std::vector<fs::path> paths;
-        try
-        {
-            auto items = co_await Windows::ApplicationModel::DataTransfer::Clipboard::GetContent().GetStorageItemsAsync();
-            for (auto const& it : items)
-                if (!it.Path().empty()) paths.emplace_back(std::wstring(it.Path()));
-        }
-        catch (...) {}
+        std::vector<fs::path> paths = ReadClipboardFiles(Hwnd());
         if (paths.empty()) co_return;
         PlaySfx(L"drop");
-        if (view_ == View::Compress)
-        {
-            for (auto& p : paths)
-                if (std::find(cSources_.begin(), cSources_.end(), p) == cSources_.end()) cSources_.push_back(std::move(p));
-            OnSourcesChanged();
-        }
+        if (view_ == View::Compress && cPageActive_)
+            StartCompress(std::move(paths));
         else if (view_ == View::Archive && current_ && tree_ && !compact_ && current_->Caps().canModify)
             AddPathsToArchive(std::move(paths), targeted ? into : CurrentFolderPath());
+        co_return;
     }
 
     // Entered from the right click "Add to archive", drag and drop, and "New archive" on the start page; when the page is open already new sources are merged into the list
@@ -785,13 +833,14 @@ namespace winrt::LycanZip::implementation
         co.isoLabel = TrimW(std::wstring{CIsoLabel().Text()});
         co.isoKeepTimes = CIsoKeepTimes().IsOn();
 
+        // what is compressed: taken now, the dialogs below wait for the user (and the page may change meanwhile)
+        const std::vector<fs::path> sources = cSources_;
         // the file exists already: a new archive under another name, replace it, or add to it (the update modes)
         {
             std::error_code ec;
             if (fs::exists(output, ec))
             {
                 const bool canUpdate = p.type == lycan::ArchiveType::Zip || p.type == lycan::ArchiveType::SevenZip || p.type == lycan::ArchiveType::Tar;
-                const std::vector<fs::path> sources = cSources_;
                 const int32_t choice = co_await ChooseExistingOutputAsync(output, canUpdate);
                 if (choice == 0) co_return;
                 if (choice == 1) output = UniquePath(output);
@@ -818,16 +867,16 @@ namespace winrt::LycanZip::implementation
 
         {
             std::lock_guard lk(metaM_);
-            uint64_t id = queue_.EnqueueCompress(output, cSources_, co);
+            uint64_t id = queue_.EnqueueCompress(output, sources, co);
             CompressMeta m;
             m.password = co.password;
-            m.sources = cSources_;
-            m.testAfter = CTestAfter().IsOn();
-            m.sumsArchive = CSumsArchive().IsOn();
-            m.sumsFiles = CSumsFiles().IsOn();
+            m.sources = sources;
+            m.testAfter = CTestAfter().IsChecked() && CTestAfter().IsChecked().Value();
+            m.sumsArchive = CSumsArchive().IsChecked() && CSumsArchive().IsChecked().Value();
+            m.sumsFiles = CSumsFiles().IsChecked() && CSumsFiles().IsChecked().Value();
             compressMeta_[id] = std::move(m);
         }
-        settings_.testAfterCompress = CTestAfter().IsOn();
+        settings_.testAfterCompress = CTestAfter().IsChecked() && CTestAfter().IsChecked().Value();
         settings_.lastPreset = cBase_.name;
         SaveSettings();
         LeaveCompressPage();
@@ -1142,18 +1191,33 @@ namespace winrt::LycanZip::implementation
                 ShowMessage(lycan::Tr(L"main.archive_could_not_be_changed"), hstring{info.error.Text()});
                 return;
             }
+            if (!info.repack.changed)
+            {
+                ShowStatusNote(lycan::Tr(L"main.normalize_nothing_to_do"));
+                return;
+            }
             if (!current_ || currentPath_ != meta.archive) return;
-            password_.clear();
-            passwordVerified_ = false;
-            openNote_ = lycan::Tr(L"main.password_removed");
+            if (meta.clearPassword)
+            {
+                password_.clear();
+                passwordVerified_ = false;
+            }
+            openNote_ = meta.repackNote.empty() ? std::wstring(lycan::Tr(L"main.password_removed")) : meta.repackNote;
             restoreFor_ = meta.archive;
             restoreFolder_ = meta.restoreFolder;
             restoreSelect_ = meta.selectPaths;
             keptView_ = meta.keep;
-            OpenArchiveAsync(currentPath_, currentCp_, L"");
+            OpenArchiveAsync(currentPath_, currentCp_, meta.clearPassword ? L"" : password_);
             return;
         }
         if (info.state == lycan::TaskState::Cancelled) return;
+        if (info.state == lycan::TaskState::Completed && !info.repack.changed)
+        {
+            auto row = taskById_.find(info.id);
+            auto self = row != taskById_.end() ? get_self<implementation::TaskRow>(row->second) : nullptr;
+            if (self) self->SetNote(lycan::Tr(L"main.normalize_nothing_to_do"));
+            return;
+        }
         if (info.repack.outputs.empty() || !(info.state == lycan::TaskState::Completed || info.repack.tested)) return;
         const int testState = !info.repack.tested ? 0 : info.repack.ok() ? 1 : 2;
         bool have = false;
@@ -1232,6 +1296,193 @@ namespace winrt::LycanZip::implementation
         const uint64_t id = queue_.EnqueueRepack(archive, {}, co, oo, true, false, true);
         updateTask_ = id;
         taskMeta_[id] = std::move(meta);
+    }
+
+    fire_and_forget MainWindow::OnNormalizeClick(Windows::Foundation::IInspectable const&, RoutedEventArgs const&)
+    {
+        auto strong = get_strong();
+        if (!current_ || !tree_) co_return;
+        if (updateTask_ != 0)
+        {
+            ShowStatusNote(lycan::Tr(L"main.archive_being_changed_please_wait"));
+            co_return;
+        }
+        if (current_->Caps().encrypted && !co_await EnsurePasswordAsync()) co_return;
+        if (!current_ || !tree_ || updateTask_ != 0) co_return;
+
+        const fs::path archive = currentPath_;
+        lycan::ArchiveType writableType = lycan::ArchiveType::Zip;
+        const bool canModify = current_->Caps().canModify && lycan::WritableTypeOf(*current_, writableType);
+        const DWORD attr = GetFileAttributesW(archive.c_str());
+        const bool fileReadOnly = attr != INVALID_FILE_ATTRIBUTES && (attr & FILE_ATTRIBUTE_READONLY) != 0;
+        const bool canInPlace = canModify && !fileReadOnly;
+        const lycan::ArchiveType targetType = canModify ? writableType : lycan::ArchiveType::Zip;
+        const wchar_t* targetExt = kFormatExt[IndexOf(kFormatOrder, targetType)];
+
+        uint64_t junkCount = 0;
+        std::wstring singleRootIfStrip, singleRootIfStripLow;
+        bool multipleIfStrip = false, hasChildIfStrip = false;
+        std::wstring singleRootRaw, singleRootRawLow;
+        bool multipleRaw = false, hasChildRaw = false;
+
+        auto toLow = [](std::wstring s) {
+            for (auto& c : s) c = static_cast<wchar_t>(towlower(c));
+            return s;
+        };
+        auto isJunk = [](std::wstring const& path, std::wstring const& name, bool isDir) {
+            if (lycan::IsMacMetadataPath(path)) return true;
+            return !isDir && (lycan::IsThumbsDbName(name) || lycan::IsDesktopIniName(name));
+        };
+        auto trackRoot = [&](std::wstring const& path, bool isDir, std::wstring& root, std::wstring& rootLow, bool& multi, bool& hasChild) {
+            if (multi) return;
+            const auto firstSep = path.find_first_of(L"/\\");
+            const std::wstring top = firstSep == std::wstring::npos ? path : path.substr(0, firstSep);
+            if (top.empty()) return;
+            if (firstSep == std::wstring::npos && !isDir) { multi = true; return; }
+            if (firstSep != std::wstring::npos) hasChild = true;
+            const std::wstring topLow = toLow(top);
+            if (rootLow.empty()) { root = top; rootLow = topLow; }
+            else if (rootLow != topLow) { multi = true; }
+        };
+        for (auto const& e : current_->Entries())
+        {
+            const auto slash = e.path.find_last_of(L"/\\");
+            const std::wstring name = slash == std::wstring::npos ? e.path : e.path.substr(slash + 1);
+            const bool junk = isJunk(e.path, name, e.isDir);
+            if (junk) ++junkCount;
+            else trackRoot(e.path, e.isDir, singleRootIfStrip, singleRootIfStripLow, multipleIfStrip, hasChildIfStrip);
+            trackRoot(e.path, e.isDir, singleRootRaw, singleRootRawLow, multipleRaw, hasChildRaw);
+        }
+        if (multipleIfStrip || !hasChildIfStrip) singleRootIfStrip.clear();
+        if (multipleRaw || !hasChildRaw) singleRootRaw.clear();
+
+        fs::path outPath = archive.parent_path() / (lycan::ArchiveBaseName(archive) + L"_clean" + targetExt);
+        {
+            std::error_code ec;
+            if (fs::exists(outPath, ec)) outPath = UniquePath(outPath);
+        }
+
+        const bool hasLegacyEncoding = current_->NameEncoding().applicable;
+        const bool needsFormatConvert = !canModify;
+
+        auto dlg = MakeDialog(lycan::Tr(L"main.normalize_title"), L"\uEA99");
+        StackPanel sp;
+        sp.Spacing(10);
+        sp.MinWidth(420);
+        sp.MaxWidth(460);
+        TextBlock intro;
+        intro.Text(lycan::Tr(L"main.normalize_intro"));
+        intro.TextWrapping(TextWrapping::Wrap);
+        sp.Children().Append(intro);
+
+        TextBlock summary = Caption(L"", 0.78);
+        sp.Children().Append(summary);
+
+        CheckBox cbJunk;
+        cbJunk.Content(box_value(lycan::Tr(L"main.normalize_strip_junk")));
+        cbJunk.IsEnabled(junkCount > 0);
+        cbJunk.IsChecked(junkCount > 0);
+        sp.Children().Append(cbJunk);
+
+        CheckBox cbUnwrap;
+        cbUnwrap.Content(box_value(lycan::Tr(L"main.normalize_unwrap_root")));
+        cbUnwrap.IsEnabled(!singleRootIfStrip.empty());
+        cbUnwrap.IsChecked(!singleRootIfStrip.empty());
+        sp.Children().Append(cbUnwrap);
+
+        CheckBox cbInPlace;
+        cbInPlace.Content(box_value(lycan::Tr(L"main.normalize_in_place")));
+        cbInPlace.IsChecked(false);
+        cbInPlace.IsEnabled(canInPlace);
+        sp.Children().Append(cbInPlace);
+
+        TextBlock outHint = Caption(lycan::Tf(L"main.normalize_output_hint", outPath.filename().wstring()), 0.72);
+        sp.Children().Append(outHint);
+
+        TextBlock nothingHint = Caption(lycan::Tr(L"main.normalize_nothing_to_do"), 0.85);
+        nothingHint.TextWrapping(TextWrapping::Wrap);
+        sp.Children().Append(nothingHint);
+
+        auto syncState = [dlg, cbJunk, cbUnwrap, cbInPlace, summary, outHint, nothingHint,
+                          junkCount, singleRootIfStrip, singleRootRaw, hasLegacyEncoding, needsFormatConvert](auto&&, auto&&) {
+            const bool doJunk = cbJunk.IsEnabled() && cbJunk.IsChecked() && cbJunk.IsChecked().Value();
+            std::wstring const& activeRoot = doJunk ? singleRootIfStrip : singleRootRaw;
+            summary.Text(lycan::Tf(L"main.normalize_summary_found", junkCount, activeRoot.empty() ? lycan::Tr(L"main.no") : activeRoot));
+            const bool hasRoot = !activeRoot.empty();
+            cbUnwrap.IsEnabled(hasRoot);
+            if (!hasRoot && cbUnwrap.IsChecked() && cbUnwrap.IsChecked().Value()) cbUnwrap.IsChecked(false);
+            const bool doUnwrap = hasRoot && cbUnwrap.IsChecked() && cbUnwrap.IsChecked().Value();
+            const bool willChange = doJunk || doUnwrap || hasLegacyEncoding || needsFormatConvert;
+            const bool inPlace = cbInPlace.IsEnabled() && cbInPlace.IsChecked() && cbInPlace.IsChecked().Value();
+            outHint.Visibility(willChange && !inPlace ? Visibility::Visible : Visibility::Collapsed);
+            nothingHint.Visibility(willChange ? Visibility::Collapsed : Visibility::Visible);
+            dlg.IsPrimaryButtonEnabled(willChange);
+        };
+        syncState(nullptr, nullptr);
+        cbJunk.Checked(syncState);
+        cbJunk.Unchecked(syncState);
+        cbUnwrap.Checked(syncState);
+        cbUnwrap.Unchecked(syncState);
+        cbInPlace.Checked(syncState);
+        cbInPlace.Unchecked(syncState);
+
+        dlg.Content(sp);
+        dlg.PrimaryButtonText(lycan::Tr(L"main.normalize_do"));
+        dlg.CloseButtonText(lycan::Tr(L"main.cancel"));
+        dlg.DefaultButton(ContentDialogButton::Primary);
+        if (co_await ShowDialogAsync(dlg) != ContentDialogResult::Primary) co_return;
+        if (!current_ || currentPath_ != archive || updateTask_ != 0) co_return;
+
+        const bool stripJunk = cbJunk.IsEnabled() && cbJunk.IsChecked() && cbJunk.IsChecked().Value();
+        const bool unwrapRoot = cbUnwrap.IsEnabled() && cbUnwrap.IsChecked() && cbUnwrap.IsChecked().Value();
+        const bool inPlace = canInPlace && cbInPlace.IsChecked() && cbInPlace.IsChecked().Value();
+        if (inPlace && !CanModifyNow(true)) co_return;
+
+        lycan::CompressOptions co;
+        co.type = targetType;
+        co.storeCompressed = true;
+        co.tempDir = lycan_app::ScratchOverride();
+        const bool canEncrypt = co.type == lycan::ArchiveType::Zip || co.type == lycan::ArchiveType::SevenZip;
+        if (canEncrypt && current_->Caps().encrypted && !password_.empty())
+            co.password = password_;
+        const lycan::OpenOptions oo = MakeOpenOptions();
+        lycan::diag::Info(L"normalize {} (inPlace={}, stripJunk={}, unwrapRoot={})", lycan::diag::Name(archive), inPlace, stripJunk, unwrapRoot);
+
+        if (inPlace)
+        {
+            lycan_app::CloseImagePreview(this);
+            lycan_app::CloseAudioPreview(this);
+            CloseQuickLook();
+            TaskMeta meta;
+            meta.archive = archive;
+            meta.isUpdate = true;
+            meta.clearPassword = false;
+            meta.repackNote = lycan::Tr(L"main.normalize_done");
+            meta.restoreFolder = CurrentFolderPath();
+            meta.keep.valid = true;
+            meta.keep.flat = flat_;
+            meta.keep.mode = viewMode_;
+            meta.keep.sort = sortKey_;
+            meta.keep.asc = sortAsc_;
+            meta.keep.tree = treeWanted_;
+            meta.keep.query = query_;
+            std::lock_guard lk(metaM_);
+            UnlockArchiveFile();
+            const uint64_t id = queue_.EnqueueRepack(archive, {}, co, oo, true, false, true, stripJunk, unwrapRoot);
+            updateTask_ = id;
+            taskMeta_[id] = std::move(meta);
+        }
+        else
+        {
+            std::lock_guard lk(metaM_);
+            const uint64_t id = queue_.EnqueueRepack(archive, outPath, co, oo, false, false, true, stripJunk, unwrapRoot);
+            CompressMeta m;
+            m.password = co.password;
+            m.sources = {archive};
+            m.output = outPath;
+            m.convert = true;
+            compressMeta_[id] = std::move(m);
+        }
     }
 
     // Changing a tar whose names have no encoding mark stores all of them in UTF-8 as they are shown now: say so, with some of them

@@ -1406,7 +1406,6 @@ preview.pane_audio_album	专辑	dfb4c9a1
 preview.pane_length	时长	3bade34e
 preview.pane_pdf_failed	无法显示这个 PDF，文件可能已损坏或受保护。	a741ecac
 preview.pane_window_title	预览	f1fbb2b4
-preview.pane_window_title_name	预览 – {0}	d4bdfa4a
 welcome.preview_pane_hint	在文件夹树下方显示选中的图片、文本或 PDF	9066fd16
 preview.reading_mode	阅读模式	d75871a6
 preview.reading_mode_tip	阅读模式（B）：按顺序读整个压缩文件、双页并排、从右到左	d7b46a5e
@@ -1528,3 +1527,42 @@ main.safety_both	{0} 个文件伪装成其他类型，{1} 个路径不安全，�
 win11.trust_title	要信任 LycanZip 的证书吗？	9d36cd0b
 win11.trust_text	Windows 11 的新式右键菜单需要已签名的包。LycanZip 使用自己的证书签名，但 Windows 还不认识这个证书。接下来 Windows 会请求管理员权限，把这个证书添加到这台电脑的“受信任人”。\n\n之后，用这个证书签名的包在这台电脑上安装时不会出现警告；LycanZip 只用它签名自己的菜单包。以后也可以移除这个证书（certlm.msc 中的“受信任人”）。Microsoft Store 版不需要这一步。	6d4479fc
 win11.trust_button	信任并添加菜单	0c5d5389
+main.copy_tree	复制目录结构	acea5f18
+main.copy_tree_text	纯文本树状图	0f85a1a9
+main.copy_tree_markdown	Markdown 列表	94e22505
+main.copy_tree_copied	已复制目录结构（共 {0} 个项目）到剪贴板	59b16418
+main.copy_tree_truncated	… 另有 {0} 个项目未显示	88cb7cb4
+main.safety_details	查看列表	badd3851
+main.safety_dialog_title	此压缩包中的可疑项目	4f840fbd
+main.safety_reason_bidi	含隐藏文本方向控制字符	613d42d3
+main.safety_reason_disguised	伪装双重扩展名	511d2fd9
+main.safety_reason_unsafe_path	不安全的路径（解压时将跳过）	2f29e198
+main.safety_lookup_vt	用 VirusTotal 查询	43a0dc49
+main.list_font_size	列表字体大小	a2eaa935
+main.list_font_size_desc	文件列表和图标视图中的文字大小	f68a932e
+main.font_small	小（12 px）	09c6beb0
+main.font_medium	中（14 px）	7685e9ce
+main.font_large	大（16 px）	a2e86cb2
+preview.open_image_viewer	在图片查看器中打开	62d518a5
+preview.reading_spread_vertical	条漫滚动	9d96cf39
+preview.pdf_continuous_scroll	连续滚动	bf2bf036
+preview.pdf_page_jump	跳转页码	15e97338
+main.smart_estimate_bar	可压缩 {0}%（{1}）· 已压缩跳过 {2}%（{3}）	d17c1654
+main.smart_estimate_all_compressed	均为已压缩格式（{0}），智能存储将直接打包以节省时间	88a12e6a
+main.smart_estimate_all_compressible	全部可压缩（{0}）	c2875a4e
+main.normalize_archive	整理 / 净化压缩包…	69ffdbcf
+main.normalize_title	整理 / 净化压缩包	f53ac5af
+main.normalize_intro	移除系统垃圾文件与多余的单层根文件夹，并以现代 UTF-8 格式重新打包。	afb680cf
+main.normalize_strip_junk	清除 macOS / Windows 垃圾文件（__MACOSX、.DS_Store、Thumbs.db、desktop.ini）	a1afb67a
+main.normalize_unwrap_root	剥除多余的单层根文件夹	e4c5f418
+main.normalize_in_place	直接替换原压缩包（通过完整性测试后原子替换）	c2c417fd
+main.normalize_output_hint	输出文件：{0}	33bf7452
+main.normalize_summary_found	检测结果：{0} 个垃圾项目，单层根文件夹：{1}	b734986b
+main.normalize_do	开始整理	67b991b2
+main.normalize_done	压缩包已整理并更新完成	248cc2ac
+main.normalize_nothing_to_do	此压缩包已经很干净，没有需要整理的项目。	ab4e01d9
+welcome.store_default_apps_hint	Microsoft Store 版需在 Windows 设置中将 LycanZip 设为默认压缩包打开程序。	54ce397c
+main.store_removed_title	要恢复右键菜单与文件关联吗？	fdef8d9c
+main.store_removed_text	检测到先前共存的 Microsoft Store 版 LycanZip 已移除。此版本先前为避免重复而停用了自身的右键菜单与文件关联，要现在恢复吗？	e2b5c532
+main.store_removed_restore	立即恢复	1e4932de
+main.store_removed_restored	已恢复右键菜单与文件关联。	8f80624f

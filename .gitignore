@@ -1,6 +1,7 @@
 /build/
 /out/
 /third_party/7zip/
+/third_party/zstd/
 *.obj
 *.pdb
 *.ilk
@@ -20,3 +21,4 @@ __pycache__/
 graphify-out/
 # the Store images: assets/design/tools/gen_store_art.py makes them again
 /assets/store/shots/
+/config/

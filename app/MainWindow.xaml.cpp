@@ -6,6 +6,7 @@
 #include "MainWindowShared.h"
 #include "StartupTiming.h"
 #include "ProtectedMove.h"
+#include "lycan/incompressible.h"
 #include <dwmapi.h>
 #pragma comment(lib, "dwmapi.lib")
 
@@ -84,18 +85,73 @@ namespace winrt::LycanZip::implementation
                 });
         });
         BuildAccentPicker();
-        SettingsTabs().SelectedItem(TabItemGeneral());
+        SettingsNav().SelectedItem(TabItemGeneral());
         InitCompressPage();
         InitShortcuts();
         BuildShellItemsUi();
         lycan_app::StartupMark(L"window: accent, compress page, shortcuts");
+        self_ = get_weak();
         this->Closed([weak = get_weak(), id = static_cast<const void*>(this)](auto&&, auto&&) {
             lycan_app::CloseImagePreview(id);  // close only the previews that belong to this window
             lycan_app::CloseAudioPreview(id);
             lycan_app::SettingsHub::Get().Unsubscribe(id);
-            if (auto self = weak.get()) { self->notifier_.Detach(); if (self->previewPane_) self->previewPane_->CloseLarge(); }
+            if (auto self = weak.get()) {
+                self->notifier_.Detach();
+                self->CloseQuickLook();
+                if (self->previewPane_) self->previewPane_->Reset({}, {});
+            }
         });
         EntryList().SizeChanged([weak = get_weak()](auto&&, auto&&) { if (auto s = weak.get()) s->UpdateListColumns(); });
+        for (ListViewBase list : {EntryList().as<ListViewBase>(), EntryGrid().as<ListViewBase>()})
+        {
+            list.PreviewKeyDown([weak = get_weak()](auto&&, Input::KeyRoutedEventArgs const& e) {
+                auto s = weak.get();
+                if (!s || !s->tree_ || s->view_ != View::Archive || s->compact_ || s->dialogOpen_) return;
+                if (s->QuickLookOverlay().Visibility() == Visibility::Visible) return;
+                if (e.Key() != Windows::System::VirtualKey::Space) return;
+                if ((GetKeyState(VK_SHIFT) & 0x8000) || (GetKeyState(VK_CONTROL) & 0x8000) || (GetKeyState(VK_MENU) & 0x8000)) return;
+                if (s->SelectedNodes().size() == 1) { s->ToggleQuickLook(); e.Handled(true); }
+            });
+        }
+        RootGrid().PreviewKeyDown([weak = get_weak()](auto&&, Input::KeyRoutedEventArgs const& e) {
+            auto s = weak.get();
+            if (!s || s->dialogOpen_) return;
+            const auto k = e.Key();
+            if (k == Windows::System::VirtualKey::V &&
+                (GetKeyState(VK_CONTROL) & 0x8000) && !(GetKeyState(VK_SHIFT) & 0x8000) && !(GetKeyState(VK_MENU) & 0x8000))
+            {
+                if (s->TryPasteFiles()) { e.Handled(true); return; }
+            }
+            if (s->QuickLookOverlay().Visibility() != Visibility::Visible) return;
+            if (k == Windows::System::VirtualKey::Escape)
+            {
+                s->CloseQuickLook();
+                e.Handled(true);
+                return;
+            }
+            if (s->FocusInTextInput()) return;
+            if (k == Windows::System::VirtualKey::Space)
+            {
+                s->CloseQuickLook();
+                e.Handled(true);
+                return;
+            }
+            if (s->previewPane_ && s->previewPane_->HandleQuickLookKey(k))
+            {
+                e.Handled(true);
+                return;
+            }
+            if (k == Windows::System::VirtualKey::Up || k == Windows::System::VirtualKey::Left)
+            {
+                s->StepQuickLook(-1);
+                e.Handled(true);
+            }
+            else if (k == Windows::System::VirtualKey::Down || k == Windows::System::VirtualKey::Right)
+            {
+                s->StepQuickLook(+1);
+                e.Handled(true);
+            }
+        });
         InitTreeSplitter();
         InitPreviewPane();
         InitListHeader();
@@ -382,7 +438,13 @@ namespace winrt::LycanZip::implementation
     {
         if (dragGlow_ == on) return;
         dragGlow_ = on;
-        if (!AnimOn() || view_ != View::Home) return;
+        if (view_ != View::Home) return;
+        HomePanel().BorderThickness(ThicknessHelper::FromUniformLength(on ? 2 : 0));
+        if (on)
+            HomePanel().BorderBrush(Application::Current().Resources().Lookup(box_value(L"AccentFillColorDefaultBrush")).as<Microsoft::UI::Xaml::Media::Brush>());
+        else
+            HomePanel().ClearValue(Border::BorderBrushProperty());
+        if (!AnimOn()) return;
         using namespace Microsoft::UI::Xaml::Media;
         using namespace Microsoft::UI::Xaml::Media::Animation;
         auto halo = MoonHalo();
@@ -492,12 +554,21 @@ namespace winrt::LycanZip::implementation
     {
         const View old = view_;
         view_ = v;
+        if (v != View::Archive) CloseQuickLook();
         HomePanel().Visibility(v == View::Home && !loading_ ? Visibility::Visible : Visibility::Collapsed);
         ArchivePanel().Visibility(v == View::Archive ? Visibility::Visible : Visibility::Collapsed);
         SettingsPanel().Visibility(v == View::Settings ? Visibility::Visible : Visibility::Collapsed);
         CompressPanel().Visibility(v == View::Compress ? Visibility::Visible : Visibility::Collapsed);
+        if (SettingsButton())
+        {
+            if (v == View::Settings)
+                SettingsButton().Background(Application::Current().Resources().Lookup(box_value(L"SubtleFillColorSecondaryBrush")).as<Microsoft::UI::Xaml::Media::Brush>());
+            else
+                SettingsButton().Background(Microsoft::UI::Xaml::Media::SolidColorBrush{Windows::UI::Color{0, 0, 0, 0}});
+        }
         ApplyLoadingVisibility();
         UpdateBackdrop();
+        if (v == View::Settings) UpdateSettingsNavLayout();
         if (v != old && !(v == View::Home && loading_))  // page switch: the new page fades in and slides up a little
             FadeIn(v == View::Home ? HomePanel().as<UIElement>() : v == View::Archive ? ArchivePanel().as<UIElement>() : v == View::Compress ? CompressPanel().as<UIElement>() : SettingsPanel().as<UIElement>(), 12, 220);
         UpdateTwinkle();
@@ -620,9 +691,10 @@ namespace winrt::LycanZip::implementation
 
     void MainWindow::ShowHome()
     {
+        CloseQuickLook();
         lycan_app::CloseImagePreview(this);  // the previews belong to the archive that is going away
         lycan_app::CloseAudioPreview(this);
-        if (previewPane_) { previewPane_->CloseLarge(); previewPane_->Reset({}, {}); paneKey_.clear(); }
+        if (previewPane_) { previewPane_->Reset({}, {}); paneKey_.clear(); }
         SetWindowTitle(L"");
         archiveInfo_.clear();
         UnlockArchiveFile();
@@ -731,12 +803,16 @@ namespace winrt::LycanZip::implementation
     }
 
     // The overview of the sources (number of files and total size) is computed in the background and the text is updated on the UI thread when done; with too many items it counts only up to a limit
-    fire_and_forget ScanSources(std::vector<fs::path> inputs, TextBlock target, Microsoft::UI::Dispatching::DispatcherQueue dq)
+    fire_and_forget ScanSources(std::vector<fs::path> inputs, TextBlock target, Microsoft::UI::Dispatching::DispatcherQueue dq, std::function<void(uint64_t compBytes, uint64_t storeBytes)> onEstimate)
     {
         co_await resume_background();
-        uint64_t files = 0, bytes = 0, dirs = 0;
+        uint64_t files = 0, bytes = 0, dirs = 0, compBytes = 0, storeBytes = 0;
         bool truncated = false;
         auto t0 = std::chrono::steady_clock::now();
+        auto classify = [&](uint64_t sz, std::wstring const& name) {
+            if (sz >= lycan::kStoreMinBytes && lycan::IsAlreadyCompressedName(name)) storeBytes += sz;
+            else compBytes += sz;
+        };
         for (auto const& in : inputs)
         {
             std::error_code ec;
@@ -746,22 +822,33 @@ namespace winrt::LycanZip::implementation
                 for (fs::recursive_directory_iterator it(in, fs::directory_options::skip_permission_denied, ec), end; it != end && !ec; it.increment(ec))
                 {
                     std::error_code e2;
-                    if (it->is_regular_file(e2)) { ++files; bytes += it->file_size(e2); }
+                    if (it->is_regular_file(e2))
+                    {
+                        const uint64_t sz = it->file_size(e2);
+                        ++files;
+                        bytes += sz;
+                        classify(sz, it->path().filename().wstring());
+                    }
                     else if (it->is_directory(e2)) ++dirs;
                     if (files + dirs > 100000 || std::chrono::steady_clock::now() - t0 > std::chrono::seconds(3)) { truncated = true; break; }
                 }
             }
             else
             {
+                const uint64_t sz = fs::file_size(in, ec);
                 ++files;
-                bytes += fs::file_size(in, ec);
+                bytes += sz;
+                classify(sz, in.filename().wstring());
             }
             if (truncated) break;
         }
         std::wstring text = lycan::Tf(L"fmt.n_files", files);
         if (dirs) text += lycan::Tf(L"fmt.and_n_folders", dirs);
         text += lycan::Tf(L"main.total", FormatSize(bytes)) + (truncated ? lycan::Tr(L"main.many_items_only_part_were_counted") : L"");
-        dq.TryEnqueue([target, text] { target.Text(hstring{text}); });
+        dq.TryEnqueue([target, text, compBytes, storeBytes, onEstimate = std::move(onEstimate)] {
+            target.Text(hstring{text});
+            if (onEstimate) onEstimate(compBytes, storeBytes);
+        });
     }
 
     ContentDialog MainWindow::MakeDialog(hstring const& title, const wchar_t* glyph)
@@ -855,7 +942,7 @@ namespace winrt::LycanZip::implementation
         auto strong = get_strong();
         co_await resume_after(250ms);
         co_await resume_ui{dispatcher_};
-        if (compact_ && !dialogOpen_ && !closing_) ResizeDip(CompactWidthDip(), 300);
+        if (compact_ && !dialogOpen_ && !closing_) ResizeDip(CompactWidthDip(), 256);
     }
 
     fire_and_forget MainWindow::ShowMessage(hstring title, hstring body)
@@ -942,6 +1029,7 @@ namespace winrt::LycanZip::implementation
     // Compact window: an action of the context menu needs only the progress, not the main window
     void MainWindow::EnterCompact()
     {
+        CloseQuickLook();
         compact_ = true;
         compactFlag_ = true;
         ContentRow().Height(GridLength{0, GridUnitType::Pixel});
@@ -955,10 +1043,10 @@ namespace winrt::LycanZip::implementation
         TaskHeader().Visibility(Visibility::Collapsed);
         TaskPanel().Background(nullptr);
         TaskPanel().BorderThickness(ThicknessHelper::FromUniformLength(0));
-        TaskPanel().Margin(ThicknessHelper::FromLengths(28, 0, 28, 20));
+        TaskPanel().Margin(ThicknessHelper::FromLengths(16, 0, 16, 12));
         TaskScroll().MaxHeight(900);
         TaskList().ItemTemplate(RootGrid().Resources().Lookup(box_value(L"TaskHeroTemplate")).as<DataTemplate>());
-        ResizeDip(CompactWidthDip(), 300);
+        ResizeDip(CompactWidthDip(), 256);
         SetCompactResizable(false);
         UpdateBackdrop();
         UpdateCompactOptions();
@@ -1459,6 +1547,7 @@ namespace winrt::LycanZip::implementation
         catch (...) {}
         deferral.Complete();
         if (paths.empty()) co_return;
+        if (view_ == View::Compress && cPageActive_) { StartCompress(std::move(paths)); co_return; }
         HandleDroppedPaths(std::move(paths));
     }
 
@@ -1632,12 +1721,12 @@ namespace winrt::LycanZip::implementation
         lycan_app::StartupMark(L"archive opened, showing it");
         lycan_app::StartupMarkAtNextFrame(L"archive drawn", true);
         EndLoading(false);
+        CloseQuickLook();
         if (current_ && currentPath_ != path)
         {
             // this window now shows another archive ("open in this window"): its previews would go on showing the old one
             lycan_app::CloseImagePreview(this);
             lycan_app::CloseAudioPreview(this);
-            if (previewPane_) previewPane_->CloseLarge();
         }
         current_ = src;
         currentPath_ = path;
@@ -2074,7 +2163,8 @@ namespace winrt::LycanZip::implementation
             }
             row.SetExtra(ratioText, crcText, methodText, n.isEncrypted);
             ApplyShellIcon(row);
-            row.SetLayout(cellW, cellBox, nameLines, iconDip, settings_.compactRows ? 17.0 : 20.0);   // a line of Segoe UI at 12 / 14; whole numbers, so that every cell has the same height
+            const double font = ListFontSize();
+            row.SetLayout(cellW, cellBox, nameLines, iconDip, font <= 12.0 ? 17.0 : font >= 16.0 ? 23.0 : 20.0);   // line height scaled with font size (12 / 14 / 16)
             rows.push_back(row);
         }
         const ULONGLONG t1 = GetTickCount64();
@@ -2294,6 +2384,7 @@ namespace winrt::LycanZip::implementation
     {
         UpdateTreeVisibility();
         UpdateCompressLayout();
+        UpdateSettingsNavLayout();
         UpdateTaskPanelMax();
         UpdateListColumns();
         LayoutHomeScene();
@@ -2301,11 +2392,28 @@ namespace winrt::LycanZip::implementation
         UpdateToolbarText();
     }
 
-    // Settings tabs: one group of settings at a time (the header and the tab strip stay on top)
-    void MainWindow::OnSettingsTabChanged(SelectorBar const& bar, SelectorBarSelectionChangedEventArgs const&)
+    void MainWindow::UpdateSettingsNavLayout()
     {
-        const auto sel = bar.SelectedItem();
-        const std::pair<SelectorBarItem, UIElement> tabs[] = {
+        const double w = RootGrid().ActualWidth();
+        const bool compact = w > 0 && w < 760.0;
+        SettingsNavCol().Width(GridLength{compact ? 54.0 : 188.0, GridUnitType::Pixel});
+        for (auto const& it : SettingsNav().Items())
+        {
+            auto lvi = it.try_as<ListViewItem>();
+            if (!lvi) continue;
+            lvi.Padding(Thickness{compact ? 0.0 : 10.0, 7.0, compact ? 0.0 : 10.0, 7.0});
+            lvi.HorizontalContentAlignment(compact ? HorizontalAlignment::Center : HorizontalAlignment::Stretch);
+            if (auto sp = lvi.Content().try_as<StackPanel>(); sp && sp.Children().Size() >= 2)
+                sp.Children().GetAt(1).Visibility(compact ? Visibility::Collapsed : Visibility::Visible);
+        }
+    }
+
+    // Settings tabs: one group of settings at a time (header on top, navigation rail on the left)
+    void MainWindow::OnSettingsTabChanged(Windows::Foundation::IInspectable const& sender, SelectionChangedEventArgs const&)
+    {
+        const auto nav = sender.try_as<ListView>();
+        const auto sel = nav ? nav.SelectedItem() : SettingsNav().SelectedItem();
+        const std::pair<ListViewItem, UIElement> tabs[] = {
             {TabItemGeneral(), TabGeneral()}, {TabItemCompress(), TabCompress()}, {TabItemView(), TabView()},
             {TabItemShell(), TabShell()},     {TabItemPasswords(), TabPasswords()}, {TabItemKeys(), TabKeys()}, {TabItemAbout(), TabAbout()}};
         for (auto const& t : tabs)
@@ -2320,8 +2428,8 @@ namespace winrt::LycanZip::implementation
     }
 
     // Search in the settings. The texts are read from the page itself (what the user sees, after translation, plus the English behind a
-    // translated text), so a new card is found without a list to keep up to date. Every word of the query must be in the card or in the
-    // heading of its group; cards whose title has every word come first.
+    // translated text), so a new row/card is found without a list to keep up to date. Every word of the query must be in the row, its
+    // tooltip, or the heading of its group; rows whose title has every word come first.
     std::vector<MainWindow::SettingHit> MainWindow::FindSettings(std::wstring const& query)
     {
         std::vector<std::wstring> words;
@@ -2344,7 +2452,7 @@ namespace winrt::LycanZip::implementation
             return en.empty() ? t : t + L"\n" + en;
         };
 
-        // The texts of a card: text blocks, the strings of buttons, check boxes and choices, headers; hidden parts are skipped
+        // The texts of a row/card: text blocks, headers, choices, and tooltips; hidden parts are skipped
         std::function<void(DependencyObject const&, std::vector<std::wstring>&)> collect = [&](DependencyObject const& d, std::vector<std::wstring>& out) {
             if (!d) return;
             if (auto u = d.try_as<UIElement>(); u && u.Visibility() == Visibility::Collapsed) return;
@@ -2371,56 +2479,81 @@ namespace winrt::LycanZip::implementation
                 else str(content);
                 return;
             }
-            if (auto panel = d.try_as<Controls::Panel>()) { for (auto const& c : panel.Children()) collect(c, out); return; }
+            if (auto panel = d.try_as<Controls::Panel>())
+            {
+                for (auto const& c : panel.Children()) collect(c, out);
+                if (auto tip = Controls::ToolTipService::GetToolTip(panel)) str(tip);
+                return;
+            }
             if (auto border = d.try_as<Controls::Border>()) collect(border.Child(), out);
         };
 
+        const auto rowStyle = RootGrid().Resources().TryLookup(box_value(L"SettingRow")).try_as<Microsoft::UI::Xaml::Style>();
         const auto cardStyle = RootGrid().Resources().TryLookup(box_value(L"SettingCard")).try_as<Microsoft::UI::Xaml::Style>();
-        const std::pair<SelectorBarItem, Controls::Panel> tabs[] = {
+        const std::pair<ListViewItem, Controls::Panel> tabs[] = {
             {TabItemGeneral(), TabGeneral()}, {TabItemCompress(), TabCompress()}, {TabItemView(), TabView()},
             {TabItemShell(), TabShell()},     {TabItemPasswords(), TabPasswords()}, {TabItemKeys(), TabKeys()}, {TabItemAbout(), TabAbout()}};
         std::vector<SettingHit> first, rest;
         for (auto const& [tabItem, tabPanel] : tabs)
         {
-            std::wstring heading;   // the group the cards below belong to (an icon and a bold text)
-            std::function<void(DependencyObject const&)> walk = [&](DependencyObject const& d) {
+            std::wstring tabTitle;
+            if (auto sp = tabItem.Content().try_as<StackPanel>(); sp && sp.Children().Size() >= 2)
+                if (auto tb = sp.Children().GetAt(1).try_as<TextBlock>()) tabTitle = tb.Text();
+            std::wstring heading;   // the group the rows/cards below belong to (an icon and a bold text)
+            std::function<void(DependencyObject const&, Controls::Expander const&)> walk = [&](DependencyObject const& d, Controls::Expander const& curExp) {
                 if (auto u = d.try_as<UIElement>(); u && u.Visibility() == Visibility::Collapsed) return;
+                if (auto exp = d.try_as<Controls::Expander>())
+                {
+                    if (auto h = exp.Header().try_as<DependencyObject>())
+                    {
+                        if (auto sp = h.try_as<StackPanel>(); sp && sp.Children().Size() >= 2)
+                            if (auto tb = sp.Children().GetAt(1).try_as<TextBlock>()) heading = tb.Text();
+                    }
+                    if (auto content = exp.Content().try_as<DependencyObject>()) walk(content, exp);
+                    return;
+                }
                 if (auto border = d.try_as<Controls::Border>())
                 {
-                    if (cardStyle && border.Style() == cardStyle)
+                    const auto s = border.Style();
+                    if ((rowStyle && s == rowStyle) || (cardStyle && s == cardStyle))
                     {
                         std::vector<std::wstring> texts;
                         collect(border.Child(), texts);
+                        if (auto tip = Controls::ToolTipService::GetToolTip(border))
+                            if (auto ts = tip.try_as<Windows::Foundation::IReference<hstring>>(); ts && !ts.Value().empty()) texts.emplace_back(ts.Value());
                         if (texts.empty()) return;
                         std::wstring all = withEnglish(heading);
                         for (auto const& t : texts) all += L"\n" + withEnglish(t);
                         if (!hasAll(all)) return;
-                        SettingHit hit{tabItem, border, texts.front() + lycan::Tr(L"fmt.dot_gap") + std::wstring(tabItem.Text())};
+                        SettingHit hit{tabItem, border, curExp, texts.front() + lycan::Tr(L"fmt.dot_gap") + tabTitle};
                         (hasAll(withEnglish(texts.front())) ? first : rest).push_back(std::move(hit));
                         return;
                     }
-                    walk(border.Child());
+                    walk(border.Child(), curExp);
                     return;
                 }
                 if (auto sp = d.try_as<StackPanel>(); sp && sp.Orientation() == Orientation::Horizontal && sp.Children().Size() == 2 && sp.Children().GetAt(0).try_as<FontIcon>())
                 {
                     if (auto tb = sp.Children().GetAt(1).try_as<TextBlock>()) { heading = tb.Text(); return; }
                 }
-                if (auto panel = d.try_as<Controls::Panel>()) for (auto const& c : panel.Children()) walk(c);
+                if (auto tb = d.try_as<TextBlock>(); tb && !tb.Text().empty()) { heading = tb.Text(); return; }
+                if (auto panel = d.try_as<Controls::Panel>()) for (auto const& c : panel.Children()) walk(c, curExp);
             };
-            for (auto const& c : tabPanel.Children()) walk(c);
+            for (auto const& c : tabPanel.Children()) walk(c, nullptr);
         }
         first.insert(first.end(), std::make_move_iterator(rest.begin()), std::make_move_iterator(rest.end()));
         return first;
     }
 
-    // Shows the tab of a setting, scrolls its card into view and outlines it for a moment
+    // Shows the tab of a setting, expands any collapsed container, scrolls its row into view and outlines it for a moment
     void MainWindow::GoToSetting(SettingHit const& hit)
     {
-        if (SettingsTabs().SelectedItem() != hit.tab) SettingsTabs().SelectedItem(hit.tab);
+        if (SettingsNav().SelectedItem() != hit.tab) SettingsNav().SelectedItem(hit.tab);
+        if (hit.expander && !hit.expander.IsExpanded()) hit.expander.IsExpanded(true);
         dispatcher_.TryEnqueue(Microsoft::UI::Dispatching::DispatcherQueuePriority::Low, [weak = get_weak(), card = hit.card] {
             auto s = weak.get();
             if (!s) return;
+            card.UpdateLayout();
             BringIntoViewOptions opt;
             opt.VerticalAlignmentRatio(0.2);
             opt.AnimationDesired(s->AnimOn());
@@ -2503,10 +2636,10 @@ namespace winrt::LycanZip::implementation
         PreviewPaneHost().Visibility(pane ? Visibility::Visible : Visibility::Collapsed);
         PaneSplitter().Visibility(tree && pane ? Visibility::Visible : Visibility::Collapsed);
         TreeRow().Height(tree ? GridLength{1, GridUnitType::Star} : GridLength{0, GridUnitType::Pixel});
-        PaneSplitRow().Height({tree && pane ? 8.0 : 0.0, GridUnitType::Pixel});
+        PaneSplitRow().Height({tree && pane ? 6.0 : 0.0, GridUnitType::Pixel});
         PaneRow().Height(!pane ? GridLength{0, GridUnitType::Pixel} : tree ? GridLength{PaneHeight(), GridUnitType::Pixel} : GridLength{1, GridUnitType::Star});
         TreeCol().Width({left ? static_cast<double>(settings_.treeWidth) : 0.0, GridUnitType::Pixel});
-        SplitCol().Width({left ? 10.0 : 0.0, GridUnitType::Pixel});
+        SplitCol().Width({left ? 6.0 : 0.0, GridUnitType::Pixel});
         TreeSplitter().Visibility(left ? Visibility::Visible : Visibility::Collapsed);
         if (previewPane_)
         {
@@ -2531,8 +2664,8 @@ namespace winrt::LycanZip::implementation
         previewPane_ = std::make_unique<lycan_app::PreviewPane>();
         PreviewPaneHost().Child(previewPane_->Root());
         auto weak = get_weak();
-        previewPane_->onPlayAudio = [weak](uint32_t node) { if (auto s = weak.get()) s->PreviewAudio(node); };
-        previewPane_->onEnlarge = [weak] { if (auto s = weak.get()) s->OpenLargePreview(); };
+        previewPane_->onPlayAudio = [weak](uint32_t node) { if (auto s = weak.get()) { s->CloseQuickLook(); s->PreviewAudio(node); } };
+        previewPane_->onEnlarge = [weak] { if (auto s = weak.get()) { if (s->QuickLookOverlay().Visibility() != Visibility::Visible) s->ToggleQuickLook(); } };
         previewPane_->onPassword = [weak]() -> fire_and_forget {
             auto s = weak.get();
             if (!s) co_return;
@@ -2585,7 +2718,7 @@ namespace winrt::LycanZip::implementation
     // The selection changed: the pane follows once it stops moving (an arrow key held down reads nothing on the way)
     void MainWindow::SchedulePanePreview()
     {
-        if (!previewPane_ || (!paneShown_ && !previewPane_->LargeOpen())) return;
+        if (!previewPane_ || (!paneShown_ && !previewPane_->QuickLookActive())) return;
         if (!paneTimer_)
         {
             paneTimer_ = dispatcher_.CreateTimer();
@@ -2687,7 +2820,72 @@ namespace winrt::LycanZip::implementation
             if (n.isEncrypted) info.rows.emplace_back(lycan::Tr(L"main.info_encrypted_label"), lycan::Tr(L"main.yes"));
             if (n.entryIndex == lycan::kNoEntry) info.kind = lycan_app::PaneKind::Folder;   // (cannot happen for a file; nothing to read)
         }
+        const bool isImg = info.kind == lycan_app::PaneKind::File && !info.locked && lycan_app::CanPreviewImage(info.title);
+        quickLookImageNode_ = isImg ? std::optional<uint32_t>{info.node} : std::nullopt;
+        if (QuickLookOverlay().Visibility() == Visibility::Visible)
+        {
+            QuickLookTitle().Text(hstring{lycan::VisibleName(info.title)});
+            QuickLookOpenViewerBtn().Visibility(quickLookImageNode_ ? Visibility::Visible : Visibility::Collapsed);
+        }
         previewPane_->Show(std::move(info));
+    }
+
+    void MainWindow::ToggleQuickLook()
+    {
+        if (!previewPane_ || !current_ || !tree_ || view_ != View::Archive || compact_) return;
+        if (QuickLookOverlay().Visibility() == Visibility::Visible)
+        {
+            CloseQuickLook();
+            return;
+        }
+        if (!QuickLookHost().Child()) QuickLookHost().Child(previewPane_->QuickLookRoot());
+        previewPane_->SetQuickLookActive(true);
+        QuickLookOverlay().Visibility(Visibility::Visible);
+        UpdatePanePreview();
+        if (AnimOn()) FadeIn(QuickLookCard(), 10, 160);
+    }
+
+    void MainWindow::CloseQuickLook()
+    {
+        if (QuickLookOverlay().Visibility() != Visibility::Visible) return;
+        QuickLookOverlay().Visibility(Visibility::Collapsed);
+        quickLookImageNode_.reset();
+        QuickLookOpenViewerBtn().Visibility(Visibility::Collapsed);
+        if (previewPane_) previewPane_->SetQuickLookActive(false);
+        if (view_ == View::Archive && !compact_) ActiveList().Focus(FocusState::Programmatic);
+    }
+
+    void MainWindow::StepQuickLook(int delta)
+    {
+        if (!entries_ || entries_.Size() == 0) return;
+        auto list = ActiveList();
+        const int count = static_cast<int>(entries_.Size());
+        int idx = list.SelectedIndex();
+        idx = idx < 0 ? 0 : std::clamp(idx + delta, 0, count - 1);
+        list.SelectedIndex(idx);
+        if (auto item = entries_.GetAt(static_cast<uint32_t>(idx))) list.ScrollIntoView(item);
+        UpdatePanePreview();
+    }
+
+    void MainWindow::OnQuickLookBackdropPressed(Windows::Foundation::IInspectable const&, Input::PointerRoutedEventArgs const& e)
+    {
+        CloseQuickLook();
+        e.Handled(true);
+    }
+
+    void MainWindow::OnQuickLookCardPressed(Windows::Foundation::IInspectable const&, Input::PointerRoutedEventArgs const& e)
+    {
+        e.Handled(true);
+    }
+
+    void MainWindow::OnQuickLookCloseClick(Windows::Foundation::IInspectable const&, RoutedEventArgs const&) { CloseQuickLook(); }
+    void MainWindow::OnQuickLookPrevClick(Windows::Foundation::IInspectable const&, RoutedEventArgs const&) { StepQuickLook(-1); }
+    void MainWindow::OnQuickLookNextClick(Windows::Foundation::IInspectable const&, RoutedEventArgs const&) { StepQuickLook(+1); }
+    void MainWindow::OnQuickLookOpenViewerClick(Windows::Foundation::IInspectable const&, RoutedEventArgs const&)
+    {
+        auto node = quickLookImageNode_;
+        CloseQuickLook();
+        if (node) PreviewNode(*node);
     }
 
     void MainWindow::OnPaneToggleClick(Windows::Foundation::IInspectable const&, RoutedEventArgs const&)
@@ -2699,24 +2897,6 @@ namespace winrt::LycanZip::implementation
         PreviewPaneToggle().IsOn(settings_.previewPane);
         loadingSettings_ = false;
         UpdateTreeVisibility();
-    }
-
-    // The larger preview window: the same content as the pane, following the selection
-    void MainWindow::OpenLargePreview()
-    {
-        if (!previewPane_) return;
-        lycan_app::PreviewPane::LargeOptions o;
-        o.rect = settings_.previewWindowRect;
-        o.theme = RootGrid().RequestedTheme();
-        o.owner = Hwnd();
-        o.onClosed = [weak = get_weak()](std::string const& rect) {
-            if (auto s = weak.get(); s && !rect.empty() && rect != s->settings_.previewWindowRect)
-            {
-                s->settings_.previewWindowRect = rect;
-                s->SaveSettings();
-            }
-        };
-        previewPane_->OpenLarge(std::move(o));
     }
 
     // The splitter of the folder tree (drag to change the width, double click to restore) and the context menu of the column headers (choose which columns to show)
@@ -2827,6 +3007,7 @@ namespace winrt::LycanZip::implementation
         (details ? EntryGrid().as<ListViewBase>() : EntryList().as<ListViewBase>()).ItemsSource(nullptr);
         if (details) return;
         const bool icons = viewMode_ == lycan::ViewMode::Icons;
+        const double font = ListFontSize();
         if (!icons)
         {
             // list: a GridViewItem is very tall by default (about 96px), make it the same row height as the details
@@ -2834,8 +3015,10 @@ namespace winrt::LycanZip::implementation
             {
                 Style style{xaml_typename<GridViewItem>()};
                 style.BasedOn(Application::Current().Resources().Lookup(box_value(L"DefaultGridViewItemStyle")).as<Style>());
-                style.Setters().Append(Setter(FrameworkElement::MinHeightProperty(), box_value(settings_.compactRows ? 24.0 : 40.0)));
+                const double minH = settings_.compactRows ? std::max(24.0, font + 12.0) : std::max(40.0, font + 26.0);
+                style.Setters().Append(Setter(FrameworkElement::MinHeightProperty(), box_value(minH)));
                 style.Setters().Append(Setter(FrameworkElement::MinWidthProperty(), box_value(0.0)));
+                style.Setters().Append(Setter(Control::FontSizeProperty(), box_value(font)));
                 EntryGrid().ItemContainerStyle(style);
             }
             catch (...) {}
@@ -2851,6 +3034,7 @@ namespace winrt::LycanZip::implementation
                 style.Setters().Append(Setter(Control::PaddingProperty(), box_value(ThicknessHelper::FromUniformLength(0))));
                 style.Setters().Append(Setter(FrameworkElement::MinWidthProperty(), box_value(0.0)));
                 style.Setters().Append(Setter(FrameworkElement::MinHeightProperty(), box_value(0.0)));
+                style.Setters().Append(Setter(Control::FontSizeProperty(), box_value(font)));
                 EntryGrid().ItemContainerStyle(style);
             }
             catch (...) { EntryGrid().ItemContainerStyle(nullptr); }
@@ -2926,24 +3110,29 @@ namespace winrt::LycanZip::implementation
         RefreshList(true);  // keep the selection
     }
 
-    // Row height: compact / comfortable. It has to be ItemContainerStyle to take effect at once; it must be BasedOn the default style, otherwise the items lose their template and become empty
+    // Row height: compact / comfortable, plus user list font size (12 / 14 / 16). It has to be ItemContainerStyle to take effect at once; it must be BasedOn the default style, otherwise the items lose their template and become empty
     void MainWindow::ApplyDensity()
     {
+        const double font = ListFontSize();
         try
         {
             Style style{xaml_typename<ListViewItem>()};
             style.BasedOn(Application::Current().Resources().Lookup(box_value(L"DefaultListViewItemStyle")).as<Style>());
-            style.Setters().Append(Setter(FrameworkElement::MinHeightProperty(), box_value(settings_.compactRows ? 24.0 : 40.0)));
+            const double minH = settings_.compactRows ? std::max(24.0, font + 12.0) : std::max(40.0, font + 26.0);
+            style.Setters().Append(Setter(FrameworkElement::MinHeightProperty(), box_value(minH)));
             style.Setters().Append(Setter(Control::HorizontalContentAlignmentProperty(), box_value(HorizontalAlignment::Stretch)));
             style.Setters().Append(Setter(Control::PaddingProperty(), box_value(ThicknessHelper::FromLengths(8, 0, 8, 0))));  // the default left and right padding is too wide; line up with the 8 of the column headers
+            style.Setters().Append(Setter(Control::FontSizeProperty(), box_value(font)));
             EntryList().ItemContainerStyle(style);
         }
         catch (...) {}  // if the default style is not found keep things as they are (default row height)
-        const double font = ListFontSize();
         EntryList().FontSize(font);
         EntryGrid().FontSize(font);
+        if (viewMode_ != lycan::ViewMode::Details) ApplyViewMode();
+        const double headerFont = font <= 12.0 ? 11.5 : font >= 16.0 ? 13.0 : 12.0;
         for (auto const& child : ListHeader().Children())
-            if (auto c = child.try_as<Control>()) c.FontSize(font);
+            if (auto b = child.try_as<Button>())
+                if (auto tb = b.Content().try_as<TextBlock>()) tb.FontSize(headerFont);
     }
 
     // ---- Selection
@@ -3074,6 +3263,72 @@ namespace winrt::LycanZip::implementation
     }
 
     void MainWindow::OnCopyPathClick(Windows::Foundation::IInspectable const&, RoutedEventArgs const&) { CopyPaths(SelectedNodes()); }
+
+    void MainWindow::OnCopyTreeTextClick(Windows::Foundation::IInspectable const&, RoutedEventArgs const&) { CopyFolderTree(false); }
+
+    void MainWindow::OnCopyTreeMarkdownClick(Windows::Foundation::IInspectable const&, RoutedEventArgs const&) { CopyFolderTree(true); }
+
+    void MainWindow::CopyFolderTree(bool markdown)
+    {
+        if (!tree_) return;
+        constexpr size_t kMaxItems = 5000;
+        const uint32_t startDir = curNode_;
+        const std::wstring rootName = (startDir == tree_->Root())
+                                          ? lycan::VisibleName(currentPath_.filename().wstring())
+                                          : lycan::VisibleName(tree_->Node(startDir).name);
+
+        std::wstring out = markdown ? (L"- **" + rootName + L"/**") : (rootName + L"/");
+        size_t shown = 0;
+        size_t total = 0;
+
+        auto walk = [&](auto& self, uint32_t dir, std::wstring const& prefix, size_t depth) -> void {
+            const auto children = tree_->Children(dir, lycan::SortKey::Name, true);
+            for (size_t i = 0; i < children.size(); ++i)
+            {
+                const auto& n = tree_->Node(children[i]);
+                ++total;
+                if (shown < kMaxItems)
+                {
+                    ++shown;
+                    const std::wstring name = lycan::VisibleName(n.name);
+                    out += L"\r\n";
+                    if (markdown)
+                    {
+                        out.append(depth * 2, L' ');
+                        if (n.isDir) out += L"- **" + name + L"/**";
+                        else out += L"- `" + name + L"` (" + FormatSize(n.size) + L")";
+                    }
+                    else
+                    {
+                        const bool last = (i + 1 == children.size());
+                        const wchar_t* branch = last ? L"\u2514\u2500\u2500 " : L"\u251c\u2500\u2500 ";
+                        out += prefix + branch + name;
+                        if (n.isDir) out += L"/";
+                        else out += L" (" + FormatSize(n.size) + L")";
+                    }
+                }
+                if (n.isDir)
+                {
+                    const bool last = (i + 1 == children.size());
+                    const std::wstring nextPrefix = markdown ? std::wstring{} : (prefix + (last ? L"    " : L"\u2502   "));
+                    self(self, n.id, nextPrefix, depth + 1);
+                }
+            }
+        };
+        walk(walk, startDir, L"", 1);
+
+        if (total > shown)
+        {
+            out += L"\r\n";
+            if (markdown) out += L"  - ";
+            out += lycan::Tf(L"main.copy_tree_truncated", total - shown);
+        }
+
+        Windows::ApplicationModel::DataTransfer::DataPackage dp;
+        dp.SetText(hstring{out});
+        Windows::ApplicationModel::DataTransfer::Clipboard::SetContent(dp);
+        ShowStatusNote(lycan::Tf(L"main.copy_tree_copied", shown));
+    }
 
     void MainWindow::CopyPaths(std::vector<uint32_t> const& nodes)
     {
@@ -3419,8 +3674,18 @@ namespace winrt::LycanZip::implementation
         SortEncButton().Visibility(vis(v.encrypted));
         SortMethodButton().Visibility(vis(v.method));
         SortCrcButton().Visibility(vis(v.crc));
+        int lastVis = -1;
         for (int c = 0; c < LcCount; ++c)
-            if (colGrip_[c]) colGrip_[c].Visibility(vis(on[c]));
+            if (on[c]) lastVis = c;
+        for (int c = 0; c < LcCount; ++c)
+        {
+            if (!colGrip_[c]) continue;
+            colGrip_[c].Visibility(vis(on[c]));
+            if (on[c] && colDrag_ != c)
+                if (auto b = colGrip_[c].try_as<Border>())
+                    if (auto line = b.Child().try_as<Microsoft::UI::Xaml::Shapes::Rectangle>())
+                        line.Opacity(c == lastVis ? 0.0 : 0.18);
+        }
 
         if (!changed || viewMode_ != lycan::ViewMode::Details) return;
         // Rows that exist already (rows that were not virtualized in are handled in ContainerContentChanging)
@@ -3445,22 +3710,29 @@ namespace winrt::LycanZip::implementation
             grip.Margin(ThicknessHelper::FromLengths(0, -2, -5, -2));
             grip.Background(Microsoft::UI::Xaml::Media::SolidColorBrush{Windows::UI::Color{0, 0, 0, 0}});
             Microsoft::UI::Xaml::Shapes::Rectangle line;
-            line.Width(2);
-            line.RadiusX(1);
-            line.RadiusY(1);
+            line.Width(1);
+            line.RadiusX(0.5);
+            line.RadiusY(0.5);
             line.HorizontalAlignment(HorizontalAlignment::Center);
             line.Margin(ThicknessHelper::FromLengths(0, 4, 0, 4));
-            // the grips are always shown as a thin neutral line (otherwise nobody finds them); under the mouse and while dragging the line is the accent color
+            // the grips are shown as a subtle 1px hairline (except after the last visible column); under the mouse and while dragging the line uses the accent color
             auto res = Application::Current().Resources();
             const auto idleBrush = res.Lookup(box_value(L"ControlStrongStrokeColorDefaultBrush")).as<Microsoft::UI::Xaml::Media::Brush>();
             const auto hotBrush = res.Lookup(box_value(L"AccentFillColorDefaultBrush")).as<Microsoft::UI::Xaml::Media::Brush>();
-            auto idle = [line, idleBrush] { line.Fill(idleBrush); line.Opacity(0.4); };
+            auto weak = get_weak();
+            auto isLastVis = [weak, c] {
+                auto s = weak.get();
+                if (!s) return false;
+                for (int j = c + 1; j < LcCount; ++j)
+                    if (s->colGrip_[j] && s->colGrip_[j].Visibility() == Visibility::Visible) return false;
+                return true;
+            };
+            auto idle = [line, idleBrush, isLastVis] { line.Fill(idleBrush); line.Opacity(isLastVis() ? 0.0 : 0.18); };
             auto hot = [line, hotBrush](double opacity) { line.Fill(hotBrush); line.Opacity(opacity); };   // only the color changes: a change of size between the two clicks of a double click loses it
             idle();
             grip.Child(line);
             if (auto p = grip.try_as<IUIElementProtected>()) p.ProtectedCursor(Microsoft::UI::Input::InputSystemCursor::Create(Microsoft::UI::Input::InputSystemCursorShape::SizeWestEast));            Automation::AutomationProperties::SetName(grip, lycan::Tr(L"main.resize_column"));
             Grid::SetColumn(grip, static_cast<int>(c) + 1);
-            auto weak = get_weak();
             grip.PointerEntered([weak, hot](auto&&, auto&&) { if (auto s = weak.get()) if (s->colDrag_ < 0) hot(0.6); });
             grip.PointerExited([weak, idle, c](auto&&, auto&&) { if (auto s = weak.get()) if (s->colDrag_ != c) idle(); });
             grip.PointerPressed([weak, hot, c](Windows::Foundation::IInspectable const& sender, Input::PointerRoutedEventArgs const& e) {
@@ -3791,7 +4063,7 @@ namespace winrt::LycanZip::implementation
             if (w.TaskPanel().Visibility() != Visibility::Visible) return false;
             w.OnClearFinishedClick(nullptr, nullptr); return true; }});
 
-        defs.push_back({lycan::Tr(L"main.global"), lycan::Tr(L"main.paste_files_folders_new_archive"), L"Ctrl + V", VirtualKey::V, C, [](MainWindow& w) { return w.TryPasteFiles(); }});
+        defs.push_back({lycan::Tr(L"main.global"), lycan::Tr(L"main.paste_files_folders_new_archive"), L"Ctrl + V", VirtualKey::None, C, nullptr});
         defs.push_back({lycan::Tr(L"main.archive_view"), lycan::Tr(L"main.search"), L"Ctrl + F", VirtualKey::None, N, nullptr});
         defs.push_back({lycan::Tr(L"main.archive_view"), lycan::Tr(L"main.select_all"), L"Ctrl + A", VirtualKey::A, C, [inArchive](MainWindow& w) {
             if (!inArchive(w) || w.FocusInTextInput()) return false;

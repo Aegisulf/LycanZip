@@ -4,6 +4,28 @@ All notable changes to LycanZip are listed here, one section per version. Versio
 [Semantic Versioning](https://semver.org/): from 1.0 on, the settings files (`settings.ini`, `presets.ini`) and the command line
 stay compatible within a major version. Release notes are taken from this file.
 
+## 1.3.0 (2026-12-02)
+
+- Zstandard (`.zst`, `.tar.zst`, `.tzst`) read and write support via bundled `libzstd`: create, open, test, extract, and convert Zstandard archives in the app, New Archive page, and `lycanzip-cli.exe`.
+- One-click archive normalize / clean: strips OS junk (`.DS_Store`, `__MACOSX`, `Thumbs.db`), unwraps a redundant single top-level folder, and upgrades legacy-encoding ZIP file names to UTF-8 in one step, copying untouched compressed entries without recompression and skipping archives that are already clean.
+- Spacebar Quick Look & full PDF reading mode: press Spacebar on an item in an archive to open an instant preview overlay for images, text, audio, and PDFs (with continuous scrolling, zoom, and page jump), unified viewer hand-off, and a fix for background CPU usage lingering on exit after previewing PDF files.
+- Webtoon / vertical continuous scroll reading mode: read tall strips and comics continuously top-to-bottom inside the image preview.
+- Redesigned New Archive page: compact one-screen layout with a Smart Store estimation bar, drag-and-drop archive adding (dropping an archive adds it to the new archive instead of opening it), and `Ctrl+V` file pasting.
+- Redesigned Settings page: Windows 11-style left navigation rail (collapsing to an icon rail on narrow windows), grouped cards with dividers, tooltips for descriptions, a collapsed Advanced Options section in Compression, a brand hero card in About, and upgraded `Ctrl+F` search that indexes tooltips and opens collapsed sections automatically.
+- Interface & usability polish: refined visual hierarchy and tighter margins, customizable list font size (`12` / `14` / `16` px), copy folder tree action, safety banner details dialog, consistent downward button menus, and fixed toolbar button text clipping.
+- Microsoft Store integration guidance: clearer default-apps setup instructions in the Store welcome window and a prompt to restore registrations on non-Store copies after uninstalling the Store version.
+- Fixed: replacing an existing archive could lose both the old and the new file when the new one could not be put in its place (for example while a virus scanner held it). The old archive now stays until the new one replaces it.
+- Fixed: replacing a split archive with one that has fewer volumes left the old extra volumes behind, and opening the new set joined them to it.
+- Opening a small `.tar.gz`, `.tar.xz` or `.tar.bz2` that would unpack to a suspicious size (over 1 GB and about 500 times the archive) no longer fills the temporary folder: the archive is shown as the single compressed file it is, and extracting the `.tar` from it asks first as usual.
+- A picture whose text blocks unpack to very much text can no longer make the information panel of the preview use up the memory.
+- Checksum files: a name that points outside the folder of the checksum file (an absolute path, a network path such as `\\server\share`, or `..`) is not looked at and counts as missing, as in 7-Zip. Before, checking such a file could connect to the server it names.
+- Trusting the certificate of the Windows 11 menu runs `certutil.exe` from the Windows system folder only.
+- Fixed: the right-click menu could not pass a drive root (`C:\`) correctly to LycanZip, and an unexpected error in the menu can no longer take File Explorer down with it. The menu is also built once per selection instead of three times.
+- Repacking into split volumes marks every volume as downloaded, not only the first one, when the original archive was.
+- A copied saved password stays out of the Windows clipboard history and is not synced to other devices. Resetting the forgotten master password also forgets the passwords typed during this run.
+- Extracting does not write through a file or link that appears at the destination while it runs. Very tall pictures are shown at a size the graphics card can display, and pictures over the size limit of the preview are not converted when saved in another format either.
+- Smaller fixes: the settings, presets and checksum files are never briefly missing while they are saved; importing a password list checks its size before reading it and is fast with very long lists.
+
 ## 1.2.0 (2026-11-20)
 
 - The installer and zip versions can put their entries in the new top-level Windows 11 menu. They bring a small menu package signed with LycanZip’s own certificate: switching the Windows 11 menu on in Settings (File Explorer) first explains what trusting that certificate means, then Windows asks once for administrator rights. With Developer Mode on, nothing has to be trusted. The menu has a single LycanZip entry for files, folders and archives, as in the Store version.

@@ -20,12 +20,17 @@ struct RepackOptions {
     bool inPlace = false;           // replace the archive itself (`output` is ignored; compress.type should be its own format)
     bool skipDamaged = false;       // items that cannot be read are left out (RepackReport::skipped) instead of failing
     bool test = true;               // test the new archive afterwards (always done when inPlace: it is swapped in only when it passes)
+    bool stripJunk = false;         // remove macOS / Windows metadata junk (__MACOSX, .DS_Store, ._.name, Thumbs.db, desktop.ini)
+    bool unwrapSingleDir = false;   // if only one root folder remains, promote its contents to the archive root
     std::filesystem::path scratch;  // where the content is unpacked (empty = the system temp folder; see tempdir.h)
     ProgressFn progress;            // false cancels; nothing is left behind (the old archive is never changed)
 };
 
 struct RepackReport {
     uint64_t files = 0, dirs = 0, bytes = 0;      // what was unpacked and packed again
+    uint64_t junkRemoved = 0;                     // junk entries stripped when RepackOptions::stripJunk is set
+    bool unwrappedRoot = false;                   // true when a single redundant root folder was unwrapped
+    bool changed = true;                          // false when normalize fast path found nothing to change
     std::filesystem::path output;                 // the new archive (the first volume when split); the archive itself when inPlace
     std::vector<std::filesystem::path> outputs;   // every file made (volumes)
     uint64_t archiveBefore = 0, archiveAfter = 0; // sizes of the old and the new archive (all volumes)

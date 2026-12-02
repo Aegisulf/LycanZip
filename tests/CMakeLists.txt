@@ -57,6 +57,10 @@ add_executable(test_repack test_repack.cpp)
 target_link_libraries(test_repack PRIVATE lycan_core)
 add_test(NAME repack COMMAND test_repack)
 
+add_executable(test_zstd test_zstd.cpp)
+target_link_libraries(test_zstd PRIVATE lycan_core)
+add_test(NAME zstd COMMAND test_zstd)
+
 add_executable(test_diag test_diag.cpp)
 target_link_libraries(test_diag PRIVATE lycan_core)
 add_test(NAME diag COMMAND test_diag)

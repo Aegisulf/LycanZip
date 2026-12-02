@@ -453,6 +453,7 @@ static int CliMain(int argc, wchar_t** argv) {
             else if (v == L"tgz" || v == L"tar.gz") addOpt.type = ArchiveType::TarGz;
             else if (v == L"txz" || v == L"tar.xz") addOpt.type = ArchiveType::TarXz;
             else if (v == L"tbz2" || v == L"tar.bz2") addOpt.type = ArchiveType::TarBz2;
+            else if (v == L"tzst" || v == L"tar.zst") addOpt.type = ArchiveType::TarZst;
             else { Usage(); return 2; }
             typeGiven = true;
         }

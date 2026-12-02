@@ -92,10 +92,16 @@ bool Win11MenuNeedsTrust(fs::path const& exeDir) {
 IAsyncOperation<hstring> TrustWin11MenuCertAsync(fs::path exeDir) {
     const std::wstring params = L"-f -addstore TrustedPeople \"" + (exeDir / L"LycanZipShell.cer").wstring() + L"\"";
     co_await resume_background();
+    // the full path: a bare name is looked for in the current folder first, and a certutil.exe planted next to a portable
+    // copy (in Downloads, say) would run with administrator rights
+    wchar_t sys[MAX_PATH];
+    const UINT sysLen = GetSystemDirectoryW(sys, MAX_PATH);
+    if (sysLen == 0 || sysLen >= MAX_PATH) co_return hstring{lycan::Tf(L"win11.error_code", std::to_wstring(GetLastError()))};
+    const std::wstring certutil = std::wstring(sys, sysLen) + L"\\certutil.exe";
     SHELLEXECUTEINFOW sei{sizeof(sei)};
     sei.fMask = SEE_MASK_NOCLOSEPROCESS | SEE_MASK_NOASYNC;
     sei.lpVerb = L"runas";
-    sei.lpFile = L"certutil.exe";
+    sei.lpFile = certutil.c_str();
     sei.lpParameters = params.c_str();
     sei.nShow = SW_HIDE;
     if (!ShellExecuteExW(&sei)) {

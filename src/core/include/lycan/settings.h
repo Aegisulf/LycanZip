@@ -88,6 +88,7 @@ struct Settings {
     bool browseFlat = false;                        // default browsing mode: false = one level (folder navigation), true = list everything
     bool shellIcons = true;                         // the list and the folder tree use the Windows file icons (false = the coloured icons of LycanZip)
     bool compactRows = true;                        // row height of the list: compact (default) / comfortable
+    unsigned listFontSize = 14;                     // font size (DIP) in the file list and icon view: 12, 14 (default), or 16
     bool showFolderTree = true;
     bool previewPane = true;                        // the preview pane under the folder tree (all view modes)
     unsigned previewPaneHeight = 260;               // its height (DIP, 120-1200; the window caps it at 70 % of the left column)

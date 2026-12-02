@@ -35,4 +35,12 @@ inline bool IsThumbsDbName(const std::wstring& name) {
     return true;
 }
 
+// Windows' folder view metadata; only the name of a file counts (case-insensitive).
+inline bool IsDesktopIniName(const std::wstring& name) {
+    if (name.size() != 11) return false;
+    const wchar_t* t = L"desktop.ini";
+    for (size_t i = 0; i < 11; ++i) if (std::towlower(name[i]) != t[i]) return false;
+    return true;
+}
+
 }  // namespace lycan

@@ -17,7 +17,7 @@ IconFamily IconFamilyForExtension(std::wstring_view ext) {
     if (in({L"zip", L"zipx", L"jar"})) return IconFamily::Zip;
     if (in({L"7z"})) return IconFamily::SevenZip;
     if (in({L"rar"})) return IconFamily::Rar;
-    if (in({L"tar", L"gz", L"tgz", L"xz", L"txz", L"bz2", L"tbz2", L"tbz", L"zst"})) return IconFamily::Tar;
+    if (in({L"tar", L"gz", L"tgz", L"xz", L"txz", L"bz2", L"tbz2", L"tbz", L"zst", L"tzst"})) return IconFamily::Tar;
     if (in({L"iso", L"wim"})) return IconFamily::Iso;
     return IconFamily::Other;
 }

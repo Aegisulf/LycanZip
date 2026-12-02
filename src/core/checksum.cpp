@@ -9,6 +9,8 @@
 #include <unordered_set>
 
 #include "lycan/error.h"
+#include "lycan/security.h"
+#include "lycan/tempdir.h"
 
 namespace lycan {
 namespace fs = std::filesystem;
@@ -120,10 +122,7 @@ void WriteUtf8File(const fs::path& out, const std::string& text) {
             throw Error(static_cast<long>(0x80070005L), "cannot write the checksum file");
         }
     }
-    std::error_code ec;
-    fs::remove(out, ec);
-    fs::rename(tmp, out, ec);
-    if (ec) {
+    if (!PutInPlace(tmp, out)) {
         std::error_code ec2;
         fs::remove(tmp, ec2);
         throw Error(static_cast<long>(0x80070005L), "cannot write the checksum file");
@@ -248,9 +247,12 @@ SumVerifyReport VerifySumFile(const SumFile& sums, const SumVerifyOptions& optio
     for (size_t i = 0; i < sums.entries.size(); ++i) {
         std::wstring rel = sums.entries[i].name;
         std::replace(rel.begin(), rel.end(), L'/', L'\\');
+        // Like 7-Zip: a name is relative to the checksum file. An absolute, UNC ("\\server\share": that would connect to the
+        // server and hand it the NTLM hash of the user) or ".." name is not looked at and counts as missing.
+        const bool refused = SanitizeEntryPath(rel).rejected;
         const fs::path file = dir / rel;
         std::error_code ec;
-        if (!fs::exists(file, ec)) {
+        if (refused || !fs::exists(file, ec)) {
             SumProblem p;
             p.name = sums.entries[i].name;
             p.status = SumStatus::Missing;

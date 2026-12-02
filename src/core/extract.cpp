@@ -29,7 +29,7 @@ struct Budget {
     bool asked = false, declined = false;
     bool ShouldAsk(uint64_t actual) const {
         if (!opt || !opt->onLarge || asked) return false;
-        if (actual <= 2 * declared || actual - declared < opt->largeBytes) return false;
+        if (actual / 2 <= declared || actual - declared < opt->largeBytes) return false;   // (2 * declared could overflow)
         return (packed > 0 && actual / packed >= opt->largeRatio) || actual >= opt->hugeBytes;
     }
 };
@@ -272,17 +272,32 @@ public:
             replacing = mode == OverwriteMode::Overwrite;
         }
 
-        fs::path writeTo = lp;
-        if (replacing) {
+        auto tempName = [&] {
             static std::atomic<unsigned> seq{0};  // several extractions can run at once in one process
-            writeTo = ToLongPath(full.parent_path() / (L".lycanzip-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(++seq) + L".tmp"));
-        }
-        // a file that is being written by someone else at this moment (another extraction into this folder, a scanner) is waited for, about a second
+            return ToLongPath(full.parent_path() / (L".lycanzip-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(++seq) + L".tmp"));
+        };
+        fs::path writeTo = replacing ? tempName() : lp;
+        // a file that is being written by someone else at this moment (another extraction into this folder, a scanner) is waited for, about a second.
+        // CREATE_NEW: every name here was checked to be free (or is a new temporary one); a file or a link that appeared since then
+        // is not written through. When files may be overwritten, it is replaced like any existing file (another extraction into
+        // the same folder made it just now); otherwise it is reported as existing.
+        const bool mayReplace = opt_.overwrite == OverwriteMode::Overwrite || (sticky_ && *sticky_ == OverwriteMode::Overwrite);
         HANDLE h = INVALID_HANDLE_VALUE;
         for (int attempt = 0; attempt <= 20; ++attempt) {
-            h = CreateFileW(writeTo.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
-            if (h != INVALID_HANDLE_VALUE || GetLastError() != ERROR_SHARING_VIOLATION || attempt == 20) break;
+            h = CreateFileW(writeTo.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
+            if (h != INVALID_HANDLE_VALUE || attempt == 20) break;
+            const DWORD err = GetLastError();
+            if (err == ERROR_FILE_EXISTS && !replacing && mayReplace) {
+                replacing = true;
+                writeTo = tempName();
+                continue;
+            }
+            if (err != ERROR_SHARING_VIOLATION) break;
             Sleep(50);
+        }
+        if (h == INVALID_HANDLE_VALUE && GetLastError() == ERROR_FILE_EXISTS && !replacing) {
+            rep_.errors.push_back(Message::Make(L"core.file_exists", e.path));
+            return nullptr;
         }
         if (h == INVALID_HANDLE_VALUE) {
             rep_.errors.push_back(Message::Make(L"core.cannot_create_file", e.path, GetLastError()));
@@ -436,14 +451,15 @@ ExtractReport ExtractTo(ArchiveSource& src, const fs::path& destDir, const Extra
 
     // Pre-check (the sizes declared in the archive; the real written amount is counted by the Budget below)
     uint64_t total = 0;
-    auto sum = [&](const Entry& e) { total += e.size; };
+    // sizes that add up past 2^64 must not wrap round to a small total (that would skip every check below)
+    auto sum = [&](const Entry& e) { total = e.size > UINT64_MAX - total ? UINT64_MAX : total + e.size; };
     if (indices.empty()) for (auto& e : impl.entries) sum(e);
     else for (auto i : indices) if (i < impl.entries.size()) sum(impl.entries[i]);
     if (options.maxTotalBytes && total > options.maxTotalBytes)
         throw Error(E_FAIL, Message::Make(L"core.bomb_total"));
     if (options.maxRatio) {
         std::error_code ec;
-        auto packed = fs::file_size(impl.file, ec);
+        auto packed = fs::file_size(ToLongPath(impl.file), ec);
         if (!ec && packed > 0 && total / packed > options.maxRatio)
             throw Error(E_FAIL, Message::Make(L"core.bomb_ratio"));
     }
@@ -451,7 +467,7 @@ ExtractReport ExtractTo(ArchiveSource& src, const fs::path& destDir, const Extra
     // A suspiciously big archive: ask (the sizes are the declared ones; the archive file is its first volume when it is split)
     if (options.onLarge) {
         std::error_code ec;
-        const uint64_t packed = fs::file_size(impl.file, ec);
+        const uint64_t packed = fs::file_size(ToLongPath(impl.file), ec);
         const bool ratioBig = !ec && packed > 0 && total >= options.largeBytes && total / packed >= options.largeRatio;
         if (ratioBig || total >= options.hugeBytes) {
             LargeExtractInfo info;
@@ -465,7 +481,7 @@ ExtractReport ExtractTo(ArchiveSource& src, const fs::path& destDir, const Extra
     {
         uint64_t freeBytes = 0;
         if (total > 0 && QueryFreeSpace(ToLongPath(destDir).c_str(), freeBytes) && total > freeBytes) {
-            const uint64_t needMB = (total + (1u << 20) - 1) >> 20, haveMB = freeBytes >> 20;
+            const uint64_t needMB = (total >> 20) + ((total & ((1u << 20) - 1)) != 0), haveMB = freeBytes >> 20;
             throw Error(static_cast<long>(0x80070070L), Message::Make(L"core.disk_full_target", needMB, haveMB));
         }
     }

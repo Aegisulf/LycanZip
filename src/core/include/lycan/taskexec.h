@@ -50,6 +50,7 @@ struct TaskSpec {
     uint32_t hashAlgos = kHashDefault;            // hash: the algorithms; the files are `inputs`, or the `indices` of the entries of `archive`
     // repack (repack.h): `archive` -> `output`; compressOptions = the new archive, openOptions = the old one (its tempDir = the scratch folder)
     bool repackInPlace = false, repackSkipDamaged = false, repackTest = true;
+    bool repackStripJunk = false, repackUnwrapSingleDir = false;
     TaskPriority priority = TaskPriority::Normal; // at start (later changes arrive through TaskControl)
 };
 

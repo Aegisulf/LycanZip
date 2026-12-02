@@ -23,7 +23,7 @@ constexpr const wchar_t* kRegisteredName = L"LycanZip";
 // Not .iso / .wim (Windows mounts them) and not .jar (a program of its own). The comic book archives (.cbz .cbr .cb7 .cbt) are only offered in
 // "Open with" and Default apps: registering does not take them over from the comic reader the user has.
 const wchar_t* const kExts[] = {L".zip", L".7z",  L".rar", L".tar", L".gz",  L".tgz", L".xz",  L".txz",
-                                L".bz2", L".tbz2", L".tbz", L".zst", L".cab", L".arj", L".lzh", L".z", L".001", L".cbz", L".cbr", L".cb7", L".cbt"};
+                                L".bz2", L".tbz2", L".tbz", L".zst", L".tzst", L".cab", L".arj", L".lzh", L".z", L".001", L".cbz", L".cbr", L".cb7", L".cbt"};
 
 struct Key {
     HKEY h = nullptr;
@@ -173,9 +173,9 @@ bool UnregisterFileAssociations(const FileAssocOptions& opt, std::wstring* error
 }
 
 bool IsFileAssociationsRegistered(const FileAssocOptions& opt) {
-    Key k;
-    return RegOpenKeyExW(HKEY_CURRENT_USER, J(opt.softwareKey, L"LycanZip\\Capabilities").c_str(), 0, KEY_READ, &k.h) == ERROR_SUCCESS &&
-           RegOpenKeyExW(HKEY_CURRENT_USER, J(opt.classesKey, AssociationProgId(kProbeExt)).c_str(), 0, KEY_READ, &k.h) == ERROR_SUCCESS;
+    Key caps, prog;   // one each: opening the second into the same Key leaked the first
+    return RegOpenKeyExW(HKEY_CURRENT_USER, J(opt.softwareKey, L"LycanZip\\Capabilities").c_str(), 0, KEY_READ, &caps.h) == ERROR_SUCCESS &&
+           RegOpenKeyExW(HKEY_CURRENT_USER, J(opt.classesKey, AssociationProgId(kProbeExt)).c_str(), 0, KEY_READ, &prog.h) == ERROR_SUCCESS;
 }
 
 std::filesystem::path RegisteredAssocExe(const FileAssocOptions& opt) {

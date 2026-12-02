@@ -8,8 +8,10 @@
 
 #include "lycan/error.h"
 #include "lycan/extract.h"
+#include "lycan/junk.h"
 #include "lycan/security.h"
 #include "lycan/tempdir.h"
+#include "lycan/update.h"
 
 namespace lycan {
 namespace fs = std::filesystem;
@@ -18,6 +20,23 @@ namespace {
 std::wstring Lower(std::wstring s) {
     for (auto& c : s) c = static_cast<wchar_t>(std::towlower(c));
     return s;
+}
+
+uint64_t CountRegularFiles(const std::vector<fs::path>& inputs) {
+    uint64_t n = 0;
+    std::error_code ec;
+    for (auto const& in : inputs) {
+        const fs::path lp = ToLongPath(in);
+        if (fs::is_directory(lp, ec)) {
+            for (fs::recursive_directory_iterator it(lp, fs::directory_options::skip_permission_denied, ec), end; it != end && !ec; it.increment(ec)) {
+                std::error_code e2;
+                if (it->is_regular_file(e2)) ++n;
+            }
+        } else if (fs::is_regular_file(lp, ec)) {
+            ++n;
+        }
+    }
+    return n;
 }
 
 uint64_t SizeOf(const std::vector<fs::path>& files) {
@@ -70,6 +89,7 @@ bool WritableTypeOf(const ArchiveSource& src, ArchiveType& type) {
     else if (f == L"tar (gzip)") type = ArchiveType::TarGz;
     else if (f == L"tar (xz)") type = ArchiveType::TarXz;
     else if (f == L"tar (bzip2)") type = ArchiveType::TarBz2;
+    else if (f == L"tar (zstd)") type = ArchiveType::TarZst;
     else return false;
     return true;
 }
@@ -90,16 +110,54 @@ RepackReport RepackArchive(const fs::path& archive, const fs::path& output, cons
     oo.tempDir = o.scratch;
     auto src = ArchiveSource::Open(archive, oo);
     {
+        ArchiveType srcType = ArchiveType::Zip;
+        const bool sameFormat = src->Caps().canModify && WritableTypeOf(*src, srcType) && srcType == o.compress.type;
+        std::wstring openPw;
+        const bool haveOpenPw = o.open.password && o.open.password(openPw);
+        const bool sameEncryption = (!src->Caps().encrypted && o.compress.password.empty()) ||
+                                    (src->Caps().encrypted && haveOpenPw && !o.compress.password.empty() && openPw == o.compress.password);
+        const bool useFastPath = (o.stripJunk || o.unwrapSingleDir) && sameFormat && sameEncryption &&
+                                 o.compress.volumeSize == 0 && !o.skipDamaged;
+        if (useFastPath) {
+            const bool legacyNames = src->NameEncoding().applicable;
+            src.reset();
+            UpdateOptions uo;
+            uo.compress = o.compress;
+            if (uo.compress.tempDir.empty()) uo.compress.tempDir = o.scratch;
+            uo.nameCodepage = o.open.nameCodepage;
+            uo.rewriteNames = legacyNames;
+            uo.stripJunk = o.stripJunk;
+            uo.unwrapSingleDir = o.unwrapSingleDir;
+            uo.verify = o.test || o.inPlace;
+            uo.output = o.inPlace ? fs::path{} : output;
+            uo.progress = o.progress;
+            const UpdateReport ur = UpdateArchive(archive, {}, uo);
+            rep.changed = ur.changed;
+            rep.junkRemoved = ur.deleted;
+            rep.unwrappedRoot = ur.unwrappedRoot;
+            rep.archiveBefore = ur.archiveBefore;
+            rep.archiveAfter = ur.archiveAfter;
+            rep.tested = ur.changed && uo.verify;
+            rep.warnings = ur.warnings;
+            rep.errors = ur.errors;
+            if (ur.changed) {
+                rep.output = o.inPlace ? archive : output;
+                rep.outputs = {rep.output};
+            }
+            return rep;
+        }
+    }
+    {
         std::vector<fs::path> parts{archive};
         rep.archiveBefore = SizeOf(parts);
     }
     uint64_t unpacked = 0;
-    for (auto const& e : src->Entries()) unpacked += e.size;
+    for (auto const& e : src->Entries()) unpacked = e.size > UINT64_MAX - unpacked ? UINT64_MAX : unpacked + e.size;  // no wrap round
     ScratchFolder work;
     {
         const fs::path base = ScratchDirectory(o.scratch);
         uint64_t have = 0;
-        const uint64_t need = unpacked + (1u << 20);
+        const uint64_t need = unpacked > UINT64_MAX - (1u << 20) ? UINT64_MAX : unpacked + (1u << 20);
         if (ScratchFreeBytes(base, have) && need > have) throw Error(Error::kTempSpace, MakeTempSpaceMessage(need, have, base));
         work.dir = base / (L"lycan_repack_" + std::to_wstring(GetCurrentProcessId()) + L"_" + std::to_wstring(GetTickCount64()));
         fs::create_directories(ToLongPath(work.dir), ec);
@@ -122,9 +180,43 @@ RepackReport RepackArchive(const fs::path& archive, const fs::path& output, cons
     rep.bytes = ex.bytes;
     src.reset();   // closed: an archive replaced in place must not be open
 
-    // 2. pack it again: every top-level item of the scratch folder goes to the top level of the new archive
+    // 2. normalize if requested, then pack it again
+    if (o.stripJunk) {
+        std::vector<fs::path> junkPaths;
+        for (fs::recursive_directory_iterator it(ToLongPath(work.dir), fs::directory_options::skip_permission_denied, ec), end;
+             it != end && !ec; it.increment(ec)) {
+            const fs::path p = it->path();
+            const std::wstring rel = p.lexically_relative(ToLongPath(work.dir)).wstring();
+            const std::wstring fname = p.filename().wstring();
+            if (IsMacMetadataPath(rel)) {
+                junkPaths.push_back(p);
+                if (it->is_directory(ec)) it.disable_recursion_pending();
+            } else if (!it->is_directory(ec) && (IsThumbsDbName(fname) || IsDesktopIniName(fname))) {
+                junkPaths.push_back(p);
+            }
+        }
+        for (auto const& jp : junkPaths) {
+            std::error_code de;
+            if (fs::is_directory(jp, de)) {
+                const auto removed = fs::remove_all(jp, de);
+                if (!de && removed > 0) rep.junkRemoved += removed;
+            } else {
+                SetFileAttributesW(jp.c_str(), FILE_ATTRIBUTE_NORMAL);
+                if (fs::remove(jp, de)) ++rep.junkRemoved;
+            }
+        }
+    }
     std::vector<fs::path> inputs;
     for (auto const& d : fs::directory_iterator(ToLongPath(work.dir), ec)) inputs.push_back(d.path());
+    if (o.unwrapSingleDir && inputs.size() == 1 && fs::is_directory(ToLongPath(inputs[0]), ec)) {
+        std::vector<fs::path> inner;
+        for (auto const& d : fs::directory_iterator(ToLongPath(inputs[0]), ec)) inner.push_back(d.path());
+        if (!inner.empty()) {
+            inputs = std::move(inner);
+            rep.unwrappedRoot = true;
+        }
+    }
+    const uint64_t expectedFiles = o.stripJunk ? CountRegularFiles(inputs) : rep.files;
     CompressOptions co = o.compress;
     co.overwrite = o.inPlace;    // the scratch file next to the archive may be left from an earlier attempt
     co.pathMode = PathMode::Relative;
@@ -174,8 +266,8 @@ RepackReport RepackArchive(const fs::path& archive, const fs::path& output, cons
                 throw Error(E_FAIL, Message::Make(L"core.repack_test_failed"));
             }
             for (auto const& m : tr.errors) rep.errors.push_back(m);
-        } else if (tr.files != rep.files) {
-            rep.warnings.push_back(Message::Make(L"core.repack_count_mismatch", tr.files, rep.files));
+        } else if (tr.files != expectedFiles) {
+            rep.warnings.push_back(Message::Make(L"core.repack_count_mismatch", tr.files, expectedFiles));
         }
     }
 
@@ -189,7 +281,7 @@ RepackReport RepackArchive(const fs::path& archive, const fs::path& output, cons
         }
         rep.outputs = {archive};
     }
-    WriteZoneIdentifier(rep.outputs.front(), zone);
+    for (auto const& out : rep.outputs) WriteZoneIdentifier(out, zone);  // every volume: each one can be extracted on its own
     rep.output = rep.outputs.front();
     rep.archiveAfter = SizeOf(rep.outputs);
     return rep;

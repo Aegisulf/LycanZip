@@ -1406,7 +1406,6 @@ preview.pane_audio_album	Álbum	dfb4c9a1
 preview.pane_length	Duración	3bade34e
 preview.pane_pdf_failed	No se puede mostrar este PDF. Puede que esté dañado o protegido.	a741ecac
 preview.pane_window_title	Vista previa	f1fbb2b4
-preview.pane_window_title_name	Vista previa – {0}	d4bdfa4a
 welcome.preview_pane_hint	Muestra la imagen, el texto o el PDF seleccionados bajo el árbol de carpetas	9066fd16
 preview.reading_mode	Modo de lectura	d75871a6
 preview.reading_mode_tip	Modo de lectura (B): todo el archivo comprimido en orden, dos páginas una junto a otra, de derecha a izquierda	d7b46a5e
@@ -1528,3 +1527,42 @@ main.safety_both	{0} {0:archivo se hace pasar|archivos se hacen pasar} por otro 
 win11.trust_title	¿Confiar en el certificado de LycanZip?	9d36cd0b
 win11.trust_text	El nuevo menú contextual de Windows 11 necesita un paquete firmado. LycanZip lo firma con su propio certificado, que Windows aún no conoce. Ahora Windows pedirá permisos de administrador para agregar este certificado a «Personas de confianza» en este equipo.\n\nDespués, los paquetes firmados con este certificado se instalarán en este equipo sin advertencia; LycanZip solo firma con él su propio paquete de menú. Puede quitar el certificado más adelante (certlm.msc, «Personas de confianza»). La versión de Microsoft Store no lo necesita.	6d4479fc
 win11.trust_button	Confiar y agregar el menú	0c5d5389
+main.copy_tree	Copiar árbol de carpetas	acea5f18
+main.copy_tree_text	Árbol de texto sin formato	0f85a1a9
+main.copy_tree_markdown	Lista Markdown	94e22505
+main.copy_tree_copied	Árbol de carpetas ({0} {0:elemento|elementos}) copiado al portapapeles	59b16418
+main.copy_tree_truncated	… y {0} {0:elemento más|elementos más}	88cb7cb4
+main.safety_details	Ver detalles	badd3851
+main.safety_dialog_title	Elementos sospechosos en este archivo comprimido	4f840fbd
+main.safety_reason_bidi	Carácter oculto de dirección de texto	613d42d3
+main.safety_reason_disguised	Doble extensión disfrazada	511d2fd9
+main.safety_reason_unsafe_path	Ruta no segura (se omitirá al extraer)	2f29e198
+main.safety_lookup_vt	Comprobar en VirusTotal	43a0dc49
+main.list_font_size	Tamaño de fuente de la lista	a2eaa935
+main.list_font_size_desc	Tamaño del texto en la lista de archivos y vista de iconos	f68a932e
+main.font_small	Pequeño (12 px)	09c6beb0
+main.font_medium	Mediano (14 px)	7685e9ce
+main.font_large	Grande (16 px)	a2e86cb2
+preview.open_image_viewer	Abrir en el visor de imágenes	62d518a5
+preview.reading_spread_vertical	Desplazamiento vertical	9d96cf39
+preview.pdf_continuous_scroll	Desplazamiento continuo	bf2bf036
+preview.pdf_page_jump	Ir a la página	15e97338
+main.smart_estimate_bar	Comprimible {0} % ({1}) · Ya comprimido {2} % ({3})	d17c1654
+main.smart_estimate_all_compressed	Todos los archivos ya están comprimidos ({0}): el almacenamiento inteligente los guardará sin recomprimir	88a12e6a
+main.smart_estimate_all_compressible	Todos los archivos son comprimibles ({0})	c2875a4e
+main.normalize_archive	Normalizar / limpiar archivo…	69ffdbcf
+main.normalize_title	Normalizar / limpiar archivo	f53ac5af
+main.normalize_intro	Crea un archivo UTF-8 limpio eliminando archivos basura del sistema y carpetas raíz redundantes.	afb680cf
+main.normalize_strip_junk	Eliminar archivos basura de macOS / Windows (__MACOSX, .DS_Store, Thumbs.db, desktop.ini)	a1afb67a
+main.normalize_unwrap_root	Desenvolver carpeta raíz única redundante	e4c5f418
+main.normalize_in_place	Reemplazar el archivo original en su lugar (probado antes de sustituir)	c2c417fd
+main.normalize_output_hint	Archivo de salida: {0}	33bf7452
+main.normalize_summary_found	Detectado: {0} elemento(s) basura, carpeta raíz única: {1}	b734986b
+main.normalize_do	Normalizar	67b991b2
+main.normalize_done	Archivo normalizado y actualizado	248cc2ac
+main.normalize_nothing_to_do	Este archivo ya está limpio: no hay nada que cambiar.	ab4e01d9
+welcome.store_default_apps_hint	En la versión de Microsoft Store, elige LycanZip como aplicación predeterminada en la configuración de Windows.	54ce397c
+main.store_removed_title	¿Restaurar el menú contextual y las asociaciones de archivos?	fdef8d9c
+main.store_removed_text	Se desinstaló la versión de Microsoft Store de LycanZip. Esta copia había desactivado su propio menú contextual y tipos de archivo para evitar duplicados. ¿Deseas restaurarlos ahora?	e2b5c532
+main.store_removed_restore	Restaurar ahora	1e4932de
+main.store_removed_restored	Menú contextual y asociaciones de archivos restaurados.	8f80624f

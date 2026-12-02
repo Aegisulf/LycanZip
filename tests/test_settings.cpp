@@ -56,6 +56,7 @@ int main() {
     s.openIn = OpenPolicy::Replace;
     s.browseFlat = true;
     s.compactRows = false;
+    s.listFontSize = 16;
     s.showFolderTree = false;
     s.animations = false;
     s.lastPreset = L"我的備份 \u6A21\u677F";
@@ -101,7 +102,7 @@ int main() {
     s.shellFormat2 = ArchiveType::Zip;
     s.recentExtract = {L"D:\\Projects\\one", L"E:\\中文 資料夾"};
     // Defaults: one level browsing, compact row height, show the folder tree
-    EXPECT(Settings{}.accent == AccentTheme::Moonlight && Settings{}.background == BackgroundStyle::Full && Settings{}.viewMode == ViewMode::Icons && Settings{}.openIn == OpenPolicy::NewWindow && !Settings{}.browseFlat && Settings{}.compactRows && Settings{}.showFolderTree);
+    EXPECT(Settings{}.accent == AccentTheme::Moonlight && Settings{}.background == BackgroundStyle::Full && Settings{}.viewMode == ViewMode::Icons && Settings{}.openIn == OpenPolicy::NewWindow && !Settings{}.browseFlat && Settings{}.compactRows && Settings{}.listFontSize == 14 && Settings{}.showFolderTree);
     EXPECT(Settings{}.doubleClickPreview && Settings{}.prefetchMB == DefaultPrefetchMB());  // defaults: double-click opens the preview; prefetch depends on RAM
     EXPECT(DefaultPrefetchMB(4ull << 30) == 128 && DefaultPrefetchMB(6ull << 30) == 128 && DefaultPrefetchMB(7900ull << 20) == 256 && DefaultPrefetchMB(32ull << 30) == 256 && DefaultPrefetchMB(0) == 256);
     EXPECT(Settings{}.listColumns == 11 && Settings{}.treeWidth == 200 && Settings{}.rememberViewMode && !Settings{}.previewEnlargeSmall && Settings{}.iconThumbnails && Settings{}.thumbSize == 1);  // thumbnails on by default, medium (2026-10-13)
@@ -302,10 +303,10 @@ int main() {
         }
         EXPECT(first == "settings_format=1");
         EXPECT(sections == (std::vector<std::string>{"appearance", "view", "preview", "passwords", "extract", "compress", "modify", "safety", "tasks", "explorer", "hash", "diagnostics", "updates", "state"}));
-        EXPECT(where.size() == 80);  // 79 settings and the format line
+        EXPECT(where.size() == 81);  // 80 settings and the format line
         EXPECT(where["auto_try_passwords"] == "passwords" && where["remember_run_passwords"] == "passwords" && where["remember_password_default"] == "passwords");
         EXPECT(where["two_copies_notice_shown"] == "state" && where["shell_menu"] == "explorer");
-        EXPECT(where["preview_pane"] == "view" && where["preview_pane_height"] == "state" && where["preview_window_rect"] == "state" && where["comic_reading_mode"] == "preview");
+        EXPECT(where["preview_pane"] == "view" && where["list_font_size"] == "view" && where["preview_pane_height"] == "state" && where["preview_window_rect"] == "state" && where["comic_reading_mode"] == "preview");
         EXPECT(where["theme"] == "appearance" && where["update_mode"] == "state" && where["welcome_done"] == "state" && where["bomb_check"] == "extract" && where["dblclick_audio_preview"] == "preview" && where["existing_output"] == "state" && where["shell_icons"] == "view" && where["keep_damaged"] == "extract" && where["sound_set"] == "appearance" && where["view_mode"] == "view" && where["image_prefetch_mb"] == "preview" && where["conflict"] == "extract" &&
                where["default_format"] == "compress" && where["audio_loop"] == "preview" && where["open_preview_key"] == "preview" && where["lock_open_archive"] == "safety" && where["sums_archive"] == "compress" && where["sums_files"] == "compress" && where["editor_path"] == "modify" && where["warn_executable"] == "safety" && where["parallel_tasks"] == "tasks" &&
                where["shell_items"] == "explorer" && where["hash_algos"] == "hash" && where["debug_log"] == "diagnostics" && where["last_preset"] == "state" && where["stale_menu_ignored"] == "state" &&
@@ -358,6 +359,16 @@ int main() {
         sp.shellPresets = BuiltinPresetsWith(sp.shellPresets, 3, false);
         SaveSettings(dir / "shellp2.ini", sp);
         EXPECT(LoadSettings(dir / "shellp2.ini").shellPresets == "7z");
+    }
+
+    // List font size: 12 / 14 / 16 accepted, invalid falls back to default (14)
+    {
+        Settings fs12;
+        fs12.listFontSize = 12;
+        SaveSettings(dir / "font12.ini", fs12);
+        EXPECT(LoadSettings(dir / "font12.ini").listFontSize == 12);
+        std::ofstream(dir / "fontbad.ini", std::ios::binary) << "list_font_size=99\r\n";
+        EXPECT(LoadSettings(dir / "fontbad.ini").listFontSize == 14);
     }
 
     // Conversion

@@ -85,6 +85,8 @@ public:
                 ro.inPlace = spec.repackInPlace;
                 ro.skipDamaged = spec.repackSkipDamaged;
                 ro.test = spec.repackTest;
+                ro.stripJunk = spec.repackStripJunk;
+                ro.unwrapSingleDir = spec.repackUnwrapSingleDir;
                 ro.scratch = spec.openOptions.tempDir;
                 ro.progress = progress;
                 r.repack = RepackArchive(spec.archive, spec.output, ro);

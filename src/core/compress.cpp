@@ -6,6 +6,7 @@
 #include <atomic>
 #include <cwctype>
 #include <exception>
+#include <fstream>
 #include <map>
 #include <memory>
 #include <set>
@@ -22,6 +23,7 @@
 #include "lycan/tempdir.h"
 #include "lycan/testhooks.h"
 #include "lycan/update.h"
+#include "lycan/zstd_stream.h"
 #include "archive_impl.h"
 #include "sevenzip.h"
 
@@ -258,8 +260,9 @@ private:
     HANDLE Vol(uint64_t i) {
         auto it = handles_.find(i);
         if (it != handles_.end()) return it->second;
+        // a volume is opened once (it stays in handles_): CREATE_ALWAYS drops what an old set with the same name had in it
         HANDLE h = CreateFileW(ToLongPath(NameOf(i)).c_str(), GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ, nullptr,
-                               OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+                               CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
         if (h == INVALID_HANDLE_VALUE) return h;
         handles_[i] = h;
         count_ = std::max(count_, i + 1);
@@ -546,6 +549,7 @@ const wchar_t* FormatNameFor(ArchiveType t) {
         case ArchiveType::TarGz: return L"gzip";
         case ArchiveType::TarXz: return L"xz";
         case ArchiveType::TarBz2: return L"bzip2";
+        case ArchiveType::TarZst: return L"zstd";
         case ArchiveType::Iso: return L"iso";
     }
     return L"";
@@ -767,7 +771,7 @@ std::wstring TarNameFor(const fs::path& output) {
     // foo.tar.gz / foo.tgz -> foo.tar
     std::wstring stem = output.stem().wstring();
     std::wstring ext = Lower(output.extension().wstring());
-    if (ext == L".tgz" || ext == L".tbz2" || ext == L".tbz" || ext == L".txz") return stem + L".tar";
+    if (ext == L".tgz" || ext == L".tbz2" || ext == L".tbz" || ext == L".txz" || ext == L".tzst") return stem + L".tar";
     if (Lower(fs::path(stem).extension().wstring()) == L".tar") return stem;
     return stem + L".tar";
 }
@@ -792,6 +796,7 @@ bool GuessArchiveType(const fs::path& file, ArchiveType& type) {
     if (ends(L".tar.gz") || ends(L".tgz")) type = ArchiveType::TarGz;
     else if (ends(L".tar.xz") || ends(L".txz")) type = ArchiveType::TarXz;
     else if (ends(L".tar.bz2") || ends(L".tbz2") || ends(L".tbz")) type = ArchiveType::TarBz2;
+    else if (ends(L".tar.zst") || ends(L".tzst")) type = ArchiveType::TarZst;
     else if (ends(L".tar")) type = ArchiveType::Tar;
     else if (ends(L".iso")) type = ArchiveType::Iso;
     else if (ends(L".zip")) type = ArchiveType::Zip;
@@ -813,11 +818,15 @@ CompressReport CreateArchive(const fs::path& output, const std::vector<fs::path>
     CheckZipPassword(options);
 
     // the output file (also used for volumes) must not be one of the inputs
+    // (all volumes of an old set with this name too: each one is emptied when the volume of that number is written)
     std::vector<fs::path> exclude{output};
-    for (int i = 1; i <= 3; ++i) {
+    for (int i = 1;; ++i) {
         wchar_t suf[16];
         swprintf_s(suf, L".%03d", i);
-        exclude.push_back(fs::path(output.wstring() + suf));
+        const fs::path vol(output.wstring() + suf);
+        std::error_code e3;
+        if (i > 3 && !fs::exists(ToLongPath(vol), e3)) break;
+        exclude.push_back(vol);
     }
 
     std::vector<Item> items;
@@ -925,7 +934,16 @@ CompressReport CreateArchive(const fs::path& output, const std::vector<fs::path>
                     return options.progress(half / 2 + part, half ? half : t);
                 };
             }
-            UpdateOnce(FormatNameFor(options.type), {tarItem}, out, stage, false, rep);
+            if (options.type == ArchiveType::TarZst) {
+                ZstdOptions zo;
+                zo.level = ZstdLevelFor(options.profile, options.level);
+                zo.threads = options.threads;
+                zo.pledgedSize = tarItem.size;
+                zo.progress = stage.progress;
+                CompressHandleToZstd(tmpTar, rawOut, zo);
+            } else {
+                UpdateOnce(FormatNameFor(options.type), {tarItem}, out, stage, false, rep);
+            }
         }
     } catch (...) {
         cleanup();
@@ -941,15 +959,21 @@ CompressReport CreateArchive(const fs::path& output, const std::vector<fs::path>
             if (GetFileAttributesExW(ToLongPath(c).c_str(), GetFileExInfoStandard, &d)) rep.bytesOut += U64(d.nFileSizeHigh, d.nFileSizeLow);
             rep.outputs.push_back(c);
         }
+        // an old set with more volumes: the ones after the new last volume would be joined to it when it is opened
+        for (uint64_t i = created.size() + 1;; ++i) {
+            wchar_t suffix[16];
+            swprintf_s(suffix, L".%03llu", static_cast<unsigned long long>(i));
+            const fs::path stale = ToLongPath(fs::path(output.wstring() + suffix));
+            if (!fs::exists(stale, ec) || !fs::remove(stale, ec)) break;
+        }
         created.clear();
     } else {
         out.Release();  // release the handle
         std::error_code e2;
         auto size = fs::file_size(ToLongPath(tmpOut), e2);
         if (!e2) rep.bytesOut = size;
-        if (options.overwrite) fs::remove(ToLongPath(output), e2);
-        fs::rename(ToLongPath(tmpOut), ToLongPath(output), e2);
-        if (e2) {
+        // (deleting the old output first lost both files when the rename then failed)
+        if (!PutInPlace(tmpOut, output)) {
             fs::remove(ToLongPath(tmpOut), e2);
             throw Error(E_FAIL, Message::Make(L"core.cannot_rename_temp_output", output.wstring()));
         }
@@ -1092,13 +1116,73 @@ void BuildPlan(Prepared& pr, const fs::path& archive, const std::vector<UpdateOp
         p.items.push_back(std::move(it));
     }
     if (uo.rewriteNames && renameAll) p.changed = true;   // "upgrade": written again with the names in UTF-8
+    auto drop = [&](const Item& it) { if (it.srcIndex >= 0) p.dropped.push_back(static_cast<uint32_t>(it.srcIndex)); };
+    if (uo.stripJunk) {
+        for (size_t i = 0; i < p.items.size();) {
+            const Item& it = p.items[i];
+            const size_t slash = it.arc.rfind(L'\\');
+            const std::wstring name = slash == std::wstring::npos ? it.arc : it.arc.substr(slash + 1);
+            if (IsMacMetadataPath(it.arc) || (!it.isDir && (IsThumbsDbName(name) || IsDesktopIniName(name)))) {
+                drop(it);
+                p.items.erase(p.items.begin() + static_cast<std::ptrdiff_t>(i));
+                ++rep.deleted;
+                p.changed = true;
+            } else {
+                ++i;
+            }
+        }
+    }
+    if (uo.unwrapSingleDir && !p.items.empty()) {
+        std::wstring rootLow;
+        size_t rootLen = 0;
+        bool hasChild = false;
+        bool canUnwrap = true;
+        for (const Item& it : p.items) {
+            const size_t sep = it.arc.find(L'\\');
+            const std::wstring top = sep == std::wstring::npos ? it.arc : it.arc.substr(0, sep);
+            if (top.empty()) continue;
+            if (sep == std::wstring::npos && !it.isDir) { canUnwrap = false; break; }
+            if (sep != std::wstring::npos) hasChild = true;
+            const std::wstring topLow = Lower(top);
+            if (rootLow.empty()) {
+                rootLow = topLow;
+                rootLen = top.size();
+            } else if (rootLow != topLow) {
+                canUnwrap = false;
+                break;
+            }
+        }
+        if (canUnwrap && !rootLow.empty() && hasChild) {
+            for (size_t i = 0; i < p.items.size();) {
+                Item& it = p.items[i];
+                if (Lower(it.arc) == rootLow) {
+                    drop(it);
+                    p.items.erase(p.items.begin() + static_cast<std::ptrdiff_t>(i));
+                    continue;
+                }
+                if (it.arc.size() > rootLen + 1 && it.arc[rootLen] == L'\\') {
+                    it.arc.erase(0, rootLen + 1);
+                    if (it.srcIndex >= 0) it.renamed = true;
+                    ++rep.renamed;
+                }
+                ++i;
+            }
+            rep.unwrappedRoot = true;
+            p.changed = true;
+        }
+    }
     std::vector<fs::path> exclude{archive};
     {
         fs::path t = archive;
         t += L".lycantmp";
         exclude.push_back(t);
+        if (!uo.output.empty()) {
+            exclude.push_back(uo.output);
+            fs::path t2 = uo.output;
+            t2 += L".lycantmp";
+            exclude.push_back(t2);
+        }
     }
-    auto drop = [&](const Item& it) { if (it.srcIndex >= 0) p.dropped.push_back(static_cast<uint32_t>(it.srcIndex)); };
     auto findExact = [&](const std::wstring& path) -> int {
         for (size_t i = 0; i < p.items.size(); ++i)
             if (p.items[i].arc == path) return static_cast<int>(i);
@@ -1305,6 +1389,18 @@ void Prepare(Prepared& pr, const fs::path& archive, const std::vector<UpdateOp>&
     BuildPlan(pr, archive, ops, uo);
 }
 
+std::string ReadZoneIdentifier(const fs::path& file) {
+    std::ifstream in(ToLongPath(file).wstring() + L":Zone.Identifier", std::ios::binary);
+    if (!in) return {};
+    return std::string((std::istreambuf_iterator<char>(in)), {});
+}
+
+void WriteZoneIdentifier(const fs::path& file, const std::string& zone) {
+    if (zone.empty() || !ReadZoneIdentifier(file).empty()) return;
+    std::ofstream out(ToLongPath(file).wstring() + L":Zone.Identifier", std::ios::binary | std::ios::trunc);
+    out.write(zone.data(), static_cast<std::streamsize>(zone.size()));
+}
+
 }  // namespace
 
 UpdateCost EstimateUpdate(const fs::path& archive, const std::vector<UpdateOp>& ops, const UpdateOptions& options) {
@@ -1343,22 +1439,32 @@ UpdateReport PreviewUpdate(const fs::path& archive, const std::vector<UpdateOp>&
 }
 
 UpdateReport UpdateArchive(const fs::path& archive, const std::vector<UpdateOp>& ops, const UpdateOptions& options) {
+    std::error_code ec;
+    if (!options.output.empty() && fs::equivalent(ToLongPath(archive), ToLongPath(options.output), ec))
+        throw Error(E_INVALIDARG, "the new archive cannot be the old one");
+
     Prepared pr;
     Prepare(pr, archive, ops, options);
     UpdateReport& rep = pr.rep;
     if (!pr.plan.changed) return rep;
     rep.changed = true;
 
-    std::error_code ec;
+    if (!options.output.empty() && !options.compress.overwrite && fs::exists(ToLongPath(options.output), ec))
+        throw Error(HRESULT_FROM_WIN32(ERROR_FILE_EXISTS), Message::Make(L"core.target_exists", options.output.wstring()));
+
     rep.archiveBefore = fs::file_size(ToLongPath(archive), ec);
-    // The new archive is built next to the old one (the swap needs the same volume): room for both
-    const fs::path folder = archive.has_parent_path() ? archive.parent_path() : fs::path(L".");
+    const fs::path target = options.output.empty() ? archive : options.output;
+    const std::string zone = options.output.empty() ? std::string() : ReadZoneIdentifier(archive);
+    if (!options.output.empty() && target.has_parent_path()) fs::create_directories(ToLongPath(target.parent_path()), ec);
+
+    // The new archive is built next to the target (swap / rename needs the same volume): room for both
+    const fs::path folder = target.has_parent_path() ? target.parent_path() : fs::path(L".");
     uint64_t have = 0;
     const uint64_t need = rep.archiveBefore + pr.plan.newBytes + (1u << 20);
     if (ScratchFreeBytes(folder, have) && need > have)
         throw Error(HRESULT_FROM_WIN32(ERROR_DISK_FULL), Message::Make(L"core.disk_full_modify", need >> 20, have >> 20));
 
-    fs::path tmp = archive;
+    fs::path tmp = target;
     tmp += L".lycantmp";
     HANDLE h = CreateFileW(ToLongPath(tmp).c_str(), GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ, nullptr, CREATE_ALWAYS,
                            FILE_ATTRIBUTE_NORMAL, nullptr);
@@ -1381,7 +1487,7 @@ UpdateReport UpdateArchive(const fs::path& archive, const std::vector<UpdateOp>&
 
     pr.src.reset();  // the old archive has to be closed before it is replaced
     if (options.verify) {
-        // the new archive must pass the integrity test before it replaces the old one
+        // the new archive must pass the integrity test before it replaces the old one (or becomes final)
         bool passed = false;
         try {
             OpenOptions to;
@@ -1408,17 +1514,29 @@ UpdateReport UpdateArchive(const fs::path& archive, const std::vector<UpdateOp>&
             throw Error(E_FAIL, Message::Make(L"core.repack_test_failed"));
         }
     }
-    const std::wstring bak = archive.wstring() + L".bak";
-    const BOOL swapped = ReplaceFileW(ToLongPath(archive).c_str(), ToLongPath(tmp).c_str(),
-                                      options.keepBackup ? ToLongPath(bak).c_str() : nullptr,
-                                      REPLACEFILE_IGNORE_MERGE_ERRORS | REPLACEFILE_IGNORE_ACL_ERRORS, nullptr, nullptr);
-    if (!swapped) {
-        const DWORD err = GetLastError();
-        std::error_code e2;
-        fs::remove(ToLongPath(tmp), e2);
-        throw Error(HRESULT_FROM_WIN32(err), Message::Make(L"core.cannot_replace_archive", archive.wstring()));
+    if (options.output.empty()) {
+        const std::wstring bak = archive.wstring() + L".bak";
+        const BOOL swapped = ReplaceFileW(ToLongPath(archive).c_str(), ToLongPath(tmp).c_str(),
+                                          options.keepBackup ? ToLongPath(bak).c_str() : nullptr,
+                                          REPLACEFILE_IGNORE_MERGE_ERRORS | REPLACEFILE_IGNORE_ACL_ERRORS, nullptr, nullptr);
+        if (!swapped) {
+            const DWORD err = GetLastError();
+            std::error_code e2;
+            fs::remove(ToLongPath(tmp), e2);
+            throw Error(HRESULT_FROM_WIN32(err), Message::Make(L"core.cannot_replace_archive", archive.wstring()));
+        }
+        rep.archiveAfter = fs::file_size(ToLongPath(archive), ec);
+    } else {
+        const DWORD flags = options.compress.overwrite ? MOVEFILE_REPLACE_EXISTING : 0;
+        if (!MoveFileExW(ToLongPath(tmp).c_str(), ToLongPath(options.output).c_str(), flags)) {
+            const DWORD err = GetLastError();
+            std::error_code e2;
+            fs::remove(ToLongPath(tmp), e2);
+            throw Error(HRESULT_FROM_WIN32(err), Message::Make(L"core.cannot_rename_temp_output", options.output.wstring()));
+        }
+        WriteZoneIdentifier(options.output, zone);
+        rep.archiveAfter = fs::file_size(ToLongPath(options.output), ec);
     }
-    rep.archiveAfter = fs::file_size(ToLongPath(archive), ec);
     return rep;
 }
 

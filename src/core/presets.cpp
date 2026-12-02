@@ -7,6 +7,7 @@
 
 #include "lycan/error.h"
 #include "lycan/settings.h"
+#include "lycan/tempdir.h"
 
 namespace lycan {
 namespace fs = std::filesystem;
@@ -29,7 +30,7 @@ std::string Trim(std::string s) {
 
 struct FormatName { ArchiveType t; const char* s; };
 constexpr FormatName kFormats[] = {{ArchiveType::Zip, "zip"}, {ArchiveType::SevenZip, "7z"}, {ArchiveType::TarGz, "tar.gz"},
-                                   {ArchiveType::TarXz, "tar.xz"}, {ArchiveType::TarBz2, "tar.bz2"}, {ArchiveType::Tar, "tar"}, {ArchiveType::Iso, "iso"}};
+                                   {ArchiveType::TarXz, "tar.xz"}, {ArchiveType::TarBz2, "tar.bz2"}, {ArchiveType::TarZst, "tar.zst"}, {ArchiveType::Tar, "tar"}, {ArchiveType::Iso, "iso"}};
 struct ProfileName { Profile p; const char* s; };
 constexpr ProfileName kProfiles[] = {{Profile::Balanced, "balanced"}, {Profile::Compatible, "compatible"},
                                      {Profile::Smallest, "smallest"}, {Profile::Fastest, "fastest"}};
@@ -194,9 +195,9 @@ bool SavePresets(const fs::path& file, const std::vector<CompressPreset>& list) 
         }
         if (!out.good()) return false;
     }
-    fs::remove(file, ec);
-    fs::rename(tmp, file, ec);
-    return !ec;
+    if (PutInPlace(tmp, file)) return true;   // (deleting the old file first left none at all when the rename failed)
+    fs::remove(tmp, ec);
+    return false;
 }
 
 void ApplyPreset(const CompressPreset& p, CompressOptions& o) {

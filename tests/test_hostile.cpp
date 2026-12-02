@@ -535,6 +535,46 @@ static void TestSizesLie() {
     EXPECT_MSG(asked == 1 && size == kZeros, ("honest archive: asked " + std::to_string(asked) + ", size " + std::to_string(size)).c_str());
 }
 
+// Only opening a small .tar.gz that unpacks to more than 1 GB (about 1000 times its size) does not unpack the inner tar
+// into the temporary folder: the archive is shown as the single stream it is.
+static void TestInnerLayerBomb() {
+    std::puts("-- opening a .tar.gz bomb");
+    const fs::path base = Fresh(L"inner");
+    const fs::path big = base / L"big.bin";
+    {
+        // 1 GB + 64 MB of zeros as a sparse file: nothing is written to the disk
+        HANDLE h = CreateFileW(big.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+        DWORD got = 0;
+        LARGE_INTEGER end;
+        end.QuadPart = (1ll << 30) + (64ll << 20);
+        const bool ok = h != INVALID_HANDLE_VALUE && DeviceIoControl(h, FSCTL_SET_SPARSE, nullptr, 0, nullptr, 0, &got, nullptr) &&
+                        SetFilePointerEx(h, end, nullptr, FILE_BEGIN) && SetEndOfFile(h);
+        if (h != INVALID_HANDLE_VALUE) CloseHandle(h);
+        EXPECT_MSG(ok, "inner layer bomb: cannot make the sparse file");
+        if (!ok) return;
+    }
+    CompressOptions co;
+    co.type = ArchiveType::TarGz;
+    co.level = 1;  // the fastest: zeros still come out about 1000 times smaller
+    const fs::path arc = base / L"bomb.tar.gz";
+    CreateArchive(arc, {big}, co);
+    std::error_code ec;
+    fs::remove(big, ec);
+    std::wstring format;
+    size_t entries = 0;
+    try {
+        OpenOptions oo;
+        oo.tempDir = base / L"scratch";
+        auto src = ArchiveSource::Open(arc, oo);
+        format = src->FormatName();
+        entries = src->Entries().size();
+    } catch (const Error& e) {
+        format = L"error: " + e.message().Text();
+    }
+    std::printf("   packed %llu bytes, opened as %ls with %zu item(s)\n", static_cast<unsigned long long>(fs::file_size(arc, ec)), format.c_str(), entries);
+    EXPECT_MSG(format.rfind(L"tar", 0) != 0 && entries == 1, "inner layer bomb: the inner tar was unpacked while opening");
+}
+
 int main(int argc, char** argv) {
     wchar_t tmp[MAX_PATH];
     GetTempPathW(MAX_PATH, tmp);
@@ -554,6 +594,7 @@ int main(int argc, char** argv) {
         if (want("exec")) TestExecutableTypes();
         if (want("parallel")) TestParallelSameDestination();
         if (want("lie")) TestSizesLie();
+        if (want("inner")) TestInnerLayerBomb();
     } catch (const std::exception& e) {
         std::fprintf(stderr, "FAIL: uncaught %s\n", e.what());
         ++failures;

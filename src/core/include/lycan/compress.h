@@ -1,5 +1,5 @@
 #pragma once
-// Creating archives: zip / 7z / tar / tar.gz / tar.xz / tar.bz2, passwords, volumes, profiles.
+// Creating archives: zip / 7z / tar / tar.gz / tar.xz / tar.bz2 / tar.zst, passwords, volumes, profiles.
 #include "lycan/message.h"
 #include <cstdint>
 #include <filesystem>
@@ -10,7 +10,7 @@
 
 namespace lycan {
 
-enum class ArchiveType { Zip, SevenZip, Tar, TarGz, TarXz, TarBz2, Iso };   // Iso: ISO 9660 + Joliet, written by lycan::WriteIso (iso.h); no compression, password or volumes
+enum class ArchiveType { Zip, SevenZip, Tar, TarGz, TarXz, TarBz2, TarZst, Iso };   // Iso: ISO 9660 + Joliet, written by lycan::WriteIso (iso.h); no compression, password or volumes
 
 // Ready-made combinations for everybody; the user does not have to understand the parameters.
 enum class Profile {
@@ -83,7 +83,7 @@ std::vector<std::wstring> MethodsFor(ArchiveType type);
 bool MethodHasDict(const std::wstring& method);
 bool MethodHasWordSize(const std::wstring& method);
 
-// Guesses the type from the file extension (.zip .7z .tar .tar.gz .tgz .tar.xz .txz .tar.bz2 .tbz2); returns false when not recognised.
+// Guesses the type from the file extension (.zip .7z .tar .tar.gz .tgz .tar.xz .txz .tar.bz2 .tbz2 .tar.zst .tzst); returns false when not recognised.
 bool GuessArchiveType(const std::filesystem::path& file, ArchiveType& type);
 
 }  // namespace lycan

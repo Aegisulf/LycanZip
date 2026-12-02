@@ -73,6 +73,7 @@ namespace winrt::LycanZip::implementation
         ViewModeCombo().SelectedIndex(settings_.browseFlat ? 1 : 0);
         OpenPolicyCombo().SelectedIndex(static_cast<int>(settings_.openIn));
         DensityCombo().SelectedIndex(settings_.compactRows ? 0 : 1);
+        ListFontCombo().SelectedIndex(settings_.listFontSize == 12 ? 0 : settings_.listFontSize == 16 ? 2 : 1);
         FolderTreeToggle().IsOn(settings_.showFolderTree);
         PreviewPaneToggle().IsOn(settings_.previewPane);
         DblPreviewCombo().SelectedIndex(settings_.doubleClickPreview ? 0 : 1);
@@ -151,7 +152,7 @@ namespace winrt::LycanZip::implementation
         settings_.testAfterCompress = TestAfterToggle().IsOn();
         settings_.sumsArchive = SumsArchiveToggle().IsOn();
         settings_.sumsFiles = SumsFilesToggle().IsOn();
-        settings_.defaultFormat = kFormatOrder[idx(DefaultFormatCombo(), 5)];   // (no ISO among the defaults)
+        settings_.defaultFormat = kFormatOrder[idx(DefaultFormatCombo(), 6)];   // (no ISO among the defaults)
         settings_.defaultProfile = kProfileOrder[idx(DefaultProfileCombo(), 3)];
         const int viewChoice = idx(ViewStyleCombo(), 5);   // 0 details, 1 list, 2..5 icons small .. huge
         const lycan::ViewMode chosenView = viewChoice < 2 ? static_cast<lycan::ViewMode>(viewChoice) : lycan::ViewMode::Icons;
@@ -166,7 +167,14 @@ namespace winrt::LycanZip::implementation
         settings_.background = static_cast<lycan::BackgroundStyle>(idx(BackgroundCombo(), 2));
         settings_.browseFlat = idx(ViewModeCombo(), 1) == 1;
         settings_.openIn = static_cast<lycan::OpenPolicy>(idx(OpenPolicyCombo(), 1));
+        const bool oldCompactRows = settings_.compactRows;
+        const unsigned oldListFontSize = settings_.listFontSize;
         settings_.compactRows = idx(DensityCombo(), 1) == 0;
+        {
+            static constexpr unsigned kFontSizes[3] = {12, 14, 16};
+            settings_.listFontSize = kFontSizes[idx(ListFontCombo(), 2)];
+        }
+        const bool densityFontChanged = (oldCompactRows != settings_.compactRows) || (oldListFontSize != settings_.listFontSize);
         settings_.showFolderTree = FolderTreeToggle().IsOn();
         settings_.previewPane = PreviewPaneToggle().IsOn();
         settings_.doubleClickPreview = idx(DblPreviewCombo(), 1) == 0;
@@ -200,7 +208,7 @@ namespace winrt::LycanZip::implementation
         SaveSettings();
         ApplySettings();
         if (rememberChanged) ViewStyleCombo().IsEnabled(!settings_.rememberViewMode);
-        if (thumbChanged && tree_ && !viewChanged) { UpdateViewMenuChecks(); RefreshList(true); }
+        if ((thumbChanged || densityFontChanged) && tree_ && !viewChanged) { UpdateViewMenuChecks(); RefreshList(true); }
         if (viewChanged) ApplyViewSettings();  // only when the default view itself changed is the view of the archive open now overridden (not reset because another setting changed)
         if (hideMetaChanged) RebuildTree();
     }
@@ -259,9 +267,9 @@ namespace winrt::LycanZip::implementation
     // Background work: the window disappears, the tasks (in worker processes) keep running
     void MainWindow::HideForBackground()
     {
+        CloseQuickLook();
         lycan_app::CloseImagePreview(this);
         lycan_app::CloseAudioPreview(this);
-        if (previewPane_) previewPane_->CloseLarge();
         AppWindow().Hide();
     }
 
@@ -433,7 +441,9 @@ namespace winrt::LycanZip::implementation
         // local disks with room, other than the one that is full
         const std::wstring fullRoot = fs::path(dir).root_path().wstring();
         const uint64_t want = need ? need + need / 20 : (2ull << 30);
-        std::vector<fs::path> bases;
+        // shared with the "choose another folder" handler, which can still run after this coroutine has ended (its picker was open)
+        auto basesPtr = std::make_shared<std::vector<fs::path>>();
+        auto& bases = *basesPtr;
         auto dlg = MakeDialog(lycan::Tr(L"main.not_enough_room_temporary_files"), L"");
         StackPanel sp;
         sp.Spacing(12);
@@ -478,10 +488,12 @@ namespace winrt::LycanZip::implementation
         dlg.DefaultButton(ContentDialogButton::Close);
         dlg.IsPrimaryButtonEnabled(!bases.empty());
         const auto owner = AppWindow().Id();
-        other.Click([&, owner](auto&&, auto&&) -> fire_and_forget {
+        // by value (the dialog only weakly: it holds this handler through its content)
+        other.Click([basesPtr, options, none, slow, weakDlg = make_weak(dlg), owner](auto&&, auto&&) -> fire_and_forget {
             const fs::path p{std::wstring(co_await lycan_app::PickFolderAsync(owner, lycan_app::kPurposeTempDir, {}, lycan::Tr(L"main.choose_temporary_folder")))};
-            if (p.empty()) co_return;
-            bases.push_back(p);
+            auto dlg = weakDlg.get();
+            if (p.empty() || !dlg) co_return;
+            basesPtr->push_back(p);
             TextBlock t;
             t.Text(hstring{lycan::Tf(L"main.chosen", p.wstring())});
             options.Visibility(Visibility::Visible);
@@ -1006,11 +1018,11 @@ namespace winrt::LycanZip::implementation
         MilkyBand().Fill(band);
         MilkyBand().Visibility(dark ? Visibility::Visible : Visibility::Collapsed);
 
-        // Wolf shadow: in the dark theme a darker silhouette with a rim light in the accent colour; in the light theme a faint blue-grey
-        WolfShade().Fill(SolidColorBrush{dark ? WithAlpha(MixColor(base, 0, 0.96), 0xE0) : WithAlpha(MixColor(base, 0, 0.55), 0x22)});
-        WolfShade().Stroke(SolidColorBrush{dark ? WithAlpha(MixColor(base, 255, 0.15), 0x55) : WithAlpha(base, 0x30)});
-        WolfShade().StrokeThickness(dark ? 3.5 : 2.5);
-        WolfShade().Opacity(dark ? 0.95 : 1.0);
+        // Wolf shadow: soft borderless silhouette that does not compete with foreground controls
+        WolfShade().Fill(SolidColorBrush{dark ? WithAlpha(MixColor(base, 0, 0.96), 0x70) : WithAlpha(MixColor(base, 0, 0.55), 0x1A)});
+        WolfShade().Stroke(nullptr);
+        WolfShade().StrokeThickness(0);
+        WolfShade().Opacity(1.0);
 
         // Starry sky: few stars, in different sizes, with a soft glow (many small dots of the same size look like a dirty screen).
         // Positions are sampled to keep a distance from each other so they do not clump together; a few are four-pointed flashes, the rest are soft round dots.
@@ -1113,7 +1125,7 @@ namespace winrt::LycanZip::implementation
             archiveStarsBuilt_ = true;
             uint32_t seed = 4410217;
             auto rnd = [&seed]() { seed = seed * 1664525u + 1013904223u; return (seed >> 8) / 16777216.0; };
-            for (int i = 0; i < 12; ++i)
+            for (int i = 0; i < 8; ++i)
             {
                 // the same four-pointed stars as the home page, small, with a soft glow
                 const double r = 4 + rnd() * 4;
@@ -1126,7 +1138,7 @@ namespace winrt::LycanZip::implementation
                 glow.RadiusX(0.5);
                 glow.RadiusY(0.5);
                 GradientStop g0, g1;
-                g0.Color(Windows::UI::Color{0x70, 214, 228, 255});
+                g0.Color(Windows::UI::Color{0x50, 214, 228, 255});
                 g0.Offset(0.0);
                 g1.Color(Windows::UI::Color{0, 214, 228, 255});
                 g1.Offset(1.0);
@@ -1148,7 +1160,7 @@ namespace winrt::LycanZip::implementation
                 star.VerticalAlignment(VerticalAlignment::Center);
                 g.Children().Append(star);
                 ArchiveStars().Children().Append(g);
-                archiveStarFrac_.push_back({(i + 0.15 + rnd() * 0.7) / 12.0, rnd()});  // x spread over the width, y 0..1 of the strip
+                archiveStarFrac_.push_back({0.42 + (i + 0.15 + rnd() * 0.7) / 8.0 * 0.54, rnd()});  // placed on the calmer right half above the open space
                 archiveStarSize_.push_back(2 * r);
             }
         }
@@ -1513,13 +1525,59 @@ namespace winrt::LycanZip::implementation
         if (loc.packaged)
         {
             const std::wstring other = OtherCopyLocation();
-            if (other.empty() || settings_.twoCopiesNoticeShown) co_return;
+            if (other.empty())
+            {
+                if (settings_.twoCopiesNoticeShown) { settings_.twoCopiesNoticeShown = false; SaveSettings(); }
+                co_return;
+            }
+            if (settings_.twoCopiesNoticeShown) co_return;
             settings_.twoCopiesNoticeShown = true;
             SaveSettings();
             co_await TwoCopiesDialogAsync(lycan::Tf(L"main.two_copies_other_has_menu", other));
             co_return;
         }
-        if (!StepAsideForStore()) { CheckStaleRegistrationsAsync(); co_return; }
+        if (!StepAsideForStore())
+        {
+            if (settings_.twoCopiesNoticeShown)
+            {
+                settings_.twoCopiesNoticeShown = false;
+                SaveSettings();
+                const bool needMenu = !lycan::IsShellMenuRegistered(ShellOptions());
+                const bool needAssoc = !lycan::IsFileAssociationsRegistered(AssocOptions());
+                if (needMenu || needAssoc)
+                {
+                    auto dlg = MakeDialog(lycan::Tr(L"main.store_removed_title"), L"\uE946");
+                    TextBlock tb;
+                    tb.Text(lycan::Tr(L"main.store_removed_text"));
+                    tb.TextWrapping(TextWrapping::Wrap);
+                    tb.MaxWidth(460);
+                    dlg.Content(tb);
+                    dlg.PrimaryButtonText(lycan::Tr(L"main.store_removed_restore"));
+                    dlg.CloseButtonText(lycan::Tr(L"main.not_now"));
+                    dlg.DefaultButton(ContentDialogButton::Primary);
+                    if (co_await ShowDialogAsync(dlg) == ContentDialogResult::Primary)
+                    {
+                        std::wstring failed, error;
+                        if (needMenu && !lycan::RegisterShellMenu(ShellOptions(), &error))
+                            failed += std::wstring{lycan::Tr(L"main.right_click_menu")} + lycan::Tf(L"fmt.colon_value", error) + L"\n";
+                        error.clear();
+                        if (needAssoc && !lycan::RegisterFileAssociations(AssocOptions(), &error))
+                            failed += std::wstring{lycan::Tr(L"main.file_associations")} + lycan::Tf(L"fmt.colon_value", error) + L"\n";
+                        loadingSettings_ = true;
+                        ShellMenuToggle().IsOn(lycan::IsShellMenuRegistered(ShellOptions()));
+                        FileAssocToggle().IsOn(lycan::IsFileAssociationsRegistered(AssocOptions()));
+                        loadingSettings_ = false;
+                        RefreshFileAssocStatus();
+                        RefreshWin11MenuAsync();
+                        if (!failed.empty()) ShowMessage(lycan::Tr(L"main.some_things_could_not_be_set"), hstring{failed + lycan::Tr(L"main.you_can_try_again_on_settings")});
+                        else ShowStatusNote(lycan::Tr(L"main.store_removed_restored"));
+                    }
+                    co_return;
+                }
+            }
+            CheckStaleRegistrationsAsync();
+            co_return;
+        }
         if (TestRegistryRoot().empty())   // the Windows 11 menu package of a copy like this one (the package is not part of the test registry key)
         {
             winrt::apartment_context ui;
@@ -1617,7 +1675,7 @@ namespace winrt::LycanZip::implementation
                     {"images", lycan::Tr(L"main.image_preview")}, {"audio", lycan::Tr(L"main.audio_preview")}};
         }
         const lycan::ArchiveType kShellFormats[] = {lycan::ArchiveType::Zip, lycan::ArchiveType::SevenZip, lycan::ArchiveType::TarGz,
-                                                    lycan::ArchiveType::TarXz, lycan::ArchiveType::TarBz2};
+                                                    lycan::ArchiveType::TarXz, lycan::ArchiveType::TarBz2, lycan::ArchiveType::TarZst};
     }
 
     void MainWindow::BuildShellItemsUi()
@@ -1836,6 +1894,7 @@ namespace winrt::LycanZip::implementation
             host.integrationNote = lycan::Tr(L"main.status_built_in");
             host.integrationOn = true;
             host.menuSwitchNote = lycan::Tr(L"main.store_menu_switch_hint");
+            host.openDefaultApps = [] { lycan::OpenDefaultAppsSettings(); };
         }
         else if (lycan::IsStorePackageInstalled()) host.integrationNote = lycan::Tr(L"main.store_version_provides_menu");
         auto weak = get_weak();

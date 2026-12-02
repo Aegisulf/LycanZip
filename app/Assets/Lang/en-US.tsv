@@ -1406,7 +1406,6 @@ preview.pane_audio_album	Album	Detail row of an audio file (tag)
 preview.pane_length	Length	Detail row of an audio file (play time)
 preview.pane_pdf_failed	This PDF can't be shown. It might be damaged or protected.	Preview pane
 preview.pane_window_title	Preview	Title of the larger preview window when nothing is selected
-preview.pane_window_title_name	Preview – {0}	Title of the larger preview window; {0} is the name of the item
 welcome.preview_pane_hint	Shows the selected picture, text or PDF under the folder tree	Welcome window, step 2: hint under the preview pane switch
 preview.reading_mode	Reading mode	Picture preview: read a comic / a book of pictures (the whole archive in order, two pages side by side)
 preview.reading_mode_tip	Reading mode (B): the whole archive in order, two pages side by side, right to left	Tooltip of the reading mode button
@@ -1528,3 +1527,42 @@ main.safety_both	{0} {0:file pretends|files pretend} to be another type and {1} 
 win11.trust_title	Trust the LycanZip certificate?	Title of the question before the Windows 11 context menu is added (installer and zip versions).
 win11.trust_text	The new Windows 11 context menu needs a signed package. LycanZip signs it with its own certificate, which Windows does not know yet. Windows will now ask for administrator rights to add this certificate to Trusted People on this computer.\n\nAfter that, packages signed with this certificate are installed on this computer without a warning; LycanZip signs only its own menu package with it. You can remove the certificate later (certlm.msc, Trusted People). The Microsoft Store version does not need this.	Body of that question. certlm.msc and Trusted People are names of Windows: use the name the Windows of that language shows for the store "Trusted People".
 win11.trust_button	Trust and add the menu	Button that trusts the certificate (asks for administrator rights) and adds the menu.
+main.copy_tree	Copy folder tree	Submenu under More options to copy the folder hierarchy
+main.copy_tree_text	Plain text tree	Copy tree as ASCII/Unicode box-drawing lines
+main.copy_tree_markdown	Markdown list	Copy tree as nested Markdown bullet list
+main.copy_tree_copied	Copied folder tree ({0} {0:item|items}) to clipboard	{0} = number of items copied
+main.copy_tree_truncated	… and {0} {0:more item|more items}	Shown at the end of a copied folder tree when capped at 5000 items
+main.safety_details	View details	Action link on the safety warning banner above an archive
+main.safety_dialog_title	Suspicious items in this archive	Title of the dialog listing flagged files in an archive
+main.safety_reason_bidi	Hidden text-direction mark	Reason shown for a file name with Unicode bidi override characters
+main.safety_reason_disguised	Disguised double extension	Reason shown for a file such as invoice.pdf.exe
+main.safety_reason_unsafe_path	Unsafe path (skipped on extract)	Reason shown for an entry with path traversal or absolute path
+main.safety_lookup_vt	Check on VirusTotal	Button that opens VirusTotal for the SHA-256 hash of the first flagged item
+main.list_font_size	List font size	Settings > View: font size of file list and icon view
+main.list_font_size_desc	Text size in the file list and icon view	Caption under List font size
+main.font_small	Small (12 px)	Font size option 12
+main.font_medium	Medium (14 px)	Font size option 14 (default)
+main.font_large	Large (16 px)	Font size option 16
+preview.open_image_viewer	Open in image viewer	Button in the Quick Look overlay header to open the current image in the full image viewer window
+preview.reading_spread_vertical	Vertical scroll	Reading mode layout option for vertical continuous scrolling (webtoon)
+preview.pdf_continuous_scroll	Continuous scroll	Toggle button in the Quick Look PDF reader to switch between single page and continuous scrolling
+preview.pdf_page_jump	Go to page	Tooltip / accessible name of the page number box in the Quick Look PDF reader
+main.smart_estimate_bar	Compressible {0}% ({1}) · Already compressed {2}% ({3})	Summary below the Smart Store estimation bar on the New Archive page
+main.smart_estimate_all_compressed	All files are already compressed ({0}) — Smart Store will store them directly to save time	Summary when 100% of scanned source bytes are already compressed
+main.smart_estimate_all_compressible	All files are compressible ({0})	Summary when 100% of scanned source bytes are compressible
+main.normalize_archive	Normalize / clean archive…	Menu item in More options to normalize and clean an opened archive
+main.normalize_title	Normalize / clean archive	Title of the Normalize / clean archive dialog
+main.normalize_intro	Create a clean UTF-8 archive by removing system junk files and redundant wrapper folders.	Description inside the Normalize / clean archive dialog
+main.normalize_strip_junk	Remove macOS / Windows junk files (__MACOSX, .DS_Store, Thumbs.db, desktop.ini)	Checkbox in the Normalize dialog
+main.normalize_unwrap_root	Unwrap redundant single root folder	Checkbox in the Normalize dialog
+main.normalize_in_place	Replace original archive in place (tested before swapping)	Checkbox in the Normalize dialog to replace the original archive atomically
+main.normalize_output_hint	Output file: {0}	Shows the default output filename in the Normalize dialog; {0} is filename
+main.normalize_summary_found	Detected: {0} junk item(s), single root folder: {1}	Summary of detected junk count and redundant root folder in the Normalize dialog
+main.normalize_do	Normalize	Primary button text in the Normalize / clean archive dialog
+main.normalize_done	Archive normalized and updated	Banner note shown after an in-place archive normalize completes
+main.normalize_nothing_to_do	This archive is already clean — nothing to change.	Normalize dialog note when the archive has no junk, single wrapper folder, legacy encoding, or format conversion to apply
+welcome.store_default_apps_hint	Windows only lets you choose LycanZip as your default archive app in Settings.	Store edition Welcome step 3 hint above the Open default apps settings button
+main.store_removed_title	Restore right-click menu & file associations?	Dialog title when non-Store copy detects previously coexisting Store version was uninstalled
+main.store_removed_text	The Microsoft Store version of LycanZip was removed. This copy had previously disabled its own right-click menu and file types to avoid duplicates. Would you like to restore them for this copy now?	Dialog body when Store copy has been uninstalled
+main.store_removed_restore	Restore now	Primary button text in Store-removed restore dialog
+main.store_removed_restored	Right-click menu and file associations restored.	Status note shown after restoring menu and file associations

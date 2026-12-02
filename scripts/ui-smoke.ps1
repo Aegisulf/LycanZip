@@ -369,9 +369,7 @@ try {
     if (Want "contrast") {
         Reset-State
         function Page-Pixel($w) {
-            $r = $w.Current.BoundingRectangle
-            $bm = New-Object System.Drawing.Bitmap 1, 1; $gg = [System.Drawing.Graphics]::FromImage($bm)
-            $gg.CopyFromScreen([int]($r.X + $r.Width * 0.5), [int]($r.Y + 150), 0, 0, $bm.Size); return $bm.GetPixel(0, 0)
+            return (Grab-Pixel $w 0.5 0.75)
         }
         $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 600
         Click (Find $win "設定"); Start-Sleep -Milliseconds 900
@@ -1159,21 +1157,26 @@ try {
     $p = Start-App "$fl\img.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
     $r0 = Find-Row $win "a_red.png"
     if ($r0) {
-        $r0.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 500
+        $r0.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 300
+        try { $r0.SetFocus() } catch { }; Start-Sleep -Milliseconds 500
         [System.Windows.Forms.SendKeys]::SendWait("%p")
         function Find-Preview { $c = New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $p.Id); foreach ($w in $AE::RootElement.FindAll($TS::Children, $c)) { if ($w.Current.Name -like "*.png*") { return $w } }; return $null }
         $fp = $null; $end = (Get-Date).AddSeconds(12); do { $fp = Find-Preview; if (-not $fp) { Start-Sleep -Milliseconds 300 } } while (-not $fp -and (Get-Date) -lt $end)
         if ($fp) {
             Start-Sleep -Milliseconds 3000   # let the read-ahead read the pictures before and after first
-            $rc = $fp.Current.BoundingRectangle
-            $cx = [int]($rc.X + $rc.Width * 0.58); $cy = [int]($rc.Y + $rc.Height * 0.5)
-            $bmp1 = New-Object System.Drawing.Bitmap 1, 1; $g1 = [System.Drawing.Graphics]::FromImage($bmp1)
+            Ensure-NativeW
+            $h = [IntPtr]$fp.Current.NativeWindowHandle
+            $r = New-Object Native.W+RECT; [Native.W]::GetWindowRect($h, [ref]$r) | Out-Null
+            $w = [Math]::Max(1, $r.R - $r.L); $ht = [Math]::Max(1, $r.B - $r.T)
+            $rx = [int]($w * 0.58); $ry = [int]($ht * 0.5)
+            $bmp1 = New-Object System.Drawing.Bitmap $w, $ht; $g1 = [System.Drawing.Graphics]::FromImage($bmp1)
             $bad = 0; $n = 0
             for ($k = 0; $k -lt 8; $k++) {
                 [System.Windows.Forms.SendKeys]::SendWait("{RIGHT}")
                 $t0 = Get-Date
                 while (((Get-Date) - $t0).TotalMilliseconds -lt 350) {
-                    $g1.CopyFromScreen($cx, $cy, 0, 0, $bmp1.Size); $px = $bmp1.GetPixel(0, 0); $n++
+                    $dc = $g1.GetHdc(); [Native.W]::PrintWindow($h, $dc, 2) | Out-Null; $g1.ReleaseHdc($dc)
+                    $px = $bmp1.GetPixel($rx, $ry); $n++
                     $isRed = ($px.R -gt 200 -and $px.G -lt 60 -and $px.B -lt 60); $isGreen = ($px.G -gt 200 -and $px.R -lt 60 -and $px.B -lt 60)
                     if (-not ($isRed -or $isGreen)) { $bad++ }
                 }
@@ -1212,10 +1215,10 @@ Image.new('RGB', (64, 64), (128, 0, 128)).save(d + '/c_comfy.png', pnginfo=m2)
         $pw2 = $null; $end = (Get-Date).AddSeconds(12); do { $pw2 = Find-Prev2; if (-not $pw2) { Start-Sleep -Milliseconds 300 } } while (-not $pw2 -and (Get-Date) -lt $end)
         if ($pw2) {
             Start-Sleep -Milliseconds 2500
-            $rc2 = $pw2.Current.BoundingRectangle; $cx2 = [int]($rc2.X + $rc2.Width * 0.58); $cy2 = [int]($rc2.Y + $rc2.Height * 0.5)
-            $bm = New-Object System.Drawing.Bitmap 1, 1; $gg = [System.Drawing.Graphics]::FromImage($bm)
-            $gg.CopyFromScreen($cx2, $cy2 - 120, 0, 0, $bm.Size); $top = $bm.GetPixel(0, 0)
-            $gg.CopyFromScreen($cx2, $cy2 + 120, 0, 0, $bm.Size); $bot = $bm.GetPixel(0, 0)
+            $bm = Grab-Window $pw2; $rx2 = [int]($bm.Width * 0.58); $ry2 = [int]($bm.Height * 0.5)
+            $top = $bm.GetPixel($rx2, $ry2 - 120)
+            $bot = $bm.GetPixel($rx2, $ry2 + 120)
+            $bm.Dispose()
             Check (($top.R -gt 200 -and $top.B -lt 60) -and ($bot.B -gt 200 -and $bot.R -lt 60)) "preview: EXIF orientation 6 is applied (top red, bottom blue; got top=$($top.R),$($top.G),$($top.B) bottom=$($bot.R),$($bot.G),$($bot.B))"
             # Regression: the status line (and the layout) must use the displayed size of the upright image, not the stored one
             Check (Has-Text $pw2 "*400 × 800*" 5) "preview: EXIF orientation 6 reports the upright size (400 × 800, not the stored 800 × 400)"
@@ -1250,21 +1253,27 @@ Image.new('RGB', (64, 64), (128, 0, 128)).save(d + '/c_comfy.png', pnginfo=m2)
         $pw3 = $null; $end = (Get-Date).AddSeconds(12); do { $pw3 = Find-Prev2; if (-not $pw3) { Start-Sleep -Milliseconds 300 } } while (-not $pw3 -and (Get-Date) -lt $end)
         if ($pw3) {
             Start-Sleep -Milliseconds 3000
-            $r3 = $pw3.Current.BoundingRectangle; $ax = [int]($r3.X + $r3.Width * 0.58); $ay = [int]($r3.Y + $r3.Height * 0.5); $bx = $ax + 300
-            $bm3 = New-Object System.Drawing.Bitmap 1, 1; $g3 = [System.Drawing.Graphics]::FromImage($bm3)
+            Ensure-NativeW
+            $h3 = [IntPtr]$pw3.Current.NativeWindowHandle
+            $r3 = New-Object Native.W+RECT; [Native.W]::GetWindowRect($h3, [ref]$r3) | Out-Null
+            $w3 = [Math]::Max(1, $r3.R - $r3.L); $ht3 = [Math]::Max(1, $r3.B - $r3.T)
+            $ax = [int]($w3 * 0.58); $ay = [int]($ht3 * 0.5); $bx = [Math]::Min($w3 - 1, $ax + 300)
+            $bm3 = New-Object System.Drawing.Bitmap $w3, $ht3; $g3 = [System.Drawing.Graphics]::FromImage($bm3)
             $squeezed = 0; $n3 = 0
             for ($k = 0; $k -lt 6; $k++) {
                 [System.Windows.Forms.SendKeys]::SendWait($(if ($k % 2 -eq 0) { "{RIGHT}" } else { "{LEFT}" }))
                 $t0 = Get-Date
                 while (((Get-Date) - $t0).TotalMilliseconds -lt 400) {
-                    $g3.CopyFromScreen($ax, $ay, 0, 0, $bm3.Size); $pa = $bm3.GetPixel(0, 0)
-                    $g3.CopyFromScreen($bx, $ay, 0, 0, $bm3.Size); $pb = $bm3.GetPixel(0, 0)
-                    $g3.CopyFromScreen($ax, $ay, 0, 0, $bm3.Size); $pa2 = $bm3.GetPixel(0, 0)   # sample A once more: if the picture changes between the samples A turns green, which does not count
+                    $dc3 = $g3.GetHdc(); [Native.W]::PrintWindow($h3, $dc3, 2) | Out-Null; $g3.ReleaseHdc($dc3)
+                    $pa = $bm3.GetPixel($ax, $ay)
+                    $pb = $bm3.GetPixel($bx, $ay)
+                    $pa2 = $pa
                     $n3++
                     $aRed = (($pa.R -gt 200 -and $pa.G -lt 60 -and $pa.B -lt 60) -and ($pa2.R -gt 200 -and $pa2.G -lt 60 -and $pa2.B -lt 60)); $bRed = ($pb.R -gt 200 -and $pb.G -lt 60 -and $pb.B -lt 60)
                     if ($k % 2 -eq 0 -and $aRed -and -not $bRed) { $squeezed++ }
                 }
             }
+            $g3.Dispose(); $bm3.Dispose()
             Check ($n3 -gt 30) "preview: big-to-small test took enough samples ($n3)"
             Check ($squeezed -eq 0) "preview: switching from a big image to a small one never shows the old image squeezed small ($squeezed of $n3 samples)"
         } else { Check $false "preview big-to-small test: the preview window opened" }
@@ -1287,11 +1296,11 @@ fr[0].save(d + '/c.webp', save_all=True, append_images=fr[1:], duration=300, loo
     $py | python - "$an\src"
     Push-Location "$an\src"; 7z a -tzip "$an\anim.zip" ".\*" | Out-Null; Pop-Location
     $p = Start-App "$an\anim.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
-    function Distinct-Colors($cx, $cy, $ms) {
-        $b = New-Object System.Drawing.Bitmap 1, 1; $g = [System.Drawing.Graphics]::FromImage($b); $set = @{}
+    function Distinct-Colors($w, $ms) {
+        $set = @{}
         $t0 = Get-Date
-        while (((Get-Date) - $t0).TotalMilliseconds -lt $ms) { $g.CopyFromScreen($cx, $cy, 0, 0, $b.Size); $px = $b.GetPixel(0, 0); $set["$($px.R),$($px.G),$($px.B)"] = 1; Start-Sleep -Milliseconds 40 }
-        $g.Dispose(); $b.Dispose(); return $set.Count
+        while (((Get-Date) - $t0).TotalMilliseconds -lt $ms) { $px = Grab-Pixel $w 0.58 0.5; $set["$($px.R),$($px.G),$($px.B)"] = 1; Start-Sleep -Milliseconds 40 }
+        return $set.Count
     }
     $ra = Find-Row $win "a.gif"
     if ($ra) {
@@ -1301,24 +1310,22 @@ fr[0].save(d + '/c.webp', save_all=True, append_images=fr[1:], duration=300, loo
         $fp = $null; $end = (Get-Date).AddSeconds(12); do { $fp = Find-Anim "*.gif*"; if (-not $fp) { Start-Sleep -Milliseconds 300 } } while (-not $fp -and (Get-Date) -lt $end)
         if ($fp) {
             Start-Sleep -Milliseconds 1500
-            $rc = $fp.Current.BoundingRectangle; $cx = [int]($rc.X + $rc.Width * 0.58); $cy = [int]($rc.Y + $rc.Height * 0.5)
-            Check ((Distinct-Colors $cx $cy 1800) -ge 2) "animated GIF: plays by default (frame colors change)"
+            Check ((Distinct-Colors $fp 1800) -ge 2) "animated GIF: plays by default (frame colors change)"
             [System.Windows.Forms.SendKeys]::SendWait("p"); Start-Sleep -Milliseconds 400
-            Check ((Distinct-Colors $cx $cy 1500) -eq 1) "animated GIF: P pauses (picture stays still)"
+            Check ((Distinct-Colors $fp 1500) -eq 1) "animated GIF: P pauses (picture stays still)"
             [System.Windows.Forms.SendKeys]::SendWait("p"); Start-Sleep -Milliseconds 300
-            Check ((Distinct-Colors $cx $cy 1800) -ge 2) "animated GIF: P again resumes playing"
+            Check ((Distinct-Colors $fp 1800) -ge 2) "animated GIF: P again resumes playing"
             [System.Windows.Forms.SendKeys]::SendWait("{RIGHT}"); Start-Sleep -Milliseconds 1500
             $fq = Find-Anim "*png*"
-            if ($fq) { $rc = $fq.Current.BoundingRectangle; Write-Host "  INFO: APNG (not supported, only first frame expected) distinct colors over 1.8 s: $(Distinct-Colors ([int]($rc.X + $rc.Width * 0.58)) ([int]($rc.Y + $rc.Height * 0.5)) 1800)" }
+            if ($fq) { Write-Host "  INFO: APNG (not supported, only first frame expected) distinct colors over 1.8 s: $(Distinct-Colors $fq 1800)" }
             [System.Windows.Forms.SendKeys]::SendWait("{RIGHT}"); Start-Sleep -Milliseconds 2500
             $fq = Find-Anim "*webp*"
             if ($fq) {
-                $rc = $fq.Current.BoundingRectangle; $cx = [int]($rc.X + $rc.Width * 0.58); $cy = [int]($rc.Y + $rc.Height * 0.5)
-                Check ((Distinct-Colors $cx $cy 1800) -ge 2) "animated WebP: plays (frame colors change)"
+                Check ((Distinct-Colors $fq 1800) -ge 2) "animated WebP: plays (frame colors change)"
                 [System.Windows.Forms.SendKeys]::SendWait("p"); Start-Sleep -Milliseconds 400
-                Check ((Distinct-Colors $cx $cy 1500) -eq 1) "animated WebP: P pauses"
+                Check ((Distinct-Colors $fq 1500) -eq 1) "animated WebP: P pauses"
                 [System.Windows.Forms.SendKeys]::SendWait("p"); Start-Sleep -Milliseconds 300
-                Check ((Distinct-Colors $cx $cy 1800) -ge 2) "animated WebP: P again resumes"
+                Check ((Distinct-Colors $fq 1800) -ge 2) "animated WebP: P again resumes"
             } else { Check $false "animated WebP: the preview shows c.webp" }
         } else { Check $false "animated GIF: the preview window opened" }
     } else { Check $false "animated GIF: a.gif row found" }
@@ -2263,9 +2270,8 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
     }
     $env:LYCAN_TEST_MUTE = "1"   # the player must not make noise during the test
     function Shot-Rect($el, $name) {   # a screenshot of any window (the audio preview is not the main window)
-        $r = $el.Current.BoundingRectangle
-        $bmp = New-Object System.Drawing.Bitmap ([int]$r.Width), ([int]$r.Height); $g = [System.Drawing.Graphics]::FromImage($bmp)
-        $g.CopyFromScreen([int]$r.X, [int]$r.Y, 0, 0, $bmp.Size); $g.Dispose(); $bmp.Save((Join-Path $shots "$name.png")); $bmp.Dispose()
+        $bmp = Grab-Window $el
+        $bmp.Save((Join-Path $shots "$name.png")); $bmp.Dispose()
     }
 
     # the toolbar
@@ -2300,8 +2306,7 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
         Check (Has-Text $aw "月光奏鳴曲" 10) "audio: 'previous' plays the other file (Chinese title from its tags)"
         Check (Has-Text $aw "貝多芬" 3) "audio: the other artist is shown"
         Click (Wait-Find $aw "暫停" 8)
-        Start-Sleep -Milliseconds 600
-        Check ($null -ne (Find $aw "播放")) "audio: pause turns the button into 'play'"
+        Check ($null -ne (Wait-Find $aw "播放" 5)) "audio: pause turns the button into 'play'"
         $aw.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close()
         Start-Sleep -Milliseconds 800
         Check ($null -eq (Audio-Win $p)) "audio: closing the window closes the player"
@@ -2506,7 +2511,7 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
     Push-Location "$pp\src"; 7z a -tzip "$pp\pane.zip" ".\*" | Out-Null; Pop-Location
     $p = Start-App "$pp\pane.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 1200
     function Pick($name) { $r = Find-Row $win $name; if ($r) { $r.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select() }; return $r }
-    function Large-Window { $c = New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $p.Id); foreach ($w in $AE::RootElement.FindAll($TS::Children, $c)) { if ($w.Current.Name -like "預覽 – *" -or $w.Current.Name -eq "預覽") { return $w } }; return $null }
+    function QuickLook-Open { $b = Find $win "上一張（←）"; return ($null -ne $b -and -not $b.Current.IsOffscreen) }
     # nothing selected: the archive itself
     Check (Has-Text $win "原始大小" 6) "preview pane: with nothing selected it shows the archive (original size row)"
     # a picture: decoded, with its size
@@ -2536,25 +2541,23 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
     [System.Windows.Forms.SendKeys]::SendWait("{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}");
     Check (Has-Text $win "content-6*" 6) "preview pane: after five quick Down arrows it shows the item the selection stopped on (t6.txt)"
     Check (-not (Has-Text $win "content-3*" 1)) "preview pane: the items passed on the way are not left on the screen"
-    # the larger window follows the selection; Esc closes it
-    Pick "pic1.png" | Out-Null; Start-Sleep -Milliseconds 900
-    $enl = Wait-Find $win "開啟較大的預覽" 4
-    if ($enl) { $enl.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() }
-    $lw = $null; $end = (Get-Date).AddSeconds(8); do { $lw = Large-Window; if (-not $lw) { Start-Sleep -Milliseconds 250 } } while (-not $lw -and (Get-Date) -lt $end)
-    $names = (@($AE::RootElement.FindAll($TS::Children, (New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $p.Id)))) | ForEach-Object { $_.Current.Name }) -join " | "
-    Check ($null -ne $lw -and $lw.Current.Name -eq "預覽 – pic1.png") "preview pane: the button opens the larger preview window ('預覽 – pic1.png'; windows: $names; button found: $($null -ne $enl))"
-    if ($lw) {
-        Check (Has-Text $lw "pic1.png, 64 × 48 px" 6) "larger preview: shows the same picture"
-        Check (-not (Has-Text $lw "CRC" 1)) "larger preview: no details under the picture either"
-        Pick "readme.txt" | Out-Null; Start-Sleep -Milliseconds 1200
-        $lw = Large-Window
-        Check ($lw -and $lw.Current.Name -eq "預覽 – readme.txt") "larger preview: follows the selection of the main window"
-        Add-Type -Namespace U5 -Name W -ErrorAction SilentlyContinue -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte sc, uint fl, UIntPtr ex);'
-        function PP-Activate($w) { [U5.W]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero); [U5.W]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero); [U5.W]::SetForegroundWindow([IntPtr]$w.Current.NativeWindowHandle) | Out-Null; Start-Sleep -Milliseconds 600 }
-        PP-Activate $lw   # (choosing in the main window may have brought that one to the front)
+    # the enlarge button opens the Quick Look overlay, stepping moves to the next item, and Esc closes it
+    if (-not (Pick "pic1.png")) { try { [System.Windows.Forms.SendKeys]::SendWait("{HOME}"); Start-Sleep -Milliseconds 400 } catch { }; Pick "pic1.png" | Out-Null }
+    Has-Text $win "pic1.png, 64 × 48 px" 6 | Out-Null
+    Start-Sleep -Milliseconds 400
+    $enl = Wait-Find $win "開啟較大的預覽" 6
+    if ($enl) { try { $enl.SetFocus() } catch { }; Start-Sleep -Milliseconds 200; $enl.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() }
+    $qlBtn = Wait-Find $win "在圖片檢視器中開啟" 6
+    Check (QuickLook-Open) "preview pane: the enlarge button opens the Quick Look overlay"
+    Check ($null -ne $qlBtn -and -not $qlBtn.Current.IsOffscreen) "quick look: shows the 'open in image viewer' button for an image"
+    if (QuickLook-Open) {
+        $qlNext = Find $win "下一張（→）"
+        if ($qlNext) { $qlNext.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); Start-Sleep -Milliseconds 800 }
+        $qlBtnAfter = Find $win "在圖片檢視器中開啟"
+        Check ($null -eq $qlBtnAfter -or $qlBtnAfter.Current.IsOffscreen) "quick look: stepping to a text file hides the image viewer button"
+        Check (Has-Text $win "hello pane*" 6) "quick look: stepping shows the next item (readme.txt)"
         [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 800
-        Check ($null -eq (Large-Window)) "larger preview: Esc closes it"
-        PP-Activate $win
+        Check (-not (QuickLook-Open)) "quick look: Esc closes it"
     }
     # the folder tree rows: 24 high, 26 apart (in DIP)
     $dpi = [Win.D]::GetDpiForWindow([IntPtr]$win.Current.NativeWindowHandle)

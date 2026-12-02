@@ -386,7 +386,7 @@ namespace winrt::LycanZip::implementation
     {
         auto req = std::make_shared<LargeRequest>();
         req->info = info;
-        Post([this, req] { ShowLargeDialog(req); });
+        Post([weak = self_, req] { if (auto self = weak.get()) self->ShowLargeDialog(req); });   // the window may be gone when this runs
         std::unique_lock lk(req->m);
         while (!req->done)
         {
@@ -439,7 +439,7 @@ namespace winrt::LycanZip::implementation
         auto req = std::make_shared<ConflictRequest>();
         req->info = info;
         req->rule = rule;
-        Post([this, req] { ShowConflictDialog(req); });
+        Post([weak = self_, req] { if (auto self = weak.get()) self->ShowConflictDialog(req); });   // the window may be gone when this runs
 
         std::unique_lock lk(req->m);
         while (!req->done)

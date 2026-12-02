@@ -315,7 +315,7 @@ int main(int argc, char** argv) {
         EXPECT(t.size() == 3 && t[0] == L"加入壓縮檔…" && t[1] == L"其他格式" && t[2] == L"加密壓縮…");  // order of the menu, not of the setting
         auto more = Find(subs, L"其他格式");
         auto kids = more ? Subs(more) : std::vector<Entry>{};
-        EXPECT(Titles(kids) == (std::vector<std::wstring>{L"tar.gz", L"tar.xz", L"tar.bz2"}));
+        EXPECT(Titles(kids) == (std::vector<std::wstring>{L"tar.gz", L"tar.xz", L"tar.bz2", L"tar.zst"}));
         auto [c2, subs2] = menuOf(kArchive, oneZip);
         EXPECT(Titles(subs2) == (std::vector<std::wstring>{L"測試完整性", L"圖形預覽", L"音訊預覽"}));
         auto [c3, subs3] = menuOf(kArchive, zipItems);
@@ -651,7 +651,7 @@ int main(int argc, char** argv) {
         {   // the files' menu in full: the presets (by default smallest, backup, store only) and the other formats in place, each with the icon of its command
             auto subs = menuOf(kAuto, oneTxt).second;
             EXPECT(Titles(subs) == (std::vector<std::wstring>{L"加入壓縮檔…", L"壓縮成 \"a b.zip\"", L"", L"用範本壓縮：最小體積", L"用範本壓縮：備份",
-                                                              L"用範本壓縮：僅儲存不壓縮", L"", L"其他格式：tar.gz", L"其他格式：tar.xz", L"其他格式：tar.bz2", L"",
+                                                              L"用範本壓縮：僅儲存不壓縮", L"", L"其他格式：tar.gz", L"其他格式：tar.xz", L"其他格式：tar.bz2", L"其他格式：tar.zst", L"",
                                                               L"計算雜湊值…"}));
             for (auto& e : subs) {
                 EXPCMDFLAGS fl = ECF_DEFAULT;
@@ -659,7 +659,7 @@ int main(int argc, char** argv) {
                 EXPECT((fl & ECF_HASSUBCOMMANDS) == 0);
                 EXPECT(e.first.empty() == ((fl & ECF_ISSEPARATOR) != 0));
             }
-            if (subs.size() == 12) {
+            if (subs.size() == 13) {
                 EXPECT(IconIs(subs[3].second, L",-117") && IconIs(subs[7].second, L",-104"));   // a preset: the preset icon; tar.gz: the TAR icon
                 EXPECT(FAILED(subs[2].second->Invoke(oneTxt.Get(), nullptr)));                  // a line does nothing
                 DeleteFileW(echoOut.c_str());

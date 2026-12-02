@@ -283,6 +283,88 @@ int main() {
         EXPECT(c.size() == 4 && c[L"中身.txt"] == "nakami" && c[L"テスト/説明書.txt"] == "setsumei");
     }
 
+    // normalize / clean: strip macOS / Windows junk and unwrap single redundant root folder (new file + in-place)
+    {
+        const fs::path normSrc = dir / L"norm_src";
+        WriteFile(normSrc / L"__MACOSX/._a.txt", "junk1");
+        WriteFile(normSrc / L"wrapper/._hello.txt", "junk2");
+        WriteFile(normSrc / L"wrapper/.DS_Store", "junk3");
+        WriteFile(normSrc / L"wrapper/Thumbs.db", "junk4");
+        WriteFile(normSrc / L"wrapper/desktop.ini", "junk5");
+        WriteFile(normSrc / L"wrapper/hello.txt", "clean_hello");
+        WriteFile(normSrc / L"wrapper/sub/b.txt", "clean_b");
+
+        const fs::path dirtyZip = dir / L"dirty.zip";
+        CompressOptions co;
+        co.type = ArchiveType::Zip;
+        co.skipThumbsDb = false;
+        CreateArchive(dirtyZip, {normSrc / L"__MACOSX", normSrc / L"wrapper"}, co);
+
+        const fs::path cleanZip = dir / L"dirty_clean.zip";
+        RepackOptions ro;
+        ro.compress.type = ArchiveType::Zip;
+        ro.stripJunk = true;
+        ro.unwrapSingleDir = true;
+        auto rep = RepackArchive(dirtyZip, cleanZip, ro);
+        EXPECT(rep.ok() && rep.changed && rep.tested && rep.unwrappedRoot && rep.junkRemoved >= 5 && rep.warnings.empty());
+        auto c = Contents(cleanZip);
+        EXPECT(c.size() == 2 && c[L"hello.txt"] == "clean_hello" && c[L"sub/b.txt"] == "clean_b");
+
+        // no-op: already-clean archive does nothing and creates no output
+        const fs::path noopOut = dir / L"should_not_exist.zip";
+        auto repNoopOut = RepackArchive(cleanZip, noopOut, ro);
+        EXPECT(repNoopOut.ok() && !repNoopOut.changed && repNoopOut.outputs.empty() && !fs::exists(noopOut));
+
+        // atomic in-place normalize (and subsequent no-op)
+        RepackOptions ri;
+        ri.compress.type = ArchiveType::Zip;
+        ri.inPlace = true;
+        ri.stripJunk = true;
+        ri.unwrapSingleDir = true;
+        auto repIn = RepackArchive(dirtyZip, {}, ri);
+        EXPECT(repIn.ok() && repIn.changed && repIn.tested && repIn.unwrappedRoot && repIn.output == dirtyZip && !fs::exists(dir / L"dirty.zip.lycantmp"));
+        auto c2 = Contents(dirtyZip);
+        EXPECT(c2.size() == 2 && c2[L"hello.txt"] == "clean_hello" && c2[L"sub/b.txt"] == "clean_b");
+        auto repNoopIn = RepackArchive(dirtyZip, {}, ri);
+        EXPECT(repNoopIn.ok() && !repNoopIn.changed && repNoopIn.outputs.empty());
+
+        // nested folder of the same name (`wrapper/wrapper/a.txt`) unwraps cleanly without collision
+        const fs::path nestedSrc = dir / L"nested_src";
+        WriteFile(nestedSrc / L"wrapper/wrapper/a.txt", "nested_a");
+        const fs::path nestedZip = dir / L"nested.zip";
+        CreateArchive(nestedZip, {nestedSrc / L"wrapper"}, co);
+        const fs::path nestedOut = dir / L"nested_clean.zip";
+        auto repNested = RepackArchive(nestedZip, nestedOut, ro);
+        EXPECT(repNested.ok() && repNested.changed && repNested.unwrappedRoot);
+        auto cn = Contents(nestedOut);
+        EXPECT(cn.size() == 1 && cn[L"wrapper/a.txt"] == "nested_a");
+
+        // .7z normalize fast path (preserves .7z without full unpack)
+        const fs::path dirty7z = dir / L"dirty.7z";
+        CompressOptions co7z = co;
+        co7z.type = ArchiveType::SevenZip;
+        CreateArchive(dirty7z, {normSrc / L"__MACOSX", normSrc / L"wrapper"}, co7z);
+        const fs::path clean7z = dir / L"dirty_clean.7z";
+        RepackOptions ro7z = ro;
+        ro7z.compress.type = ArchiveType::SevenZip;
+        auto rep7z = RepackArchive(dirty7z, clean7z, ro7z);
+        EXPECT(rep7z.ok() && rep7z.changed && rep7z.tested && rep7z.unwrappedRoot && rep7z.junkRemoved >= 5);
+        auto c7z = Contents(clean7z);
+        EXPECT(c7z.size() == 2 && c7z[L"hello.txt"] == "clean_hello" && c7z[L"sub/b.txt"] == "clean_b");
+
+        // legacy Shift-JIS zip without junk or single root still upgrades names to UTF-8 via normalize fast path
+        const fs::path sjisZip = dir / L"norm_sjis.zip";
+        WriteOldZip(sjisZip, {{L"日本語のファイル.txt", "nihongo"}, {L"テスト/説明書.txt", "setsumei"}}, 932);
+        const fs::path sjisClean = dir / L"norm_sjis_clean.zip";
+        auto repSjis = RepackArchive(sjisZip, sjisClean, ro);
+        EXPECT(repSjis.ok() && repSjis.changed && repSjis.tested && !repSjis.unwrappedRoot && repSjis.junkRemoved == 0);
+        auto sjisAfter = ArchiveSource::Open(sjisClean);
+        EXPECT(!sjisAfter->NameEncoding().applicable);
+        sjisAfter.reset();
+        auto cs = Contents(sjisClean);
+        EXPECT(cs.size() == 2 && cs[L"日本語のファイル.txt"] == "nihongo" && cs[L"テスト/説明書.txt"] == "setsumei");
+    }
+
     std::error_code ec;
     fs::remove_all(dir, ec);
     if (failures == 0) std::puts("test_repack: all passed");

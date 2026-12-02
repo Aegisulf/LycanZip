@@ -427,6 +427,31 @@ static void RunUnsupported(const fs::path& root) {
         EXPECT(fs::exists(first));
         EXPECT(!ArchiveSource::Open(first)->Caps().canModify);
         EXPECT(FailsAndKeeps(first, [&] { UpdateArchive(first, {UpdateOp::Delete(L"big.bin")}); }));
+        // replacing the set with a smaller one: no volume of the old set is left behind, and the new set reads back
+        EXPECT(fs::exists(work / L"v.7z.005"));
+        const std::string fewer = Random(100 * 1024, 42);
+        WriteFile(work / "src2" / "big.bin", fewer);
+        co.overwrite = true;
+        const CompressReport again = CreateArchive(arc, {work / "src2" / "big.bin"}, co);
+        EXPECT(again.outputs.size() == 2 && fs::exists(work / L"v.7z.002") && !fs::exists(work / L"v.7z.003") && !fs::exists(work / L"v.7z.005"));
+        bool readBack = false;
+        try {
+            auto src = ArchiveSource::Open(first);
+            ExtractOptions eo;
+            const ExtractReport er = ExtractTo(*src, work / "out2", eo);
+            readBack = er.errors.empty() && ReadFile(work / "out2" / "big.bin") == fewer;
+        } catch (const Error&) {}
+        EXPECT(readBack);
+        // a folder that holds an old set of this name (5 volumes) is compressed into it again: no volume is taken as an input
+        const fs::path dir = work / "self";
+        WriteFile(dir / "data.bin", Random(300 * 1024, 43));
+        CompressOptions c5 = co;
+        c5.overwrite = false;
+        CreateArchive(dir / L"s.7z", {dir / "data.bin"}, c5);
+        EXPECT(fs::exists(dir / L"s.7z.005"));
+        c5.overwrite = true;
+        const CompressReport self = CreateArchive(dir / L"s.7z", {dir}, c5);
+        EXPECT(self.files == 1);
     }
     EXPECT(FailsAndKeeps(work / L"src" / L"a.txt", [&] { UpdateArchive(work / L"src" / L"a.txt", {UpdateOp::Delete(L"a.txt")}); }));
     // a missing archive

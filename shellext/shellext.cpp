@@ -40,7 +40,7 @@ namespace {
 // Keep in step with src/core/shellreg.cpp
 const wchar_t* const kArchiveExts[] = {L".zip", L".7z",  L".rar", L".tar", L".gz",  L".tgz", L".xz",  L".txz",
                                        L".bz2", L".tbz2", L".tbz", L".iso", L".cab", L".arj", L".lzh", L".z",
-                                       L".wim", L".zst", L".001", L".cbz", L".cbr", L".cb7", L".cbt"};
+                                       L".wim", L".zst", L".tzst", L".001", L".cbz", L".cbr", L".cb7", L".cbt"};
 
 HMODULE g_module = nullptr;
 
@@ -149,7 +149,7 @@ struct Config {
     bool menuOff = false;                     // shell_menu=false: no entries at all (the switch of the Store version, whose menu Windows keeps registered)
 };
 
-bool KnownFormat(const std::wstring& f) { return f == L"zip" || f == L"7z" || f == L"tar.gz" || f == L"tar.xz" || f == L"tar.bz2"; }
+bool KnownFormat(const std::wstring& f) { return f == L"zip" || f == L"7z" || f == L"tar.gz" || f == L"tar.xz" || f == L"tar.bz2" || f == L"tar.zst"; }
 
 struct Stamp {
     FILETIME t{};
@@ -452,7 +452,7 @@ std::vector<Node> FilesMenu(const Selection& sel, const Config& c) {
     if (on("more")) {
         Node n;
         n.title = Tr(L"shell.other_formats", c);
-        for (const wchar_t* f : {L"tar.gz", L"tar.xz", L"tar.bz2"}) n.kids.push_back(leaf(FormatLabel(f), std::wstring(L"--compress ") + f));
+        for (const wchar_t* f : {L"tar.gz", L"tar.xz", L"tar.bz2", L"tar.zst"}) n.kids.push_back(leaf(FormatLabel(f), std::wstring(L"--compress ") + f));
         v.push_back(std::move(n));
     }
     if (on("encrypt")) v.push_back(leaf(Tr(L"shell.encrypted", c), L"--add-encrypted"));
@@ -509,7 +509,7 @@ bool Launch(const std::wstring& flags, const std::vector<std::wstring>& paths) {
     for (auto& p : paths) total += p.size() + 3;
     if (total < 8000) {
         std::wstring args = flags;
-        for (auto& p : paths) args += L" \"" + p + L"\"";
+        for (auto& p : paths) args += L" " + Quote(p);   // (a drive root "C:\" in plain quotes would end in \" and eat the quote)
         return Spawn(args);
     }
     wchar_t tmp[MAX_PATH];
@@ -590,9 +590,13 @@ public:
     IFACEMETHODIMP Skip(ULONG n) override { pos_ = std::min(items_.size(), pos_ + n); return S_OK; }
     IFACEMETHODIMP Reset() override { pos_ = 0; return S_OK; }
     IFACEMETHODIMP Clone(IEnumExplorerCommand** e) override {
-        auto c = Make<EnumCommands>();
-        c->Init(items_, pos_);
-        return c.CopyTo(e);
+        *e = nullptr;
+        try {   // (an exception must not leave the DLL: it runs inside File Explorer)
+            auto c = Make<EnumCommands>();
+            if (!c) return E_OUTOFMEMORY;
+            c->Init(items_, pos_);
+            return c.CopyTo(e);
+        } catch (...) { return E_OUTOFMEMORY; }
     }
 
 private:
@@ -624,8 +628,7 @@ class RootCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplorer
 public:
     IFACEMETHODIMP GetTitle(IShellItemArray*, PWSTR* name) override { return SHStrDupW(L"LycanZip", name); }
     IFACEMETHODIMP GetIcon(IShellItemArray*, PWSTR* icon) override {
-        std::wstring s = ExePath() + L",0";
-        return SHStrDupW(s.c_str(), icon);
+        try { return SHStrDupW((ExePath() + L",0").c_str(), icon); } catch (...) { *icon = nullptr; return E_FAIL; }
     }
     IFACEMETHODIMP GetToolTip(IShellItemArray*, PWSTR* tip) override { *tip = nullptr; return E_NOTIMPL; }
     IFACEMETHODIMP GetCanonicalName(GUID* guid) override { *guid = GUID_NULL; return S_OK; }
@@ -682,7 +685,9 @@ public:
     IFACEMETHODIMP GetTitle(IShellItemArray*, PWSTR* name) override {
         try { return SHStrDupW(Tr(L"shell.verify_checksum", LoadConfig()).c_str(), name); } catch (...) { *name = nullptr; return E_FAIL; }
     }
-    IFACEMETHODIMP GetIcon(IShellItemArray*, PWSTR* icon) override { return SHStrDupW(ExeIcon(kIconHash).c_str(), icon); }
+    IFACEMETHODIMP GetIcon(IShellItemArray*, PWSTR* icon) override {
+        try { return SHStrDupW(ExeIcon(kIconHash).c_str(), icon); } catch (...) { *icon = nullptr; return E_FAIL; }
+    }
     IFACEMETHODIMP GetToolTip(IShellItemArray*, PWSTR* tip) override { *tip = nullptr; return E_NOTIMPL; }
     IFACEMETHODIMP GetCanonicalName(GUID* guid) override { *guid = GUID_NULL; return S_OK; }
     IFACEMETHODIMP GetState(IShellItemArray*, BOOL, EXPCMDSTATE* state) override { *state = ECS_ENABLED; return S_OK; }
@@ -913,8 +918,7 @@ public:
         } catch (...) { *name = nullptr; return E_FAIL; }
     }
     IFACEMETHODIMP GetIcon(IShellItemArray*, PWSTR* icon) override {
-        const std::wstring s = m_.verify ? ExeIcon(kIconHash) : ExePath() + L",0";
-        return SHStrDupW(s.c_str(), icon);
+        try { return SHStrDupW((m_.verify ? ExeIcon(kIconHash) : ExePath() + L",0").c_str(), icon); } catch (...) { *icon = nullptr; return E_FAIL; }
     }
     IFACEMETHODIMP GetToolTip(IShellItemArray*, PWSTR* tip) override { *tip = nullptr; return E_NOTIMPL; }
     IFACEMETHODIMP GetCanonicalName(GUID* guid) override { *guid = GUID_NULL; return S_OK; }
@@ -957,14 +961,17 @@ public:
     }
 
 private:
+    // GetTitle, GetState and SetSelection all hand over the selection: the menu is made once for it
     void Build(IShellItemArray* items) {
+        if (items && items == builtFor_.Get()) return;
+        builtFor_ = items;
         try {
             std::vector<std::wstring> paths;
             if (!GetPaths(items, paths)) { m_ = AutoMenu{}; return; }
             m_ = BuildAuto(std::move(paths), WindowsElevenShell());   // the new Windows 11 menu: no sub menus; Windows 10 shows this command in its classic menu, with them
         } catch (...) { m_ = AutoMenu{}; }
     }
-    ComPtr<IShellItemArray> selection_;
+    ComPtr<IShellItemArray> selection_, builtFor_;   // builtFor_ keeps the array alive, so its address is not reused
     AutoMenu m_;
     bool stateAsked_ = false, inClassicMenu_ = false;
 };

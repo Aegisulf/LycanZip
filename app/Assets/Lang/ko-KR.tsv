@@ -1406,7 +1406,6 @@ preview.pane_audio_album	앨범	dfb4c9a1
 preview.pane_length	길이	3bade34e
 preview.pane_pdf_failed	이 PDF를 표시할 수 없습니다. 손상되었거나 보호되어 있을 수 있습니다.	a741ecac
 preview.pane_window_title	미리 보기	f1fbb2b4
-preview.pane_window_title_name	미리 보기 – {0}	d4bdfa4a
 welcome.preview_pane_hint	폴더 트리 아래에 선택한 이미지, 텍스트, PDF를 표시합니다	9066fd16
 preview.reading_mode	읽기 모드	d75871a6
 preview.reading_mode_tip	읽기 모드(B): 압축 파일 전체를 순서대로, 두 페이지씩 나란히, 오른쪽에서 왼쪽으로	d7b46a5e
@@ -1528,3 +1527,42 @@ main.safety_both	파일 {0}개가 다른 형식으로 위장되어 있고 경로
 win11.trust_title	LycanZip 인증서를 신뢰하시겠습니까?	9d36cd0b
 win11.trust_text	Windows 11의 새 상황에 맞는 메뉴에는 서명된 패키지가 필요합니다. LycanZip은 자체 인증서로 서명하지만 Windows는 아직 이 인증서를 모릅니다. 이제 Windows가 관리자 권한을 요청하여 이 인증서를 이 PC의 "신뢰할 수 있는 사용자"에 추가합니다.\n\n그 후 이 인증서로 서명된 패키지는 이 PC에 경고 없이 설치됩니다. LycanZip은 자체 메뉴 패키지에만 이 인증서로 서명합니다. 나중에 인증서를 제거할 수 있습니다(certlm.msc의 "신뢰할 수 있는 사용자"). Microsoft Store 버전에는 필요하지 않습니다.	6d4479fc
 win11.trust_button	신뢰하고 메뉴 추가	0c5d5389
+main.copy_tree	폴더 트리 복사	acea5f18
+main.copy_tree_text	일반 텍스트 트리	0f85a1a9
+main.copy_tree_markdown	Markdown 목록	94e22505
+main.copy_tree_copied	폴더 트리({0}개 항목)를 클립보드에 복사했습니다	59b16418
+main.copy_tree_truncated	… 외 {0}개 항목	88cb7cb4
+main.safety_details	세부 정보 보기	badd3851
+main.safety_dialog_title	이 압축 파일의 의심스러운 항목	4f840fbd
+main.safety_reason_bidi	숨겨진 텍스트 방향 제어 문자 포함	613d42d3
+main.safety_reason_disguised	위장된 이중 확장자	511d2fd9
+main.safety_reason_unsafe_path	안전하지 않은 경로(압축 풀기 시 건너뜀)	2f29e198
+main.safety_lookup_vt	VirusTotal에서 확인	43a0dc49
+main.list_font_size	목록 글꼴 크기	a2eaa935
+main.list_font_size_desc	파일 목록 및 아이콘 보기의 텍스트 크기	f68a932e
+main.font_small	작게(12 px)	09c6beb0
+main.font_medium	보통(14 px)	7685e9ce
+main.font_large	크게(16 px)	a2e86cb2
+preview.open_image_viewer	이미지 뷰어에서 열기	62d518a5
+preview.reading_spread_vertical	세로 스크롤	9d96cf39
+preview.pdf_continuous_scroll	연속 스크롤	bf2bf036
+preview.pdf_page_jump	페이지로 이동	15e97338
+main.smart_estimate_bar	압축 가능 {0}% ({1}) · 이미 압축됨 건너뜀 {2}% ({3})	d17c1654
+main.smart_estimate_all_compressed	모두 이미 압축된 형식({0})이므로 스마트 저장으로 바로 보관해 시간을 절약합니다	88a12e6a
+main.smart_estimate_all_compressible	모두 압축 가능 ({0})	c2875a4e
+main.normalize_archive	압축 파일 정리 / 정화…	69ffdbcf
+main.normalize_title	압축 파일 정리 / 정화	f53ac5af
+main.normalize_intro	시스템 불필요 파일과 중복 루트 폴더를 제거하고 UTF-8 형식으로 다시 압축합니다.	afb680cf
+main.normalize_strip_junk	macOS / Windows 불필요 파일 제거 (__MACOSX, .DS_Store, Thumbs.db, desktop.ini)	a1afb67a
+main.normalize_unwrap_root	중복된 단일 루트 폴더 벗기기	e4c5f418
+main.normalize_in_place	원본 압축 파일 직접 덮어쓰기 (무결성 검사 후 교체)	c2c417fd
+main.normalize_output_hint	출력 파일: {0}	33bf7452
+main.normalize_summary_found	감지됨: 불필요 항목 {0}개, 단일 루트 폴더: {1}	b734986b
+main.normalize_do	정리 시작	67b991b2
+main.normalize_done	압축 파일 정리 및 업데이트가 완료되었습니다	248cc2ac
+main.normalize_nothing_to_do	이 압축 파일은 이미 깔끔하여 변경할 항목이 없습니다.	ab4e01d9
+welcome.store_default_apps_hint	Microsoft Store 버전에서는 Windows 설정에서 LycanZip을 기본 앱으로 지정할 수 있습니다.	54ce397c
+main.store_removed_title	오른쪽 클릭 메뉴와 파일 연결을 복원할까요?	fdef8d9c
+main.store_removed_text	Microsoft Store 버전의 LycanZip이 제거되었습니다. 이전에는 중복을 피하기 위해 이 복사본의 오른쪽 클릭 메뉴와 파일 연결을 비활성화했습니다. 지금 복원할까요?	e2b5c532
+main.store_removed_restore	지금 복원	1e4932de
+main.store_removed_restored	오른쪽 클릭 메뉴와 파일 연결을 복원했습니다.	8f80624f

@@ -13,6 +13,7 @@
 #include "lycan/datalocation.h"
 #include "lycan/error.h"
 #include "lycan/shellitems.h"
+#include "lycan/tempdir.h"
 
 namespace lycan {
 namespace fs = std::filesystem;
@@ -40,7 +41,7 @@ constexpr Name<TaskPriority> kTaskPriorities[] = {{TaskPriority::Normal, "normal
 constexpr Name<OpenPolicy> kOpenPolicies[] = {{OpenPolicy::NewWindow, "new"}, {OpenPolicy::Replace, "replace"}};
 constexpr Name<ArchiveType> kFormats[] = {{ArchiveType::Zip, "zip"},       {ArchiveType::SevenZip, "7z"},
                                           {ArchiveType::TarGz, "tar.gz"},  {ArchiveType::TarXz, "tar.xz"},
-                                          {ArchiveType::TarBz2, "tar.bz2"}, {ArchiveType::Tar, "tar"}, {ArchiveType::Iso, "iso"}};
+                                          {ArchiveType::TarBz2, "tar.bz2"}, {ArchiveType::TarZst, "tar.zst"}, {ArchiveType::Tar, "tar"}, {ArchiveType::Iso, "iso"}};
 constexpr Name<Profile> kProfiles[] = {{Profile::Balanced, "balanced"}, {Profile::Compatible, "compatible"},
                                        {Profile::Smallest, "smallest"}, {Profile::Fastest, "fastest"}};
 
@@ -170,6 +171,12 @@ Settings LoadSettings(const fs::path& file) {
         else if (k == "browse_flat") s.browseFlat = ToBool(v, s.browseFlat);
         else if (k == "shell_icons") s.shellIcons = ToBool(v, s.shellIcons);
         else if (k == "compact_rows") s.compactRows = ToBool(v, s.compactRows);
+        else if (k == "list_font_size") {
+            try {
+                const long n = std::stol(v);
+                if (n == 12 || n == 14 || n == 16) s.listFontSize = static_cast<unsigned>(n);
+            } catch (...) {}
+        }
         else if (k == "show_folder_tree") s.showFolderTree = ToBool(v, s.showFolderTree);
         else if (k == "preview_pane") s.previewPane = ToBool(v, s.previewPane);
         else if (k == "preview_pane_height") {
@@ -310,6 +317,7 @@ bool SaveSettings(const fs::path& file, const Settings& s) {
             << "view_mode=" << ToText(kViewModes, s.viewMode) << "\n"
             << "browse_flat=" << yn(s.browseFlat) << "\n"
             << "compact_rows=" << yn(s.compactRows) << "\n"
+            << "list_font_size=" << s.listFontSize << "\n"
             << "shell_icons=" << yn(s.shellIcons) << "\n"
             << "show_folder_tree=" << yn(s.showFolderTree) << "\n"
             << "preview_pane=" << yn(s.previewPane) << "\n"
@@ -405,9 +413,9 @@ bool SaveSettings(const fs::path& file, const Settings& s) {
             << "recent_extract_dirs=" << JoinDirs(s.recentExtract) << "\n";
         if (!out.good()) return false;
     }
-    fs::remove(file, ec);
-    fs::rename(tmp, file, ec);
-    return !ec;
+    if (PutInPlace(tmp, file)) return true;   // (deleting the old file first left none at all when the rename failed)
+    fs::remove(tmp, ec);
+    return false;
 }
 
 OverwriteMode ToOverwriteMode(ConflictPolicy p) {

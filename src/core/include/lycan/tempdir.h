@@ -33,4 +33,9 @@ Message MakeTempSpaceMessage(uint64_t need, uint64_t have, const std::filesystem
 // Reads the numbers back out of the message of such an error (they are arguments of the message, after the ones that are shown).
 bool ParseTempSpaceMessage(const Message& message, uint64_t& need, uint64_t& have, std::wstring& dir);
 
+// Puts the finished file `tmp` in the place of `target`, which may exist. The old file is never deleted before the new one is
+// in place: when it cannot simply be replaced (it is open with delete sharing, it is read-only) it is moved aside first and moved
+// back if the new one cannot take its place. False (GetLastError says why) leaves `tmp` and the old `target` as they were.
+bool PutInPlace(const std::filesystem::path& tmp, const std::filesystem::path& target);
+
 }  // namespace lycan

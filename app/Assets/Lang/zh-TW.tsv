@@ -1406,7 +1406,6 @@ preview.pane_audio_album	專輯	dfb4c9a1
 preview.pane_length	長度	3bade34e
 preview.pane_pdf_failed	無法顯示這個 PDF，檔案可能已損毀或受保護。	a741ecac
 preview.pane_window_title	預覽	f1fbb2b4
-preview.pane_window_title_name	預覽 – {0}	d4bdfa4a
 welcome.preview_pane_hint	在資料夾樹下方顯示選取的圖片、文字或 PDF	9066fd16
 preview.reading_mode	閱讀模式	d75871a6
 preview.reading_mode_tip	閱讀模式（B）：依順序讀整個壓縮檔、雙頁並排、由右至左	d7b46a5e
@@ -1528,3 +1527,42 @@ main.safety_both	{0} 個檔案偽裝成其他類型，{1} 個路徑不安全，�
 win11.trust_title	要信任 LycanZip 的憑證嗎？	9d36cd0b
 win11.trust_text	Windows 11 的新式右鍵選單需要已簽章的套件。LycanZip 用自己的憑證簽章，但 Windows 還不認得這個憑證。接著 Windows 會要求系統管理員權限，把這個憑證加入這台電腦的「受信任的人」。\n\n之後，用這個憑證簽章的套件在這台電腦上安裝時不會出現警告；LycanZip 只用它簽自己的選單套件。之後也可以移除這個憑證（certlm.msc 的「受信任的人」）。Microsoft Store 版不需要這一步。	6d4479fc
 win11.trust_button	信任並加入選單	0c5d5389
+main.copy_tree	複製目錄結構	acea5f18
+main.copy_tree_text	純文字樹狀圖	0f85a1a9
+main.copy_tree_markdown	Markdown 清單	94e22505
+main.copy_tree_copied	已複製目錄結構（共 {0} 個項目）到剪貼簿	59b16418
+main.copy_tree_truncated	… 另有 {0} 個項目未顯示	88cb7cb4
+main.safety_details	查看清單	badd3851
+main.safety_dialog_title	此壓縮檔中的可疑項目	4f840fbd
+main.safety_reason_bidi	含隱藏文字方向控制字元	613d42d3
+main.safety_reason_disguised	偽裝雙重副檔名	511d2fd9
+main.safety_reason_unsafe_path	不安全的路徑（解壓時將略過）	2f29e198
+main.safety_lookup_vt	以 VirusTotal 查詢	43a0dc49
+main.list_font_size	清單字型大小	a2eaa935
+main.list_font_size_desc	檔案清單與圖示檢視中的文字大小	f68a932e
+main.font_small	小（12 px）	09c6beb0
+main.font_medium	中（14 px）	7685e9ce
+main.font_large	大（16 px）	a2e86cb2
+preview.open_image_viewer	在圖片檢視器中開啟	62d518a5
+preview.reading_spread_vertical	條漫捲動	9d96cf39
+preview.pdf_continuous_scroll	連續捲動	bf2bf036
+preview.pdf_page_jump	跳至頁碼	15e97338
+main.smart_estimate_bar	可壓縮 {0}%（{1}）· 已壓縮略過 {2}%（{3}）	d17c1654
+main.smart_estimate_all_compressed	皆為已壓縮格式（{0}），智慧儲存將直接封存以節省時間	88a12e6a
+main.smart_estimate_all_compressible	全部可壓縮（{0}）	c2875a4e
+main.normalize_archive	整理 / 淨化壓縮檔…	69ffdbcf
+main.normalize_title	整理 / 淨化壓縮檔	f53ac5af
+main.normalize_intro	移除系統垃圾檔與多餘的單層根資料夾，並以現代 UTF-8 格式重新封裝。	afb680cf
+main.normalize_strip_junk	清除 macOS / Windows 垃圾檔（__MACOSX、.DS_Store、Thumbs.db、desktop.ini）	a1afb67a
+main.normalize_unwrap_root	剝除多餘的單層根資料夾	e4c5f418
+main.normalize_in_place	直接取代原壓縮檔（通過完整性測試後原子替換）	c2c417fd
+main.normalize_output_hint	輸出檔案：{0}	33bf7452
+main.normalize_summary_found	偵測結果：{0} 個垃圾項目，單層根資料夾：{1}	b734986b
+main.normalize_do	開始整理	67b991b2
+main.normalize_done	壓縮檔已整理並更新完成	248cc2ac
+main.normalize_nothing_to_do	此壓縮檔已經很乾淨，沒有需要整理的項目。	ab4e01d9
+welcome.store_default_apps_hint	Microsoft Store 版需在 Windows 設定中將 LycanZip 設為預設壓縮檔開啟程式。	54ce397c
+main.store_removed_title	要恢復右鍵選單與檔案關聯嗎？	fdef8d9c
+main.store_removed_text	偵測到先前共存的 Microsoft Store 版 LycanZip 已移除。此版本先前為避免重複而停用了自身的右鍵選單與檔案關聯，要現在恢復嗎？	e2b5c532
+main.store_removed_restore	立即恢復	1e4932de
+main.store_removed_restored	已恢復右鍵選單與檔案關聯。	8f80624f

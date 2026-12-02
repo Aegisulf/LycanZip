@@ -42,6 +42,11 @@ std::vector<lycan::SavedPassword> PasswordVault::Saved() {
     return saved_;
 }
 
+bool PasswordVault::HasSaved() {
+    Load();
+    return !saved_.empty();
+}
+
 bool PasswordVault::SetSaved(std::vector<lycan::SavedPassword> items) {
     Load();
     // never overwrite a file we could not read, nor a locked one
@@ -152,8 +157,12 @@ bool PasswordVault::Reset() {
     std::filesystem::remove(file_, ec);
     if (ec && std::filesystem::exists(file_)) return false;
     key_.Clear();
+    for (auto& s : saved_) SecureZeroMemory(s.password.data(), s.password.size() * sizeof(wchar_t));
     saved_.clear();
     locked_.clear();
+    // "forget every password": also the ones typed during this run (Lock keeps them: they never were in the protected list)
+    for (auto& p : run_) SecureZeroMemory(p.data(), p.size() * sizeof(wchar_t));
+    run_.clear();
     state_ = lycan::PasswordFileState::Missing;
     return true;
 }

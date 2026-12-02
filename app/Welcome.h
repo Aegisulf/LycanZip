@@ -29,6 +29,7 @@ struct WelcomeHost {
     bool integrationOn = false;
     // The Store version: the context-menu switch can still be changed (it is the shell_menu setting, not a registration); its caption is this text
     std::wstring menuSwitchNote;
+    std::function<void()> openDefaultApps;         // Store edition: opens Windows Default Apps settings from Step 3
     std::function<void(lycan::Settings const&)> preview;   // live look: theme, accent, animations, sound; nothing is saved
     std::function<void()> playSample;              // a short sound of the chosen set (called after `preview`)
     // "Finish": the settings to keep and what to register with Windows. UI thread.

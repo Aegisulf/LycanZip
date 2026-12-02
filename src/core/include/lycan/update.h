@@ -60,7 +60,10 @@ struct UpdateOptions {
     // "Upgrade the archive": an archive whose names have no charset mark (old zip / tar) is written again even without operations,
     // every name as it was decoded (nameCodepage), now in UTF-8 and marked; the data is copied as it is.
     bool rewriteNames = false;
-    bool verify = false;             // test the new archive before it replaces the old one; it fails (nothing changes) when the test does
+    bool stripJunk = false;          // remove macOS / Windows metadata junk (__MACOSX, .DS_Store, ._*, Thumbs.db, desktop.ini)
+    bool unwrapSingleDir = false;    // if all remaining items live under one top-level folder, promote its contents to the archive root
+    std::filesystem::path output;    // empty: replace `archive` in place; non-empty: write to `output` without modifying `archive`
+    bool verify = false;             // test the new archive before it replaces the old one (or finishes); fails when the test does
     ProgressFn progress;             // false = cancel
 };
 
@@ -68,6 +71,7 @@ struct UpdateReport {
     uint32_t added = 0, replaced = 0, deleted = 0, renamed = 0, dirsCreated = 0;  // counts of items (folders below a folder included)
     uint32_t unchanged = 0;          // files left as they were because the file on the disk is not newer (modes UpdateAdd, Freshen) or the same (Synchronize)
     uint32_t notAdded = 0;           // new files that were not added (mode Freshen)
+    bool unwrappedRoot = false;      // true when unwrapSingleDir promoted a single root folder's contents
     std::vector<std::wstring> deletedPaths;   // what Synchronize deletes (for the question before it is done)
     uint64_t bytesIn = 0;            // size of the new data
     uint64_t archiveBefore = 0, archiveAfter = 0;

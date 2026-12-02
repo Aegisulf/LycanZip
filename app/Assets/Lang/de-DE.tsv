@@ -1406,7 +1406,6 @@ preview.pane_audio_album	Album	dfb4c9a1
 preview.pane_length	Länge	3bade34e
 preview.pane_pdf_failed	Dieses PDF kann nicht angezeigt werden. Es ist möglicherweise beschädigt oder geschützt.	a741ecac
 preview.pane_window_title	Vorschau	f1fbb2b4
-preview.pane_window_title_name	Vorschau – {0}	d4bdfa4a
 welcome.preview_pane_hint	Zeigt das ausgewählte Bild, den Text oder das PDF unter der Ordnerstruktur an	9066fd16
 preview.reading_mode	Lesemodus	d75871a6
 preview.reading_mode_tip	Lesemodus (B): das ganze Archiv der Reihe nach, zwei Seiten nebeneinander, von rechts nach links	d7b46a5e
@@ -1528,3 +1527,42 @@ main.safety_both	{0} {0:Datei gibt sich|Dateien geben sich} als anderer Typ aus 
 win11.trust_title	Dem LycanZip-Zertifikat vertrauen?	9d36cd0b
 win11.trust_text	Das neue Kontextmenü von Windows 11 erfordert ein signiertes Paket. LycanZip signiert es mit einem eigenen Zertifikat, das Windows noch nicht kennt. Windows fragt jetzt nach Administratorrechten, um dieses Zertifikat auf diesem PC unter „Vertrauenswürdige Personen“ hinzuzufügen.\n\nDanach werden mit diesem Zertifikat signierte Pakete auf diesem PC ohne Warnung installiert; LycanZip signiert damit nur sein eigenes Menüpaket. Sie können das Zertifikat später entfernen (certlm.msc, „Vertrauenswürdige Personen“). Die Microsoft Store-Version benötigt dies nicht.	6d4479fc
 win11.trust_button	Vertrauen und Menü hinzufügen	0c5d5389
+main.copy_tree	Ordnerstruktur kopieren	acea5f18
+main.copy_tree_text	Klartext-Baum	0f85a1a9
+main.copy_tree_markdown	Markdown-Liste	94e22505
+main.copy_tree_copied	Ordnerstruktur ({0} {0:Element|Elemente}) in die Zwischenablage kopiert	59b16418
+main.copy_tree_truncated	… und {0} weitere {0:Element|Elemente}	88cb7cb4
+main.safety_details	Details anzeigen	badd3851
+main.safety_dialog_title	Verdächtige Elemente in diesem Archiv	4f840fbd
+main.safety_reason_bidi	Verstecktes Textrichtungs-Steuerzeichen	613d42d3
+main.safety_reason_disguised	Getarnte doppelte Erweiterung	511d2fd9
+main.safety_reason_unsafe_path	Unsicherer Pfad (wird beim Extrahieren übersprungen)	2f29e198
+main.safety_lookup_vt	Auf VirusTotal prüfen	43a0dc49
+main.list_font_size	Listenschriftgröße	a2eaa935
+main.list_font_size_desc	Textgröße in der Dateiliste und Symbolansicht	f68a932e
+main.font_small	Klein (12 px)	09c6beb0
+main.font_medium	Mittel (14 px)	7685e9ce
+main.font_large	Groß (16 px)	a2e86cb2
+preview.open_image_viewer	Im Bildbetrachter öffnen	62d518a5
+preview.reading_spread_vertical	Vertikal scrollen	9d96cf39
+preview.pdf_continuous_scroll	Fortlaufendes Scrollen	bf2bf036
+preview.pdf_page_jump	Zur Seite gehen	15e97338
+main.smart_estimate_bar	Komprimierbar {0} % ({1}) · Bereits komprimiert {2} % ({3})	d17c1654
+main.smart_estimate_all_compressed	Alle Dateien sind bereits komprimiert ({0}) – Smart Store speichert direkt, um Zeit zu sparen	88a12e6a
+main.smart_estimate_all_compressible	Alle Dateien sind komprimierbar ({0})	c2875a4e
+main.normalize_archive	Archiv bereinigen / normalisieren…	69ffdbcf
+main.normalize_title	Archiv bereinigen / normalisieren	f53ac5af
+main.normalize_intro	Erstellt ein sauberes UTF-8-Archiv ohne System-Mülldateien und überflüssige Wurzelordner.	afb680cf
+main.normalize_strip_junk	macOS-/Windows-Mülldateien entfernen (__MACOSX, .DS_Store, Thumbs.db, desktop.ini)	a1afb67a
+main.normalize_unwrap_root	Überflüssigen einzelnen Wurzelordner auflösen	e4c5f418
+main.normalize_in_place	Originalarchiv direkt ersetzen (wird vor dem Austausch getestet)	c2c417fd
+main.normalize_output_hint	Ausgabedatei: {0}	33bf7452
+main.normalize_summary_found	Erkannt: {0} Mülldatei(en), einzelner Wurzelordner: {1}	b734986b
+main.normalize_do	Bereinigen	67b991b2
+main.normalize_done	Archiv wurde bereinigt und aktualisiert	248cc2ac
+main.normalize_nothing_to_do	Dieses Archiv ist bereits sauber — es gibt nichts zu ändern.	ab4e01d9
+welcome.store_default_apps_hint	Bei der Microsoft Store-Version wählen Sie LycanZip in den Windows-Einstellungen als Standard-App aus.	54ce397c
+main.store_removed_title	Kontextmenü und Dateizuordnungen wiederherstellen?	fdef8d9c
+main.store_removed_text	Die Microsoft Store-Version von LycanZip wurde entfernt. Diese Kopie hatte ihr eigenes Kontextmenü und ihre Dateitypen deaktiviert, um Duplikate zu vermeiden. Möchten Sie sie jetzt wiederherstellen?	e2b5c532
+main.store_removed_restore	Jetzt wiederherstellen	1e4932de
+main.store_removed_restored	Kontextmenü und Dateizuordnungen wiederhergestellt.	8f80624f

@@ -1118,24 +1118,99 @@ namespace winrt::LycanZip::implementation
 
     // The warning above an archive that was opened: names that pretend to be another type ("invoice.pdf.exe", hidden direction marks) or
     // paths that extracting leaves out (path traversal ...). Looked at in the background (a big archive has many names).
+    fire_and_forget MainWindow::ShowSafetyDetailsAsync(std::vector<std::pair<std::wstring, const wchar_t*>> items, uint32_t vtEntry)
+    {
+        auto strong = get_strong();
+        auto dlg = MakeDialog(lycan::Tr(L"main.safety_dialog_title"), L"\uE7BA");
+        dlg.Resources().Insert(box_value(L"ContentDialogMaxWidth"), box_value(720.0));
+
+        StackPanel list;
+        list.Spacing(6);
+        for (auto const& [path, reasonId] : items)
+        {
+            StackPanel row;
+            row.Spacing(2);
+            TextBlock name;
+            name.Text(hstring{lycan::VisibleName(path)});
+            name.TextWrapping(TextWrapping::Wrap);
+            name.FontWeight(Windows::UI::Text::FontWeights::SemiBold());
+            TextBlock why;
+            why.Text(lycan::Tr(reasonId));
+            why.Opacity(0.75);
+            why.Style(Application::Current().Resources().Lookup(box_value(L"CaptionTextBlockStyle")).as<Style>());
+            row.Children().Append(name);
+            row.Children().Append(why);
+            list.Children().Append(row);
+        }
+        ScrollViewer sv;
+        sv.MaxHeight(360);
+        sv.VerticalScrollBarVisibility(ScrollBarVisibility::Auto);
+        sv.Content(list);
+        dlg.Content(sv);
+
+        if (vtEntry != lycan::kNoEntry) dlg.SecondaryButtonText(lycan::Tr(L"main.safety_lookup_vt"));
+        dlg.CloseButtonText(lycan::Tr(L"main.close"));
+        dlg.DefaultButton(ContentDialogButton::Close);
+
+        const auto res = co_await ShowDialogAsync(dlg);
+        if (res == ContentDialogResult::Secondary && vtEntry != lycan::kNoEntry && current_)
+        {
+            HashRequest req;
+            req.archive = currentPath_;
+            req.indices = {vtEntry};
+            req.virusTotal = true;
+            ShowHashDialogAsync(std::move(req));
+        }
+    }
+
     fire_and_forget MainWindow::ShowSafetyBannerAsync()
     {
         auto strong = get_strong();
         SafetyStrip().Visibility(Visibility::Collapsed);
         if (!current_ || compact_ || previewOnly_) co_return;
         const auto source = current_;
+        struct EntryScan { std::wstring path; bool isDir; };
+        std::vector<EntryScan> entries;
         std::vector<std::wstring> names;
+        entries.reserve(source->Entries().size());
         names.reserve(source->Entries().size());
-        for (auto const& e : source->Entries()) names.push_back(e.path);
+        for (auto const& e : source->Entries())
+        {
+            entries.push_back({e.path, e.isDir});
+            names.push_back(e.path);
+        }
         co_await resume_background();
         const lycan::NameWarnings w = lycan::ScanEntryNames(names);
+        std::vector<std::pair<std::wstring, const wchar_t*>> flagged;
+        uint32_t vtEntry = lycan::kNoEntry;
+        if (w.disguised > 0 || w.unsafePaths > 0)
+        {
+            for (uint32_t i = 0; i < entries.size(); ++i)
+            {
+                const auto& e = entries[i];
+                const wchar_t* reason = nullptr;
+                if (lycan::HasBidiControls(e.path)) reason = L"main.safety_reason_bidi";
+                else if (lycan::LooksDisguised(e.path)) reason = L"main.safety_reason_disguised";
+                else if (lycan::SanitizeEntryPath(e.path).rejected) reason = L"main.safety_reason_unsafe_path";
+                if (!reason) continue;
+                if (vtEntry == lycan::kNoEntry && !e.isDir) vtEntry = i;
+                if (flagged.size() < 200) flagged.push_back({e.path, reason});
+            }
+        }
         co_await resume_ui{dispatcher_};
         if (current_ != source || (w.disguised == 0 && w.unsafePaths == 0)) co_return;
         const std::wstring message = w.disguised && w.unsafePaths ? lycan::Tf(L"main.safety_both", w.disguised, w.unsafePaths, w.example)
                                    : w.disguised ? lycan::Tf(L"main.safety_disguised", w.disguised, w.example)
                                                  : lycan::Tf(L"main.safety_unsafe_paths", w.unsafePaths, w.example);
         lycan::diag::Info(L"safety: {} disguised name(s), {} unsafe path(s)", w.disguised, w.unsafePaths);
-        ShowNotice(SafetyStrip(), true, lycan::Tr(L"main.safety_title"), hstring{message}, {});
+        std::vector<std::pair<std::pair<hstring, hstring>, std::function<void()>>> links;
+        if (!flagged.empty())
+            links.push_back({{lycan::Tr(L"main.safety_details"), lycan::Tr(L"main.safety_details")},
+                             [weak = get_weak(), source, flagged = std::move(flagged), vtEntry]() mutable {
+                                 if (auto self = weak.get(); self && self->current_ == source)
+                                     self->ShowSafetyDetailsAsync(flagged, vtEntry);
+                             }});
+        ShowNotice(SafetyStrip(), true, lycan::Tr(L"main.safety_title"), hstring{message}, links);
     }
 
     // The notice above an archive that was opened: a checksum file sits next to it

@@ -10,6 +10,7 @@ namespace lycan_app {
 namespace {
 
 constexpr size_t kMaxText = 2u << 20;  // upper limit of one text block (after unpacking): 2 MB
+constexpr size_t kMaxAllText = 8u << 20;  // of all text blocks together: many small blocks that unpack to 2 MB each would fill the memory
 
 // ---- Minimal zlib / DEFLATE decompression (RFC 1950 / 1951), only for reading the compressed text blocks of PNG
 struct Bits {
@@ -191,8 +192,8 @@ std::vector<std::pair<std::wstring, std::wstring>> ReadPngText(const std::vector
     std::vector<std::pair<std::wstring, std::wstring>> out;
     static const uint8_t sig[8] = {0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A};
     if (b.size() < 12 || memcmp(b.data(), sig, 8) != 0) return out;
-    size_t pos = 8;
-    while (pos + 12 <= b.size()) {
+    size_t pos = 8, all = 0;
+    while (pos + 12 <= b.size() && all <= kMaxAllText) {
         const uint32_t len = BE32(&b[pos]);
         const char* type = reinterpret_cast<const char*>(&b[pos + 4]);
         const size_t data = pos + 8;
@@ -206,11 +207,15 @@ std::vector<std::pair<std::wstring, std::wstring>> ReadPngText(const std::vector
             if (kw < len && kw > 0 && kw < 80) {
                 std::wstring key = Utf8OrLatin1(d, kw);
                 std::wstring text;
-                if (isT) text = Utf8OrLatin1(d + kw + 1, len - kw - 1);
+                if (isT) {
+                    text = Utf8OrLatin1(d + kw + 1, len - kw - 1);
+                    all += text.size();
+                }
                 else if (isZ) {
                     if (kw + 2 <= len) {
                         std::vector<uint8_t> raw;
                         if (InflateZlib(d + kw + 2, len - kw - 2, raw)) text = Utf8OrLatin1(raw.data(), raw.size());
+                        all += raw.size();  // what was unpacked counts even when the block is broken
                     }
                 } else {
                     // iTXt: keyword\0 compFlag compMethod lang\0 translated\0 text
@@ -226,11 +231,15 @@ std::vector<std::pair<std::wstring, std::wstring>> ReadPngText(const std::vector
                             if (comp) {
                                 std::vector<uint8_t> raw;
                                 if (InflateZlib(d + i, len - i, raw)) text = Utf8OrLatin1(raw.data(), raw.size());
-                            } else text = Utf8OrLatin1(d + i, len - i);
+                                all += raw.size();
+                            } else {
+                                text = Utf8OrLatin1(d + i, len - i);
+                                all += text.size();
+                            }
                         }
                     }
                 }
-                if (!text.empty()) out.push_back({key, text});
+                if (!text.empty() && all <= kMaxAllText) out.push_back({key, text});
             }
         }
         pos = data + len + 4;

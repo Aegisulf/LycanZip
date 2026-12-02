@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "lycan/tempdir.h"
 #include "lycan/version.h"
 
 namespace lycan {
@@ -25,7 +26,7 @@ constexpr const wchar_t* const kDragTargets[] = {L"Directory", L"Drive", L"Folde
 // the release (the release flow checks that they match).
 const wchar_t* const kArchiveExts[] = {L".zip", L".7z",  L".rar", L".tar", L".gz",  L".tgz", L".xz",  L".txz",
                                        L".bz2", L".tbz2", L".tbz", L".iso", L".cab", L".arj", L".lzh", L".z",
-                                       L".wim", L".zst", L".001", L".cbz", L".cbr", L".cb7", L".cbt"};
+                                       L".wim", L".zst", L".tzst", L".001", L".cbz", L".cbr", L".cb7", L".cbt"};
 
 // Checksum files get "Verify the checksum file". Keep in step with shellext/shellext.cpp and the package manifests of the
 // release (the release flow checks that they match).
@@ -161,7 +162,10 @@ std::filesystem::path EnsureShellHome(const std::filesystem::path& exeDir, const
     // the DLL finds the exe (its icons and the program the entries start) through this file: the DLL is not in the folder of the exe
     const auto u8 = (exeDir / L"LycanZip.exe").u8string();
     const std::string exeUtf8(reinterpret_cast<const char*>(u8.data()), u8.size());
-    std::ofstream(home / L"LycanZip.exepath", std::ios::binary | std::ios::trunc) << exeUtf8;
+    // written beside and put in place: File Explorer may read it at this moment and must not see it half written
+    const fs::path exepath = home / L"LycanZip.exepath", exepathTmp = home / L"LycanZip.exepath.tmp";
+    if (std::ofstream(exepathTmp, std::ios::binary | std::ios::trunc) << exeUtf8) PutInPlace(exepathTmp, exepath);
+    fs::remove(exepathTmp, ec);
     return home;
 }
 

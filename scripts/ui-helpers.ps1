@@ -101,13 +101,29 @@ function Get-Win($proc) {
     }while ((Get-Date) -lt $end)
     throw "Window not found"
 }
-function Shot($proc, $name) {
+function Ensure-NativeW {
     Add-Type -Namespace Native -Name W -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetProcessDPIAware(); [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r); [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f); [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L,T,R,B; }' -ErrorAction SilentlyContinue
     [Native.W]::SetProcessDPIAware() | Out-Null
-    $proc.Refresh(); $h = $proc.MainWindowHandle
+}
+function Grab-Handle([IntPtr]$h) {
+    Ensure-NativeW
     $r = New-Object Native.W+RECT; [Native.W]::GetWindowRect($h, [ref]$r) | Out-Null
-    $bmp = New-Object System.Drawing.Bitmap ($r.R - $r.L), ($r.B - $r.T); $g = [System.Drawing.Graphics]::FromImage($bmp); $dc = $g.GetHdc()
+    $w = [Math]::Max(1, $r.R - $r.L); $ht = [Math]::Max(1, $r.B - $r.T)
+    $bmp = New-Object System.Drawing.Bitmap $w, $ht; $g = [System.Drawing.Graphics]::FromImage($bmp); $dc = $g.GetHdc()
     [Native.W]::PrintWindow($h, $dc, 2) | Out-Null; $g.ReleaseHdc($dc); $g.Dispose()
+    return $bmp
+}
+function Grab-Window($win) { return (Grab-Handle ([IntPtr]$win.Current.NativeWindowHandle)) }
+function Grab-Pixel($win, [double]$fracX, [double]$fracY, [int]$offX = 0, [int]$offY = 0) {
+    $bmp = Grab-Window $win
+    try {
+        $x = [Math]::Min($bmp.Width - 1, [Math]::Max(0, [int]($bmp.Width * $fracX) + $offX))
+        $y = [Math]::Min($bmp.Height - 1, [Math]::Max(0, [int]($bmp.Height * $fracY) + $offY))
+        return $bmp.GetPixel($x, $y)
+    } finally { $bmp.Dispose() }
+}
+function Shot($proc, $name) {
+    $proc.Refresh(); $bmp = Grab-Handle $proc.MainWindowHandle
     $bmp.Save((Join-Path $shots "$name.png")); $bmp.Dispose()
 }
 function Start-App($archive) {

@@ -114,7 +114,7 @@ namespace
     inline bool IsArchivePath(fs::path const& p)
     {
         static const wchar_t* exts[] = {L".zip", L".7z", L".rar", L".tar", L".gz", L".tgz", L".xz", L".txz", L".bz2", L".tbz2",
-                                        L".tbz", L".iso", L".cab", L".arj", L".lzh", L".lha", L".z", L".wim", L".zst", L".001", L".jar", L".cbz", L".cbr", L".cb7", L".cbt"};
+                                        L".tbz", L".iso", L".cab", L".arj", L".lzh", L".lha", L".z", L".wim", L".zst", L".tzst", L".001", L".jar", L".cbz", L".cbr", L".cb7", L".cbt"};
         std::wstring e = p.extension().wstring();
         std::transform(e.begin(), e.end(), e.begin(), [](wchar_t c) { return static_cast<wchar_t>(towlower(c)); });
         std::error_code ec;
@@ -232,9 +232,9 @@ namespace
 
     // Order of the drop-down lists of the settings page (the same as in XAML)
     constexpr lycan::ArchiveType kFormatOrder[] = {lycan::ArchiveType::Zip,    lycan::ArchiveType::SevenZip, lycan::ArchiveType::TarGz,
-                                                   lycan::ArchiveType::TarXz, lycan::ArchiveType::TarBz2,   lycan::ArchiveType::Tar,
-                                                   lycan::ArchiveType::Iso};
-    constexpr const wchar_t* kFormatExt[] = {L".zip", L".7z", L".tar.gz", L".tar.xz", L".tar.bz2", L".tar", L".iso"};
+                                                   lycan::ArchiveType::TarXz, lycan::ArchiveType::TarBz2,   lycan::ArchiveType::TarZst,
+                                                   lycan::ArchiveType::Tar,   lycan::ArchiveType::Iso};
+    constexpr const wchar_t* kFormatExt[] = {L".zip", L".7z", L".tar.gz", L".tar.xz", L".tar.bz2", L".tar.zst", L".tar", L".iso"};
     constexpr lycan::Profile kProfileOrder[] = {lycan::Profile::Balanced, lycan::Profile::Compatible, lycan::Profile::Smallest, lycan::Profile::Fastest};
 
     template <typename T, size_t N>
@@ -259,7 +259,7 @@ namespace winrt::LycanZip::implementation
     Border MakeCardBox(UIElement const& child, double padH = 12, double padV = 10);
     TextBlock Caption(std::wstring const& text, double opacity = 0.7);
     StackPanel TitledOption(const wchar_t* title, const wchar_t* desc);
-    fire_and_forget ScanSources(std::vector<fs::path> inputs, TextBlock target, Microsoft::UI::Dispatching::DispatcherQueue dq);
+    fire_and_forget ScanSources(std::vector<fs::path> inputs, TextBlock target, Microsoft::UI::Dispatching::DispatcherQueue dq, std::function<void(uint64_t compBytes, uint64_t storeBytes)> onEstimate = {});
     uint64_t TagId(Windows::Foundation::IInspectable const& sender);   // (MainWindow.Extract.cpp)
 
     // Conflict question: the worker thread makes the request and waits, the UI thread shows the dialog and fills in the answer

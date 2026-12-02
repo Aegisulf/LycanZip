@@ -2,6 +2,8 @@
 // The main window: the password dialog, the master password and the Passwords tab of the settings.
 #include "MainWindowShared.h"
 
+#include <unordered_set>
+
 namespace winrt::LycanZip::implementation
 {
     // ---------------------------------------------------------------- Password
@@ -504,6 +506,7 @@ namespace winrt::LycanZip::implementation
             sp.Children().Append(sv);
         }
         fly.Content(sp);
+        fly.Placement(Primitives::FlyoutPlacementMode::BottomEdgeAlignedLeft);
         if (auto tag = lycan::i18n::UiLanguageTag(); !tag.empty()) sp.Language(hstring{tag});
         fly.ShowAt(CPwPick());
     }
@@ -623,7 +626,11 @@ namespace winrt::LycanZip::implementation
             copy.Click([weak = get_weak(), value](auto&&, auto&&) {
                 Windows::ApplicationModel::DataTransfer::DataPackage dp;
                 dp.SetText(hstring{value});
-                Windows::ApplicationModel::DataTransfer::Clipboard::SetContent(dp);
+                // a password stays out of the clipboard history (Win+V) and is not synced to other devices
+                Windows::ApplicationModel::DataTransfer::ClipboardContentOptions opt;
+                opt.IsAllowedInHistory(false);
+                opt.IsRoamable(false);
+                Windows::ApplicationModel::DataTransfer::Clipboard::SetContentWithOptions(dp, opt);
                 if (auto s = weak.get()) s->ShowStatusNote(lycan::Tr(L"main.password_copied"));
             });
             edit.Click([weak = get_weak(), value](auto&&, auto&&) { if (auto s = weak.get()) s->EditPasswordAsync(value); });
@@ -696,15 +703,20 @@ namespace winrt::LycanZip::implementation
         auto strong = get_strong();
         auto files = co_await lycan_app::PickFilesAsync(AppWindow().Id(), L"LycanZip.Passwords", false, false);
         if (!files || files.Size() == 0) co_return;
-        std::ifstream in(fs::path{std::wstring(files.GetAt(0))}, std::ios::binary);
+        const fs::path file{std::wstring(files.GetAt(0))};
+        std::error_code ec;
+        if (fs::file_size(file, ec) > (8u << 20) && !ec) { ShowMessage(lycan::Tr(L"main.import_passwords"), lycan::Tr(L"main.password_file_too_large")); co_return; }   // before it is read
+        std::ifstream in(file, std::ios::binary);
         std::string bytes((std::istreambuf_iterator<char>(in)), {});
         if (bytes.size() > (8u << 20)) { ShowMessage(lycan::Tr(L"main.import_passwords"), lycan::Tr(L"main.password_file_too_large")); co_return; }
         auto& vault = lycan_app::PasswordVault::Get();
         auto items = vault.Saved();
         size_t added = 0;
         const uint64_t now = lycan::FileTimeNow();
+        std::unordered_set<std::wstring> have;   // a list of many thousands: no search through the list for each line
+        for (auto const& s : items) have.insert(s.password);
         for (auto const& line : lycan::ParsePasswordLines(bytes))
-            if (std::none_of(items.begin(), items.end(), [&](auto const& s) { return s.password == line; })) { items.push_back({line, L"", now, 0}); ++added; }
+            if (have.insert(line).second) { items.push_back({line, L"", now, 0}); ++added; }
         if (added && !vault.SetSaved(std::move(items))) { ShowMessage(lycan::Tr(L"main.import_passwords"), lycan::Tr(L"main.could_not_save_passwords")); co_return; }
         RebuildPasswordList();
         ShowMessage(lycan::Tr(L"main.import_passwords"), hstring{lycan::Tf(L"main.passwords_imported", added)});

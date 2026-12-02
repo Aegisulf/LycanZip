@@ -108,7 +108,8 @@ int main() {
         EXPECT(!ParseLaunchArgs({L"--compress", L"zip", L"--template"}).valid);
         ArchiveType t;
         EXPECT(ParseFormatName(L"TAR.XZ", t) && t == ArchiveType::TarXz && !ParseFormatName(L"tar", t) && !ParseFormatName(L"", t));
-        EXPECT(std::wstring(FormatName(ArchiveType::TarBz2)) == L"tar.bz2" && std::wstring(FormatName(ArchiveType::Zip)) == L"zip");
+        EXPECT(ParseFormatName(L"TAR.ZST", t) && t == ArchiveType::TarZst);
+        EXPECT(std::wstring(FormatName(ArchiveType::TarBz2)) == L"tar.bz2" && std::wstring(FormatName(ArchiveType::TarZst)) == L"tar.zst" && std::wstring(FormatName(ArchiveType::Zip)) == L"zip");
         // Serialization keeps the format and the preset (a preset name may contain spaces and ';')
         LaunchRequest in;
         in.action = LaunchAction::Compress;

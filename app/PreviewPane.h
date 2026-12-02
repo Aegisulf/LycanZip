@@ -1,11 +1,11 @@
 #pragma once
-// The preview pane under the folder tree, and the larger preview window that shows the same thing (DESIGN.md "預覽窗格").
+// The preview pane under the folder tree, and the Quick Look overlay inside the main window (DESIGN.md "預覽窗格").
 // - The main window describes what is selected (PaneInfo: a title, detail rows, an icon, the item); the view decides what it can show
 //   (picture, text, PDF, audio tags) and reads the bytes itself through a PaneSource.
 // - Nothing waits on the UI thread: reads run in the background with a lower priority and stop when the selection moved on (a solid
 //   archive also stops in the middle); the last items stay in a small cache; the old content stays until the new one is ready, and
 //   "loading" only shows when it takes longer than 150 ms.
-// - The larger window follows the selection (the main window passes every PaneInfo to both); it has no button of its own.
+// - The Quick Look overlay shares the same PaneSource cache and updates when active.
 #include <cstdint>
 #include <filesystem>
 #include <functional>
@@ -14,6 +14,8 @@
 #include <string>
 #include <utility>
 #include <vector>
+
+#include <winrt/Windows.System.h>
 
 #include "lycan/archive_source.h"
 
@@ -34,7 +36,7 @@ struct PaneInfo {
     bool locked = false;      // encrypted and the password is not known yet: nothing is read
 };
 
-// The reader of one main window, shared by the pane and the larger window. Read is thread-safe (one read at a time).
+// The reader of one main window, shared by the pane and the Quick Look overlay. Read is thread-safe (one read at a time).
 class PaneSource {
 public:
     struct Data {
@@ -70,27 +72,19 @@ public:
     void SetActive(bool on);               // a hidden pane reads nothing
     std::function<void(uint32_t node)> onPlayAudio;    // "Play" of an audio file
     std::function<void()> onPassword;                  // "Enter password" of an encrypted item
-    std::function<void()> onEnlarge;                   // the "larger preview" button (the main window opens it with its options)
-    // The larger window: follows Show; rect "x,y,w,h" (screen pixels, empty = a default size next to the owner); onClosed gets where it was
-    struct LargeOptions {
-        std::string rect;
-        winrt::Microsoft::UI::Xaml::ElementTheme theme = winrt::Microsoft::UI::Xaml::ElementTheme::Default;
-        HWND owner = nullptr;
-        std::function<void(std::string const& rect)> onClosed;
-    };
-    void OpenLarge(LargeOptions o);
-    void CloseLarge();
-    bool LargeOpen() const;
+    std::function<void()> onEnlarge;                   // the "larger preview" button (opens the Quick Look overlay in the main window)
+    // Quick Look overlay inside the main window (Spacebar peek)
+    winrt::Microsoft::UI::Xaml::FrameworkElement QuickLookRoot();
+    void SetQuickLookActive(bool on);
+    bool QuickLookActive() const { return quickActive_; }
+    bool HandleQuickLookKey(winrt::Windows::System::VirtualKey key);
 
 private:
     std::shared_ptr<PaneSource> source_;
-    std::shared_ptr<PaneView> view_, large_;
-    winrt::Microsoft::UI::Xaml::Window largeWin_{nullptr};
-    std::function<void(std::string const&)> largeClosed_;
+    std::shared_ptr<PaneView> view_, quick_;
     PaneInfo last_;
     bool active_ = true;
-    std::shared_ptr<int> life_ = std::make_shared<int>(0);   // queued work checks that the pane still exists
-    std::string LargeRect() const;
+    bool quickActive_ = false;
 };
 
 }  // namespace lycan_app

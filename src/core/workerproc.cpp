@@ -229,14 +229,14 @@ CompressReport GetCompressReport(Reader& r) {
 void PutUpdateReport(Writer& w, const UpdateReport& u) {
     w.U32(u.added); w.U32(u.replaced); w.U32(u.deleted); w.U32(u.renamed); w.U32(u.dirsCreated);
     w.U64(u.bytesIn); w.U64(u.archiveBefore); w.U64(u.archiveAfter); w.U32(u.thumbsDbSkipped); w.U32(u.storedFiles);
-    w.U32(u.unchanged); w.U32(u.notAdded); w.Strs(u.deletedPaths);
+    w.U32(u.unchanged); w.U32(u.notAdded); w.Bool(u.unwrappedRoot); w.Strs(u.deletedPaths);
     w.Msgs(u.skipped); w.Msgs(u.errors); w.Msgs(u.warnings); w.Bool(u.changed);
 }
 UpdateReport GetUpdateReport(Reader& r) {
     UpdateReport u;
     u.added = r.U32(); u.replaced = r.U32(); u.deleted = r.U32(); u.renamed = r.U32(); u.dirsCreated = r.U32();
     u.bytesIn = r.U64(); u.archiveBefore = r.U64(); u.archiveAfter = r.U64(); u.thumbsDbSkipped = r.U32(); u.storedFiles = r.U32();
-    u.unchanged = r.U32(); u.notAdded = r.U32(); u.deletedPaths = r.Strs();
+    u.unchanged = r.U32(); u.notAdded = r.U32(); u.unwrappedRoot = r.Bool(); u.deletedPaths = r.Strs();
     u.skipped = r.Msgs(); u.errors = r.Msgs(); u.warnings = r.Msgs(); u.changed = r.Bool();
     return u;
 }
@@ -293,13 +293,15 @@ HashReport GetHashReport(Reader& r) {
 }
 
 void PutRepackReport(Writer& w, const RepackReport& p) {
-    w.U64(p.files); w.U64(p.dirs); w.U64(p.bytes); w.Path(p.output); w.Paths(p.outputs);
+    w.U64(p.files); w.U64(p.dirs); w.U64(p.bytes); w.U64(p.junkRemoved); w.Bool(p.unwrappedRoot); w.Bool(p.changed);
+    w.Path(p.output); w.Paths(p.outputs);
     w.U64(p.archiveBefore); w.U64(p.archiveAfter); w.Bool(p.tested);
     w.Msgs(p.skipped); w.Msgs(p.warnings); w.Msgs(p.errors);
 }
 RepackReport GetRepackReport(Reader& r) {
     RepackReport p;
-    p.files = r.U64(); p.dirs = r.U64(); p.bytes = r.U64(); p.output = r.Path(); p.outputs = r.Paths();
+    p.files = r.U64(); p.dirs = r.U64(); p.bytes = r.U64(); p.junkRemoved = r.U64(); p.unwrappedRoot = r.Bool(); p.changed = r.Bool();
+    p.output = r.Path(); p.outputs = r.Paths();
     p.archiveBefore = r.U64(); p.archiveAfter = r.U64(); p.tested = r.Bool();
     p.skipped = r.Msgs(); p.warnings = r.Msgs(); p.errors = r.Msgs();
     return p;
@@ -344,9 +346,10 @@ void PutSpec(Writer& w, const TaskSpec& s, TaskPriority priority) {
     const UpdateOptions& u = s.updateOptions;
     PutCompressOptions(w, u.compress);
     w.Bool(u.keepBackup); w.Bool(u.replaceSameName); w.U32(u.nameCodepage); w.U8(static_cast<uint8_t>(u.mode));
-    w.Bool(u.rewriteNames); w.Bool(u.verify);
+    w.Bool(u.rewriteNames); w.Bool(u.stripJunk); w.Bool(u.unwrapSingleDir); w.Path(u.output); w.Bool(u.verify);
     w.U32(s.hashAlgos);
     w.Bool(s.repackInPlace); w.Bool(s.repackSkipDamaged); w.Bool(s.repackTest);
+    w.Bool(s.repackStripJunk); w.Bool(s.repackUnwrapSingleDir);
 }
 
 struct WireSpec {
@@ -383,9 +386,10 @@ WireSpec GetSpec(Reader& r) {
     }
     GetCompressOptions(r, s.updateOptions.compress);
     s.updateOptions.keepBackup = r.Bool(); s.updateOptions.replaceSameName = r.Bool(); s.updateOptions.nameCodepage = r.U32(); s.updateOptions.mode = static_cast<UpdateMode>(r.U8());
-    s.updateOptions.rewriteNames = r.Bool(); s.updateOptions.verify = r.Bool();
+    s.updateOptions.rewriteNames = r.Bool(); s.updateOptions.stripJunk = r.Bool(); s.updateOptions.unwrapSingleDir = r.Bool(); s.updateOptions.output = r.Path(); s.updateOptions.verify = r.Bool();
     s.hashAlgos = r.U32();
     s.repackInPlace = r.Bool(); s.repackSkipDamaged = r.Bool(); s.repackTest = r.Bool();
+    s.repackStripJunk = r.Bool(); s.repackUnwrapSingleDir = r.Bool();
     return ws;
 }
 
@@ -441,7 +445,9 @@ public:
             PROCESS_INFORMATION pi{};
             ~Handles() {
                 if (pi.hProcess) {
-                    if (WaitForSingleObject(pi.hProcess, 0) == WAIT_TIMEOUT) {
+                    // a worker that sent its result is still ending (7z.dll, its log): it gets a moment before it is stopped
+                    if (toChildW) { CloseHandle(toChildW); toChildW = nullptr; }
+                    if (WaitForSingleObject(pi.hProcess, 500) == WAIT_TIMEOUT) {
                         TerminateProcess(pi.hProcess, 1);
                         WaitForSingleObject(pi.hProcess, 2000);
                     }
@@ -585,7 +591,10 @@ public:
         if (spec.kind == TaskKind::Compress || spec.kind == TaskKind::Update) {
             std::error_code ec;
             WaitForSingleObject(hs.pi.hProcess, 3000);
-            fs::remove(fs::path((spec.kind == TaskKind::Update ? spec.archive : spec.output).wstring() + L".lycantmp"), ec);
+            const fs::path target = spec.kind == TaskKind::Update
+                ? (spec.updateOptions.output.empty() ? spec.archive : spec.updateOptions.output)
+                : spec.output;
+            fs::remove(fs::path(target.wstring() + L".lycantmp"), ec);
         }
         if (spec.kind == TaskKind::Repack) {
             // the half-made archive, and the scratch folder of that worker (named after its process id)

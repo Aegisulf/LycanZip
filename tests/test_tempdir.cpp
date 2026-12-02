@@ -8,6 +8,7 @@
 #include "lycan/archive_source.h"
 #include "lycan/compress.h"
 #include "lycan/error.h"
+#include "lycan/security.h"
 #include "lycan/tempdir.h"
 #include "lycan/testhooks.h"
 
@@ -45,6 +46,8 @@ int main() {
     // slow locations, volumes, message round trip
     EXPECT(IsSlowLocation(L"\\\\server\\share\\temp"));
     EXPECT(!IsSlowLocation(root));
+    EXPECT(!IsSlowLocation(ToLongPath(root)));                       // \\?\C:\... is the same local folder
+    EXPECT(IsSlowLocation(L"\\\\?\\UNC\\server\\share\\temp"));      // the long form of a share
     EXPECT(!LocalFixedVolumes().empty());
     {
         const Message m = MakeTempSpaceMessage(5ull << 30, 3ull << 20, L"D:\\Temp\\中文");

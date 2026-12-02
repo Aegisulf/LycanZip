@@ -120,6 +120,15 @@ static int Run() {
             auto rep3 = VerifySumFile(ReadSumFile(root / "dir.sha256"));
             EXPECT(rep3.errors == 1 && rep3.problems.size() == 1 && rep3.problems[0].status == SumStatus::Error);
         }
+        {
+            // names that leave the folder of the checksum file are not looked at, even when the file is there (like 7-Zip)
+            auto u8 = [](const fs::path& p) { const auto s = p.u8string(); return std::string(s.begin(), s.end()); };
+            WriteFile(root / "outside.sha256", Sha("alpha") + " *" + u8(tree / "a.txt") + "\n" + Sha("alpha") + " *../" + u8(root.filename()) + "/" +
+                                                   u8(tree.filename()) + "/a.txt\n" + Sha("x") + " *\\\\lycan-test.invalid\\share\\x.txt\n" +
+                                                   Sha("alpha") + " *" + u8(tree.filename()) + "/a.txt\n");
+            auto rep4 = VerifySumFile(ReadSumFile(root / "outside.sha256"));
+            EXPECT(rep4.total == 4 && rep4.missing == 3 && rep4.matched == 1);
+        }
 
         // sums in the folder of the files: names relative to the checksum file, a mix of algorithms
         WriteFile(tree / "mix.sha256", Sha("alpha") + " *a.txt\n" + HashHex(kHashMd5, "zulu", 4) + " *z.txt\n" + "CRC32 (sub/b one.txt) = " + HashHex(kHashCrc32, "bravo", 5) + "\n");

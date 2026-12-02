@@ -117,7 +117,8 @@ namespace winrt::LycanZip::implementation
         void OnCopyDiagnosticsClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         void OnTaskCollapseClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         void OnClearFinishedClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
-        void OnSettingsTabChanged(Microsoft::UI::Xaml::Controls::SelectorBar const&, Microsoft::UI::Xaml::Controls::SelectorBarSelectionChangedEventArgs const&);
+        void OnSettingsTabChanged(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::Controls::SelectionChangedEventArgs const&);
+        void UpdateSettingsNavLayout();
         void OnSettingsSearchTextChanged(Microsoft::UI::Xaml::Controls::AutoSuggestBox const&, Microsoft::UI::Xaml::Controls::AutoSuggestBoxTextChangedEventArgs const&);
         void OnSettingsSearchSubmitted(Microsoft::UI::Xaml::Controls::AutoSuggestBox const&, Microsoft::UI::Xaml::Controls::AutoSuggestBoxQuerySubmittedEventArgs const&);
         void OnSettingsSearchKeyDown(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::Input::KeyRoutedEventArgs const&);
@@ -248,6 +249,7 @@ namespace winrt::LycanZip::implementation
         void ShowNotice(Microsoft::UI::Xaml::Controls::Border const& strip, bool warning, hstring const& title, hstring const& message,
                         std::vector<std::pair<std::pair<hstring, hstring>, std::function<void()>>> const& links);   // link = ((text, tooltip), action)
         void ShowSumsBanner();                                                              // the bar above an opened archive: "a checksum file is next to it"
+        fire_and_forget ShowSafetyDetailsAsync(std::vector<std::pair<std::wstring, const wchar_t*>> items, uint32_t vtEntry);
         fire_and_forget HashRequestAsync(std::vector<std::filesystem::path> paths, bool closeWhenDone);   // files and folders (their files, all levels)
         std::vector<std::filesystem::path> verifyPaths_;
         bool verifyClose_ = false;
@@ -299,6 +301,18 @@ namespace winrt::LycanZip::implementation
         fire_and_forget OnExtractSelHereClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         fire_and_forget OnExtractSelToClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         void OnCopyPathClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
+        void OnCopyTreeTextClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
+        void OnCopyTreeMarkdownClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
+        void CopyFolderTree(bool markdown);
+        void ToggleQuickLook();
+        void CloseQuickLook();
+        void StepQuickLook(int delta);
+        void OnQuickLookBackdropPressed(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::Input::PointerRoutedEventArgs const&);
+        void OnQuickLookCardPressed(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::Input::PointerRoutedEventArgs const&);
+        void OnQuickLookCloseClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
+        void OnQuickLookPrevClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
+        void OnQuickLookNextClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
+        void OnQuickLookOpenViewerClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         void OnClearSelectionClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
 
     private:
@@ -323,6 +337,8 @@ namespace winrt::LycanZip::implementation
             bool deletable = false;          // finished cleanly: the "delete the archive" button is offered
             bool isUpdate = false;           // changing the archive: after it, open it again
             bool upgrade = false;            // ... the names were written again in UTF-8 ("upgrade the archive")
+            bool clearPassword = true;       // ... clear cached password after an in-place repack
+            std::wstring repackNote;         // ... custom status banner note after an in-place repack
             std::wstring editEntry;          // non-empty: openFile is extracted to be edited (the item of the archive)
             std::wstring restoreFolder;      // ... in this folder
             std::vector<std::wstring> selectPaths;  // ... with these items selected
@@ -461,6 +477,7 @@ namespace winrt::LycanZip::implementation
         fire_and_forget OnConvertClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         fire_and_forget OnRemovePasswordClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         fire_and_forget OnUpgradeClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
+        fire_and_forget OnNormalizeClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         fire_and_forget OnClearUnreadablePasswordsClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         fire_and_forget OnSetMasterClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         fire_and_forget OnChangeMasterClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
@@ -563,6 +580,7 @@ namespace winrt::LycanZip::implementation
         void ApplyPasswordMode();
         bool cVolInvalid_ = false;
         bool cPageActive_ = false, cLoading_ = false, cNameEdited_ = false, cFromCompact_ = false;
+        uint64_t cScanGen_ = 0;
         View cReturnView_ = View::Home;
         std::vector<std::filesystem::path> cSources_;
         std::filesystem::path cOutDir_;
@@ -642,13 +660,14 @@ namespace winrt::LycanZip::implementation
         void InitPreviewPane();
         void SchedulePanePreview();
         void UpdatePanePreview();
-        void OpenLargePreview();
         double PaneHeight();
+        std::optional<uint32_t> quickLookImageNode_;
 
-        // Search in the settings: a setting is one card (Border with the SettingCard style) of a tab; its texts are read from the page
+        // Search in the settings: a setting is a row or card (Border with SettingRow/SettingCard style) of a tab; its texts are read from the page
         struct SettingHit {
-            Microsoft::UI::Xaml::Controls::SelectorBarItem tab{nullptr};
+            Microsoft::UI::Xaml::Controls::ListViewItem tab{nullptr};
             Microsoft::UI::Xaml::Controls::Border card{nullptr};
+            Microsoft::UI::Xaml::Controls::Expander expander{nullptr};
             std::wstring label;   // what the suggestion list shows: title · tab
         };
         std::vector<SettingHit> settingHits_;   // the suggestions shown now, in their order
@@ -702,7 +721,7 @@ namespace winrt::LycanZip::implementation
         void ApplyDensity();
         fire_and_forget ShowSafetyBannerAsync();   // a warning above an archive whose names pretend to be another type or whose paths are not safe
         // The text of the list and the icon view: compact rows use the size of Explorer (12), comfortable ones the WinUI size (14)
-        double ListFontSize() const { return settings_.compactRows ? 12.0 : 14.0; }
+        double ListFontSize() const { return (settings_.listFontSize == 12 || settings_.listFontSize == 16) ? static_cast<double>(settings_.listFontSize) : 14.0; }
         void ApplyAccent();
         void UpdateBackdrop();
         void LayoutHomeScene();
@@ -756,6 +775,7 @@ namespace winrt::LycanZip::implementation
         View viewBeforeSettings_ = View::Home;
         bool dialogOpen_ = false;
         std::atomic<bool> closing_{false};
+        winrt::weak_ref<MainWindow> self_;   // made in the constructor: worker threads post UI work with it (get_weak is not safe while the window is being destroyed)
 
         std::shared_ptr<lycan::ArchiveSource> current_;
         std::filesystem::path currentPath_;

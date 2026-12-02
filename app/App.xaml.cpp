@@ -167,6 +167,7 @@ namespace winrt::LycanZip::implementation
                 lycan_app::CloseImagePreview();  // the preview window is a window too; the process would not end without closing it
                 lycan_app::CloseAudioPreview();
                 lycan_app::CleanOwnOpenTempDirs();  // temporary files of "open": delete our own (those still in use stay)
+                instance_.Stop();
                 Exit();
             }
         });
@@ -257,6 +258,7 @@ namespace winrt::LycanZip::implementation
             lycan_app::CloseImagePreview();
             lycan_app::CloseAudioPreview();
             lycan_app::CleanOwnOpenTempDirs();
+            instance_.Stop();
             Exit();
         };
         if (bgQuiet_ || !lycan::LoadSettings(lycan::DefaultSettingsPath()).notifications) { quit(); return; }
@@ -518,5 +520,6 @@ int __stdcall wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
     if (winrt::LycanZip::implementation::ForwardBeforeXaml()) return 0;
     winrt::init_apartment(winrt::apartment_type::single_threaded);
     winrt::Microsoft::UI::Xaml::Application::Start([](auto&&) { winrt::make<winrt::LycanZip::implementation::App>(); });
+    winrt::uninit_apartment();
     return 0;
 }

@@ -21,6 +21,12 @@ if(NOT EXISTS "${LYCAN_7ZIP_SRC}/CPP/7zip/Archive/IArchive.h")
   message(FATAL_ERROR "7-Zip sources not found, run scripts/fetch-7zip.ps1 first")
 endif()
 
+# Zstandard (v1.5.7) sources are downloaded by scripts/fetch-zstd.ps1
+set(LYCAN_ZSTD_SRC "${CMAKE_SOURCE_DIR}/third_party/zstd" CACHE PATH "Zstandard source root")
+if(NOT EXISTS "${LYCAN_ZSTD_SRC}/lib/zstd.h")
+  message(FATAL_ERROR "Zstandard sources not found, run scripts/fetch-zstd.ps1 first")
+endif()
+
 # The 7z.dll used at run time (not distributed with the repo). Order: -DLYCAN_7Z_DLL, the environment variable, common install places
 set(LYCAN_7Z_DLL "" CACHE FILEPATH "Path to 7z.dll copied next to the binaries for development")
 if(NOT LYCAN_7Z_DLL)

@@ -3,8 +3,10 @@
 #include <windows.h>
 
 #include <algorithm>
+#include <atomic>
 
 #include "lycan/error.h"
+#include "lycan/security.h"
 #include "lycan/testhooks.h"
 
 namespace fs = std::filesystem;
@@ -63,18 +65,20 @@ std::vector<LocalVolume> LocalFixedVolumes() {
 }
 
 bool IsSlowLocation(const fs::path& dir) {
-    const std::wstring s = dir.wstring();
-    if (s.rfind(L"\\\\", 0) == 0 && s.rfind(L"\\?\\", 0) != 0) return true;  // UNC share
-    std::wstring root = dir.root_path().wstring();
+    std::wstring s = dir.wstring();
+    if (s.rfind(L"\\\\?\\UNC\\", 0) == 0) return true;   // a UNC share in the long form
+    if (s.rfind(L"\\\\?\\", 0) == 0) s.erase(0, 4);      // \\?\C:\... is a local path in the long form
+    if (s.rfind(L"\\\\", 0) == 0) return true;           // UNC share
+    std::wstring root = fs::path(s).root_path().wstring();
     if (root.empty()) return false;
-    if (root.rfind(L"\\\\", 0) == 0) return root.rfind(L"\\?\\", 0) != 0;
     const UINT t = GetDriveTypeW(root.c_str());
     return t == DRIVE_REMOTE || t == DRIVE_REMOVABLE || t == DRIVE_CDROM;
 }
 
 Message MakeTempSpaceMessage(uint64_t need, uint64_t have, const fs::path& dir) {
     // args 0..2 are shown ({0} MB needed, {1} MB left, {2} the folder), 3 and 4 give the exact numbers back to the program
-    return Message::Make(need ? L"core.temp_space_need" : L"core.temp_space_full", (need + (1u << 20) - 1) >> 20, have >> 20, dir.wstring(), need, have);
+    const uint64_t needMB = (need >> 20) + ((need & ((1u << 20) - 1)) != 0);   // rounded up, without overflow
+    return Message::Make(need ? L"core.temp_space_need" : L"core.temp_space_full", needMB, have >> 20, dir.wstring(), need, have);
 }
 
 bool ParseTempSpaceMessage(const Message& message, uint64_t& need, uint64_t& have, std::wstring& dir) {
@@ -82,6 +86,25 @@ bool ParseTempSpaceMessage(const Message& message, uint64_t& need, uint64_t& hav
     dir = message.args[2];
     need = _wcstoui64(message.args[3].c_str(), nullptr, 10);
     have = _wcstoui64(message.args[4].c_str(), nullptr, 10);
+    return true;
+}
+
+bool PutInPlace(const fs::path& tmp, const fs::path& out) {  // (see tempdir.h)
+    const fs::path from = ToLongPath(tmp), to = ToLongPath(out);
+    if (MoveFileExW(from.c_str(), to.c_str(), MOVEFILE_REPLACE_EXISTING)) return true;
+    const DWORD err = GetLastError();
+    if (GetFileAttributesW(to.c_str()) == INVALID_FILE_ATTRIBUTES) { SetLastError(err); return false; }
+    static std::atomic<unsigned> seq{0};  // several in one process at once
+    const fs::path aside = ToLongPath(fs::path(out.wstring() + L".lycanold-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(++seq)));
+    if (!MoveFileExW(to.c_str(), aside.c_str(), 0)) return false;
+    if (!MoveFileExW(from.c_str(), to.c_str(), 0)) {
+        const DWORD err2 = GetLastError();
+        MoveFileExW(aside.c_str(), to.c_str(), 0);
+        SetLastError(err2);
+        return false;
+    }
+    SetFileAttributesW(aside.c_str(), FILE_ATTRIBUTE_NORMAL);
+    DeleteFileW(aside.c_str());  // still open here: it goes when the last handle is closed
     return true;
 }
 

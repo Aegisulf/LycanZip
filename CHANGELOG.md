@@ -4,6 +4,10 @@ All notable changes to LycanZip are listed here, one section per version. Versio
 [Semantic Versioning](https://semver.org/): from 1.0 on, the settings files (`settings.ini`, `presets.ini`) and the command line
 stay compatible within a major version. Release notes are taken from this file.
 
+## 1.3.1 (2026-12-02)
+
+- Fixed: closing the window after creating an archive could trigger an unhandled teardown exception in the preview pane destructor, causing LycanZip to report "closed unexpectedly last time" on the next launch.
+
 ## 1.3.0 (2026-12-02)
 
 - Zstandard (`.zst`, `.tar.zst`, `.tzst`) read and write support via bundled `libzstd`: create, open, test, extract, and convert Zstandard archives in the app, New Archive page, and `lycanzip-cli.exe`.

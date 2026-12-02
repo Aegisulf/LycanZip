@@ -97,8 +97,8 @@ namespace winrt::LycanZip::implementation
             lycan_app::SettingsHub::Get().Unsubscribe(id);
             if (auto self = weak.get()) {
                 self->notifier_.Detach();
-                self->CloseQuickLook();
-                if (self->previewPane_) self->previewPane_->Reset({}, {});
+                try { self->CloseQuickLook(); } catch (...) {}
+                try { if (self->previewPane_) self->previewPane_->Reset({}, {}); } catch (...) {}
             }
         });
         EntryList().SizeChanged([weak = get_weak()](auto&&, auto&&) { if (auto s = weak.get()) s->UpdateListColumns(); });
@@ -228,8 +228,8 @@ namespace winrt::LycanZip::implementation
         lycan::diag::Info(L"window: destroyed");
         lycan_app::SettingsHub::Get().Unsubscribe(this);
         closing_ = true;  // lets a worker thread that waits for the user to answer a conflict / dialog give up the wait, so that queue_ can end
-        if (aggTimer_) aggTimer_.Stop();
-        if (closeTimer_) closeTimer_.Stop();
+        try { if (aggTimer_) aggTimer_.Stop(); } catch (...) {}
+        try { if (closeTimer_) closeTimer_.Stop(); } catch (...) {}
     }
 
     void MainWindow::Post(std::function<void()> fn)

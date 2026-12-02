@@ -255,6 +255,20 @@ public:
         Apply(pending_, Content::None, {});
     }
 
+    // Release non-XAML resources safely during window destruction without touching torn-down XAML controls
+    void Shutdown() noexcept {
+        ++gen_;
+        ++pdfGen_;
+        pdfPumping_ = false;
+        onEnlarge = {};
+        onPassword = {};
+        onPlay = {};
+        try { if (loadingTimer_) loadingTimer_.Stop(); } catch (...) {}
+        try { loadingTimer_ = nullptr; } catch (...) {}
+        try { pdf_ = nullptr; } catch (...) {}
+        try { pdfSlots_.clear(); } catch (...) {}
+    }
+
 private:
     // ---- building ----
     void Build() {
@@ -1227,8 +1241,10 @@ PreviewPane::PreviewPane() : source_(std::make_shared<PaneSource>()) {
 }
 
 PreviewPane::~PreviewPane() {
-    if (view_) view_->Clear();
-    if (quick_) quick_->Clear();
+    try {
+        if (view_) view_->Shutdown();
+        if (quick_) quick_->Shutdown();
+    } catch (...) {}
 }
 
 FrameworkElement PreviewPane::Root() const { return view_->Root(); }

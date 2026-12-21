@@ -306,6 +306,8 @@ main.big5_traditional_chinese	Big5(중국어 번체)	10ca6be7
 main.gbk_simplified_chinese	GBK(중국어 간체)	7b7afee6
 main.shift_jis_japanese	Shift-JIS(일본어)	f3beb558
 main.euc_kr_korean	EUC-KR(한국어)	beca3484
+main.cp866_cyrillic_dos	CP866(키릴 문자, DOS)	6408c0ac
+main.windows_1251_cyrillic	Windows-1251(키릴 문자)	f04e762c
 main.opening	"{0}" 여는 중…	bf854cfc
 main.total	, 총 {0}	4e479839
 main.many_items_only_part_were_counted	(항목이 너무 많아 일부만 집계됨)	dda11ef4
@@ -1024,6 +1026,8 @@ lang.ko_kr	한국어	6e081b59
 lang.de_de	Deutsch	a6a77092
 lang.es_es	Español	2001ca08
 lang.fr_fr	Français	2ca514eb
+lang.pt_br	Português (Brasil)	d53cc7ed
+lang.ru_ru	Русский	5537fc8e
 ## fmt
 fmt.value_paren	{0}({1})	4aec5d0a
 fmt.size_bytes	{0}({1}바이트)	a94a0670
@@ -1539,7 +1543,7 @@ main.safety_reason_disguised	위장된 이중 확장자	511d2fd9
 main.safety_reason_unsafe_path	안전하지 않은 경로(압축 풀기 시 건너뜀)	2f29e198
 main.safety_lookup_vt	VirusTotal에서 확인	43a0dc49
 main.list_font_size	목록 글꼴 크기	a2eaa935
-main.list_font_size_desc	파일 목록 및 아이콘 보기의 텍스트 크기	f68a932e
+main.list_font_size_desc	파일 목록 및 아이콘 보기의 텍스트 크기. 폴더 트리는 18 px까지 함께 바뀝니다	c9a1971e
 main.font_small	작게(12 px)	09c6beb0
 main.font_medium	보통(14 px)	7685e9ce
 main.font_large	크게(16 px)	a2e86cb2
@@ -1566,3 +1570,30 @@ main.store_removed_title	오른쪽 클릭 메뉴와 파일 연결을 복원할�
 main.store_removed_text	Microsoft Store 버전의 LycanZip이 제거되었습니다. 이전에는 중복을 피하기 위해 이 복사본의 오른쪽 클릭 메뉴와 파일 연결을 비활성화했습니다. 지금 복원할까요?	e2b5c532
 main.store_removed_restore	지금 복원	1e4932de
 main.store_removed_restored	오른쪽 클릭 메뉴와 파일 연결을 복원했습니다.	8f80624f
+core.par2_tool_missing	PAR2 도구를 찾을 수 없습니다: {0}	163badfa
+core.par2_cannot_start	PAR2 도구를 시작할 수 없습니다({0})	b4444837
+core.par2_bad_file	{0}은(는) 사용할 수 있는 PAR2 복구 데이터가 아닙니다	4d8fa7d2
+core.par2_failed	PAR2 실패(종료 코드 {0}): {1}	1a11f85c
+main.about_par2_tool	PAR2 복구 데이터는 par2cmdline-turbo(GPL)로 만듭니다. LycanZip에 함께 제공되는 별도 프로그램이며, 라이선스는 licenses 폴더에 있습니다.	90eb5cac
+core.par2_repairable	손상되었지만 복구 데이터로 복구할 수 있습니다	f5a2f39d
+core.par2_not_repairable	손상이 심해 복구 데이터로 복구할 수 없습니다: 복구 블록이 {0}개 더 필요합니다	65885920
+task.par2_verify	복구 데이터 확인	8b1e0318
+task.par2_repair	복구	5f60b1c2
+task.par2_all_correct	완료  모든 파일이 정상입니다	2a5b468e
+task.par2_repaired	완료  복구했습니다	2fb2defb
+task.par2_backup_kept	, 손상된 파일은 {0}(으)로 남겨 두었습니다	d1c4a912
+task.par2_added	, 복구 데이터(PAR2) 추가됨	6ff44ecd
+task.par2_not_made	복구 데이터(PAR2)를 만들지 못했습니다: {0}	0c7d4e14
+task.par2_can_repair	; 복구 데이터(PAR2)가 있습니다. 복구를 시도해 보세요	6dff42e3
+main.par2_add	복구 데이터(PAR2) 추가	fee1acb1
+main.par2_caption	압축 파일 옆에 .par2 파일을 만듭니다. 일부가 손상되거나 분할 파일 하나가 없어도 복구할 수 있습니다. 압축 파일과 함께 보관하세요.	6be36b49
+main.par2_level	복구 데이터 크기	9bd88ce3
+main.par2_level_caption	복구할 수 있는 양을 압축 파일 크기의 백분율로 지정합니다. 클수록 안전하지만 공간을 더 차지합니다.	f9e130f2
+main.repair_with_recovery_data	복구 데이터(PAR2)로 복구	4ae38637
+main.par2_found_offer_repair	압축 파일 옆에 복구 데이터(PAR2)가 있습니다. 이 데이터로 압축 파일을 복구할까요? 손상된 파일은 휴지통으로 이동합니다.	9363cdc4
+main.font_larger	더 크게(18 px)	acd9f24a
+main.font_extra_large	아주 크게(20 px)	77b01782
+main.font_largest	가장 크게(24 px)	d429225e
+shell.verify_par2	LycanZip으로 복구 데이터 확인	cfe072e1
+core.volume_missing	분할 압축 파일의 볼륨 하나가 없습니다: {0}	f6188009
+core.volume_damaged	볼륨을 하나의 압축 파일로 열 수 없습니다(볼륨이 없거나 손상됨): {0}	96f78bf5

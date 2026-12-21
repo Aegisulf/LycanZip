@@ -203,8 +203,42 @@ const wchar_t* Tr(const wchar_t* source) {
 }
 
 namespace i18n_detail {
-// zeroIsOne: the language uses the singular form for 0 too (French: "0 fichier").
-static std::wstring FormatText(const std::wstring& fmt, const std::vector<std::wstring>& args, bool zeroIsOne = false) {
+// How a language picks a plural form (the CLDR rules, for whole numbers).
+enum class PluralRule {
+    OneOther,         // English, German, Spanish ...: 1 -> one, anything else -> other
+    ZeroOneOther,     // French, Portuguese (Brazil): 0 and 1 -> one ("0 fichier", "0 arquivo")
+    Slavic,           // Russian: one (1, 21, 101 ...), few (2-4, 22-24 ...), many (0, 5-20, 25-30 ..., 11-14)
+};
+
+static PluralRule RuleFor(const std::wstring& lang) {
+    if (lang.rfind(L"fr", 0) == 0 || lang.rfind(L"pt", 0) == 0) return PluralRule::ZeroOneOther;
+    if (lang.rfind(L"ru", 0) == 0) return PluralRule::Slavic;
+    return PluralRule::OneOther;
+}
+
+// Which form of "{N:a|b}" or "{N:a|b|c}" to use. Two forms are one|other in every language; three forms are one|few|many and are written
+// only by languages with the Slavic rule (a text that falls back to English in such a language still has two forms, and gets one|other).
+// An argument that is not a whole number (a size such as "1.5 MB" passed as text) takes "other", or "few" of three forms (Russian
+// uses that form after a fraction: "1,5 файла").
+static size_t PluralIndex(const std::wstring& arg, size_t forms, PluralRule rule) {
+    bool whole = !arg.empty() && arg.size() <= 18;
+    unsigned long long n = 0;
+    for (wchar_t c : arg) {
+        if (c < L'0' || c > L'9') { whole = false; break; }
+        n = n * 10 + static_cast<unsigned long long>(c - L'0');
+    }
+    if (forms >= 3) {
+        if (!whole) return 1;
+        const unsigned long long d = n % 10, dd = n % 100;
+        if (d == 1 && dd != 11) return 0;
+        if (d >= 2 && d <= 4 && (dd < 12 || dd > 14)) return 1;
+        return 2;
+    }
+    if (!whole) return 1;
+    return (n == 1 || (rule == PluralRule::ZeroOneOther && n == 0)) ? 0 : 1;
+}
+
+static std::wstring FormatText(const std::wstring& fmt, const std::vector<std::wstring>& args, PluralRule rule = PluralRule::OneOther) {
     std::wstring out;
     out.reserve(fmt.size() + 16);
     for (size_t i = 0; i < fmt.size(); ++i) {
@@ -217,15 +251,21 @@ static std::wstring FormatText(const std::wstring& fmt, const std::vector<std::w
                 i = j;
                 continue;
             }
-            // Plural {N:one|other}: the argument is 1 (or 0 in French) -> the first form, otherwise the second (for example "{0} {0:file|files}")
+            // Plural {N:one|other} (for example "{0} {0:file|files}") or, in Russian, {N:one|few|many}: the form follows the number in argument N
             if (digits && j < fmt.size() && fmt[j] == L':') {
                 size_t close = fmt.find(L'}', j);
                 if (close != std::wstring::npos) {
-                    std::wstring spec = fmt.substr(j + 1, close - j - 1);
-                    size_t bar = spec.find(L'|');
-                    if (bar != std::wstring::npos) {
-                        const bool one = idx < args.size() && (args[idx] == L"1" || (zeroIsOne && args[idx] == L"0"));
-                        out += one ? spec.substr(0, bar) : spec.substr(bar + 1);
+                    const std::wstring spec = fmt.substr(j + 1, close - j - 1);
+                    std::vector<std::wstring> forms;
+                    for (size_t start = 0;;) {
+                        const size_t bar = spec.find(L'|', start);
+                        forms.push_back(spec.substr(start, bar == std::wstring::npos ? std::wstring::npos : bar - start));
+                        if (bar == std::wstring::npos) break;
+                        start = bar + 1;
+                    }
+                    if (forms.size() >= 2) {
+                        const size_t k = PluralIndex(idx < args.size() ? args[idx] : std::wstring(), forms.size(), rule);
+                        out += forms[(std::min)(k, forms.size() - 1)];
                         i = close;
                         continue;
                     }
@@ -237,7 +277,7 @@ static std::wstring FormatText(const std::wstring& fmt, const std::vector<std::w
     return out;
 }
 std::wstring FormatImpl(const wchar_t* source, const std::vector<std::wstring>& args) {
-    return FormatText(Tr(source), args, CurrentLang().rfind(L"fr", 0) == 0);
+    return FormatText(Tr(source), args, RuleFor(CurrentLang()));
 }
 std::wstring FormatEnglish(const std::wstring& id, const std::vector<std::wstring>& args) {
     struct Entry { const wchar_t* id; const wchar_t* text; };

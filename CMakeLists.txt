@@ -27,6 +27,12 @@ if(NOT EXISTS "${LYCAN_ZSTD_SRC}/lib/zstd.h")
   message(FATAL_ERROR "Zstandard sources not found, run scripts/fetch-zstd.ps1 first")
 endif()
 
+# BLAKE3 (v1.8.9) C sources are downloaded by scripts/fetch-blake3.ps1
+set(LYCAN_BLAKE3_SRC "${CMAKE_SOURCE_DIR}/third_party/blake3" CACHE PATH "BLAKE3 source root")
+if(NOT EXISTS "${LYCAN_BLAKE3_SRC}/c/blake3.h")
+  message(FATAL_ERROR "BLAKE3 sources not found, run scripts/fetch-blake3.ps1 first")
+endif()
+
 # The 7z.dll used at run time (not distributed with the repo). Order: -DLYCAN_7Z_DLL, the environment variable, common install places
 set(LYCAN_7Z_DLL "" CACHE FILEPATH "Path to 7z.dll copied next to the binaries for development")
 if(NOT LYCAN_7Z_DLL)

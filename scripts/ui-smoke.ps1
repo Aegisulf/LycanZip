@@ -5,7 +5,7 @@
 # Note: needs an interactive desktop (it really operates windows); do not touch the mouse and keyboard while it runs.
 param([ValidateSet("Debug", "Release")][string]$Config = "Debug", [switch]$KeepShots, [string[]]$Section = @(), [switch]$List)
 $ErrorActionPreference = "Stop"
-$AllSections = @("conflict", "settings", "password", "shell", "compress", "instance", "view", "viewmodes", "accent", "open", "listui", "preview", "flicker", "previewmeta", "animated", "fitmodes", "thumbs", "layout", "ctxmenu", "columns", "iconview", "nodecoder", "descend", "encoding", "i18n", "multiwin", "closeguard", "previewleak", "multipreview", "crash", "extractmodes", "compactopts", "afterbuttons", "saveimage", "workerproc", "background", "execopen", "audiopreview", "loadview", "bandfull", "tempdir", "previewpane", "settingssearch", "settingstabs", "titlebar", "paste", "tplmenu", "hash", "checksums", "firstframe", "hashsave", "feedbacka", "diaglog", "win11menu", "stalepath", "compactdone", "dataafterend", "keepdamaged", "dragimage", "previewonly", "shiftopen", "passwords", "masterpw", "repack", "reading", "stripdrag", "lockopen", "updatecheck", "installupdate", "virustotal", "colscroll", "newcols", "solidstream", "convertwall", "shellitems", "macmeta", "dupnames", "dragorder", "dragtemp", "treemenu", "previewfix", "smartstore", "modify", "editfile", "scan", "volumes", "existingout", "isocreate", "contrast", "welcome", "bombcheck")
+$AllSections = @("conflict", "settings", "password", "shell", "compress", "instance", "view", "viewmodes", "accent", "open", "listui", "preview", "flicker", "previewmeta", "animated", "fitmodes", "thumbs", "layout", "ctxmenu", "columns", "iconview", "nodecoder", "descend", "encoding", "i18n", "multiwin", "closeguard", "previewleak", "multipreview", "crash", "extractmodes", "compactopts", "afterbuttons", "saveimage", "workerproc", "background", "execopen", "audiopreview", "loadview", "bandfull", "tempdir", "previewpane", "settingssearch", "settingstabs", "titlebar", "paste", "tplmenu", "hash", "checksums", "firstframe", "hashsave", "feedbacka", "diaglog", "win11menu", "stalepath", "compactdone", "dataafterend", "keepdamaged", "dragimage", "previewonly", "shiftopen", "passwords", "masterpw", "repack", "reading", "stripdrag", "lockopen", "updatecheck", "installupdate", "virustotal", "colscroll", "newcols", "solidstream", "convertwall", "shellitems", "macmeta", "dupnames", "dragorder", "dragtemp", "treemenu", "previewfix", "smartstore", "modify", "editfile", "scan", "volumes", "existingout", "isocreate", "contrast", "welcome", "bombcheck", "par2")
 if ($List) { $AllSections; exit 0 }
 foreach ($sec in $Section) { if ($AllSections -notcontains $sec) { throw "未知的區段: $sec（可用：$($AllSections -join ', ')）" } }
 function Want($n) { return ($Section.Count -eq 0) -or ($Section -contains $n) }
@@ -1622,8 +1622,8 @@ z.close()
         Check ($null -ne (Find-Row $win "設定")) "i18n zh-CN: the folder keeps its real (Traditional) name"
         Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
 
-        # the languages added in 1.1: one text each is enough here (all texts are checked by tools\i18n.py --check)
-        foreach ($case in @(@("ja-JP", "ここに展開"), @("ko-KR", "여기에 압축 풀기"), @("de-DE", "Hier extrahieren"), @("es-ES", "Extraer aquí"), @("fr-FR", "Extraire ici"))) {
+        # the languages added in 1.1 and 1.4.0: one text each is enough here (all texts are checked by tools\i18n.py --check)
+        foreach ($case in @(@("ja-JP", "ここに展開"), @("ko-KR", "여기에 압축 풀기"), @("de-DE", "Hier extrahieren"), @("es-ES", "Extraer aquí"), @("fr-FR", "Extraire ici"), @("pt-BR", "Extrair aqui"), @("ru-RU", "Извлечь сюда"))) {
             $env:LYCAN_LANG = $case[0]
             $p = Start-App "$il/l.zip"; $win = Get-Win $p
             Check ($null -ne (Wait-Find $win $case[1])) ("i18n {0}: the toolbar is in that language ('{1}')" -f $case[0], $case[1])
@@ -1959,6 +1959,122 @@ z.close()
     $p = Start-Raw @("--compress", "zip", (Q "$ab\orig2.txt")); $win = Get-Win $p
     Check (Has-Text $win "*完整性測試通過*" 20) "after buttons: 'test the integrity' runs by itself after compressing"
     Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Reset-State
+    }
+
+    if (Want "par2") {
+        Reset-State
+    # ===== PAR2 recovery data: added after compressing (setting), a failed test offers the repair, the repair fixes the archive =====
+    $pr = Join-Path $t "par2"; New-Item -ItemType Directory $pr | Out-Null
+    function P2-Button($w, $name, [int]$sec = 15) { $c = New-Object Windows.Automation.AndCondition((ByName $name), (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::Button))); $e = (Get-Date).AddSeconds($sec); do { $x = $w.FindFirst($TS::Descendants, $c); if (-not $x) { Start-Sleep -Milliseconds 300 } } while (-not $x -and (Get-Date) -lt $e); $x }
+    $env:LYCAN_TEST_PAR2_KEEP_BACKUP = "1"   # the repaired file's backup stays next to it (not into the Recycle Bin)
+    Set-Content -Path $settingsFile -Value "compact_close_when_done=false`npar2_after_compress=true`npar2_redundancy=10" -Encoding ascii
+    $bytes = New-Object byte[] (300KB); (New-Object Random 7).NextBytes($bytes); [IO.File]::WriteAllBytes("$pr\資料.bin", $bytes)
+    $p = Start-Raw @("--compress", "zip", (Q "$pr\資料.bin")); $win = Get-Win $p
+    Check (Has-Text $win "*修復資料 (PAR2)*" 30) "par2: the finished compression says recovery data was added"
+    Check ((Test-Path "$pr\資料.zip.par2") -and @(Get-ChildItem $pr -Filter "資料.zip*.par2").Count -eq 1) "par2: one file name.zip.par2 next to the archive"
+    Check (@(Get-ChildItem $pr -Force -Directory).Count -eq 0) "par2: no scratch folder is left"
+    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    # damage the archive inside the compressed data, then test it
+    $fs = [IO.File]::Open("$pr\資料.zip", "Open", "ReadWrite"); $fs.Position = 100000; $fs.Write((New-Object byte[] 3000), 0, 3000); $fs.Close()
+    $p = Start-Raw @("--test", (Q "$pr\資料.zip")); $win = Get-Win $p
+    $rep = P2-Button $win "用修復資料 (PAR2) 修復" 30
+    Check ($null -ne $rep) "par2: a failed test with recovery data next to the archive offers 'repair'"
+    Check (Has-Text $win "*找到修復資料*" 4) "par2: the card says recovery data was found"
+    if ($rep) {
+        $rep.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+        Check (Has-Text $win "*已修復*" 30) "par2: the repair task finishes with 'repaired'"
+        Check (Test-Path "$pr\資料.zip.1") "par2: the damaged file is kept as name.1 (test switch)"
+        7z t "$pr\資料.zip" | Out-Null
+        Check ($LASTEXITCODE -eq 0) "par2: the repaired archive passes 7z t"
+    }
+    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    # an archive that cannot be opened (7z header damaged): the message offers the repair
+    Reset-State
+    Set-Content -Path $settingsFile -Value "compact_close_when_done=false" -Encoding ascii
+    $po = Join-Path $pr "open"; New-Item -ItemType Directory $po | Out-Null
+    [IO.File]::WriteAllBytes("$po\d.bin", $bytes)
+    Push-Location $po; 7z a -bso0 "$po\x.7z" ".\d.bin" | Out-Null; Pop-Location
+    & (Join-Path (Split-Path $exe) "lycanzip-cli.exe") par create "$po\x.7z" | Out-Null
+    Check (Test-Path "$po\x.7z.par2") "par2: CLI made recovery data for the open test"
+    $fs = [IO.File]::Open("$po\x.7z", "Open", "ReadWrite"); $fs.Position = $fs.Length - 150; $fs.Write((New-Object byte[] 150), 0, 150); $fs.Close()
+    $p = Start-App "$po\x.7z"; $win = Get-Win $p
+    $rep = P2-Button $win "用修復資料 (PAR2) 修復" 15
+    Check ($null -ne $rep) "par2: 'cannot open' offers the repair when recovery data is next to the archive"
+    if ($rep) {
+        $rep.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+        Check (Has-Text $win "*已修復*" 30) "par2: the repair from the open message finishes"
+        7z t "$po\x.7z" | Out-Null
+        Check ($LASTEXITCODE -eq 0) "par2: the archive that could not be opened passes 7z t after the repair"
+    }
+    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    # a failed extraction: the card offers the repair
+    Reset-State
+    Set-Content -Path $settingsFile -Value "compact_close_when_done=false" -Encoding ascii
+    Remove-Item "$pr\資料.zip.1" -ErrorAction SilentlyContinue
+    Remove-Item "$pr\資料.bin"   # the source, else the extraction stops at the overwrite question
+    $fs = [IO.File]::Open("$pr\資料.zip", "Open", "ReadWrite"); $fs.Position = 100000; $fs.Write((New-Object byte[] 3000), 0, 3000); $fs.Close()
+    $p = Start-Raw @("--extract-here", (Q "$pr\資料.zip")); $win = Get-Win $p
+    Check ($null -ne (P2-Button $win "用修復資料 (PAR2) 修復" 30)) "par2: a failed extraction offers the repair"
+    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    # right-click "Verify the recovery data" (--verify) on a volume file of the set (as other PAR2 tools make them; LycanZip makes
+    # one file): a verify task of the whole set, then the repair
+    Reset-State
+    Set-Content -Path $settingsFile -Value "compact_close_when_done=false" -Encoding ascii
+    $vol = "$pr\資料.zip.vol000+20.par2"; Copy-Item "$pr\資料.zip.par2" $vol
+    $p = Start-Raw @("--verify", (Q $vol)); $win = Get-Win $p
+    $rep = P2-Button $win "用修復資料 (PAR2) 修復" 30
+    Check ($null -ne $rep) "par2: --verify of a .par2 volume finds the damage and offers the repair"
+    if ($rep) {
+        $rep.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+        Check (Has-Text $win "*已修復*" 30) "par2: the repair after --verify finishes"
+        Check (-not (Has-Text $win "*修復資料可以修復*" 1)) "par2: the failed check card makes way for the repair card"
+        7z t "$pr\資料.zip" | Out-Null
+        Check ($LASTEXITCODE -eq 0) "par2: the archive passes 7z t after the repair from --verify"
+    }
+    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Remove-Item $vol -ErrorAction SilentlyContinue
+    $p = Start-Raw @("--verify", (Q "$pr\資料.zip.par2")); $win = Get-Win $p
+    Check (Has-Text $win "*所有檔案都正確*" 30) "par2: --verify of an intact set says every file is correct"
+    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    # split volumes: one set for all of them; a damaged volume and then a missing one are repaired from the failed test
+    Reset-State
+    Set-Content -Path $settingsFile -Value "compact_close_when_done=false" -Encoding ascii
+    $pv = Join-Path $pr "vol"; New-Item -ItemType Directory $pv | Out-Null
+    $vb = New-Object byte[] (600KB); (New-Object Random 11).NextBytes($vb); [IO.File]::WriteAllBytes("$pv\v.bin", $vb)
+    $cliExe = Join-Path (Split-Path $exe) "lycanzip-cli.exe"
+    $eap = $ErrorActionPreference; $ErrorActionPreference = "Continue"   # its progress goes to stderr, which Stop would turn into an error
+    & $cliExe a "$pv\分卷.7z" "$pv\v.bin" -t 7z -v 200k 2>$null | Out-Null
+    $ErrorActionPreference = $eap
+    & $cliExe par create "$pv\分卷.7z.001" -r 50 | Out-Null
+    Check ((Test-Path "$pv\分卷.7z.003") -and (Test-Path "$pv\分卷.7z.par2")) "par2: volumes and one recovery set name.7z.par2 for them"
+    Remove-Item "$pv\v.bin"
+    $fs = [IO.File]::Open("$pv\分卷.7z.002", "Open", "ReadWrite"); $fs.Position = 1000; $fs.Write((New-Object byte[] 5000), 0, 5000); $fs.Close()
+    foreach ($case in @("damaged", "missing")) {
+        if ($case -eq "missing") { Remove-Item "$pv\分卷.7z.002"; Remove-Item "$pv\*.1" -ErrorAction SilentlyContinue }
+        $p = Start-Raw @("--test", (Q "$pv\分卷.7z.001")); $win = Get-Win $p
+        $rep = P2-Button $win "用修復資料 (PAR2) 修復" 30
+        Check ($null -ne $rep) "par2: a $case volume: the failed test offers the repair"
+        if ($rep) {
+            $rep.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+            Check (Has-Text $win "*已修復*" 30) "par2: a $case volume is repaired"
+            7z t "$pv\分卷.7z.001" | Out-Null
+            Check ($LASTEXITCODE -eq 0) "par2: the volumes pass 7z t after the $case volume was repaired"
+        }
+        Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    }
+    # par2.exe missing (an antivirus took it): the compression still succeeds, the card says no recovery data was made
+    Reset-State
+    Set-Content -Path $settingsFile -Value "compact_close_when_done=false`npar2_after_compress=true" -Encoding ascii
+    $pm = Join-Path $pr "nopar"; New-Item -ItemType Directory $pm | Out-Null
+    [IO.File]::WriteAllBytes("$pm\m.bin", $vb)
+    $env:LYCAN_PAR2_EXE = "$pm\no-such-par2.exe"
+    $p = Start-Raw @("--compress", "zip", (Q "$pm\m.bin")); $win = Get-Win $p
+    Check (Has-Text $win "*沒有產生修復資料*" 30) "par2: without par2.exe the card says no recovery data was made"
+    Check ((Test-Path "$pm\m.zip") -and -not (Test-Path "$pm\m.zip.par2")) "par2: without par2.exe the archive is still made"
+    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Remove-Item Env:\LYCAN_PAR2_EXE
+    Remove-Item Env:\LYCAN_TEST_PAR2_KEEP_BACKUP
     Reset-State
     }
 
@@ -2765,11 +2881,16 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
     Check (Has-Text $win "來源（3 項）" 6) "paste: a file and a folder were added to the sources (3 in all)"
     [System.Windows.Forms.SendKeys]::SendWait("^v"); Start-Sleep -Milliseconds 1000
     Check (Has-Text $win "來源（3 項）" 3) "paste: pasting the same things again adds nothing twice"
-    # with the cursor in the name box the paste is the box's own: no sources are added
-    Set-Clipboard -Path "$ps\src\sub\inner.txt"
+    # with the cursor in the name box and text on the clipboard (besides a file) the paste is the box's own: no sources are added.
+    # Files alone are still added from the name box (the focus is there when the page opens).
+    $do = New-Object System.Windows.Forms.DataObject
+    $fl = New-Object System.Collections.Specialized.StringCollection; [void]$fl.Add("$ps\src\sub\inner.txt")
+    $do.SetFileDropList($fl); $do.SetText("pasted")
+    [System.Windows.Forms.Clipboard]::SetDataObject($do, $true)
     $nb = Find $win "檔名"; if ($nb) { $nb.SetFocus() }; Start-Sleep -Milliseconds 300
     [System.Windows.Forms.SendKeys]::SendWait("^v"); Start-Sleep -Milliseconds 1200
-    Check (Has-Text $win "來源（3 項）" 3) "paste: with the cursor in the name box nothing is added to the sources"
+    Check (Has-Text $win "來源（3 項）" 3) "paste: with the cursor in the name box and text on the clipboard nothing is added to the sources"
+    Check ($nb -and ($nb.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -like "*pasted*")) "paste: ... the text goes into the name box"
     Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
     # 2. an archive that can be changed: the paste goes into the folder that is shown
     Push-Location "$ps\src"; 7z a -tzip "$ps\arc\work.zip" ".\two.txt" | Out-Null; Pop-Location
@@ -3245,10 +3366,12 @@ public static class SilentProbe {
     Reset-State
     $p = Start-Raw @("--add", (Q "$fa\src\one.png")); $w2 = Get-Win $p
     Wait-Find $w2 "新增壓縮檔" 10 | Out-Null; Start-Sleep -Milliseconds 1000
-    function Toggle-On($w, $name) {   # a switch is a button of the tree (its caption is a text with the same name)
-        $e = $w.FindFirst($TS::Descendants, (New-Object Windows.Automation.AndCondition((ByName $name), (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::Button)))))
-        if (-not $e) { return $null }
-        return $e.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Current.ToggleState -eq "On"
+    function Toggle-On($w, $name) {   # the check box (or switch) of that name; its caption is a text with the same name
+        foreach ($e in $w.FindAll($TS::Descendants, (ByName $name))) {
+            $tp = $null
+            if ($e.TryGetCurrentPattern([Windows.Automation.TogglePattern]::Pattern, [ref]$tp)) { return $tp.Current.ToggleState -eq "On" }
+        }
+        return $null
     }
     Select-Combo $w2 "範本" "一般 ZIP"; Start-Sleep -Milliseconds 400
     Check (((Toggle-On $w2 "產生新壓縮檔的校驗檔") -eq $false) -and ((Toggle-On $w2 "產生放入檔案的校驗檔") -eq $false)) "feedback A: the template 'general ZIP' has no checksum files"
@@ -3475,7 +3598,7 @@ public static class SilentProbe {
     Set-Reg5 "$sroot\Classes\CLSID\$clsid\InprocServer32" "" (Join-Path $exeDir "LycanZipShell-0.0.1.dll")
     Copy-Item $dllNow (Join-Path $exeDir "LycanZipShell-0.0.1.dll") -Force
     $p = Start-App $null; $win = Get-Win $p
-    Check ($null -ne (Wait-Find $win "右鍵選單已更新" 12)) "stale path: after an update in the same folder a notice says that the menu was updated"
+    Check ($null -ne (Wait-Find $win "LycanZip 已更新" 12)) "stale path: after an update in the same folder a notice says that the menu was updated"
     Check ($null -ne (Find $win "重新啟動檔案總管")) "stale path: and it offers to restart File Explorer"
     Check ($null -eq (Find $win $title)) "stale path: the same folder is not asked about"
     Check ((Reg-Default "$sroot\Classes\CLSID\$clsid\InprocServer32") -eq $dllNow) "stale path: the menu points to the DLL of this version now"
@@ -4628,7 +4751,8 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
     foreach ($n in "依名稱排序", "依類型排序", "依大小排序", "依壓縮後大小排序", "依修改時間排序") { Check ($null -ne (Find $win $n)) "colscroll: the header '$n' is there although the window is narrow" }
     # the name column is 500 wide: at the left only the name header is in the window; scrolled to the end the name header is gone and the last column shows
     $hdrName = Find $win "依名稱排序"; $hdrMod = Find $win "依修改時間排序"; $hdrType = Find $win "依類型排序"
-    Check ((-not $hdrName.Current.IsOffscreen) -and $hdrMod.Current.IsOffscreen) "colscroll: at the left the name header shows and the last column is out of the window"
+    $mr = $hdrMod.Current.BoundingRectangle; $lr = $colList.Current.BoundingRectangle   # in a wide window the last header can peek in a few pixels, cut off at the edge
+    Check ((-not $hdrName.Current.IsOffscreen) -and ($hdrMod.Current.IsOffscreen -or ($mr.X + $mr.Width) -ge ($lr.X + $lr.Width - 1))) "colscroll: at the left the name header shows and the last column is out of the window (or cut off at its edge)"
     if ($can) {
         $sp.SetScrollPercent(100, -1); Start-Sleep -Milliseconds 900
         Check ((-not (Find $win "依修改時間排序").Current.IsOffscreen) -and (Find $win "依名稱排序").Current.IsOffscreen) "colscroll: scrolled to the end the header shows the last column (the header follows the list)"

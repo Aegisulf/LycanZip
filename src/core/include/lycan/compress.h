@@ -70,6 +70,8 @@ struct CompressReport {
     uint32_t storedFiles = 0;             // files put in as they are (CompressOptions::storeCompressed)
     std::vector<Message> errors;     // files that could not be read etc.
     std::vector<Message> warnings;   // for example ZipCrypto is weak
+    std::vector<std::filesystem::path> par2Files;   // PAR2 recovery data made after the archive (TaskSpec::par2Redundancy)
+    Message par2Error;               // making it failed (the archive itself is fine)
     bool ok() const { return errors.empty(); }
 };
 

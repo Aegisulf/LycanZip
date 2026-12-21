@@ -147,6 +147,30 @@ uint64_t TaskQueue::EnqueueTest(fs::path archive, OpenOptions open) {
     return id;
 }
 
+uint64_t TaskQueue::EnqueuePar2(fs::path par2File, bool repair) {
+    auto t = std::make_shared<Task>();
+    t->info.kind = TaskKind::Par2;
+    t->info.par2Repair = repair;
+    t->info.title = par2File.filename().wstring();
+    t->info.target = par2File;
+    t->spec.kind = TaskKind::Par2;
+    t->spec.archive = std::move(par2File);
+    t->spec.par2Repair = repair;
+    TaskInfo copy;
+    uint64_t id;
+    {
+        std::lock_guard lk(m_);
+        t->spec.priority = defaultPriority_;
+        t->control.priority = defaultPriority_;
+        id = t->info.id = nextId_++;
+        tasks_[id] = t;
+        copy = t->info;
+    }
+    cv_.notify_all();
+    Notify(copy);
+    return id;
+}
+
 uint64_t TaskQueue::EnqueueScan(fs::path archive, OpenOptions open) {
     auto t = std::make_shared<Task>();
     t->info.kind = TaskKind::Scan;
@@ -242,7 +266,7 @@ uint64_t TaskQueue::EnqueueUpdate(fs::path archive, std::vector<UpdateOp> ops, U
     return id;
 }
 
-uint64_t TaskQueue::EnqueueCompress(fs::path output, std::vector<fs::path> inputs, CompressOptions options) {
+uint64_t TaskQueue::EnqueueCompress(fs::path output, std::vector<fs::path> inputs, CompressOptions options, unsigned par2Redundancy) {
     auto t = std::make_shared<Task>();
     t->info.kind = TaskKind::Compress;
     t->info.title = output.filename().wstring();
@@ -251,6 +275,7 @@ uint64_t TaskQueue::EnqueueCompress(fs::path output, std::vector<fs::path> input
     t->spec.output = std::move(output);
     t->spec.inputs = std::move(inputs);
     t->spec.compressOptions = std::move(options);
+    t->spec.par2Redundancy = par2Redundancy;
     TaskInfo copy;
     uint64_t id;
     {
@@ -450,6 +475,7 @@ const wchar_t* KindName(TaskKind k) {
         case TaskKind::Scan: return L"scan";
         case TaskKind::Hash: return L"hash";
         case TaskKind::Repack: return L"repack";
+        case TaskKind::Par2: return L"par2";
     }
     return L"?";
 }
@@ -569,6 +595,7 @@ void TaskQueue::Run(Task& t) {
     ScanReport srep;
     HashReport hrep;
     RepackReport rrep;
+    Par2Result prep;
     try {
         TaskResult r = executor_->Execute(spec, onProgress, t.control);
         finalState = r.state;
@@ -579,6 +606,7 @@ void TaskQueue::Run(Task& t) {
         srep = std::move(r.scan);
         hrep = std::move(r.hash);
         rrep = std::move(r.repack);
+        prep = std::move(r.par2);
     } catch (const Error& e) {
         std::lock_guard lk(m_);
         finalState = (e.cancelled() || t.cancelled) ? TaskState::Cancelled : TaskState::Failed;
@@ -614,6 +642,7 @@ void TaskQueue::Run(Task& t) {
         }
         if (!erep.outputDir.empty()) erep.outputDir = moved(erep.outputDir);
         for (auto& o : crep.outputs) o = moved(o);
+        for (auto& o : crep.par2Files) o = moved(o);
         if (!rrep.output.empty()) rrep.output = moved(rrep.output);
         for (auto& o : rrep.outputs) o = moved(o);
         std::error_code ec;
@@ -640,6 +669,7 @@ void TaskQueue::Run(Task& t) {
         t.info.scan = std::move(srep);
         t.info.hash = std::move(hrep);
         t.info.repack = std::move(rrep);
+        t.info.par2 = std::move(prep);
         if (finalState == TaskState::Completed && t.info.total) t.info.done = t.info.total;
         done = t.info;
     }

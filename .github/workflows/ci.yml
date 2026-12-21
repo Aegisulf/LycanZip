@@ -22,21 +22,22 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
       - name: Python packages for the tests
         run: python -m pip install pillow
 
-      - name: 7-Zip headers and binaries, Zstandard source (fixed SHA-256)
+      - name: 7-Zip headers and binaries, Zstandard and BLAKE3 sources (fixed SHA-256)
         shell: powershell
         run: |
           .\scripts\fetch-7zip.ps1
           .\scripts\fetch-7zip.ps1 -Binaries
           .\scripts\fetch-zstd.ps1
+          .\scripts\fetch-blake3.ps1
 
       - name: Environment check
         shell: powershell
@@ -61,7 +62,7 @@ jobs:
 
       - name: Keep the test logs when something failed
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: logs
           path: |

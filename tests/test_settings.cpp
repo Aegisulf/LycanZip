@@ -303,7 +303,8 @@ int main() {
         }
         EXPECT(first == "settings_format=1");
         EXPECT(sections == (std::vector<std::string>{"appearance", "view", "preview", "passwords", "extract", "compress", "modify", "safety", "tasks", "explorer", "hash", "diagnostics", "updates", "state"}));
-        EXPECT(where.size() == 81);  // 80 settings and the format line
+        EXPECT(where.size() == 83);  // 82 settings and the format line
+        EXPECT(where["par2_after_compress"] == where["test_after_compress"] && where["par2_redundancy"] == where["test_after_compress"]);
         EXPECT(where["auto_try_passwords"] == "passwords" && where["remember_run_passwords"] == "passwords" && where["remember_password_default"] == "passwords");
         EXPECT(where["two_copies_notice_shown"] == "state" && where["shell_menu"] == "explorer");
         EXPECT(where["preview_pane"] == "view" && where["list_font_size"] == "view" && where["preview_pane_height"] == "state" && where["preview_window_rect"] == "state" && where["comic_reading_mode"] == "preview");
@@ -325,7 +326,7 @@ int main() {
     // The algorithms of the hash dialog (hash.h): a mask, never empty, nothing unknown
     {
         EXPECT(Settings{}.hashAlgos == kHashDefault);
-        for (auto [text, want] : std::vector<std::pair<const char*, uint32_t>>{{"2", 2}, {"36", 36}, {"63", 63}, {"0", kHashDefault}, {"64", kHashDefault}, {"abc", kHashDefault}, {"-3", kHashDefault}, {"66", 2}}) {
+        for (auto [text, want] : std::vector<std::pair<const char*, uint32_t>>{{"2", 2}, {"36", 36}, {"63", 63}, {"64", 64}, {"127", 127}, {"0", kHashDefault}, {"128", kHashDefault}, {"abc", kHashDefault}, {"-3", kHashDefault}, {"130", 2}}) {
             std::ofstream f(dir / "hash.ini", std::ios::binary | std::ios::trunc);
             f << "hash_algos=" << text << "\r\n";
             f.close();
@@ -361,12 +362,17 @@ int main() {
         EXPECT(LoadSettings(dir / "shellp2.ini").shellPresets == "7z");
     }
 
-    // List font size: 12 / 14 / 16 accepted, invalid falls back to default (14)
+    // List font size: 12 to 24 accepted, invalid falls back to default (14)
     {
         Settings fs12;
         fs12.listFontSize = 12;
         SaveSettings(dir / "font12.ini", fs12);
         EXPECT(LoadSettings(dir / "font12.ini").listFontSize == 12);
+        fs12.listFontSize = 24;
+        SaveSettings(dir / "font24.ini", fs12);
+        EXPECT(LoadSettings(dir / "font24.ini").listFontSize == 24);
+        std::ofstream(dir / "font22.ini", std::ios::binary) << "list_font_size=22\r\n";
+        EXPECT(LoadSettings(dir / "font22.ini").listFontSize == 14);
         std::ofstream(dir / "fontbad.ini", std::ios::binary) << "list_font_size=99\r\n";
         EXPECT(LoadSettings(dir / "fontbad.ini").listFontSize == 14);
     }

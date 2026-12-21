@@ -53,6 +53,8 @@ static int Run() {
         EXPECT(SumAlgoForPath(L"x.sfv") == kHashCrc32 && SumAlgoForPath(L"x.sha1") == kHashSha1 && SumAlgoForPath(L"SHA256SUMS") == kHashSha256);
         EXPECT(SumAlgoForPath(L"x.txt") == 0 && SumAlgoForPath(L"sha256") == 0 && !IsSumFile(L"a.zip"));
         EXPECT(std::wstring(SumExtensionFor(kHashSha256)) == L".sha256" && std::wstring(SumExtensionFor(kHashCrc32)) == L".sfv");
+        EXPECT(SumAlgoForPath(L"a.zip.b3") == kHashBlake3 && SumAlgoForPath(L"X.B3") == kHashBlake3 && SumAlgoForPath(L"B3SUMS") == kHashBlake3 &&
+               SumAlgoForPath(L"b3sum") == kHashBlake3 && std::wstring(SumExtensionFor(kHashBlake3)) == L".b3");
     }
 
     // ---- reading ----
@@ -83,6 +85,21 @@ static int Run() {
         EXPECT(ReadSumFile(root / "nowhere.sha256").error == SumFileError::Unreadable);
         WriteFile(root / "r6.sha256", "");
         EXPECT(ReadSumFile(root / "r6.sha256").error == SumFileError::NoLines);
+        // 64 digits are SHA-256 or BLAKE3: the name of the checksum file decides (b3sum writes "<hex>  name" like sha256sum), a BSD line
+        // names its own algorithm, and a value that only one algorithm has stays that one
+        const std::string b3 = HashHex(kHashBlake3, "A", 1), md5 = HashHex(kHashMd5, "A", 1);
+        const std::string mixed = b3 + "  one.txt\n" + "SHA256 (two.txt) = " + a + "\n" + md5 + " *three.txt\n";
+        for (const wchar_t* name : {L"r7.b3", L"B3SUMS"}) {
+            WriteFile(root / name, mixed);
+            s = ReadSumFile(root / name);
+            EXPECT(s.entries.size() == 3 && s.entries[0].algo == kHashBlake3 && s.entries[0].hex == b3 && s.entries[1].algo == kHashSha256 &&
+                   s.entries[2].algo == kHashMd5);
+        }
+        for (const wchar_t* name : {L"r7.sha256", L"r7.txt"}) {   // any other name: SHA-256, as before BLAKE3 was there
+            WriteFile(root / name, mixed);
+            s = ReadSumFile(root / name);
+            EXPECT(s.entries.size() == 3 && s.entries[0].algo == kHashSha256 && s.entries[1].algo == kHashSha256 && s.entries[2].algo == kHashMd5);
+        }
     }
 
     // ---- files on disk ----
@@ -134,6 +151,20 @@ static int Run() {
         WriteFile(tree / "mix.sha256", Sha("alpha") + " *a.txt\n" + HashHex(kHashMd5, "zulu", 4) + " *z.txt\n" + "CRC32 (sub/b one.txt) = " + HashHex(kHashCrc32, "bravo", 5) + "\n");
         auto rep4 = VerifySumFile(ReadSumFile(tree / "mix.sha256"));
         EXPECT(rep4.allMatch() && rep4.total == 3);
+
+        // BLAKE3: written as a .b3 file and checked, then a changed file is noticed
+        {
+            const fs::path b3 = tree / "tree.b3";
+            WriteSumFile(b3, {tree / "a.txt", tree / "z.txt"}, tree, {kHashBlake3, {}});
+            EXPECT(ReadAll(b3) == HashHex(kHashBlake3, "alpha", 5) + " *a.txt\n" + HashHex(kHashBlake3, "zulu", 4) + " *z.txt\n");
+            auto rb = VerifySumFile(ReadSumFile(b3));
+            EXPECT(rb.allMatch() && rb.total == 2);
+            WriteFile(tree / "z.txt", "ZULU");
+            rb = VerifySumFile(ReadSumFile(b3));
+            EXPECT(rb.mismatched == 1 && rb.problems.size() == 1 && rb.problems[0].actual == HashHex(kHashBlake3, "ZULU", 4));
+            WriteFile(tree / "z.txt", "zulu");
+            fs::remove(b3);
+        }
 
         // sfv written and read back
         const fs::path sfv = tree / "tree.sfv";

@@ -162,6 +162,13 @@ Settings LoadSettings(const fs::path& file) {
         else if (k == "drag_out_virtual") s.dragOutVirtual = ToBool(v, s.dragOutVirtual);
         else if (k == "hide_mac_metadata") s.hideMacMetadata = ToBool(v, s.hideMacMetadata);
         else if (k == "test_after_compress") s.testAfterCompress = ToBool(v, s.testAfterCompress);
+        else if (k == "par2_after_compress") s.par2AfterCompress = ToBool(v, s.par2AfterCompress);
+        else if (k == "par2_redundancy") {
+            try {
+                int n = std::stoi(v);
+                if (n >= 1 && n <= 100) s.par2Redundancy = static_cast<unsigned>(n);
+            } catch (...) {}
+        }
         else if (k == "sums_archive") s.sumsArchive = ToBool(v, s.sumsArchive);
         else if (k == "sums_files") s.sumsFiles = ToBool(v, s.sumsFiles);
         else if (k == "default_format") s.defaultFormat = FromText(kFormats, v, s.defaultFormat);
@@ -174,7 +181,7 @@ Settings LoadSettings(const fs::path& file) {
         else if (k == "list_font_size") {
             try {
                 const long n = std::stol(v);
-                if (n == 12 || n == 14 || n == 16) s.listFontSize = static_cast<unsigned>(n);
+                if (std::find(std::begin(kListFontSizes), std::end(kListFontSizes), n) != std::end(kListFontSizes)) s.listFontSize = static_cast<unsigned>(n);
             } catch (...) {}
         }
         else if (k == "show_folder_tree") s.showFolderTree = ToBool(v, s.showFolderTree);
@@ -352,6 +359,8 @@ bool SaveSettings(const fs::path& file, const Settings& s) {
             << "default_format=" << ToText(kFormats, s.defaultFormat) << "\n"
             << "default_profile=" << ToText(kProfiles, s.defaultProfile) << "\n"
             << "test_after_compress=" << yn(s.testAfterCompress) << "\n"
+            << "par2_after_compress=" << yn(s.par2AfterCompress) << "\n"
+            << "par2_redundancy=" << s.par2Redundancy << "\n"
             << "sums_archive=" << yn(s.sumsArchive) << "\n"
             << "sums_files=" << yn(s.sumsFiles) << "\n"
             << "reveal_after_compress=" << yn(s.revealAfterCompress) << "\n"

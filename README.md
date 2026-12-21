@@ -23,8 +23,8 @@ No ads, no bundled software, no telemetry.
 
 ## Why LycanZip
 
-- **Everything 7-Zip opens, in a modern window.** The packing and unpacking is done by the [7-Zip](https://www.7-zip.org/) engine; the interface is WinUI 3, in eight languages.
-- **Old archives with readable names.** File names in Big5, GBK, Shift-JIS and EUC-KR are detected automatically, and an old zip or tar can be upgraded to UTF-8 names.
+- **Everything 7-Zip opens, in a modern window.** The packing and unpacking is done by the [7-Zip](https://www.7-zip.org/) engine; the interface is WinUI 3, in ten languages.
+- **Old archives with readable names.** File names in Big5, GBK, Shift-JIS, EUC-KR and Cyrillic (CP866, Windows-1251) are detected automatically, and an old zip or tar can be upgraded to UTF-8 names.
 - **Look inside without unpacking.** Press Space for Quick Look, or keep a preview pane open: pictures, text, audio and PDF (with continuous scrolling); a picture viewer and an audio player; a reading mode for comic books and tall strips.
 - **Careful with what comes out.** Unsafe paths are refused, links are not followed, decompression bombs are caught, and the "downloaded from the internet" mark is passed on to every file.
 - **Yours.** Nothing is collected. The only network request is an optional check for a new version, off by default.
@@ -69,7 +69,8 @@ Only the Store version is code-signed (by the Store); for the others, check the 
 - Remove the password of a zip or 7z archive; the archive is replaced only after the new one passes the integrity test.
 
 **Checksums**
-- CRC-32, MD5, SHA-1, SHA-256, SHA-384, SHA-512 for files, folders and the content of archives; verify `.sha256` / `.md5` / `.sfv` files.
+- CRC-32, MD5, SHA-1, SHA-256, SHA-384, SHA-512 and BLAKE3 for files, folders and the content of archives; verify `.sha256` / `.md5` / `.sfv` / `.b3` files.
+- PAR2 recovery data: written next to a new archive when you choose it; a damaged archive, or one with a missing volume, can then be repaired from the task card, the "cannot open" message or the context menu of the `.par2` file.
 - "Look up on VirusTotal" opens the page of the SHA-256 of an archive, or of a file in it, in your browser (only the hash is in the address; nothing is uploaded).
 
 **Safety**
@@ -78,7 +79,7 @@ Only the Store version is code-signed (by the Store); for the others, check the 
 **Windows integration**
 - File Explorer context menu (classic and the new Windows 11 menu), right-drag menu, file types (registered for the current user only, and only when you switch them on).
 - Portable mode: a file `LycanZip.portable` next to the exe keeps all settings in the program folder.
-- Interface languages: English, Traditional Chinese, Simplified Chinese, Japanese, Korean, German, Spanish, French.
+- Interface languages: English, Traditional Chinese, Simplified Chinese, Japanese, Korean, German, Spanish, French, Portuguese (Brazil), Russian.
 - Themes, accent colours and a search in the settings (Ctrl+F).
 - A command line tool, `lycanzip-cli.exe`.
 
@@ -93,8 +94,9 @@ lycanzip-cli t <archive> [-p pw]              tests the integrity
 lycanzip-cli u <archive> <operations...>      changes an existing zip / 7z / tar
 lycanzip-cli convert <archive> <new archive> [-t zip|7z|tar|tgz|txz|tbz2] [-p pw] [--new-password pw | --no-password]
 lycanzip-cli hash <files...> [-a sha256,...]  checksums;  verify <checksum files...> checks them
+lycanzip-cli par create <files...> [-r 10]   PAR2 recovery data;  par verify|repair <archive or .par2>
 lycanzip-cli cat <archive> <index> [-p pw]    writes one item to stdout
-common option: --encoding auto|utf8|big5|gbk|sjis|kr|oem|<code page>
+common option: --encoding auto|utf8|big5|gbk|sjis|kr|cp866|cp1251|oem|<code page>
 ```
 
 Run `lycanzip-cli` without arguments for the complete list. Without `-o`, `x` extracts smartly next to the archive; with `-o` it puts the content exactly into that folder. `lycanzip-cli info` prints the version and the environment (please attach it to a bug report).

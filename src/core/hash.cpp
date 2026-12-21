@@ -11,6 +11,7 @@
 
 #include "lycan/error.h"
 #include "archive_impl.h"
+#include "blake3.h"
 
 namespace lycan {
 namespace {
@@ -113,6 +114,7 @@ const wchar_t* HashAlgoName(uint32_t algo) {
         case kHashSha256: return L"SHA-256";
         case kHashSha384: return L"SHA-384";
         case kHashSha512: return L"SHA-512";
+        case kHashBlake3: return L"BLAKE3";
     }
     return L"";
 }
@@ -125,13 +127,14 @@ size_t HashHexLength(uint32_t algo) {
         case kHashSha256: return 64;
         case kHashSha384: return 96;
         case kHashSha512: return 128;
+        case kHashBlake3: return 64;
     }
     return 0;
 }
 
 std::vector<uint32_t> HashAlgoList(uint32_t mask) {
     std::vector<uint32_t> v;
-    for (uint32_t bit = 1; bit <= kHashSha512; bit <<= 1)
+    for (uint32_t bit = 1; bit <= kHashAll; bit <<= 1)
         if (mask & bit) v.push_back(bit);
     return v;
 }
@@ -153,6 +156,7 @@ struct MultiHasher::Impl {
     std::vector<One> cng;
     bool crc = false;
     uint32_t crcState = 0xFFFFFFFFu;
+    std::unique_ptr<blake3_hasher> blake3;   // our own code like CRC-32, not CNG (about 1.9 KB, so on the heap)
     std::vector<uint32_t> order;
     bool failed = false;
 };
@@ -162,6 +166,11 @@ MultiHasher::MultiHasher(uint32_t algos) : impl_(new Impl) {
     impl_->order = HashAlgoList(algos);
     for (uint32_t a : impl_->order) {
         if (a == kHashCrc32) { impl_->crc = true; continue; }
+        if (a == kHashBlake3) {
+            impl_->blake3 = std::make_unique<blake3_hasher>();
+            blake3_hasher_init(impl_->blake3.get());
+            continue;
+        }
         const Cng* c = CngFor(a);
         Impl::One one;
         one.algo = a;
@@ -182,6 +191,7 @@ MultiHasher::~MultiHasher() {
 void MultiHasher::Update(const void* data, size_t size) {
     const auto* p = static_cast<const unsigned char*>(data);
     if (impl_->crc) impl_->crcState = CrcUpdate(impl_->crcState, p, size);
+    if (impl_->blake3) blake3_hasher_update(impl_->blake3.get(), p, size);
     for (auto& o : impl_->cng) {
         if (!o.h) continue;
         size_t left = size;
@@ -202,6 +212,12 @@ std::vector<std::string> MultiHasher::Finish() {
             const uint32_t c = ~impl_->crcState;
             const unsigned char be[4] = {static_cast<unsigned char>(c >> 24), static_cast<unsigned char>(c >> 16), static_cast<unsigned char>(c >> 8), static_cast<unsigned char>(c)};
             out.push_back(Hex(be, 4));
+            continue;
+        }
+        if (a == kHashBlake3) {
+            unsigned char d[BLAKE3_OUT_LEN];
+            blake3_hasher_finalize(impl_->blake3.get(), d, BLAKE3_OUT_LEN);
+            out.push_back(Hex(d, BLAKE3_OUT_LEN));
             continue;
         }
         for (auto& o : impl_->cng) {
@@ -427,6 +443,7 @@ uint32_t BsdAlgo(std::string_view w) {
     if (l == "sha384") return kHashSha384;
     if (l == "sha512") return kHashSha512;
     if (l == "crc32") return kHashCrc32;
+    if (l == "blake3") return kHashBlake3;
     return 0;
 }
 
@@ -489,6 +506,7 @@ const char* BsdAlgoName(uint32_t algo) {
         case kHashSha256: return "SHA256";
         case kHashSha384: return "SHA384";
         case kHashSha512: return "SHA512";
+        case kHashBlake3: return "BLAKE3";
     }
     return "";
 }

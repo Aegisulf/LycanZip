@@ -1,0 +1,1599 @@
+# LycanZip Русский (ru-RU). One text per line: id, Tab, translation, Tab, hash of the English text it was made from (kept by tools/i18n.py). Escapes: backslash n, backslash t, two backslashes.
+## main
+main.select	Выбрать	85982229
+main.pause	Приостановить	781961bc
+main.resume	Продолжить	b3bd0b5a
+main.cancel	Отмена	77dfd213
+main.open_folder	Открыть папку	f9630141
+main.test_integrity	Проверить целостность	ba25de4f
+main.settings	Параметры	c7f73bb5
+main.drag_files_here	Перетащите файлы сюда	0636917e
+main.archive_open_extract_files_folders	Архив → открыть и извлечь  ·  Файлы или папки → создать архив	238fcb94
+main.open_archive	Открыть архив	7f60c24c
+main.new_archive	Новый архив	b9ec2a94
+main.choose_files	Выбрать файлы…	20be8b95
+main.choose_folder	Выбрать папку…	3a95ac72
+main.back	Назад	b52b36b7
+main.extract_here	Извлечь сюда	5221b51b
+main.extract	Извлечь в…	f5015680
+main.add_files_folders_archive_you_can	Добавьте файлы или папки в этот архив (или перетащите их сюда)	b3ba97f0
+main.add_archive	Добавить в архив	b17b8c86
+main.add	Добавить	61cc55aa
+main.add_files	Добавить файлы…	9fdaa230
+main.add_folder	Добавить папку…	1c0da9c5
+main.new_folder	Новая папка…	fea7178e
+main.preview	Просмотр	f1fbb2b4
+main.image_preview	Просмотр изображений	6c5de6ef
+main.audio_preview	Прослушивание аудио	47fea53e
+main.view	Вид	69bd4ef9
+main.list_all	Показать все	04466388
+main.folder_tree	Дерево папок	9c23f9bb
+main.folder_tree_toggle	Показать или скрыть дерево папок	36af87a8
+main.show_macos_metadata	Показывать метаданные macOS	720609b5
+main.details	Таблица	dc3decbb
+main.list	Список	a1fffaaa
+main.show_image_thumbnails_icon_view	Показывать эскизы изображений в режиме значков	9ac42949
+main.sort_by_name	Сортировать по имени	d3b65f5c
+main.sort_by_size	Сортировать по размеру	2d08ec84
+main.sort_by_packed_size	Сортировать по сжатому размеру	efa7243d
+main.sort_by_modified_date	Сортировать по дате изменения	d254e057
+main.sort_by_type	Сортировать по типу	0b1fc8b5
+main.ascending	По возрастанию	2b226c79
+main.descending	По убыванию	36377adf
+main.more_options	Другие параметры	86c0a35e
+main.archive_information	Сведения об архиве…	c03fec02
+main.hash_values_archive	Хеш-суммы архива…	13da45e4
+main.scan_malware	Проверить на вредоносные программы	fafc5d2f
+main.hands_every_file_archive_antivirus	Передает каждый файл архива на проверку установленному антивирусу (через Windows AMSI). Защита в реальном времени должна быть включена; файлы больше 128 МБ пропускаются. У LycanZip нет собственного механизма проверки, поэтому чистый результат не гарантирует безопасность. Облачная защита Windows Defender может отправлять подозрительные образцы в Microsoft.	fccf6c01
+main.filename_encoding	Кодировка имен файлов	f1290c20
+main.up_one_level_backspace	На уровень вверх (Backspace)	64d8b297
+main.up_one_level	На уровень вверх	71f23258
+main.current_location	Текущее расположение	75ea6a18
+main.search_ctrl_f	Поиск (Ctrl+F)	2b439fd3
+main.search	Поиск	bce06414
+main.drag_resize_folder_tree_double	Перетащите, чтобы изменить ширину дерева папок (двойной щелчок — сбросить)	7c895e33
+main.folder_tree_splitter	Разделитель дерева папок	b2a2647a
+main.select_all	Выбрать все	913afff1
+main.select_all_clear_selection	Выбрать все / Снять выделение	faf3477b
+main.name	Имя	709a2322
+main.sort_by_location	Сортировать по расположению	e01625c5
+main.location	Расположение	d219c681
+main.type	Тип	3deb7456
+main.size	Размер	b7152342
+main.packed	Сжатый	ac9f7c98
+main.modified	Изменен	19a532c8
+main.archive_contents	Содержимое архива	c451d872
+main.archive_contents_list_icons	Содержимое архива (список / значки)	f99fa9aa
+main.extract_selected_items_here	Извлечь выбранные элементы сюда	7ef75e2c
+main.extract_selected_items	Извлечь выбранные элементы в…	d48f0e52
+main.copy_path	Копировать путь	9804556f
+main.clear_selection	Снять выделение	247fd631
+main.restore_default_settings	Восстановить параметры по умолчанию	7dc68a00
+main.settings_tabs	Вкладки параметров	bd140503
+main.general	Общие	9239ee2c
+main.compression	Сжатие	46ead404
+main.file_explorer	Проводник	700869dc
+main.shortcuts	Сочетания клавиш	90c93523
+main.about	О программе	6b21fb79
+main.appearance	Оформление	41def7a0
+main.language	Язык	89b86ab0
+main.interface_language_restart	Язык интерфейса. После изменения перезапустите LycanZip.	522335fd
+main.saved_takes_effect_after	Сохранено. Вступит в силу после перезапуска.	636c48e5
+main.follow_system	Как в системе	1b16bcb0
+main.theme	Тема	a797e309
+main.follow_system_fixed_light_dark	Как в системе либо светлая, темная или контрастная тема	595f2484
+main.light	Светлая	a36ef8ab
+main.dark	Темная	ae1ef014
+main.high_contrast_black	Контрастная (черная)	c341a6f4
+main.accent_color	Контрастный цвет	e49578ed
+main.accent_color_buttons_selection	Цвет кнопок, выделения, индикаторов хода выполнения и ссылок. «Как в системе» использует контрастный цвет Windows.	b47a1f66
+main.background	Фон	64dd60fe
+main.full_gradient_plus_moonlit_scene	Полный: градиент и лунный пейзаж на начальной странице. Только градиент: только цвет фона. Выключен: системный материал (Mica). Градиент следует контрастному цвету и светлому или темному режиму.	142c9f0e
+main.full	Полный	10b28a8c
+main.gradient_only	Только градиент	aad06254
+main.close	Закрыть	bbfa773e
+main.animations	Анимация	c77dcded
+main.page_transitions_list_loading_drag	Смена страниц и вкладок, переходы между папками, уведомления, карточки задач, шаги окна приветствия, следующее изображение при просмотре и несколько мерцающих звезд на начальной странице. Не воспроизводится, если анимация отключена в Windows.	695074f5
+main.sound_effects	Звуковые эффекты	a41e30af
+main.sounds_opening_completion_errors	Звуки при открытии, завершении, ошибках и других событиях. По умолчанию отключены.	f2ce9860
+main.sound_set	Набор звуков	0b3e2886
+main.synth_default_set_synthesized	Synth — набор синтезированных звуков по умолчанию. Wave — более простой набор тонов. При выборе набора воспроизводится звук завершения.	bd241e88
+main.system_notifications	Системные уведомления	78adbf5b
+main.show_notification_when_tasks	Показывать уведомление, когда задачи завершаются, а LycanZip не на переднем плане (о сбоях уведомление показывается всегда). На индикатор хода выполнения и мигание на панели задач этот параметр не влияет.	048330e2
+main.multiple_windows	Несколько окон	3fd4f2a6
+main.when_opening_another_archive	При открытии другого архива	975f569a
+main.when_window_already_use_open	Как открывать архив, когда окно уже занято: в новом окне или вместо содержимого текущего окна. Если в окне выполняются задачи или открывается сразу несколько архивов, всегда используются новые окна.	ff0b05f3
+main.open_new_window	Открыть в новом окне	cb4c1f20
+main.replace_current_window	Заменить текущее окно	a92596ce
+main.performance	Производительность	63c90455
+main.simultaneous_tasks	Одновременные задачи	8868bc1f
+main.disk_bottleneck_so_1_run_one	Узким местом обычно является скорость диска. Рекомендуется 1 (одна задача за раз).	83d28fbd
+main.task_priority	Приоритет задач	37e4e62c
+main.how_much_machine_compress_extract	Сколько системных ресурсов используют задачи сжатия, извлечения и проверки. «Ниже обычного» или «Фоновый» уменьшают влияние на другие приложения, но задачи выполняются дольше.	0d1c783e
+main.normal	Обычный	45e118d0
+main.lower_leaves_some_cpu_others	Ниже обычного (меньше нагрузка на ЦП)	00d8c45a
+main.background_lowest_also_saves_disk	Фоновый (самый низкий; также снижает нагрузку на диск и энергопотребление)	6786f633
+main.temporary_folder	Временная папка	f9b015fa
+main.used_when_opening_files_from	Используется при открытии или перетаскивании файлов из архива, а также при открытии или создании архивов .tar.gz. По умолчанию — системная временная папка. Сетевые и USB-диски не рекомендуются (медленно).	768d718e
+main.choose	Выбрать…	349ac8fb
+main.choose_temporary_folder	Выберите временную папку	ce762b1e
+main.reset	Сбросить	44c57abd
+main.reset_temporary_folder	Сбросить временную папку	e7a126ec
+main.clear_temporary_files	Очистить временные файлы	242e5902
+main.extraction	Извлечение	2552a425
+main.when_file_with_same_name_already	Если файл с таким именем уже существует	6310186a
+main.ask_me_shows_options_on_every	«Спрашивать» — запрос при каждом конфликте с возможностью применить выбор ко всем остальным конфликтам.	41badf73
+main.file_conflict_handling	Обработка конфликтов файлов	4af14a87
+main.ask_me	Спрашивать	10a8fd63
+main.skip	Пропустить	3da47453
+main.overwrite	Перезаписать	0625c54e
+main.rename_automatically	Переименовать автоматически	eaecf2b5
+main.when_extracting_here	При извлечении сюда	85622c6d
+main.automatic_single_top_level_folder	Автоматически: если в архиве одна папка верхнего уровня, она извлекается прямо сюда; иначе создается папка с именем архива. Другие варианты — по стрелке рядом с кнопкой.	18b0d690
+main.automatic_recommended	Автоматически (рекомендуется)	a068f350
+main.do_not_create_folder	Не создавать папку	c4f1ccef
+main.create_folder_named_after_archive	Создать папку с именем архива	80c9b557
+main.check_unusually_big_archives	Проверять необычно большие архивы перед извлечением	54593980
+main.when_archive_would_unpack_far_more	Спрашивать перед извлечением, если после распаковки архив станет намного больше (не менее 1 ГБ и более чем в 500 раз больше сжатого размера, или 1 ТБ и больше). Это может быть «архивная бомба» или обычный большой файл, например образ диска виртуальной машины.	548960de
+main.open_folder_when_done	Открыть папку по завершении	a3de0246
+main.skip_macos_metadata_when	Пропускать метаданные macOS при извлечении	0ad03852
+main.macosx_folder_files_starting_with	В архивах, созданных в macOS, папка __MACOSX, файл .DS_Store и файлы, имена которых начинаются с ._, в Windows не нужны. Если параметр включен, они пропускаются при извлечении и не учитываются при проверке на одну папку.	55d759da
+main.keep_files_have_data_error	Сохранять файлы с ошибками данных	a8ffe63f
+main.when_archive_damaged_cut_off_what	Если архив поврежден или неполон, сохранять все данные, которые удалось извлечь (изображения, видео и текстовые файлы часто остаются частично пригодными). По завершении выводится список файлов с ошибками. Если параметр выключен, поврежденные файлы удаляются. При неверном пароле, отмене задачи или переполнении диска неполные файлы удаляются всегда.	bf3654cc
+main.ask_before_deleting_archive	Спрашивать перед удалением архива	1571593e
+main.ask_once_when_delete_archive	Спрашивать один раз при выборе «Удалить архив» для архива в верхней части дерева папок (архив перемещается в корзину). Если параметр выключен, архив удаляется сразу и вы возвращаетесь на начальную страницу.	91b986fd
+main.ask_before_deleting_items_from	Спрашивать перед удалением элементов из архива	887aebad
+main.ask_once_when_delete_pressed	Спрашивать один раз при нажатии клавиши Delete или выборе «Удалить». Элементы удаляются прямо из архива. Они не попадают в корзину и не могут быть восстановлены (если не включена резервная копия ниже).	9963cc68
+main.keep_backup_when_archive_changed	Сохранять резервную копию при изменении архива	0901745b
+main.when_files_archive_added_deleted	При добавлении, удалении, переименовании или изменении файлов в архиве сохранять прежнюю версию архива в той же папке (с .bak в конце имени). Каждое изменение перезаписывает предыдущую резервную копию.	79f9d4e3
+main.program_editing	Программа для изменения	aad87903
+main.which_program_edit_item_right	Приложение для команды «Изменить» контекстного меню. Если поле пустое, текстовые файлы открываются в Блокноте, а остальные — в приложении по умолчанию. Поддерживаются полные пути (например, C:\\Program Files\\Notepad++\\notepad++.exe).	598afdb5
+main.ask_before_edited_file_goes_back	Спрашивать перед обновлением измененных файлов в архиве	d41240a6
+main.after_edited_file_saved_ask_once	После сохранения измененного файла спрашивать, обновить ли его в архиве. Если параметр выключен, файл обновляется автоматически.	9bddade2
+main.warn_before_opening_programs	Предупреждать перед открытием программ, установщиков и сценариев	6a5fabb4
+main.ask_first_when_you_double_click	Запрашивать подтверждение при двойном щелчке по исполняемому файлу (.exe, .msi, .bat и т. д.) в архиве.	08615072
+main.warn_before_opening_programs_short	Предупреждать перед открытием программ	a2f7b94b
+main.what_extract_when_opening_program	Что извлекать при открытии программы	0315b5cf
+main.programs_often_need_files_next	Программам часто нужны файлы из той же папки (DLL, файлы данных). «Та же папка» извлекает папку вместе с вложенными папками во временную папку перед запуском программы.	4122dec3
+main.files_same_folder_recommended	Файлы из той же папки (рекомендуется)	75241d55
+main.extract_only_file	Извлечь только этот файл	88665a9b
+main.close_window_automatically_after	Автоматически закрывать окно после действия из контекстного меню	da7d1f80
+main.when_you_extract_compress_from	При извлечении или сжатии из контекстного меню автоматически закрывать маленькое окно, если все прошло успешно. Отключите, чтобы окно оставалось открытым и можно было посмотреть результат.	17b6bcbc
+main.default_format	Формат по умолчанию	8cb4e197
+main.show_new_archive_file_explorer	Показывать новый архив в Проводнике после сжатия	900b4e40
+main.test_integrity_after_compressing	Проверять целостность после сжатия	e1b0ecf4
+main.after_compressing_new_archive_read	После сжатия прочитать новый архив, чтобы убедиться, что он не поврежден.	120ae65a
+main.skip_thumbs_db_automatically	Автоматически пропускать Thumbs.db	a643400e
+main.windows_thumbnail_cache_thumbs_db	Пропускать файл кэша эскизов Windows Thumbs.db при добавлении папок (Thumbs.db, выбранный вами вручную, все равно добавляется).	c6a7657e
+main.default_compression_mode	Режим сжатия по умолчанию	44f064cc
+main.balanced_recommended	Сбалансированный (рекомендуется)	54966d31
+main.compatibility_first	Максимальная совместимость	87d2fc57
+main.smallest_size_slower	Наименьший размер (медленнее)	db436898
+main.fastest	Самый быстрый	4cb3bb0f
+main.archive_view	Вид архива	2c4e1be2
+main.remember_last_chosen_view	Запоминать последний выбранный вид	46d5eed2
+main.layout_you_pick_view_menu_details	Вид, выбранный в меню «Вид» (таблица / список / значки), используется при следующем открытии архива. Если параметр включен, «Вид по умолчанию» ниже следует вашему последнему выбору.	84a38711
+main.default_view	Вид по умолчанию	343256a5
+main.details_has_columns_sorting_list	«Таблица» показывает столбцы и поддерживает сортировку. «Список» — самый компактный. «Значки» показывает крупные значки. Переключиться можно в любой момент в меню «Вид».	ee3a428f
+main.default_browsing_mode	Режим просмотра по умолчанию	0b61ca9a
+main.single_level_shows_one_folder_at	«Один уровень» показывает по одной папке; для перехода используйте дерево папок слева или строку пути. «Показать все» выводит файлы всех уровней одним списком. Переключиться можно в любой момент на панели инструментов.	636ff574
+main.single_level_folder_navigation	Один уровень (переход по папкам)	9bab0a04
+main.use_file_icons_windows	Использовать значки файлов Windows	eb264ce6
+main.files_folders_lists_folder_tree	Использовать значки Проводника для файлов и папок в списке и дереве папок (в зависимости от установленных приложений). Если параметр выключен, LycanZip использует собственные цветные значки.	d3c508e7
+main.only_works_non_solid_archives	Только для обычных (не непрерывных) архивов: чтобы прочитать одно изображение из непрерывного архива, нужно распаковать все данные перед ним, поэтому эскизы не создаются. Читаются в фоне только при необходимости.	779ea938
+main.row_height	Высота строк	0c1073d4
+main.compact_shows_more_items_at_once	В компактном режиме на экране помещается больше элементов	7892119a
+main.compact	Компактная	1df39aa5
+main.comfortable	Свободная	2313707a
+main.show_folder_tree	Показывать дерево папок	62e23424
+main.hidden_automatically_when_window	Автоматически скрывается, если окно слишком узкое	8351f46b
+main.hide_macos_metadata	Скрывать метаданные macOS	9a117a48
+main.do_not_show_macosx_folder_files	Не показывать папку __MACOSX, файлы, имена которых начинаются с ._, и .DS_Store. При просмотре изображений и прослушивании аудио они никогда не учитываются. Также доступно в меню «Вид» на панели инструментов.	4aff2a0a
+main.stream_files_when_dragging_them	Передавать файлы потоком при перетаскивании наружу (без предварительной распаковки)	5f7fc9b6
+main.when_dropped_on_explorer_desktop	При перетаскивании в Проводник или на рабочий стол файлы извлекаются прямо во время копирования, поэтому большие файлы не нужно сначала распаковывать во временную папку. Некоторые приложения принимают только обычные файлы на диске — если перетаскивание не работает, отключите этот параметр.	494e8de9
+main.stream_files_when_dragging_them_out	Передавать файлы потоком при перетаскивании наружу	51bfaabc
+main.image_preview_heading	Просмотр изображений	6c5de6ef
+main.double_clicking_image	Двойной щелчок по изображению	172ce1b9
+main.what_happens_when_you_double_click	Как открывается изображение из архива по двойному щелчку (или клавише Enter). В контекстном меню всегда доступен другой вариант.	a9d91a70
+main.open_image_preview	Открыть в просмотре изображений	73779e96
+main.open_with_associated_app	Открыть в связанном приложении	dfc8591f
+main.when_audio_file_double_clicked	Двойной щелчок по аудиофайлу	a45d93b9
+main.how_audio_file_inside_archive	Как открывается аудиофайл из архива по двойному щелчку (или клавише Enter). В контекстном меню всегда доступен другой вариант.	4e092015
+main.open_audio_preview	Открыть в проигрывателе аудио	2866b8c6
+main.enlarge_small_images_too	Увеличивать и маленькие изображения	39504dba
+main.by_default_fit_window_width_height	По умолчанию «По размеру окна / ширине / высоте» только уменьшает большие изображения и не увеличивает маленькие. Если параметр включен, маленькие изображения увеличиваются до размера окна.	33ef5d12
+main.read_ahead_faster_paging	Упреждающее чтение (быстрее листание)	56bba25f
+main.while_previewing_nearby_images	Заранее загружать соседние изображения в фоне для более быстрого листания. Задает максимальный объем памяти для заранее загруженных изображений. Если параметр выключен, изображения загружаются по мере необходимости.	ec1e2e27
+main.read_ahead	Упреждающее чтение	8975dc30
+main.256_mb_default	256 МБ (по умолчанию)	acf42636
+main.2_gb_maximum	2 ГБ (максимум)	dedbdffa
+main.file_associations	Сопоставления файлов	4d95177a
+main.register_lycanzip_as_archive_app	Зарегистрировать LycanZip как приложение для архивов	b46759ab
+main.after_registering_lycanzip_appears	После регистрации LycanZip появляется в разделах «Открыть с помощью» и «Приложения по умолчанию». Windows требует вручную выбрать приложения по умолчанию в параметрах системы.	6ad5db2f
+main.current_default_apps	Текущие приложения по умолчанию	2da60cf8
+main.open_default_apps_settings	Открыть параметры приложений по умолчанию	c91c60a7
+main.add_lycanzip_right_click_menu	Добавить LycanZip в контекстное меню	7e341f23
+main.files_add_archive_compress_zip_7z	Файлы: добавить в архив, сжать в ZIP / 7z и другое. Архивы: открыть, извлечь, проверить, просмотреть и другое. Действует только для текущего пользователя, можно отключить в любой момент. В Windows 11 находится в разделе «Показать дополнительные параметры».	15d4a5c4
+main.add_lycanzip_windows_11_context	Добавить LycanZip в контекстное меню Windows 11	80b4da17
+main.shown_at_top_level_windows_11	Отображается на верхнем уровне контекстного меню Windows 11, без выбора «Показать дополнительные параметры». Требуется подписанный пакет меню. Действует только для текущего пользователя, можно отключить в любой момент. Команды те же, что и в меню выше; оба меню можно включить одновременно.	478467a0
+main.open_settings_file_location	Открыть расположение файла параметров	3d1c0853
+main.web_site	Веб-сайт	f1a2cbc2
+main.source_code_on_github	Исходный код на GitHub	b82f9244
+main.show_welcome_window_again	Снова показать окно приветствия	60680018
+main.data_location	Расположение данных	043485f6
+main.diagnostics	Диагностика	3af2279f
+main.detailed_debug_log	Подробный журнал отладки	e93621ed
+main.only_errors_warnings_logged_by	По умолчанию в журнал записываются только ошибки и предупреждения. Если параметр включен, в журнал также записывается, что было открыто, когда задачи начинаются и заканчиваются и сколько они длятся. Полезно при сообщении о проблеме.	695c5237
+main.log_full_paths	Записывать полные пути	b1556b47
+main.only_file_names_logged_by_default	По умолчанию в журнал записываются только имена файлов. Журнал никогда не содержит паролей или содержимого файлов, но может содержать имена файлов. Проверьте его, прежде чем кому-то передавать.	433b5937
+main.open_report_folder	Открыть папку отчетов	17984672
+main.copy_diagnostic_information	Копировать диагностические сведения	4688ca9e
+main.copied_clipboard	Скопировано в буфер обмена	e9dd5680
+main.open_source_mit_compression_engine	Открытый исходный код (MIT). Механизм сжатия — 7-Zip (LGPL); RAR — только извлечение.	0ea369ab
+main.template	Шаблон	3ec1ae06
+main.apply_whole_set_settings_at_once	Применить сразу целый набор параметров	c061c181
+main.template_modified	Изменен	19a532c8
+main.template_options	Параметры шаблона	71806c9b
+main.output	Результат	4bed3361
+main.file_name_without_extension	Имя файла (без расширения)	8d28b6a9
+main.file_name_short	Имя файла	09979a78
+main.change_location	Изменить расположение…	cf2f5d22
+main.change_location_tip	Изменить расположение	04410a88
+main.format_mode	Формат и режим	4b4d4074
+main.format	Формат	041a5dec
+main.zip_most_compatible_7z_compresses	ZIP — самый совместимый; 7z сжимает лучше и умеет шифровать имена файлов; семейство TAR распространено в Linux / macOS.	ca896635
+main.mode	Режим	a7b93d21
+main.no_need_understand_parameters_just	Не нужно настраивать сложные параметры — просто выберите подходящий режим.	be399537
+main.volume_label_optional	Метка тома (необязательно)	da788598
+main.file_name_by_default	По умолчанию — имя файла	7ce76df4
+main.volume_label	Метка тома	ac51eb2d
+main.keep_modified_times_files	Сохранять время изменения файлов	3cde1626
+main.iso_image_not_compressed_names_can	Образ ISO не сжимается. Имена файлов могут быть длинными и на любом языке; каждый файл должен быть меньше 4 ГБ.	0997b2d3
+main.protection	Защита	0f8cc4f3
+main.password_optional	Пароль (необязательно)	408255ed
+main.password	Пароль	8be3c943
+main.re_enter_password	Повторите пароль	aefce7f7
+main.show_password_keep_checked_when	Показывать пароль (оставьте включенным при вводе символов не из ASCII)	87f14436
+main.show_password	Показывать пароль	044b852f
+main.encrypt_file_names_too_7z_only	Шифровать также имена файлов (только 7z)	d41e19ce
+main.encrypt_file_names	Шифровать имена файлов	dd32ed5f
+main.new_archive_read_once_after	Проверить новый архив после создания, чтобы убедиться, что он не поврежден.	cae26887
+main.advanced_options	Дополнительные параметры	63c9e0ba
+main.rarely_needed_leave_defaults_if	Нужно редко. Если не уверены, оставьте значения по умолчанию.	b7a59502
+main.compression_method	Метод сжатия	9d0a4081
+main.auto_picks_by_format_mode_deflate	«Авто» выбирает метод по формату и режиму (Deflate для ZIP, LZMA2 для 7z).	d621daf6
+main.compression_level	Уровень сжатия	bd95ecae
+main.overrides_level_mode_store_only	Заменяет уровень сжатия режима по умолчанию. «Без сжатия» упаковывает файлы без сжатия.	0605216f
+main.dictionary_size	Размер словаря	b45d8fe0
+main.larger_usually_compresses_better	Большее значение обычно сжимает лучше, но требует больше памяти и при сжатии, и при извлечении. Только для LZMA / LZMA2 / PPMd.	1b67795e
+main.word_size	Размер слова	b40db3a8
+main.larger_usually_compresses_better_but_slower_ppmd_model_order	Большее значение обычно сжимает лучше, но медленнее. Для PPMd это порядок модели.	5f25893d
+main.solid_block	Непрерывный блок	afb6cd9f
+main.compress_several_files_as_one	Сжимать несколько файлов как один непрерывный поток (только 7z). Чем более похожи файлы, тем меньше результат, но для извлечения одного файла читается больше данных.	779cfd97
+main.store_files_compressed_already	Сохранять уже сжатые файлы без повторного сжатия	050996e6
+main.photos_music_video_archives_other	Фото, аудио, видео, архивы и другие уже сжатые файлы (от 64 КБ) сохраняются как есть, без повторного сжатия. Это быстрее при минимальной разнице в размере и сохраняет эскизы изображений в архивах 7z (только ZIP / 7z).	d10ed811
+main.cpu_threads	Потоки ЦП	56bf097a
+main.how_many_processor_cores_use_auto	Сколько ядер процессора использовать. «Авто» обычно лучший вариант.	117a51b9
+main.zip_encryption_method	Метод шифрования ZIP	5e788827
+main.aes_256_secure_zipcrypto_weak_use	Настоятельно рекомендуется AES-256. ZipCrypto ненадежен — используйте его только для совместимости со старыми программами.	b4a86163
+main.path_mode	Режим путей	d86f49da
+main.relative_records_only_names_files	«Относительный путь» сохраняет только имена выбранных файлов и папок. «Полный путь» сохраняет также родительские папки (без буквы диска).	70a31205
+main.split_archive	Разделить архив	76b8ba2d
+main.cut_into_several_fixed_size_files	Делит архив на несколько файлов фиксированного размера (только ZIP / 7z) для отправки по электронной почте или хранения на небольших USB-накопителях.	a79972a1
+main.e_g_50_mb_1_5	например, 50 MB, 1,5 GB	9115d30d
+main.custom_split_size	Свой размер частей	a0643650
+main.custom_7_zip_parameters	Свои параметры 7-Zip	6b3f8ed7
+main.e_g_mx_9_fb_64	например, mx=9 fb=64 (имя=значение, через пробел)	24af3d9a
+main.custom_parameters	Свои параметры	3a766c13
+main.passed_straight_compression_engine	Передаются напрямую механизму сжатия и заменяют параметры выше. При недопустимых или неподдерживаемых параметрах сжатие завершится ошибкой с сообщением.	eff850cb
+main.restore_template_s_settings	Восстановить параметры этого шаблона	1b4a6951
+main.add_files_button	Добавить файлы	c06342c8
+main.add_folder_button	Добавить папку	03eb1a44
+main.you_can_also_paste_files_with	Также можно вставить файлы сочетанием Ctrl+V	8a2b7931
+main.start_compressing	Начать сжатие	320e1feb
+main.tasks	Задачи	090ec5f5
+main.run_background	Выполнять в фоне	2168ebb5
+main.hide_window_tasks_keep_running	Скрыть окно. Задачи продолжат выполняться в фоне, а по их завершении появится уведомление.	40198391
+main.clear_finished	Убрать завершенные	f2630670
+main.collapse_expand	Свернуть / развернуть	66e60822
+main.collapse_task_panel	Свернуть панель задач	9212c96f
+main.when_done	По завершении:	bb608489
+main.done	Готово	e9b450d1
+main.go	Перейти: {0}	5d459e5f
+main.unknown	Неизвестно	bc7819b3
+main.auto_detect	Автоопределение	7dbcac72
+main.big5_traditional_chinese	Big5 (китайский традиционный)	10ca6be7
+main.gbk_simplified_chinese	GBK (китайский упрощенный)	7b7afee6
+main.shift_jis_japanese	Shift-JIS (японский)	f3beb558
+main.euc_kr_korean	EUC-KR (корейский)	beca3484
+main.cp866_cyrillic_dos	CP866 (кириллица, DOS)	6408c0ac
+main.windows_1251_cyrillic	Windows-1251 (кириллица)	f04e762c
+main.opening	Открытие «{0}»…	bf854cfc
+main.total	, всего {0}	4e479839
+main.many_items_only_part_were_counted	(слишком много элементов; подсчитана только часть)	dda11ef4
+main.ok	ОК	9ce3bd42
+main.invalid_command_line_arguments	Недопустимые аргументы командной строки	24f65860
+main.no_files	Нет файлов	ccc17f61
+main.choose_folder_extract	Выберите папку для извлечения	a743f77c
+main.cannot_open_archive	Не удается открыть архив	6e9e4903
+main.file_format_unrecognized_file	Формат файла не распознан или файл поврежден: {0}	3e6485f9
+main.cannot_write_settings_file	⚠ Не удается записать файл параметров: {0}	db6c0352
+main.there_no_audio_preview_archive	В этом архиве нет аудиофайлов для прослушивания	267daa15
+main.there_no_images_preview_archive	В этом архиве нет изображений для просмотра	5f6025fe
+main.system_temporary_folder	Системная временная папка	800560c4
+main.use_opened_dragged_files	Занято: {0} (открытые и перетащенные файлы)	4105ba89
+main.location_slow	Это медленное расположение	0fa2c041
+main.network_removable_drive_temporary	«{0}» находится на сетевом или съемном диске. Хранить там временные файлы будет медленно, особенно для больших архивов. Все равно использовать?	2d979968
+main.use_anyway	Все равно использовать	851fa167
+main.temporary_files_cleared	Временные файлы очищены	ea9cd63a
+main.freed_files_use_not_deleted	Освобождено: {0}. Используемые файлы не удаляются.	d4eb8d2f
+main.not_enough_room_temporary_files	Недостаточно места для временных файлов	8a890f62
+main.about_intermediate_data_has_be_put	Требуется около {0} временного пространства, но на «{1}» свободно только {2}.	5871d099
+main.temporary_location_full_left	Временное расположение «{0}» заполнено (осталось {1}).	907bde7d
+main.where_use_instead_local_disks_only	Выберите другое расположение (только локальные диски)	75badc65
+main.free	{0} (свободно {1})	43a497f5
+main.no_other_local_disk_has_enough	Ни на одном другом локальном диске недостаточно места. Выберите другую папку, освободите место на диске или используйте формат ZIP или 7z (временные файлы для них не нужны).	067eee04
+main.network_removable_drive_temporary_files_will_be_slow	Это сетевой или съемный диск. Временные файлы будут работать медленно.	fb869f7f
+main.choose_another_folder	Выбрать другую папку…	dede39e2
+main.always_use_temporary_location	Всегда использовать это временное расположение	74fed9dd
+main.use_location_try_again	Использовать это расположение и повторить	8c4ca207
+main.chosen	Выбрано: {0}	1888501e
+main.tasks_still_running	Задачи еще выполняются	5071b7ce
+main.still_unfinished_closing_now	{0} {0:задача еще не завершена|задачи еще не завершены|задач еще не завершены}. Если закрыть сейчас, {0:она будет отменена|они будут отменены|они будут отменены}, а незавершенный результат может оказаться неполным.	438e1616
+main.cancel_tasks_close	Отменить задачи и закрыть	13c10e10
+main.keep_waiting	Продолжить ожидание	9be1abba
+main.integrity_test	Проверка целостности	911e049a
+main.lycanzip_closed_unexpectedly_at	LycanZip неожиданно закрылся в {0}.	00a441fb
+main.open_at_time	В тот момент {0:был открыт|были открыты|были открыты} {0} {0:архив|архива|архивов}:	2d012cbd
+main.not_finished	Не {0:завершена|завершены|завершены} {0} {0:задача|задачи|задач}:	f6add7bc
+main.destination_extraction_may_contain	Папка извлечения может содержать неполные файлы. Проверьте ее содержимое.	3f2bf8f0
+main.removed_unfinished_compression	{0:Удален|Удалены|Удалено} {0} {0:незавершенный временный файл сжатия|незавершенных временных файла сжатия|незавершенных временных файлов сжатия}.	b7eb9a2b
+main.crash_report_including_memory_dump	Отчет о сбое (включая дамп памяти) находится здесь: {0}\nПрежде чем передавать его, учтите, что дамп может содержать пути к файлам и содержимое памяти программы.	7d581963
+main.lycanzip_closed_unexpectedly_last	В прошлый раз LycanZip неожиданно закрылся	c3563d24
+main.reopen	Снова открыть {0} {0:архив|архива|архивов}	bd33ef68
+main.opening_several_archives	Открытие нескольких архивов	e574ce13
+main.received_archives_at_once_each	Получено сразу несколько архивов: {0}. Каждый архив открывается в отдельном окне, а много окон занимают больше памяти.	8daf18ce
+main.open_first	Открыть первые: {0}	0fc9e2e0
+main.open_all	Открыть все ({0})	29644d48
+main.open_only_first	Открыть только первые: {0}	8583caf5
+main.later_volume_split_archive	Это не первый том разделенного архива	a9f41e5f
+main.volume_split_archive_one_volume	«{0}» — том {1} разделенного архива. Если открыть только этот том, будет видно не все содержимое. Открыть первый том «{2}»?	89b33ec6
+main.open_first_volume	Открыть первый том	688511ad
+main.open_volume_anyway	Все равно открыть этот том	bd4d8d54
+main.first_volume_was_not_found_only	Первый том «{0}» не найден. Видна только часть содержимого этого тома.	4c778d63
+main.moonlight	Лунный свет	f61a85a3
+main.blood_moon	Кровавая луна	a5c48a63
+main.amber_eyes	Янтарные глаза	e270f95b
+main.aurora	Северное сияние	eeee9b76
+main.forest	Лес	f41c4e4d
+main.compression_engine_7_zip	Механизм сжатия: 7-Zip	f93f7e5b
+main.7z_dll_not_found	(7z.dll не найден)	72359520
+main.settings_file	Файл параметров: {0}	c819d085
+main.not_set	(не задано)	7eae163c
+main.already_lycanzip	  ✓ Уже LycanZip	3e869938
+main.not_registered_yet_turn_on_switch	\n\nЕще не зарегистрировано. Сначала включите параметр выше.	fd8f8732
+main.cannot_update_file_associations	Не удается обновить сопоставления файлов	fc71ec5a
+main.registered	Зарегистрировано	a844fcf8
+main.lycanzip_can_now_handle_archives	Теперь LycanZip может открывать архивы.\n\nWindows не позволяет приложениям самостоятельно менять приложения по умолчанию. Выберите «Открыть параметры приложений по умолчанию» и укажите LycanZip для нужных форматов.	0e2f1128
+main.cannot_open_settings	Не удается открыть параметры	2bf2a15a
+main.please_open_settings_apps_default	Откройте вручную «Параметры → Приложения → Приложения по умолчанию».	9c106eb2
+main.menu_add_to_archive	Добавить в архив…	2cdc38ad
+main.compress_name_format	Сжать в «имя.формат»	9b854df6
+main.compress_each_separately_when	Сжать каждый по отдельности (если выбрано несколько элементов)	c6a4a30f
+main.compress_with_preset	Сжать по шаблону	851cb07a
+main.other_formats_tar_gz_tar_xz	Другие форматы (tar.gz / tar.xz / tar.bz2)	e3e3048c
+main.encrypted_archive	Зашифрованный архив…	284a3b16
+main.open_contents_with_lycanzip_exe	Открыть содержимое в LycanZip (.exe, .docx, .jar, …)	ac38e546
+main.hash_values_menu_files_archives	Хеш-суммы… (в меню файлов и архивов)	75b624c9
+main.open	Открыть	cf9b7706
+main.menu_extract_here	Извлечь сюда	5221b51b
+main.extract_folders_same_name	Извлечь каждый в отдельную папку	96adc4e4
+main.extract_recent_folder	Извлечь в недавнюю папку	6fb3e506
+main.extract_all_into_one_folder_when	Извлечь все в одну папку (если выбрано несколько архивов)	ca375cec
+main.context_menu_entries	Команды контекстного меню	3cfa8784
+main.choose_which_entries_shown_change	Выберите команды для отображения. Изменение вступит в силу при следующем открытии контекстного меню. Повторно регистрировать ничего не нужно.	f0265dc5
+main.format_second_compress_entry	Формат второй команды «Сжать в»	5ab68322
+main.format_first_compress_entry	Формат первой команды «Сжать в»	6dc0d11e
+main.compress_first_format	Сжать в (первый формат)	5edc11a7
+main.compress_second_format	Сжать в (второй формат)	2ced4124
+main.files_folders	Файлы и папки	154f56c1
+main.archives	Архивы	a50710e7
+main.templates_compress_with_template	Шаблоны в списке «Сжать по шаблону»	7eb07671
+main.cannot_update_right_click_menu	Не удается обновить контекстное меню	41826d22
+main.pc_not_running_windows_11_there	На этом компьютере не Windows 11, поэтому контекстного меню нового вида нет.	92fac2bb
+main.version_has_no_signed_menu_package	В этой версии еще нет подписанного пакета меню, поэтому его нельзя включить.	e2d429cd
+main.store_explorer_note	Это версия из Microsoft Store. Контекстное меню и типы файлов входят в пакет: Windows добавляет их при установке LycanZip и удаляет при удалении, поэтому здесь ничего регистрировать не нужно.\n• Контекстное меню: в Windows 11 — в новом меню и в разделе «Показать дополнительные параметры», в Windows 10 — в обычном меню. Переключатель ниже показывает или скрывает его; список ниже выбирает команды.\n• Типы файлов: LycanZip отображается в разделе «Открыть с помощью» для архивов. Сделать его приложением по умолчанию можете только вы, в параметрах Windows («Открыть параметры приложений по умолчанию»).	c2fd0d80
+main.status_built_in	Встроено	6b0c36de
+main.setup_skipped	Настройка пропущена	779afd28
+main.you_can_change_everything_later	Все это можно изменить позже в параметрах.\n\nКонтекстное меню и сопоставления файлов не включены. Если они нужны, включите их на вкладке «Проводник» в параметрах.	754fa5fa
+main.right_click_menu	Контекстное меню	5c5bc6a1
+main.windows_11_right_click_menu	Контекстное меню Windows 11	02d79a93
+main.some_things_could_not_be_set	Не удалось настроить некоторые элементы	6bb5c1e3
+main.you_can_try_again_on_settings	Можно повторить попытку на странице параметров.	c8f33bba
+main.language_changes_after_lycanzip	После смены языка перезапустите LycanZip.	ff26419c
+main.status_on	Включено.	8ec3f656
+main.status_off	Выключено.	f4d4f25d
+main.could_not_add_windows_11_context	Не удалось добавить контекстное меню Windows 11	16b597e8
+main.could_not_remove_windows_11	Не удалось удалить контекстное меню Windows 11	a7e0b507
+main.added	Добавлено	b68734c2
+main.if_menu_does_not_show_up	Если меню еще не появилось, перезапустите Проводник (Диспетчер задач → Проводник → Перезапустить) или выйдите из системы и войдите снова.	c27ce2d5
+main.lycanzip_was_moved	Меню указывают на другую копию	7a919664
+main.still_point_old_folder_so_right	Эти элементы указывают на другую копию LycanZip (или на ее старую папку): {0}. При открытии архивов или щелчке по ним правой кнопкой эта копия использоваться не будет. Использовать эту копию?\n\nСейчас используется: {2}\nЭта копия: {1}	1b1d1b87
+main.use_current_folder	Использовать эту копию	996267fc
+main.do_not_remind_me_again	Больше не напоминать	f66139f0
+main.later	Позже	56e2f5d3
+main.could_not_update_windows_11	Не удалось обновить контекстное меню Windows 11	eb3bef67
+main.updated	Обновлено	f2f8570d
+main.if_menu_does_not_show_up_yet_restart_file_explorer_sign_out	Если меню еще не появилось, перезапустите Проводник или выйдите из системы и войдите снова.	107e9c10
+main.restore_default_settings_title	Восстановить параметры по умолчанию?	d97b50c9
+main.defaults_theme_accent_color	Параметры темы, контрастного цвета, фона, вида, извлечения и сжатия вернутся к исходным значениям. Контекстное меню и сопоставления файлов — это параметры системы, они не изменятся.	7b89291d
+main.restore	Восстановить	3cbe6d6b
+main.msix_package_settings_templates	Пакет MSIX: параметры, шаблоны и журнал хранятся в собственной папке пакета, и переключить это нельзя.	7430001e
+main.portable_mode_settings_templates	Портативный режим: параметры, шаблоны, отчеты о сбоях и журнал хранятся в папке программы, поэтому всю папку можно переносить.	4a5534fd
+main.normal_mode_settings_templates	Обычный режим: параметры, шаблоны, отчеты о сбоях и журнал хранятся в вашей папке пользователя.	37ba2b42
+main.folder_settings	Папка параметров: {0}	6a708aef
+main.switch_normal_mode_user_folder	Перейти в обычный режим (папка пользователя)	2b689843
+main.switch_portable_mode_program	Перейти в портативный режим (папка программы)	2961749a
+main.program_folder_cannot_be_written	В папку программы ({0}) нельзя записывать, поэтому перейти в портативный режим невозможно.	95fb9ba1
+main.switching_copies_settings	При переключении параметры и шаблоны копируются в новое расположение (файлы в старом остаются), после чего LycanZip перезапускается. Контекстное меню, сопоставления файлов и последние папки, запомненные Windows, не переносятся.	ad1754f6
+main.wait_tasks_end_cancel_them_before	Дождитесь завершения задач (или отмените их), прежде чем менять расположение данных. После переключения LycanZip перезапустится.	fb634605
+main.switch_data_location	Изменить расположение данных	b9ccb0f5
+main.settings_templates_copied_program	Параметры и шаблоны будут скопированы в папку программы:\n{0}\n\nФайлы в старом расположении не удаляются.	19168b9b
+main.settings_templates_copied_user	Параметры и шаблоны будут скопированы в папку пользователя:\n{0}\n\nФайлы в папке программы не удаляются.	77af4ecc
+main.if_new_place_has_settings_files	Если в новом расположении уже есть файлы параметров, они сначала будут переименованы в .bak. Затем LycanZip перезапустится.	331623d5
+main.switch_restart	Переключить и перезапустить	0af9174e
+main.could_not_switch	Не удалось переключить	dc903253
+main.new_place_cannot_be_written	В новое расположение нельзя записывать.	922ca063
+main.copying_settings_failed	Не удалось скопировать параметры.	7cf94c4d
+main.flag_file_portable_mode_lycanzip	Не удалось создать или удалить файл-признак портативного режима (LycanZip.portable).	7e4a9017
+main.release_process	Отпустите для обработки	0b69ba01
+main.password_required	Требуется пароль	b9a6ccd9
+main.wrong_password_please_try_again	Неверный пароль. Повторите попытку.	0cb4d870
+main.file_format_unrecognized_file_damaged	Формат файла не распознан или файл поврежден.	ba46df31
+main.solid_archive	  ·  Непрерывный архив	06afd404
+main.encrypted	  ·  Зашифрован	6a7165de
+main.filename_encoding_uncertain	Кодировка имен файлов не определена точно	b637fd26
+main.filename_encoding_detected	Кодировка имен файлов определена автоматически	c41d79fe
+main.currently_using_if_file_names_look	Сейчас используется {0}. Если имена файлов отображаются искаженно, смените кодировку в правом верхнем углу.	0e4991b7
+main.found_matching_including	По запросу «{1}» {0:найден|найдено|найдено} {0} {0:элемент|элемента|элементов} (включая вложенные папки)	4962ec29
+main.list_all_suffix	(все уровни)	c0df9304
+main.image_thumbnails_on_but_double	Эскизы изображений включены, но {0}. Дважды щелкните изображение, чтобы просмотреть его.	8f08dad3
+main.archive_solid_so_no_thumbnails	это непрерывный архив, поэтому эскизы отключены (для чтения одного изображения нужно распаковать все предшествующие данные)	3d10c64f
+main.archive_format_cannot_read_single	этот формат архива не позволяет прочитать отдельное изображение, поэтому эскизы не создаются	dd45aa8f
+main.show_image_thumbnails_icon_view_not_supported_by_archive	Показывать эскизы изображений в режиме значков (не поддерживается этим архивом: {0})	7b2d680e
+main.solid_compression	непрерывное сжатие	d4b061ba
+main.format_limitation	ограничение формата	77990b7f
+main.selected	{0:Выбран|Выбрано|Выбрано} {0} ({1})	473c83af
+main.opened_with_associated_app_instead	«{0}»: {1}. Вместо этого открыто в связанном приложении.	a21d068c
+main.cannot_open	Не удается открыть	2d89e8d4
+main.file_s_name_unsafe_was_rejected	Отклонено небезопасное имя файла: {0}	cf8dc0a1
+main.run_program	Запустить эту программу?	46ca4a8c
+main.comes_from_archive_will_run	«{0}» находится в архиве и будет запущен при открытии. Запускайте его, только если доверяете источнику этого архива.	10f4b5fe
+main.which_files_should_be_extracted	Какие файлы извлечь?	1229b4ee
+main.needed_when_program_uses_files	Нужно, если программа использует файлы из той же папки (DLL, файлы данных)	8b6ce301
+main.faster_but_program_may_not_find	Быстрее, но программа может не найти нужные ей файлы	4c00f206
+main.do_not_warn_again_can_be	Больше не предупреждать (можно снова включить в параметрах)	bec2f6f9
+main.extract_run	Извлечь и запустить	981f5190
+main.folder_large	Папка большая	2e4d06e1
+main.folder_program_extract_all	Размер папки этой программы — {0}. Извлечь всю папку во временное расположение?	d10693c7
+main.extract_whole_folder	Извлечь всю папку	4f31642e
+main.temporary_folder_not_found	Временная папка не найдена.	79302ba5
+main.global	Общие	5f1184f7
+main.open_archive_on_new_archive_page	Открыть архив (на странице «Новый архив» — добавить файлы)	a4518fd3
+main.new_archive_choose_files	Новый архив (выбрать файлы)	b9c7a9ba
+main.new_archive_choose_folder	Новый архив (выбрать папку)	6605bd77
+main.open_close_settings	Открыть / закрыть параметры	e0ce3034
+main.go_back_close_current_page	Назад / закрыть текущую страницу (параметры, новый архив); снять выделение	6a8d6fc4
+main.show_collapse_task_panel	Показать / свернуть панель задач	72198a66
+main.clear_finished_tasks	Убрать завершенные задачи	f74ece90
+main.paste_files_folders_new_archive	Вставить файлы и папки (страница «Новый архив» — добавляет источники; просмотр архива — добавляет в текущую папку)	0bf8a669
+main.open_selected_item_file_enter	Открыть выбранный элемент (файл / войти в папку)	ef8adbe5
+main.rename_selected_item_zip_7z_tar	Переименовать выбранный элемент (прямо в архиве для ZIP, 7z и TAR)	69f94962
+main.delete_selected_items_from_archive	Удалить выбранные элементы из архива	375cf716
+main.extract_here_only_selected_items	Извлечь сюда (если что-то выбрано, извлекается только выбранное)	04e856b3
+main.extract_only_selection_when	Извлечь в… (если что-то выбрано, извлекается только выбранное)	6d103e1a
+main.image_preview_selected_image_first	Просмотр изображений (выбранное изображение или первое)	f69ab870
+main.audio_preview_selected_audio_file	Прослушивание аудио (выбранный аудиофайл или первый)	9c2bf077
+main.properties_with_nothing_selected	Свойства (если ничего не выбрано — сведения об архиве)	ca0275f1
+main.view_details	Вид: таблица	9e796f77
+main.view_list	Вид: список	f4dbfacf
+main.view_icons	Вид: значки	8c3db71f
+main.list_all_flatten_all_levels	Все уровни (показать содержимое всех папок)	529ca6af
+main.show_hide_folder_tree	Показать / скрыть дерево папок	c5494f49
+main.close_archive_return_home_page	Закрыть архив и вернуться на начальную страницу	04638611
+main.new_archive_page	Страница «Новый архив»	f947afdb
+main.save_as_new_template	Сохранить как новый шаблон	17ba4ccc
+main.image_preview_window	Окно просмотра изображений	ec61a865
+main.previous_next	Предыдущее / следующее	7c1da99c
+main.space_pageup_pagedown_mouse_wheel	← ↑ / → ↓  Пробел  PageUp / PageDown  Колесико мыши	f908d0de
+main.first_last	Первое / последнее	14f40dcd
+main.view_mode_fit_window_actual_size	Режим просмотра: по размеру окна / фактический размер / по ширине / по высоте (F переключает между «по размеру» и фактическим размером; можно также дважды щелкнуть изображение)	fa6029fa
+main.zoom_out_when_zoomed_drag_use	Увеличить / уменьшить (при увеличении перетаскивайте изображение или используйте клавиши со стрелками)	5a2fa0f2
+main.ctrl_wheel	+ / −  Ctrl + колесико мыши	bc638ffc
+main.rotate_changes_display_only	Повернуть (меняется только отображение)	405dfb25
+main.full_screen_thumbnail_strip	Полный экран / лента эскизов	88913a74
+main.copy_image_copy_path	Копировать изображение / копировать путь	09e858fb
+main.save_image_as_open_with_associated	Сохранить изображение как… / Открыть в связанном приложении	53dc2b40
+main.animations_gif_animated_webp_play	Анимация (GIF, анимированный WebP): воспроизвести / приостановить	1d607f16
+main.image_info_size_format_photo_info	Сведения об изображении (размер, формат, данные фото…)	0a6c72d5
+main.menu_button_at_top_right_right	Меню (кнопка «⋯» в правом верхнем углу или щелчок правой кнопкой по изображению): содержит все действия выше и сведения об изображении	ee9b5c43
+main.right_click	Щелчок правой кнопкой	602314c6
+main.close_leaves_full_screen_first	Закрыть (в полноэкранном режиме сначала выход из него)	55020fc9
+main.dialogs	Диалоговые окна	0fd66db1
+main.ok_cancel	ОК / Отмена	00e849be
+main.open_archive_ctrl_o	Открыть архив (Ctrl+O)	12c2f60d
+main.new_archive_ctrl_n	Новый архив (Ctrl+N)	d8dca725
+main.settings_ctrl	Параметры (Ctrl+,)	ea5e4c7d
+main.back_home_ctrl_w	На начальную страницу (Ctrl+W)	531d2d2a
+main.extract_ctrl_shift_e	Извлечь в… (Ctrl+Shift+E)	7bf5df69
+main.up_one_level_backspace_alt	На уровень вверх (Backspace / Alt+↑)	55c26440
+main.collapse_expand_ctrl_j	Свернуть / развернуть (Ctrl+J)	b5073496
+main.start_compressing_ctrl_enter	Начать сжатие (Ctrl+Enter)	ebaa754f
+main.cancel_esc	Отмена (Esc)	9c2c5ec0
+main.back_esc	Назад (Esc)	7cfd2c37
+main.self_extracting_archive	Это самораспаковывающийся архив?	2ffbf2b6
+main.contains_compressed_data_format	«{0}» содержит сжатые данные (формат: {1}).\n\nПри открытии содержимого отображается список вложенных файлов. Программа не запускается.	3a8b37b3
+main.open_contents	Открыть содержимое	664328f0
+main.add_to_archive_title	Добавить в архив	b17b8c86
+main.no_images_preview	Нет изображений для просмотра	db66f618
+main.there_no_images_current_folder	В текущей папке (или в результатах поиска) нет изображений.	558dab0e
+main.no_audio_preview	Нет аудио для прослушивания	929bfe99
+main.there_no_audio_files_current	В текущей папке (или в результатах поиска) нет аудиофайлов.	10df04a2
+main.cannot_preview_use_open_with	Не удается просмотреть «{0}»: {1}. Выберите «Открыть в связанном приложении» в контекстном меню.	32b8bd8e
+main.sort_by	Сортировка	a2a5bdec
+main.packed_size	Сжатый размер	9fc7e0d3
+main.switch_single_level_browsing	Перейти к просмотру по уровням	91da4dea
+main.edit_put_back_into_archive	Изменить и обновить в архиве	81ca35a9
+main.calculate_hash_values	Вычислить хеш-суммы…	78ef4a80
+main.go_containing_folder	Перейти к содержащей папке	c294be0e
+main.properties	Свойства	bc6c88db
+main.add_files_folder	Добавить файлы в эту папку…	6c361b03
+main.rename	Переименовать	d3f4cb89
+main.delete	Удалить	f6fdbe48
+main.show_explorer	Показать в Проводнике	7e922b30
+main.copy_file_path	Копировать путь к файлу	41884566
+main.delete_archive	Удалить архив…	82ce5b59
+main.delete_archive_title	Удалить архив?	0eb59598
+main.move_archive_recycle_bin_you_can	Переместить этот архив в корзину? Оттуда его можно восстановить.	88413552
+main.drive_archive_has_no_recycle_bin	⚠ На диске с этим архивом нет корзины. После удаления его нельзя будет восстановить.	541c1b51
+main.delete_without_asking_from_now_on	Удалять без подтверждения	02d8001c
+main.move_recycle_bin	Переместить в корзину	9176708b
+main.delete_permanently	Удалить безвозвратно	e63b5153
+main.archive_could_not_be_deleted	Не удалось удалить архив	28085c64
+main.file_may_be_use_by_another	Возможно, файл используется другой программой или у вас нет разрешения.	2513b6ea
+main.archive_being_changed_please_wait	Архив изменяется. Дождитесь завершения.	9a12ea3e
+main.archive_cannot_be_changed_directly	Этот архив нельзя изменить напрямую	264c796a
+main.cannot_be_changed_place_only_zip	«{0}» нельзя изменить напрямую (поддерживаются только однотомные архивы ZIP, 7z и TAR; разделенные архивы и составные форматы вроде .tar.gz не поддерживаются). Сначала извлеките его и создайте новый архив.	8addc9e6
+main.archive_read_only	Архив доступен только для чтения	00d01975
+main.file_set_read_only_cannot_be	Этот файл доступен только для чтения, и его нельзя изменить. Сначала снимите флажок «Только чтение» в свойствах файла.	08f46060
+main.archive_could_not_be_changed	Не удалось изменить архив	d2a95613
+main.will_take_while	Это займет некоторое время	4363058a
+main.about_solid_archive_has_be	Около {0} этого непрерывного архива нужно распаковать и снова упаковать, это займет некоторое время. Продолжить?	d7babaad
+main.nothing_update	Нечего обновлять	ca4c07dd
+main.files_archive_up_date_none_files	Все файлы в архиве уже актуальны (на диске нет более новых файлов). Ничего не изменено.	66b74d9d
+main.some_files_were_not_added	Некоторые файлы не добавлены	8bfa612a
+main.archive_was_changed_but_file_s	Архив изменен, но {0} {0:файл не удалось прочитать, и он не добавлен|файла не удалось прочитать, и они не добавлены|файлов не удалось прочитать, и они не добавлены}:\n{1}	01f83dfe
+main.status_added	{0:Добавлен|Добавлено|Добавлено} {0}	3f289bed
+main.deleted	{0:Удален|Удалено|Удалено} {0}	a7b9b638
+main.renamed	{0:Переименован|Переименовано|Переименовано} {0}	d7b112a0
+main.new_folder_s	{0} {0:новая папка|новые папки|новых папок}	c9f13ba4
+main.unchanged	Без изменений: {0}	19d70cc2
+main.archive_changed	Архив изменен: {0}	96d0198b
+main.already_compressed_file_s_stored	 ({0} {0:уже сжатый файл сохранен|уже сжатых файла сохранены|уже сжатых файлов сохранено} без сжатия)	2adb9906
+main.items_with_same_name	Элементы с одинаковыми именами	d15d9d1f
+main.archive_already_has_items_with	В архиве уже есть {0} {0:элемент|элемента|элементов} с таким же именем. Папки с одинаковыми именами будут объединены. Что делать с конфликтующими файлами?	955b341f
+main.replace_add	Заменить и добавить	a99afac9
+main.files_same_name_always_replaced	Заменить существующие файлы с тем же именем и добавить новые.	5b8ba483
+main.update_add	Обновить и добавить	88959e8b
+main.file_replaced_only_if_one_on	Заменять существующие файлы, только если версия на диске новее, и добавить новые.	32cb83f7
+main.update_existing_only	Только обновить существующие	0500c630
+main.only_files_archive_newer_on_disk	Обновляются только файлы, которые уже есть в архиве и новее на диске. Новые файлы не добавляются.	35f981f8
+main.file_already_exists	Файл уже существует	b1b0ec61
+main.add_to_this_archive	Добавить в этот архив	5a23e49d
+main.add_these_files_what_not	Добавить эти файлы в существующий архив без повторного сжатия текущего содержимого (ниже выберите, что делать при совпадении имен).	c38aabe2
+main.save_as_new_file	Сохранить как новый файл	ae076f13
+main.saved_as	Сохранено как «{0}».	cc3ec09c
+main.replace	Заменить	5e4bd6c5
+main.old_archive_replaced_by_one	Старый архив заменяется этим.	ffe726e3
+main.replace_add_files_same_name_always	Заменить и добавить: файлы с тем же именем всегда заменяются	cc6a9b1f
+main.update_add_replace_only_if_newer	Обновить и добавить: заменять, только если на диске новее, и добавлять новые файлы	5a9b4e05
+main.update_existing_only_only_files	Только обновить существующие: обновлять только файлы, которые уже есть в архиве и новее	31f64ae0
+main.synchronize_make_archive_match	Синхронизировать: привести архив в соответствие с этим содержимым (заменить отличающееся, удалить лишнее)	6340c109
+main.how_treat_files_same_name	При совпадении имен файлов	0eb02b54
+main.cannot_synchronize	Не удается синхронизировать	5dab3b72
+main.synchronizing_deletes_items_from	Синхронизация удаляет элементы из архива	83743985
+main.items_archive_no_longer_exist	{0} {0:элемента архива|элементов архива|элементов архива} больше нет в папке. Синхронизация удалит {0:его|их|их} (добавлено еще: {1}, заменено: {2}, без изменений: {3}).	04186ca2
+main.more	…и еще {0}	f459eedf
+main.synchronize	Синхронизировать	8dd29207
+main.choose_folder_add	Выберите папку для добавления	f8d6f042
+main.name_cannot_be_empty_contain	Имя не может быть пустым или содержать обратную косую черту, кавычки или / : * ? < > |.	fb27523c
+main.new_folder_name	Новая папка	a711999b
+main.name_already_exists	Имя уже существует	1be78559
+main.there_already_item_called_here	Здесь уже есть элемент с именем «{0}».	38378553
+main.delete_from_archive	Удалить из архива?	83290f91
+main.delete_one_from_archive	Удалить «{0}» из архива?	5bb9cc9c
+main.delete_these_items_from_archive	Удалить из архива выбранные элементы ({0})?	e9d5f1d5
+main.items_taken_out_archive_itself_not	Выбранные элементы будут безвозвратно удалены из архива (не в корзину). Резервная копия исходного архива будет сохранена как .bak.	5e7d72d9
+main.items_taken_out_archive_itself_not_moved_recycle_bin_cannot_be	Выбранные элементы будут безвозвратно удалены из архива (не в корзину), и восстановить их будет нельзя.	0f5da694
+main.editing_after_you_save_you_asked	Изменение «{0}». После сохранения вам будет предложено обновить файл в архиве.	586def92
+main.archive_was_changed	Архив был изменен	366dc893
+main.while_was_being_edited_another	Пока «{0}» был открыт для изменения, архив изменила другая программа, поэтому изменения нельзя записать обратно. Измененный файл сохранен здесь:\n{1}	24f0efc0
+main.file_no_longer_archive	Файла больше нет в архиве	f9987d8f
+main.no_longer_archive_deleted_renamed	«{0}» больше нет в архиве (он удален или переименован), поэтому изменения нельзя записать обратно. Измененный файл сохранен здесь:\n{1}	ac36e3a6
+main.put_back_into_archive	Обновить файл в архиве?	3c42975b
+main.was_changed_put_back_into_archive	«{0}» изменен. Обновить его в архиве?	62e00081
+main.put_back_without_asking_from_now	Всегда обновлять без подтверждения	819757d5
+main.put_back	Обновить архив	7ac2f9d6
+main.not_now	Не сейчас	e4571490
+main.changes_not_yet_put_back_into	Несохраненные изменения файла из архива	22e53f53
+main.file_you_edited_has_not_been	Измененный файл еще не обновлен в архиве. Если закрыть сейчас, архив останется без изменений.	bf9dfbb6
+main.close_without_putting_back	Закрыть без обновления	8f179b2b
+main.path	Путь: {0}\n	e0db47b5
+main.type_folder	Тип: папка\n	94ff5341
+main.contains_total	Содержит: {0} {0:файл|файла|файлов}, всего {1}\n	4259cf09
+main.type_file	Тип: файл\n	7a6a1e42
+main.info_size	Размер: {0} ({1} {1:байт|байта|байт})\n	9d5aef53
+main.info_packed	Сжато: {0}	44e26b42
+main.info_modified	Изменен: {0}\n	c8e8d841
+main.info_encrypted	Зашифрован\n	4f568b30
+main.crc_32_stored_archive	CRC-32 (сохранено в архиве): {0}\n	dbeb7ece
+main.after_completion_show_explorer	По завершении: показать в Проводнике	d67b4ad6
+main.after_completion_test_integrity	По завершении: проверить целостность	5c3adc49
+main.close_window	Закрыть окно	e3896a93
+main.after_completion_close_window	По завершении: закрыть окно	1a56e2f5
+main.extract_here_no_folder	Извлечь сюда (без папки)	158be682
+main.extract_folder	Извлечь в папку «{0}»	28142937
+main.extract_here_automatic	Извлечь сюда (автоматически)	cc88ab76
+main.extract_here_straight_into_folder	Извлечь сюда, прямо в эту папку, без создания новой (Ctrl+E)	60c2166e
+main.extract_here_always_into_folder	Извлечь сюда, всегда в папку с именем архива (Ctrl+E)	e6c93a87
+main.extract_here_ctrl_e_creates_name	Извлечь сюда (Ctrl+E): папка с именем архива создается, только если в архиве несколько элементов верхнего уровня	d61281e2
+main.scan_could_not_run	Не удалось выполнить проверку	464a3106
+main.scan_hands_files_antivirus_product	При проверке файлы передаются установленной антивирусной программе. Собственного механизма проверки у LycanZip нет.	1da8ab74
+main.blocked_by_system_policy	 (заблокировано политикой системы)	593a966e
+main.threat_names_logged_by_windows	Названия угроз, записанные Защитником Windows: {0}	d37f8e79
+main.suspicious_files_found	Обнаружены подозрительные файлы	8da644aa
+main.installed_antivirus_product_thinks	Установленная антивирусная программа сообщает о проблеме с {0} {0:файлом|файлами|файлами} в этом архиве:	4fe67854
+main.do_not_open_these_files_antivirus	Не открывайте эти файлы. Это оценка антивирусной программы, и она может быть ошибочной. Безопасность файлов, которых нет в списке, тоже не гарантируется.	9e59a0a4
+main.ask_every_time_no_automatic_choice	Спрашивать каждый раз (без автоматического выбора)	81733972
+main.keep_newer	Оставить более новый файл	f1be0c4d
+main.keep_older	Оставить более старый файл	c09ddf2c
+main.keep_larger	Оставить более крупный файл	49e494d8
+main.keep_smaller	Оставить меньший файл	6a8207d4
+main.skip_if_contents_identical	Пропустить, если содержимое совпадает, иначе оставить оба	0819267c
+main.archive_unpacks_something_very_big	Этот архив распаковывается в необычно большой объем	0fd7d9d3
+main.archive_only_unpacks_about_times	Архив занимает всего {0}, но распаковывается примерно в {1} (в {2} раз больше).	a8955bec
+main.unpacks_about	Он распаковывается примерно в {0}.	5e6f45a7
+main.far_more_than_normal_archive_may	Это намного больше, чем у обычного архива. Возможно, это архивная бомба (файл, намеренно сделанный маленьким, который при распаковке заполняет диск), а возможно, и обычный файл, например образ диска виртуальной машины. Если вы не уверены в его происхождении, отмените операцию.	3766aeb6
+main.do_not_check_again_can_be	Больше не проверять (можно снова включить в параметрах)	393f5426
+main.continue_extracting	Продолжить извлечение	fa29f5e2
+main.conflict_title	Файл уже существует	b1b0ec61
+main.same_size	тот же размер	e9c1aa54
+main.larger	больше	acd1be8c
+main.smaller	меньше	9c3c295f
+main.existing_file	Существующий файл	d49f7a8d
+main.newer	Новее	56b079ac
+main.version_archive	Версия в архиве	27d73a30
+main.older	Старше	63f34dd2
+main.same_time	То же время	d10b2ff6
+main.conflict_archive_version	Версия в архиве: {0}.	bfce5d04
+main.what_would_you_like_do	Что вы хотите сделать?	7b52603b
+main.overwrite_existing_file	Перезаписать существующий файл	a232a5a5
+main.replace_with_version_archive	Заменить его версией из архива	ab8f8b33
+main.keep_both	Оставить оба	60c801a8
+main.new_file_renamed_automatically	Новый файл будет автоматически переименован, ничего не потеряется	eee3a7ca
+main.skip_file	Пропустить этот файл	23150e3b
+main.keep_existing_file_do_not_extract	Оставить существующий файл и не извлекать этот	4d4262b7
+main.apply_same_choice_all_later	Применить этот выбор ко всем последующим конфликтам	8dfd3ccc
+main.choose_automatically	Или выбрать автоматически	0598ff5b
+main.automatic_choice	Автоматический выбор	0c5a72b3
+main.cancel_extraction	Отменить извлечение	89ecef59
+main.choose_folder_compress	Выберите папку для сжатия	c24a7020
+main.smallest_size	Наименьший размер	ba07b565
+main.balanced	Сбалансированный	03342dbb
+main.store_only	Без сжатия	6aadc26d
+main.level	Уровень {0}	8051c09f
+main.single_solid_block	Один непрерывный блок	82518e40
+main.non_solid	Не непрерывный	0226bd71
+main.password_protected_incl_file_names	Защищено паролем (включая имена файлов)	19e5f976
+main.password_protected	Защищено паролем	09d9e174
+main.split	Части по {0}	678d4e6a
+main.full_path	Полный путь	29e5ac46
+main.by_mode_default	По режиму (по умолчанию)	54270810
+main.store_only_no_compression	Без сжатия (только упаковка)	e3e66261
+main.1_fastest	1  Самый быстрый	04d90b7d
+main.3_fast	3  Быстрый	5385054d
+main.5_normal	5  Обычный	530f5284
+main.7_maximum	7  Максимальный	5d52542d
+main.9_ultra	9  Ультра	d39524fd
+main.auto	Авто	c614ba7c
+main.non_solid_each_file_separately	Не непрерывный (каждый файл отдельно)	c7d92841
+main.all_single_block_smallest	Все (один блок, наименьший размер)	189a729d
+main.by_mode_aes_256	По режиму (AES-256)	0bbe88ff
+main.zipcrypto_compatible_with_old	ZipCrypto (совместим со старыми программами)	8d6b9b84
+main.relative_path	Относительный путь	da42f64e
+main.full_path_without_drive_letter	Полный путь (без буквы диска)	3809d0df
+main.do_not_split	Не разделять	c6e64721
+main.25_mb_e_mail_attachment	25 МБ (вложение электронной почты)	41991e74
+main.4_gb_fat32_limit	4 ГБ (предел FAT32)	2ef4a47e
+main.custom	Другой…	dce04fd3
+main.choose_output_folder_archive	Выберите папку для архива	595ed9c9
+main.menu_save_as_new_template	Сохранить как новый шаблон…	062f4db3
+main.update_template_with_current	Обновить этот шаблон текущими параметрами	e0496ccb
+main.menu_rename_template	Переименовать…	94ac9a58
+main.delete_template	Удалить этот шаблон	9414be5d
+main.show_right_click_menu_compress	Показывать в контекстном меню в разделе «Сжать по шаблону»	3bfd9a94
+main.fixed_format	(фиксировано для этого формата)	383cd7ca
+main.two_passwords_do_not_match	Пароли не совпадают.	4edbd2dc
+main.zip_passwords_can_only_use_letters	Пароли ZIP могут содержать только латинские буквы, цифры и распространенные символы. Чтобы использовать другие символы, выберите 7z.	49150c83
+main.zipcrypto_weakly_encrypted	Шифрование ZipCrypto ненадежно. Для лучшей защиты используйте AES-256 (режим «Сбалансированный» с шифрованием «AES-256»).	eb3cf368
+main.iso_images_not_compressed_do_not	Образы ISO не сжимаются и не поддерживают пароли и разделение.	ef7b274d
+main.tar_family_does_not_support	Семейство TAR не поддерживает пароли и разделение.	971a8929
+main.no_password_entered_yet_so_file	Пароль не введен, поэтому имена файлов не будут зашифрованы.	39a1b880
+main.save	Сохранить в: {0}	a01152d1
+main.invalid_file_name_chars	Имя не может быть пустым или содержать \\ / : * ? " < > |	6e20e19f
+main.output_file	Выходной файл: {0}	33bf7452
+main.split_into_001_002	(разделение на .001, .002…)	fbc7ce35
+main.invalid_file_name	Недопустимое имя файла.	a1bff97e
+main.please_add_files_folders_compress	Сначала добавьте файлы или папки для сжатия.	67c7cad5
+main.invalid_split_size_enter_size_like	Недопустимый размер части. Введите размер, например «50 MB» или «1,5 GB» (не менее 64 КБ; без единицы измерения используются МБ).	f35af639
+main.custom_parameters_set_if_they_do	Заданы свои параметры. Если они не подходят для этого формата, сжатие завершится ошибкой с объяснением причины.	a4d08a9d
+main.sources	Источники ({0})	ba3b4da5
+main.remove	Убрать	e963907d
+main.and_n_more_sources	…и еще {0}	f459eedf
+main.calculating	Вычисление…	c5737794
+main.delete_originals	Удалить исходные файлы	150eb4d3
+main.some_items_were_skipped_so	  (Некоторые элементы пропущены, поэтому удаление исходных файлов не предлагается)	249c1c7d
+main.integrity_test_passed	  Проверка целостности пройдена	a3039500
+main.data_after_end_compressed_stream	, у {0} {0:элемента|элементов|элементов} есть данные после конца сжатого потока (содержимое полное)	a13e3dd4
+main.integrity_test_failed	  ⚠ Проверка целостности не пройдена: {0}	cf1323ef
+main.integrity_test_cancelled	  (Проверка целостности отменена)	556b443a
+main.nothing_delete	Нечего удалять	7acb2e0c
+main.originals_no_longer_exist_they	Исходных файлов больше нет, или они содержат новый архив.	94521e2c
+main.new_archive_was_not_found	Новый архив не найден	db4dd6ab
+main.new_archive_gone_so_originals_will	Новый архив исчез, поэтому исходные файлы не будут удалены.	06ab4c73
+main.delete_originals_title	Удалить исходные файлы?	500d32bc
+main.delete_original_archive_title	Удалить исходный архив?	e09267fc
+main.move_recycle_bin_you_can_restore	Переместить в корзину {0} {0:элемент|элемента|элементов}? Их можно будет восстановить из корзины.	49ce89f1
+main.drive_cannot_use_recycle_bin	⚠ Для {0} {0:элемента|элементов|элементов} корзина на диске недоступна. Удаление будет безвозвратным, его нельзя отменить.	60f2dd07
+main.new_archive_passed_integrity_test	Новый архив прошел проверку целостности.	95a88575
+main.integrity_test_new_archive_failed	⚠ Новый архив не прошел проверку целостности. Возможно, исходные файлы — единственная неповрежденная копия, поэтому удалять их не рекомендуется.	bfd538a9
+main.new_archive_has_not_been_tested	⚠ Новый архив еще не проверен. Перед удалением исходных файлов выполните «Проверить целостность».	7cc91b5c
+main.new_archive_inside_one_source	Новый архив находится внутри одной из исходных папок. Этот источник не будет удален.	dd7521da
+main.moved_recycle_bin	  В корзину {0:перемещен|перемещено|перемещено} {0} {0:элемент|элемента|элементов}	0172199d
+main.status_deleted_items	  {0:Удален|Удалено|Удалено} {0} {0:элемент|элемента|элементов}	ff13ae6b
+main.not_deleted	  ({0} {0:элемент не удален|элемента не удалено|элементов не удалено})	e3b12b2b
+main.template_name	Имя шаблона	954ab955
+main.up_40_characters_no_allowed	До 40 символов, символы [ ] недопустимы. Шаблон хранит только параметры сжатия, но не пароли.	56660810
+main.my_template	Мой шаблон	feab8114
+main.invalid_name	Недопустимое имя	bb1826ee
+main.name_cannot_be_empty_contain_line	Имя не может быть пустым или содержать [ ] и разрывы строк. Длина — до 40 символов, без пробелов в начале и в конце.	20720a40
+main.template_with_name_already_exists	Шаблон с таким именем уже существует. Выберите другое имя.	1eef553b
+main.rename_template	Переименовать шаблон	1e32c6e1
+main.delete_template_title	Удалить шаблон?	56396035
+main.delete_template_cannot_be_undone	Удалить шаблон «{0}»? Это действие нельзя отменить.	e50df843
+main.wrong_password	Неверный пароль	fc2066fe
+main.archive_could_not_be_opened_with	Не удалось открыть этот архив с введенным паролем. Снова выберите «Извлечь» и введите пароль повторно.	34ba58c8
+main.delete_original_archive	Удалить исходный архив	132fc098
+main.some_items_could_not_be_processed	Не удалось обработать некоторые элементы	91b6c84e
+main.change_archive	Изменение архива	ea98cf6d
+main.op_failed	{0}: ошибка	64e16e18
+main.complete	{0}: готово	adf4aeab
+main.succeeded	Успешно: {0}	70835f42
+main.suffix_n_failed	, с ошибкой: {0}	f41037c2
+main.progress	Выполняется: {0}	6ba4b16f
+main.n_failed	С ошибкой: {0}	64e16e18
+main.all_done	Все готово	7268efa6
+main.hash_values	Хеш-суммы	c7455cfb
+main.item_s_archive	{1} {1:элемент|элемента|элементов} в «{0}»	0b9e61f3
+main.paste_hash_value_compare	Вставьте хеш-сумму для сравнения	8b1ffac1
+main.example_sha_256_written_on_website	Например, SHA-256 с веб-сайта (алгоритм определяется по длине)	838740ff
+main.hash_value_compare	Хеш-сумма для сравнения	3e0522ec
+main.match_only_means_file_same_as	Совпадение означает лишь то, что файл соответствует вставленному значению. Можно ли доверять этому значению, зависит от его источника. MD5 и SHA-1 позволяют обнаружить поврежденный файл, но не защищают от намеренного изменения файла.	294fb115
+main.more_file_s_not_listed_save	…еще {0} {0:файл не показан|файла не показаны|файлов не показаны} («Сохранить как файл контрольных сумм» включает все)	fc8359d8
+main.not_hash_value_only_0_9	Это не хеш-сумма. Допускаются только 0–9 и a–f (пробелы, дефисы и начальный 0x допустимы).	8db4145b
+main.length_digits_matches_no_algorithm	Длина {0} {0:символ|символа|символов} не соответствует ни одному алгоритму. У CRC-32 — 8, MD5 — 32, SHA-1 — 40, SHA-256 — 64, SHA-384 — 96, SHA-512 — 128.	86ef5264
+main.still_calculating	Еще вычисляется…	624c0ce1
+main.match	✓ Совпадает: {0} ({1})	5d3acc60
+main.has_not_been_calculated_tick_above	Сумма {0} не вычислена. Выберите этот алгоритм выше.	3f6489aa
+main.no_match_no_file_has	✗ Нет совпадений: ни у одного файла нет такой суммы {0}.	133cb393
+main.save_as	Сохранить как .{0}…	f0bdc77f
+main.calculating_progress	Вычисление… {0}% ({1} / {2})	c8a8358b
+main.there_nothing_calculate	Нечего вычислять.	6fc8debb
+main.done_file_s	Готово: {0} {0:файл|файла|файлов}, {1}	739e7fd5
+main.could_not_be_calculated	; не удалось вычислить: {0}	fb91acb6
+main.copy_all	Копировать все	9da9f044
+main.copied_to_clipboard_period	Скопировано в буфер обмена.	fee2a7f7
+main.save_checksum_file	Сохранить файл контрольных сумм	f3f3218a
+main.could_not_save	Не удалось сохранить	3b89fc9a
+main.could_not_write	Не удалось записать «{0}».	84647b8c
+main.saved	Сохранено: {0}	7810f2d3
+main.info_location	Расположение	d219c681
+main.file_size	Размер файла	45d0df35
+main.file_s_folder_s	{0} {0:файл|файла|файлов}, {1} {1:папка|папки|папок}	48e27f88
+main.archive	; сжато до {0}% от исходного	ecc6d261
+main.original_size	Исходный размер	983bb440
+main.yes	Да	5397e058
+main.no	Нет	816c52fd
+main.block_s	 ({0} {0:блок|блока|блоков})	d74365de
+main.solid	Непрерывный	d0063586
+main.info_encrypted_label	Зашифрован	bde2fbb6
+main.yes_encrypted_file_s	Да ({0} {0:зашифрованный файл|зашифрованных файла|зашифрованных файлов})	545f5a09
+main.volumes	Тома	39c0ee03
+main.volume_s	{0} {0:том|тома|томов}	65a2cc5a
+main.can_be_changed	Можно изменять	0bb21756
+main.yes_files_can_be_added_deleted	Да (файлы можно добавлять, удалять и переименовывать)	f5cd1343
+main.no_format_can_only_be_extracted	Нет (этот формат поддерживает только извлечение)	b75cf7d1
+main.archive_comment	Комментарий к архиву	7ec7e1af
+## welcome
+welcome.welcome_lycanzip	Добро пожаловать в LycanZip	2a1448ba
+welcome.free_open_source_ad_free_light	Бесплатный легкий архиватор с открытым исходным кодом и без рекламы. Выберите удобные параметры — все их можно изменить позже.	f8c5f342
+welcome.language_changes_after_restart	После смены языка перезапустите программу.	8fd16493
+welcome.short_sound_when_task_finishes	Короткий звук при завершении или сбое задачи. При включении проигрывается пример.	12bb78d5
+welcome.when_show_animations_off_windows	Если в Windows отключен параметр «Показывать анимацию», анимации не будет независимо от настроек здесь.	87e4ec47
+welcome.double_click_picture_opens_preview	Двойной щелчок по изображению открывает окно просмотра	4d368b3b
+welcome.double_click_picture_opens	Двойной щелчок по изображению открывает связанное приложение	717eddfc
+welcome.double_click_audio_file_plays	Двойной щелчок по аудиофайлу воспроизводит его во встроенном проигрывателе	885b47e1
+welcome.double_click_audio_file_opens	Двойной щелчок по аудиофайлу открывает связанное приложение	6fe22413
+welcome.view_preview	Вид и просмотр	ed24cabc
+welcome.how_archive_shown_when_opened	Как отображается архив при открытии.	78eef94a
+welcome.pictures_show_thumbnails_other	Для изображений показываются эскизы, для остальных файлов — значки того же размера.	1f63a826
+welcome.default_format	Формат по умолчанию	8cb4e197
+welcome.zip_works_everywhere_7z_compresses	ZIP открывается везде, 7z сжимает сильнее.	fdfb81fa
+welcome.double_click_picture_archive_open	Дважды щелкните изображение в архиве, чтобы открыть его в окне просмотра.	c3ec0168
+welcome.double_click_audio_file_archive	Дважды щелкните аудиофайл в архиве, чтобы воспроизвести его во встроенном проигрывателе.	44a51cab
+welcome.integrate_with_windows	Интеграция с Windows	8840c0f7
+welcome.only_step_changes_system_nothing	Это единственный шаг, который изменяет систему. Ничего не записывается, пока вы не нажмете «Готово», а «Пропустить» ничего не меняет.	68a28da9
+welcome.classic_right_click_menu	Классическое контекстное меню	870ea56e
+welcome.right_click_files_compress_extract	Щелкните файлы правой кнопкой, чтобы сжать или извлечь их.	695499c8
+welcome.windows_11_right_click_menu	Контекстное меню Windows 11	1889983f
+welcome.visible_without_choosing_show_more	Отображается без выбора «Показать дополнительные параметры».	b682df71
+welcome.file_associations_open_with	Сопоставления файлов («Открыть с помощью»)	fec45671
+welcome.only_lists_lycanzip_under_open	Регистрирует LycanZip в разделах «Открыть с помощью» и «Приложения по умолчанию». Windows не позволяет приложениям назначать себя по умолчанию, поэтому LycanZip нужно выбрать в параметрах Windows.	d936e855
+welcome.all	…всего {0}	f51eb1e2
+welcome.which_items_right_click_menu_shows	Команды контекстного меню можно изменить позже на вкладке «Проводник» в параметрах.	b241e0c8
+welcome.extract_name	Извлечь в «имя\\»	252257c4
+welcome.compress_zip	Сжать в ZIP	ed33ffa5
+welcome.compress_7z	Сжать в 7z	7e9babaa
+welcome.back	Назад	b52b36b7
+welcome.next	Далее	bc981983
+## task
+task.under_1_second	Меньше 1 секунды	c9246acd
+task.min_s	{0} мин {1} с	3f40e738
+task.h_min	{0} ч {1} мин	21a0c7a3
+task.test	Проверка	640ab2ba
+task.waiting	Ожидание	33d30632
+task.s	  ·  {0}/с	f6b14876
+task.left	  ·  осталось {0}	d6fd86cd
+task.working	Выполняется…  {0}	0e2ccf83
+task.paused	Приостановлено  {0}	155921b8
+task.done	Готово  {0} {0:файл|файла|файлов}	2e3f901c
+task.skipped	, пропущено: {0}	75589066
+task.macos_metadata_item_s_skipped	, пропущено элементов метаданных macOS: {0}	732f30fa
+task.unsafe_rejected	, отклонено небезопасных путей: {0}	84be0dca
+task.renamed	, переименовано: {0}	7cf420b8
+task.done_sizes	Готово  {0} {0:файл|файла|файлов}  {1} → {2}	43858f28
+task.already_compressed_file_s_stored	, уже сжатых файлов сохранено без сжатия: {0}	ef250d9f
+task.thumbs_db_skipped	, пропущено Thumbs.db: {0}	d4450d3b
+task.done_plain	Готово  	2d6f6fac
+task.new_files_not_added	Не добавлено новых файлов: {0}	fd5b8cc5
+task.integrity_test_passed	Проверка целостности пройдена	d62ca692
+task.failed	Ошибка  {0}	eee308fd
+task.failed_wrong_password_start_again	Ошибка  Неверный пароль. Начните заново и введите правильный пароль	d4634a7a
+task.extracted_kept	Файлы с ошибками извлечены и сохранены ({0}): {1}	24e63e29
+task.failed_plain	Ошибка  	4553638b
+task.cancelled	Отменено	f840ac65
+## preview
+preview.stable_diffusion_webui_a1111_forge	Stable Diffusion WebUI (формат A1111 / Forge)	8098eb0a
+preview.embedded_text_data	Встроенные текстовые данные ({0})	ccc838d5
+preview.previous	Предыдущее (←)	6603747f
+preview.next	Следующее (→)	b24e35e3
+preview.fit_window	По размеру окна	54983cda
+preview.switch_f_between_fit_window_width	Переключение (F) между режимом «По размеру» (окна / ширины / высоты; из меню или Ctrl+0 / 2 / 3) и «Фактическим размером» (Ctrl+1). Текущий масштаб показан на кнопке	f59713cc
+preview.actual_size	Фактический размер	e18d1468
+preview.menu_you_can_also_right_click	Меню (можно также щелкнуть изображение правой кнопкой)	a5260417
+preview.menu	Меню	57f5f5ef
+preview.thumbnail_strip	Лента эскизов	70cc2f0c
+preview.fit_width	По ширине	4d6ed0ab
+preview.fit_height	По высоте	e6a94f84
+preview.actual_size_percent	Фактический размер ({0})	13668eb2
+preview.animation_too_large_only_first	Анимация слишком большая, поэтому показан только первый кадр	0e92ed52
+preview.paused_press_p_resume	Приостановлено (нажмите P, чтобы продолжить)	dcfec256
+preview.playing	Воспроизведение	298c3905
+preview.previous_name	Предыдущее	50f94286
+preview.next_name	Следующее	bc981983
+preview.first	Первое	916a78d7
+preview.last	Последнее	d1c69a85
+preview.actual_size_name	Фактический размер	e18d1468
+preview.zoom	Увеличить	4fc05f27
+preview.zoom_out	Уменьшить	a4ae4b24
+preview.rotate_clockwise	Повернуть по часовой стрелке	acf3bc67
+preview.rotate_counterclockwise	Повернуть против часовой стрелки	e26261ca
+preview.full_screen	Полный экран	d15f886d
+preview.play_animation	Воспроизвести анимацию	1d44b58b
+preview.copy_image	Копировать изображение	883f2df0
+preview.save_image_as	Сохранить изображение как…	82c99fbc
+preview.image_info	Сведения об изображении	9ab2a0d2
+preview.copy	Копировать	af74f7c5
+preview.copy_what	Копировать: {0}	37daa938
+preview.grayscale	Оттенки серого	c8b0f2ed
+preview.16_bits_channel	16 бит / канал	f43e0282
+preview.color_8_bits_channel	Цвет (8 бит / канал)	b4c50510
+preview.with_transparency	, с прозрачностью	4961855d
+preview.date_taken	Дата съемки	76edfcab
+preview.camera	Камера	4da9c9af
+preview.aperture	Диафрагма	aae12633
+preview.1_s	1/{0} с	2f466ea0
+preview.s	{0} с	5cd8bcda
+preview.shutter	Выдержка	7116fe95
+preview.iso	ISO	4f325d99
+preview.focal_length	Фокусное расстояние	9bd85a7d
+preview.file	Файл	2c3cafa4
+preview.path_archive	Путь в архиве	ea550c9c
+preview.image	Изображение	50e19fda
+preview.dimensions	Размеры	9f4ca9ec
+preview.px_megapixels	{0} × {1} пикс. ({2} Мп)	fc3a73cc
+preview.color	Цвет	1d0c8304
+preview.resolution	Разрешение	516aae52
+preview.status	Состояние	bae7d5be
+preview.not_fully_loaded_yet	Еще не загружено полностью	a5972e0a
+preview.photo_info	Сведения о фото	60fddc09
+preview.ai_generation_info	Сведения о генерации ИИ	2c56ead3
+preview.source	Источник	6da13add
+preview.prompt	Запрос	a817d7eb
+preview.negative_prompt	Негативный запрос	e083520d
+preview.raw_data	Необработанные данные	d88d5638
+preview.other_text_data	Другие текстовые данные	9879c423
+preview.image_copied	Изображение скопировано	a607eb31
+preview.path_copied	Путь скопирован	12ec0d2e
+preview.save_dialog_title	Сохранить изображение как	b8184460
+preview.saved	Сохранено в {0}	136c4303
+preview.could_not_save	Не удалось сохранить	3b89fc9a
+preview.file_too_large_preview_limit_64	Этот файл слишком большой ({0}). Предел для просмотра — 64 МБ.	6329212f
+preview.image_too_large_exceeds_preview	Это изображение слишком большое: оно превышает предел для просмотра.	bd25df65
+preview.use_open_with_associated_app_file	{0}.\n\nВыберите «Открыть в связанном приложении» в контекстном меню списка файлов.	a12b1655
+preview.cannot_display_image_file_may_be	Не удается показать это изображение. Возможно, файл поврежден.	0d642a27
+preview.jpeg_xl_images_need_jpeg_xl	Для просмотра изображений JPEG XL установите «Расширение для изображений JPEG XL» из Microsoft Store	3b2ae038
+preview.avif_images_need_av1_video	Для просмотра изображений AVIF установите «Расширение для видео AV1» из Microsoft Store	22f5bb11
+preview.heic_heif_images_need_heif_image	Для просмотра изображений HEIC / HEIF установите «Расширения для изображений HEIF» из Microsoft Store (может также понадобиться «Расширения для видео HEVC»)	c6869eb3
+preview.webp_images_need_webp_image	Для просмотра изображений WebP установите «Расширения для изображений WebP» из Microsoft Store	7abdfe5a
+preview.pc_has_no_decoder_can_preview	На этом компьютере нет декодера для просмотра изображений этого типа	9a95035e
+preview.file_too_large	Файл слишком большой	a0704a4e
+preview.wrong_password_file_cannot_be_read	Неверный пароль. Не удается прочитать этот файл.	b6d065bf
+preview.failed_read_file	Не удалось прочитать файл: {0}	46c4e52b
+preview.failed_read_file_plain	Не удалось прочитать файл.	9c3f8d17
+## audio
+audio.audio_files	Аудиофайлы	e7b16352
+audio.playback_position	Позиция воспроизведения	61d5ff75
+audio.previous_track_ctrl_left	Предыдущий трек (Ctrl+Влево)	1e5f9e32
+audio.play	Воспроизвести	5d12bd53
+audio.next_track_ctrl_right	Следующий трек (Ctrl+Вправо)	d23b38e8
+audio.mute_m	Без звука (M)	4b5c1a90
+audio.volume	Громкость	3b18e8e3
+audio.file_too_large_preview_over_256	Файл слишком большой для прослушивания (больше 256 МБ). Выберите «Открыть в связанном приложении» в контекстном меню.	5f24eb00
+audio.reading	Чтение…	ae18b70a
+audio.file_could_not_be_read	Не удалось прочитать этот файл.	e3744714
+audio.pc_cannot_play_file_decoder_format	Этот компьютер не может воспроизвести файл (возможно, нет декодера для этого формата).	a487415a
+audio.reached_last_track	Достигнут последний трек.	1b15f3e9
+## scan
+scan.cannot_scan_windows_real_time	Проверка невозможна: защита в режиме реального времени Windows отключена. Включите ее в разделе «Безопасность Windows».	e1cd88f6
+scan.cannot_scan_antivirus_product	Проверка невозможна: установленная антивирусная программа не поддерживает AMSI. Защитник Windows поддерживает — убедитесь, что он включен.	d761d14d
+scan.cannot_scan_computer_cannot_use	Проверка невозможна: этот компьютер не может использовать интерфейс проверки на вредоносные программы Windows (AMSI).	3e0a3732
+scan.file_s_scanned	{0:Проверен|Проверено|Проверено} {0} {0:файл|файла|файлов} ({1})	fac2ea06
+scan.suspicious_file_s_found	, {0:найден|найдено|найдено} {0} {0:подозрительный файл|подозрительных файла|подозрительных файлов}	47e1ee76
+scan.nothing_found	, ничего не найдено	4b3809ad
+scan.file_s_skipped_too_big	; {0:пропущен|пропущено|пропущено} {0} {0:файл|файла|файлов} (слишком большие)	21fcc6c0
+scan.file_s_skipped_encrypted	; {0:пропущен|пропущено|пропущено} {0} {0:файл|файла|файлов} (зашифрованы)	5ef5c1ee
+scan.could_not_be_read	; не удалось прочитать: {0}	45b47d1a
+scan.could_not_be_scanned	; не удалось проверить: {0}	c00f2a01
+## assoc
+assoc.writing_registry_failed	Не удалось записать в реестр ({0}): HKCU\\{1}	b227d1e2
+assoc.lycanzip_split_archive_001	Разделенный архив LycanZip (.001)	2923f4fe
+assoc.lycanzip_comic_book_archive	Архив комиксов {0} LycanZip	7c877261
+assoc.lycanzip_archive	Архив {0} LycanZip	bfcd176b
+assoc.path_lycanzip_exe_was_not_given	Не указан путь к LycanZip.exe	bdd9f137
+assoc.open_source_ad_free_lightweight	Легкое сжатие и извлечение с открытым исходным кодом и без рекламы	c79109cd
+assoc.could_not_remove	Не удалось удалить {0} ({1})	b99ee88b
+## app
+app.lycanzip_task_s_running	LycanZip: {0:выполняется|выполняются|выполняется} {0} {0:задача|задачи|задач}, {1}%	f9c7a519
+app.lycanzip_tasks_running_no_percent	LycanZip: {0:выполняется|выполняются|выполняется} {0} {0:задача|задачи|задач}	6c03fab4
+app.tasks_finished	Задачи завершены	3943ba15
+app.all_tasks_finished	Все задачи завершены.	e4026e4d
+app.lycanzip_still_has_tasks_running	У LycanZip еще выполняются задачи	9c8e7265
+app.show_window	Показать окно	0502f5ca
+app.cancel_all_tasks	Отменить все задачи	85159977
+app.exit_lycanzip	Выйти из LycanZip	842a20fa
+## win11
+win11.error_code	Код ошибки {0}	bf62a269
+win11.not_windows_11_new_style_context	Это не Windows 11. Контекстное меню нового вида доступно только в Windows 11.	3072296c
+win11.was_not_found	{0} не найден	74587794
+win11.was_not_found_version_has_no	{0} не найден. В этой версии еще нет подписанного пакета меню нового вида.	1242f165
+## drag
+drag.items	{0} {0:элемент|элемента|элементов}	026a1b0e
+drag.folder	Папка	30baa249
+## preset
+preset.general_zip	Обычный ZIP	f75cf2d3
+preset.general_7z	Обычный 7z	773f446e
+preset.fast	Быстрый	8db6a2f1
+preset.e_mail_share	Почта / обмен	bd390aae
+preset.backup	Резервная копия	dd96994d
+preset.store_only_no_compression	Только упаковка, без сжатия	05d2dfd8
+## lang
+lang.zh_tw	繁體中文	1f7e4a4c
+lang.en_us	English	649df08a
+lang.zh_cn	简体中文	93659150
+lang.ja_jp	日本語	c12140a0
+lang.ko_kr	한국어	6e081b59
+lang.de_de	Deutsch	a6a77092
+lang.es_es	Español	2001ca08
+lang.fr_fr	Français	2ca514eb
+lang.pt_br	Português (Brasil)	d53cc7ed
+lang.ru_ru	Русский	5537fc8e
+## fmt
+fmt.value_paren	{0} ({1})	4aec5d0a
+fmt.size_bytes	{0} ({1} {1:байт|байта|байт})	a94a0670
+fmt.n_files	{0} {0:файл|файла|файлов}	113de731
+fmt.and_n_folders	, {0} {0:папка|папки|папок}	8bf5d515
+fmt.paren	 ({0})	1ced71b6
+fmt.status_items_size	  ·  {0} {0:элемент|элемента|элементов}  ·  {1}	c2148bb6
+fmt.n_items_short	{0} {0:элемент|элемента|элементов}	79a3ecf0
+fmt.n_items	{0} {0:элемент|элемента|элементов}	79a3ecf0
+fmt.percent_paren	 ({0}%)	2955fcd7
+fmt.n_sources	  |  {0} {0:источник|источника|источников}	4065a811
+fmt.colon_value	: {0}	4f5acaf5
+## sums
+sums.verify_title	Проверить файлы контрольных сумм	6a43bbf1
+sums.checking	Проверка…	820d6004
+sums.checking_progress	Проверка… {0}% ({1} / {2})	7d7f4ea5
+sums.error_unreadable	Не удалось прочитать файл контрольных сумм.	32f68ef2
+sums.error_too_big	Файл контрольных сумм слишком большой.	a62b533e
+sums.error_no_lines	Это не похоже на файл контрольных сумм: в нем нет ни одной строки с хеш-суммой.	88a7b6d0
+sums.all_match	✓ Все файлы ({0}) совпадают.	4c5be580
+sums.bytes_read	Прочитано: {0}	bce96785
+sums.some_match	✗ Совпадает {0} из {1} {1:файла|файлов|файлов}.	7077b230
+sums.differs	Не совпадает	d15ff640
+sums.not_found	Не найден	475c8486
+sums.could_not_read	Не удалось прочитать: {0}	65d7b999
+sums.more_not_listed	…еще {0} не показано	0bba02be
+sums.extra_files	{0} {0:файл есть|файла есть|файлов есть} в архиве, но не в файле контрольных сумм:	ec12fe42
+sums.names_skip_checksum	Для соответствия архиву в именах из файла контрольных сумм {0:опущена первая папка|опущены первые {0} папки|опущены первые {0} папок}.	a45ece3d
+sums.names_skip_archive	Для соответствия файлу контрольных сумм в путях архива {0:опущена первая папка|опущены первые {0} папки|опущены первые {0} папок}.	7a193140
+sums.bad_lines	{0} {0:строка не распознана и пропущена|строки не распознаны и пропущены|строк не распознано и пропущено}.	53c549af
+sums.summary_many	Полностью совпадают файлы контрольных сумм: {0} из {1}.	d5d2dbe9
+sums.of_archive	Файлы внутри «{0}»	5dcf2a18
+sums.of_folder	Файлы рядом с файлом контрольных сумм, в {0}	9e2ca60d
+sums.n_checksum_files	Файлов контрольных сумм: {0}	b9bc0f41
+sums.names_not_found	Большинство имен файлов из файла контрольных сумм не найдено в архиве. Если пути папок различаются, укажите ниже префикс, который нужно удалить или добавить.	93e716cd
+sums.strip_prefix	Префикс, удаляемый из путей контрольных сумм	d27f48c7
+sums.strip_example	Например, backup/2025/	3eb331e6
+sums.add_prefix	Префикс, добавляемый к путям контрольных сумм	c03022f0
+sums.add_example	Например, photos/	fb0d3a26
+sums.check_again	Проверить снова	e185048c
+sums.match_only_means	Совпадение означает, что файл не изменился с момента создания файла контрольных сумм. Можно ли доверять файлу контрольных сумм, зависит от его источника.	92da1fdc
+sums.verify_archive_with	Проверить архив с помощью {0}	82b71eac
+sums.verify_files_with	Проверить файлы с помощью {0}	cdcbf4f6
+sums.banner_title	Рядом с этим архивом есть файл контрольных сумм	5f7afa0a
+sums.folder_files	Папка «{0}»: {1} {1:файл|файла|файлов}	d1be963b
+sums.no_files_to_hash	Нет файлов для вычисления хеш-сумм.	67d9d4ea
+sums.side_unusable	Не удалось использовать {0}.	f8388be4
+sums.side_no_entry	В {0} нет значения для этого файла.	823632ad
+sums.side_waiting	Сравнение с {0}…	722743f7
+sums.side_untick	В {0} есть значение {1}. Выберите {1} выше, чтобы сравнить.	80c436a1
+sums.side_match	✓ Совпадает с {0} в той же папке.	349ed159
+sums.side_differ	✗ Не совпадает с {0} в той же папке, где указано {1}.	6804287b
+sums.verify_menu	Проверить файл контрольных сумм…	5ef9d65d
+sums.setting_archive	Создавать файл контрольных сумм для нового архива	2511268d
+sums.setting_archive_caption	Сохраняет рядом с архивом файл имя.zip.sha256 с его хеш-суммой SHA-256 (для разделенных архивов — по строке на том). Полезно для проверки загрузок и общих файлов. Действует для быстрого сжатия из контекстного меню; шаблоны используют свои параметры.	ac78b96d
+sums.setting_files	Создавать файл контрольных сумм для файлов в архиве	9c9c05a1
+sums.setting_files_caption	Сохраняет рядом с архивом файл имя.sha256 с хеш-суммой SHA-256 каждого вложенного файла. Полезно для последующей проверки содержимого архива. Действует для быстрого сжатия из контекстного меню; шаблоны используют свои параметры.	aef4dbd2
+sums.card_note_written	 Файлы контрольных сумм: {0}	7e6782be
+sums.card_note_failed	 Не удалось записать файлы контрольных сумм.	762c19c5
+sums.link_archive	Проверить архив	d25cf6a5
+sums.link_files	Проверить файлы	37c5d700
+sums.menu_hash_save	Вычислить и сохранить как имя.sha256 (в обоих меню)	b7b11e23
+sums.save_exists_title	Файл контрольных сумм уже существует	e5226fcf
+sums.save_exists	«{0}» уже существует. Заменить его или оставить оба, сохранив новый под другим именем?	2f2622e0
+sums.save_replace	Заменить	a7cf7b25
+sums.save_keep_both	Оставить оба	60c801a8
+sums.save_title	Вычислить и сохранить контрольные суммы	8c086f1c
+sums.save_done	✓ Сохранено: {0}	0dbe15ea
+sums.save_done_skipped	 {0} {0:файл не удалось прочитать, он не включен|файла не удалось прочитать, они не включены|файлов не удалось прочитать, они не включены}.	fb6a6101
+sums.save_failed_title	Не удалось сохранить файл контрольных сумм	018b3be7
+sums.notify_title	Файл контрольных сумм сохранен	6877922b
+sums.notify_skipped	{0} (не прочитано: {1})	cf4ba6a2
+preview.this_is_first	Это первое изображение	230d3949
+preview.this_is_last	Это последнее изображение	4ce142e3
+audio.loop_none	Воспроизвести по порядку и остановиться	5eff807e
+audio.loop_all	Повторять все	7cce343d
+audio.loop_one	Повторять этот трек	40115bbc
+audio.shuffle	В случайном порядке	5b772b7b
+audio.playback_mode_tip	Режим воспроизведения: {0} (L)	e76eb3c6
+main.night	Ночь	1097b553
+main.home	Главная	70f8bb9a
+main.desktop	Рабочий стол	532c67fe
+main.documents	Документы	687c8286
+main.downloads	Загрузки	a862c2b2
+main.paste	Вставить	db248300
+scan.affected_item_note	Антивирусная программа может указать «lycanzip-cli.exe» (или LycanZip) как «затронутый объект». Это лишь потому, что LycanZip передал поток данных антивирусу на проверку — на диск ничего не записывалось, и сам LycanZip не заражен.	6fba3070
+## core
+core.cannot_list_folder	{0}: не удается получить список содержимого папки	595a3cc5
+core.skipped_link	{0} (символическая ссылка / соединение)	7cc5b706
+core.skipped_output_itself	{0} (сам выходной файл)	84b91d26
+core.cannot_compress_drive_root	Нельзя сжать корень диска; выберите папку на нем: {0}	613bacc0
+core.input_not_found	Входные данные не найдены: {0}	f2dace5f
+core.cannot_read_file	{0}: не удается прочитать ({1})	4443424a
+core.custom_param_format	Свой параметр должен иметь вид имя=значение (через пробел): {0}	31f4fa91
+core.custom_param_bad_char	Свои параметры содержат недопустимый символ	bd954308
+core.format_cannot_create	Эта версия 7z.dll не может создавать архивы {0}	e340d737
+core.format_cannot_modify	Этот формат нельзя изменять	fba21d69
+core.cannot_create_handler	Не удалось инициализировать обработчик сжатия	13da818b
+core.zipcrypto_weak	Шифрование ZipCrypto ненадежно; если важна безопасность, используйте AES-256	ad77761a
+core.zipcrypto_weak_compat	Шифрование ZipCrypto (режим совместимости) ненадежно; если важна безопасность, используйте AES-256	01aa2b18
+core.set_properties_failed	Не удалось применить параметры сжатия (этот формат не поддерживает выбранный метод или сочетание параметров)	6f057beb
+core.set_properties_failed_custom	Не удалось применить параметры сжатия: проверьте свои параметры на опечатки и совместимость с форматом	35f4d0f4
+core.cancelled	Отменено	f840ac65
+core.disk_full_archive	Недостаточно места на диске для записи архива	5993ba38
+core.update_failed	Не удалось изменить архив	7b1dee4a
+core.create_failed	Не удалось создать архив	90d456f9
+core.temp_space_plain	Недостаточно временного места на диске: использовано обычное сжатие (уже сжатые файлы не обойдены)	74e430a7
+core.cannot_read_back_temp	Не удалось прочитать временный архив	b0e76526
+core.zip_password_ascii	Шифрование ZIP поддерживает только символы ASCII (латинские буквы, цифры и распространенные символы); для паролей с другими символами используйте 7z	eb33d87a
+core.zip_aes_password_long	Пароль ZIP AES не может быть длиннее 99 символов; используйте более короткий пароль или формат 7z	f09d8efc
+core.no_input	Нет входных данных	8dc8debc
+core.iso_no_volumes	ISO не поддерживает тома	32f98325
+core.iso_no_password	ISO не поддерживает пароли	2d083ff0
+core.volume_too_small	Размер тома должен быть не менее 64 КБ	4d68d5a0
+core.volumes_zip_7z_only	Разделение на тома поддерживается только для ZIP и 7z	8ed1c78f
+core.tar_no_password	Форматы TAR не поддерживают пароли; используйте ZIP или 7z	e51c78ab
+core.nothing_to_compress	Нечего сжимать	2672e759
+core.target_exists	Целевой файл уже существует: {0}	37b33c23
+core.cannot_create_output	Не удалось создать выходной файл: {0}	861c3cbf
+core.cannot_create_temp	Не удалось создать временный файл	71288840
+core.cannot_rename_temp_output	Не удалось переименовать временный результат в: {0}	7554dad7
+core.invalid_name	Недопустимое имя: {0}	64268bd2
+core.file_not_found	Файл не найден: {0}	e28dca49
+core.nothing_to_delete	Не указаны элементы для удаления	a6fb797b
+core.not_in_archive	Не найдено в архиве: {0}	d9f85d0b
+core.nothing_to_rename	Не указан элемент для переименования	68c8d63a
+core.cannot_move_into_itself	Папку нельзя переместить в саму себя: {0}	60172ad7
+core.name_taken	В архиве уже есть элемент с таким именем: {0}	e16328f5
+core.is_folder_cannot_replace	Это папка, ее содержимое нельзя заменить: {0}	a8d67a24
+core.replacement_is_folder	Замена не может быть папкой: {0}	7e4b64b2
+core.nothing_to_add	Нет файлов для добавления	5f89bc7f
+core.folder_name_taken	В архиве уже есть папка с таким именем: {0}	83595597
+core.file_name_taken	В архиве уже есть файл с таким именем: {0}	b08fb67c
+core.nothing_deleted_unreadable	Не удалось прочитать некоторые файлы, поэтому из архива ничего не удалено	5876ea75
+core.archive_not_found	Архив не найден: {0}	573a9161
+core.archive_cannot_modify	Архив этого типа нельзя изменять: {0}	f552428f
+core.password_needed_to_modify	В архиве есть зашифрованные элементы: для его изменения нужен пароль	6540948a
+core.wrong_password	Неверный пароль: {0}	74a0ee51
+core.tar_no_password_short	TAR не поддерживает пароли	68738544
+core.disk_full_modify	Недостаточно места на диске: для изменения архива нужно около {0} МБ (свободно: {1} МБ)	cf14287c
+core.cannot_create_temp_file	Не удалось создать временный файл: {0}	07f9843a
+core.cannot_replace_archive	Не удалось поместить измененный архив на место (файл может использоваться другой программой или нет разрешения на запись): {0}	ed4f9793
+core.disk_full_target	Недостаточно места на целевом диске: нужно около {0} МБ, свободно {1} МБ	ec3d2a79
+core.op_ok	ОК	9ce3bd42
+core.op_unsupported_method	Неподдерживаемый метод сжатия	ef2a9e38
+core.op_data_error	Ошибка данных	c778bc80
+core.op_crc_error	Ошибка CRC	8c725472
+core.op_unavailable	Данные недоступны	f230d2f1
+core.op_unexpected_end	Неожиданный конец данных	39d93c5f
+core.op_data_after_end	Есть данные после конца	781b28f4
+core.op_not_archive	Не является архивом	0ed60af8
+core.op_headers_error	Ошибка заголовков	93d23602
+core.op_wrong_password	Неверный пароль	fc2066fe
+core.op_unknown	Неизвестная ошибка	e5fd9aa2
+core.path_reason	{0}: {1}	4d3c418a
+core.get_items_failed	Не удалось прочитать количество элементов	79b3b3df
+core.disk_full_extract	Недостаточно места на диске для записи извлеченных файлов	f303f678
+core.extract_failed	Ошибка извлечения	5991eb87
+core.cancelled_no_password	Отменено (пароль не введен)	fba45152
+core.temp_write_failed	Не удалось записать временный файл	5ff6a944
+core.cannot_open_file	Не удалось открыть файл: {0}	f47ed1c3
+core.unknown_format	Неизвестный формат архива или файл поврежден: {0}	e81496d0
+core.item_index_out_of_range	Индекс элемента вне допустимого диапазона	58869057
+core.read_item_failed	Не удалось прочитать элемент: {0}	13501ab1
+core.is_folder	Это папка	e971b3a4
+core.encrypted_needs_password	Зашифровано: нужен пароль	5c440053
+core.link_no_content	У ссылки нет содержимого	7f28c297
+core.skipped_symlink_policy	{0} (символическая ссылка, пропущена согласно параметрам безопасности)	87ffdbd9
+core.skipped_hardlink_policy	{0} (жесткая ссылка, пропущена согласно параметрам безопасности)	8df2b6aa
+core.rejected_outside	{0}: путь ведет за пределы папки назначения	58fd5dd4
+core.cannot_create_folder	{0}: не удалось создать папку	e5f475c7
+core.cannot_create_parent	{0}: не удалось создать родительскую папку	e52c1873
+core.folder_in_the_way	{0}: в папке назначения уже есть папка с таким именем	b9c178a7
+core.skipped_exists	{0} (уже существует)	22be83fc
+core.file_exists	{0}: файл уже существует	69a42e39
+core.cannot_create_file	{0}: не удалось создать файл ({1})	2d149b96
+core.cannot_replace_file	{0}: не удалось заменить существующий файл ({1})	af34f55c
+core.bomb_total	Распакованный размер превышает предел; операция остановлена (возможно, архивная бомба)	aa7db100
+core.bomb_ratio	Степень сжатия необычно высока; операция остановлена (возможно, архивная бомба)	97e64e36
+core.bomb_actual	Фактический распакованный размер превышает предел; операция остановлена (возможно, архивная бомба)	3826ab3c
+core.cannot_create_target	Не удалось создать папку назначения: {0}	75abb342
+core.disk_full	Недостаточно места на диске	a0ec91c6
+core.cannot_write_output	Не удалось записать выходной файл (диск заполнен?)	34b6b5b2
+core.iso_nothing	Нет ничего, что можно поместить в ISO	1af43464
+core.iso_file_too_big	Отдельный файл в ISO не может быть больше 4 ГБ (эта версия пока не поддерживает UDF): {0}	5c20d6f9
+core.iso_cannot_read	{0} (не удается прочитать)	c2f1f002
+core.iso_short_read	{0} (файл был усечен при чтении или не может быть прочитан)	cc9ed007
+core.launch_list_needs_path	Для --list нужен путь к файлу	39e20492
+core.launch_cannot_read_list	Не удалось прочитать файл списка: {0}	dfab0013
+core.launch_unknown_option	Неизвестный параметр: {0}	df63ee43
+core.launch_no_files	Файл не указан	62b2324d
+core.path_empty	Пустой путь	4dd56da4
+core.path_nul	Путь содержит символ NUL	0363e018
+core.path_absolute	Абсолютный путь или путь UNC	3fd273c3
+core.path_drive	Содержит букву диска	8e14a535
+core.path_traversal	Выход за пределы каталога (..)	46858ead
+core.path_colon	Содержит альтернативный поток данных NTFS или недопустимое двоеточие	7756e2a5
+core.path_component_empty	Компонент пути стал пустым после очистки	bac592df
+core.path_no_component	В пути нет допустимых компонентов	ec228d1c
+core.path_renamed	Имя содержит символы, недопустимые в Windows, или зарезервированное имя; оно преобразовано автоматически	f43897c6
+core.dll_not_found	7z.dll не найден (задайте переменную среды LYCAN_7Z_DLL или поместите его в папку exe-файла)	bedf1866
+core.dll_load_failed	Не удалось загрузить 7z.dll: {0}	7970328f
+core.dll_missing_exports	В 7z.dll отсутствует нужная функция	303fec2b
+core.dll_formats_failed	Ошибка GetNumberOfFormats	f25e7f29
+core.task_extract_failed	Не удалось извлечь некоторые элементы	73d74623
+core.task_test_failed	Некоторые элементы не прошли проверку	5d96975e
+core.task_unreadable	Не удалось прочитать некоторые файлы	a0499c76
+core.task_no_amsi	Интерфейс проверки на вредоносные программы Windows (AMSI) недоступен	ce19a6fc
+core.task_threat_found	Обнаружены подозрительные файлы	c358268b
+core.task_hash_failed	Не удалось вычислить контрольную сумму некоторых файлов	cfa8f7b7
+core.temp_space_need	Недостаточно временного места: нужно около {0} МБ, а на «{2}» свободно только {1} МБ	08f0bbc5
+core.temp_space_full	Недостаточно временного места: «{2}» заполнен (свободно {1} МБ)	04139f08
+main.open_preview_key	Открывать архив сразу в просмотре изображений	4ec4fba1
+main.open_preview_key_hint	Удерживайте эту клавишу при открытии архива из Проводника. Архивы без изображений откроются как обычно.	bedba710
+main.key_shift	Shift	469d5b18
+main.key_ctrl	Ctrl	dd6a02a5
+main.key_none	Не использовать	72a86113
+audio.info_format	Формат	041a5dec
+audio.info_bitrate	Скорость потока	eddca7c3
+audio.info_sample_rate	Частота дискретизации	7a031620
+audio.info_channels	Каналы	18e03e2a
+audio.info_length	Длительность	3bade34e
+audio.info_size	Размер	b7152342
+audio.kbps	{0} кбит/с	d6fe6f7a
+audio.khz	{0} кГц	a15a2a00
+audio.mono	Моно	c5c55338
+audio.stereo	Стерео	f4f390b6
+audio.channels_n	{0} {0:канал|канала|каналов}	c5f7ad51
+main.lock_open_archive	Блокировать архив, пока он открыт	9a072cd4
+main.lock_open_archive_hint	Пока архив открыт в LycanZip, другие приложения не смогут изменить или удалить его. Приложения облачной синхронизации (OneDrive, Dropbox и др.) синхронизируют изменения после закрытия архива.	547105a7
+shell.add_to_archive	Добавить в архив…	2cdc38ad
+shell.compress_to	Сжать в «{0}»	26079055
+shell.compress_each	Сжать каждый в {0}	71b71810
+shell.compress_with_preset	Сжать по шаблону	851cb07a
+shell.hash	Вычислить хеш-суммы…	78ef4a80
+shell.hash_save	Вычислить и сохранить как «{0}»	3bcf70ff
+shell.verify_checksum	Проверить файл контрольных сумм в LycanZip	fa6d1cbb
+shell.other_formats	Другие форматы	ad24dd8d
+shell.group_entry	{0}: {1}	4d3c418a
+shell.encrypted	Зашифрованный архив…	284a3b16
+shell.open_content	Открыть содержимое в LycanZip	b4b5ada3
+shell.open	Открыть	cf9b7706
+shell.extract_here	Извлечь сюда	5221b51b
+shell.extract_to_named	Извлечь в «{0}\\»	70e9c1e4
+shell.extract_same_name	Извлечь каждый в отдельную папку	96adc4e4
+shell.extract_to	Извлечь в…	f5015680
+shell.test	Проверить целостность	ba25de4f
+shell.image_preview	Просмотр изображений	6c5de6ef
+shell.audio_preview	Прослушивание аудио	47fea53e
+shell.extract_recent	Извлечь в недавнюю папку	6fb3e506
+shell.extract_merge	Извлечь все в одну папку	95dfa5b4
+shell.preset_zip	Обычный ZIP	f75cf2d3
+shell.preset_7z	Обычный 7z	773f446e
+shell.preset_smallest	Наименьший размер	ba07b565
+shell.preset_fast	Быстрый	8db6a2f1
+shell.preset_mail	Почта / обмен	bd390aae
+shell.preset_backup	Резервная копия	dd96994d
+shell.preset_store	Только упаковка, без сжатия	05d2dfd8
+preview.set_wallpaper	Сделать фоновым рисунком рабочего стола…	a8535aeb
+preview.wallpaper_title	Сделать фоновым рисунком рабочего стола	bddfd29e
+preview.wallpaper_hint	Это изменит фоновый рисунок рабочего стола. Копия изображения сохраняется в папке «{0}», чтобы она осталась после закрытия архива (позже ее можно удалить).	545a014e
+preview.wallpaper_position	Положение изображения	57ec5754
+preview.wallpaper_fill	Заполнение	7adb6736
+preview.wallpaper_fit	По размеру	dab564d8
+preview.wallpaper_stretch	Растянуть	b148ed24
+preview.wallpaper_tile	Замостить	2dd2c660
+preview.wallpaper_center	По центру	a2391118
+preview.wallpaper_span	Расширение на все экраны	f9ac80c1
+preview.wallpaper_screen	Экран	5cc847f9
+preview.wallpaper_all_screens	Все экраны	36e42090
+preview.wallpaper_screen_n	Экран {0}	450737fa
+preview.wallpaper_set	Сделать фоновым рисунком	bddfd29e
+preview.wallpaper_done	Фоновый рисунок рабочего стола изменен	db9a8288
+preview.wallpaper_failed	Не удалось изменить фоновый рисунок рабочего стола	fdcbceb4
+preview.save_as_original	Исходный файл ({0})	55a52041
+preview.save_as_type	Изображение {0}	4b7c0e56
+main.updates	Обновления	c76d1807
+main.update_check	Проверять наличие новых версий	459eada1
+main.update_check_hint	Раз в неделю LycanZip запрашивает у aegisulf.com номер последней версии. Больше ничего не отправляется. Установленная копия также загружает обновление, но устанавливает его только по вашему выбору.	ff79bd40
+main.update_check_now	Проверить сейчас	2ce5dd0d
+main.update_checking	Проверка...	494d0f68
+main.update_check_failed	Не удалось подключиться к веб-сайту.	16d35b69
+main.update_up_to_date	LycanZip {0} — последняя версия.	c3b654ab
+main.update_available	Доступна версия {0}	d3f8a66c
+main.update_with_command	Обновить командой: {0}	1d9bdc7c
+main.update_download	Страница загрузки	ca074cc1
+main.update_whats_new	Что нового	4d8dc5fe
+main.update_skip	Пропустить эту версию	31996a8b
+main.update_skip_tip	Уведомлений об этой версии не будет; о более новой вы все равно узнаете.	495188b9
+fmt.gap	  	099600a1
+fmt.dot_gap	  ·  	c80c74a1
+fmt.bar_gap	  |  	af18a86b
+fmt.list_sep	, 	d3bc9a37
+fmt.comma	, 	d3bc9a37
+main.restart_explorer	Перезапустить Проводник	4f2f2310
+main.restart_explorer_hint	Используйте, если изменение контекстного меню еще не отображается: после включения или отключения меню либо после обновления.	9826207f
+main.restart_explorer_do	Перезапустить	b134bd55
+main.restart_explorer_title	Перезапустить Проводник?	1247b286
+main.restart_explorer_question	Открытые окна папок закроются, а панель задач ненадолго исчезнет. Сначала завершите работу в Проводнике.	bb88d250
+main.menu_updated	LycanZip обновлен	40f2217e
+main.menu_updated_restart_explorer	Перезапустите Проводник, чтобы контекстное меню тоже использовало новую версию.	4f4ab0bd
+main.off	Выкл.	e3de5ab0
+main.virustotal_lookup	Найти на VirusTotal	45155d86
+main.virustotal_lookup_tip	Вычисляет SHA-256 и открывает VirusTotal в браузере. Отправляется только хеш, а не файл. Если VirusTotal не знает хеш, это не значит, что файл безопасен.	162ec07b
+main.resize_column	Изменить ширину столбца	a352329f
+main.reset_column_widths	Сбросить ширину столбцов	0d1aad85
+main.ratio	Степень	794f65e9
+main.col_encrypted	Зашифрован	bde2fbb6
+main.col_crc	CRC	3841eeac
+main.col_method	Метод	88306943
+main.sort_by_ratio	Сортировать по степени сжатия	0f42a324
+main.sort_by_encrypted	Сортировать по шифрованию	c704964e
+main.sort_by_crc	Сортировать по CRC	4a496c5c
+main.sort_by_method	Сортировать по методу	3fefe5e6
+main.info_technical	Технические сведения\n	89d4e276
+main.info_created	Создан: {0}\n	76448e49
+main.info_accessed	Открыт: {0}\n	5702c685
+main.info_method	Метод: {0}\n	768c45b6
+main.info_permissions	Разрешения: {0}\n	8bdf2fd8
+main.info_host_os	Создан в: {0}\n	c3576d38
+main.info_characteristics	Характеристики: {0}\n	04bb04e0
+main.info_link	Ссылка на: {0}\n	3502a252
+main.info_block	Непрерывный блок: {0}\n	81074eb6
+main.info_offset	Начинается с байта {0} архива\n	5f8618a5
+main.info_comment	Комментарий: {0}\n	5491205f
+core.dll_not_pinned	7z.dll не тот, что поставлялся с LycanZip, поэтому он не загружен: {0}. Переустановите LycanZip, чтобы получить правильный файл	ab86763d
+core.dll_missing_pinned	7z.dll не найден рядом с LycanZip. Переустановите LycanZip, чтобы восстановить его	2568bd9b
+main.update_install_now	Установить сейчас	8607e4ba
+main.update_install_title	Установка обновления	ac0f0e99
+main.update_install_question	Загрузить и установить LycanZip {0} ({1})? LycanZip закроется и запустится снова автоматически.	77267b1b
+main.update_downloading	Загрузка обновления... {0}%	a19e7001
+main.update_not_in_feed	Более новой версии для установки пока нет. Повторите попытку позже.	7bc79e7b
+main.update_failed	Не удалось загрузить обновление, или оно не прошло проверку. Ничего не изменено. Повторите попытку позже.	aa9ff9d1
+main.update_tasks_running	Задачи еще выполняются. Дождитесь их завершения или отмените их, а затем установите обновление.	5f0e8545
+main.update_ready	Версия {0} готова к установке	bb0155f4
+main.update_ready_hint	LycanZip закроется и запустится снова, чтобы завершить обновление.	2953ac9d
+main.update_restart_now	Перезапустить и обновить	68d74304
+main.two_copies_title	LycanZip установлен дважды	ae047f6d
+main.two_copies_store_owns	Также установлена версия LycanZip из Microsoft Store. Она предоставляет контекстное меню и типы файлов, поэтому эта копия отключила свои, и Проводник показывает LycanZip только один раз.\n\nПроще оставить одну копию: ненужную можно удалить в разделе «Установленные приложения».\n\nЭта копия: {0}	a26b2e9a
+main.two_copies_other_has_menu	У другой копии LycanZip зарегистрированы свое контекстное меню или типы файлов, поэтому Проводник может показывать LycanZip дважды. Запустите ту копию один раз (обнаружив эту версию, она их отключит) или удалите ее в разделе «Установленные приложения».\n\nДругая копия: {0}	35d66071
+main.open_installed_apps	Открыть «Установленные приложения»	2765c7aa
+main.store_version_provides_menu	Установлена версия LycanZip из Microsoft Store: она предоставляет контекстное меню и типы файлов, поэтому в этой копии они отключены.	f670f18e
+main.other_copy_note	У другой копии LycanZip тоже зарегистрированы контекстное меню или типы файлов: {0}\nЗапустите ее один раз (обнаружив эту версию, она их отключит) или удалите, чтобы Проводник показывал LycanZip один раз.	883c2d94
+main.store_menu_switch_hint	Показывает или скрывает все команды LycanZip в Проводнике (контекстное меню, а в Windows 11 также меню перетаскивания правой кнопкой). Действует при следующем открытии меню; ничего не регистрируется и не удаляется.	756e4de1
+main.welcome_offer_title	Впервые в LycanZip?	e06f512c
+main.welcome_offer_hint	Уделите минуту, чтобы выбрать оформление, звуки и просмотр.	ebdcfb8d
+main.welcome_offer_start	Настроить	a5041fda
+main.welcome_offer_no	Нет, спасибо	5f5c4384
+welcome.file_explorer_menu	Контекстное меню Проводника	7000f59a
+main.view_small_icons	Мелкие значки	9fd460c2
+main.view_medium_icons	Обычные значки	66c5bbfe
+main.view_large_icons	Крупные значки	7d71ad7d
+main.view_huge_icons	Огромные значки	4ec7f1c2
+main.search_settings	Поиск параметров	9a6f37a7
+main.search_settings_ctrl_f	Поиск параметров (Ctrl+F)	2763171f
+main.no_settings_match	Подходящих параметров нет	ba12d2cd
+main.search_settings_on_page	Поиск параметров (на странице параметров)	862a70e5
+main.preview_pane	Область просмотра	b40b3929
+main.preview_pane_toggle	Переключить область просмотра	cad29b53
+main.show_preview_pane	Показывать область просмотра	d5b62a9a
+main.preview_pane_desc	Показывает выбранный элемент под деревом папок в любом виде: изображения, текст, PDF, теги и сведения аудио. Автоматически скрывается, если окно слишком узкое.	8fe413c6
+main.show_hide_preview_pane	Показать / скрыть область просмотра	89f2d82c
+main.drag_resize_preview_pane_double	Перетащите, чтобы изменить размер области просмотра (двойной щелчок — сброс)	aaa0b471
+main.preview_pane_splitter	Разделитель области просмотра	ad8cab6b
+preview.pane_text	Просмотр текста	960373f3
+preview.pane_loading	Загрузка	8f26c652
+preview.pane_enlarge	Открыть увеличенный просмотр	b7a798a8
+preview.pane_previous_page	Предыдущая страница	81f54719
+preview.pane_next_page	Следующая страница	4bfc194b
+preview.pane_page_of	Страница {0} из {1}	c10e7490
+preview.pane_play	Воспроизвести	5d12bd53
+preview.pane_enter_password	Ввести пароль	570591c0
+preview.pane_locked	Зашифровано. Введите пароль для просмотра.	0c432e08
+preview.pane_program_not_previewed	Программы и установщики не просматриваются.	ba76c063
+preview.pane_not_text	Этот файл не похож на текстовый.	533067ba
+preview.pane_text_truncated	(Показаны только первые {0}.)	79ced1ce
+preview.pane_audio_title	Название	768e0c1c
+preview.pane_audio_artist	Исполнитель	6c3f3d32
+preview.pane_audio_album	Альбом	dfb4c9a1
+preview.pane_length	Длительность	3bade34e
+preview.pane_pdf_failed	Не удается показать этот PDF. Возможно, он поврежден или защищен.	a741ecac
+preview.pane_window_title	Просмотр	f1fbb2b4
+welcome.preview_pane_hint	Показывает выбранное изображение, текст или PDF под деревом папок	9066fd16
+preview.reading_mode	Режим чтения	d75871a6
+preview.reading_mode_tip	Режим чтения (B): весь архив по порядку, по две страницы рядом, справа налево	d7b46a5e
+preview.reading_on	Режим чтения включен	8dfdb523
+preview.reading_off	Режим чтения выключен	6d526edb
+preview.reading_rtl	Справа налево	da502a64
+preview.reading_ltr	Слева направо	34ce1477
+preview.reading_direction_tip	Направление чтения (D)	39306b19
+preview.reading_spread_auto	Страницы: авто	f2bfb879
+preview.reading_spread_single	Одна страница	b6c31c22
+preview.reading_spread_double	Две страницы	bd8c3aa6
+preview.reading_spread_tip	Страницы рядом (S): авто / одна страница / две страницы	3b726cd5
+preview.reading_shift	Сдвинуть на одну страницу	5f7d1b48
+preview.reading_resume	Продолжение со страницы {0}	abd0854c
+main.comic_reading_mode	Открывать архивы комиксов в режиме чтения	410e39d2
+main.comic_reading_mode_desc	Двойной щелчок по файлу .cbz, .cb7, .cbr или .cbt открывает его изображения в режиме чтения просмотра изображений. Выключите, чтобы видеть список файлов.	7c65a9e1
+main.reading_mode_keys	Режим чтения / направление / одна или две страницы / сдвиг на одну страницу	7ffd115a
+main.remember_this_password	Запомнить этот пароль	9c29b204
+main.used_saved_password	Открыто с сохраненным паролем	8fbc1750
+main.passwords	Пароли	02c83041
+main.password_manager	Диспетчер паролей	17015895
+main.auto_try_saved_passwords	Автоматически пробовать сохраненные пароли	c5c561d7
+main.auto_try_saved_passwords_desc	Когда архиву нужен пароль, сначала пробовать сохраненные (до 50 или в течение 5 секунд) и спрашивать, только если ни один не подошел.	5cd0401d
+main.remember_run_passwords	Запоминать пароли, использованные в этом сеансе	92bf3dab
+main.remember_run_passwords_desc	Подошедшие пароли хранятся в памяти и пробуются первыми, пока LycanZip не будет закрыт. На диск они никогда не записываются.	c99abf03
+main.remember_password_default	Флажок «Запомнить этот пароль» установлен по умолчанию	7f51be69
+main.remember_password_default_desc	В окне ввода пароля. Иначе пароль сохраняется, только если вы установите флажок.	dbbb2f08
+main.saved_passwords	Сохраненные пароли	b3c61c55
+main.saved_passwords_desc	Хранятся в файле passwords.dat рядом с параметрами, зашифрованные для вашей учетной записи Windows. Прочитать их может только эта учетная запись на этом компьютере (портативная копия, перенесенная на другой компьютер, их не прочитает). Это не защищает от вредоносных программ, работающих под вашей учетной записью.	c21e27eb
+main.add_password	Добавить пароль	7b7a8260
+main.import_passwords	Импорт…	4834caf8
+main.export_passwords	Экспорт…	0a116345
+main.clear_unreadable_passwords	Удалить сохраненные пароли	2063bc45
+main.saved_passwords_unreadable	Не удается прочитать сохраненные пароли. Они были сохранены другой учетной записью Windows или на другом компьютере, либо файл поврежден.	bf64511e
+main.clear_unreadable_passwords_question	Удалить passwords.dat? Пароли в нем будут потеряны. После этого можно будет сохранять новые.	942eb96f
+main.no_saved_passwords	Сохраненных паролей пока нет. Установите флажок «Запомнить этот пароль» при вводе пароля или добавьте его здесь.	0be995a4
+main.hidden_password	Скрытый пароль	a51156d2
+main.never_used	Не использовался	984ec5ee
+main.copy_password	Копировать пароль	cda3abab
+main.edit_password	Изменить пароль	22215170
+main.delete_password	Удалить пароль	330753fe
+main.delete_password_question	Удалить этот сохраненный пароль?	7330db44
+main.password_copied	Пароль скопирован	9a0081f0
+main.password_note	Примечание (необязательно)	4e395670
+main.password_note_hint	Откуда этот пароль	bd693a41
+main.could_not_save_passwords	Не удалось сохранить пароли.	d5436c25
+main.password_file_too_large	Этот файл слишком большой для списка паролей.	1c31e120
+main.passwords_imported	{0:Импортирован|Импортировано|Импортировано} {0} {0:новый пароль|новых пароля|новых паролей}.	6d274f3a
+main.export_passwords_warning	Экспортированный файл — обычный текст: любой, кто сможет его открыть, прочитает все пароли. Храните его в надежном месте и удалите, когда он больше не нужен.	ba640f91
+main.text_file	Текстовый файл	ee3d21a8
+main.passwords_exported	Пароли экспортированы	1100b2dc
+main.master_password	Главный пароль	33acdbd6
+main.master_password_desc	Запрашивает один пароль перед тем, как сохраненные пароли будут опробованы, показаны или изменены, — один раз при каждом запуске LycanZip. Если вы его забудете, сохраненные пароли восстановить не удастся: их можно будет только удалить.	453684fb
+main.master_password_off	Выключен. Сохраненные пароли защищены только вашей учетной записью Windows.	8e599348
+main.master_password_unlocked	Включен. Сохраненные пароли разблокированы до закрытия LycanZip.	9b1f206e
+main.master_password_locked	Включен. Сохраненные пароли заблокированы.	d650441e
+main.set_master_password	Задать главный пароль	5867cf47
+main.change_master_password	Изменить главный пароль	318ba37e
+main.turn_off_master_password	Отключить главный пароль	a4c8bd59
+main.lock_now	Заблокировать	9217b30d
+main.unlock	Разблокировать	1526a17e
+main.unlock_saved_passwords	Разблокировать сохраненные пароли	8310b6ac
+main.forgot_master_password	Забыли главный пароль?	4322007e
+main.reset_saved_passwords_question	Без главного пароля сохраненные пароли прочитать нельзя. Удалить все сохраненные пароли и главный пароль? Это действие нельзя отменить.	82c2607e
+main.delete_all	Удалить все	08170580
+main.current_master_password	Текущий главный пароль	78246fe5
+main.new_master_password	Новый главный пароль	a935c72d
+main.master_password_rules	Не менее 4 символов. Если вы его забудете, сохраненные пароли восстановить не удастся: их можно будет только удалить.	7d63f663
+main.wrong_master_password	Неверный главный пароль.	70658a46
+main.master_password_set	Главный пароль задан	48fb5813
+main.master_password_changed	Главный пароль изменен	aeb24a2b
+main.master_password_turned_off	Главный пароль отключен	84fb0020
+main.saved_passwords_locked_now	Сохраненные пароли заблокированы	7799a360
+main.saved_passwords_are_locked	Сохраненные пароли заблокированы. Разблокируйте их главным паролем, чтобы просмотреть или изменить.	7d5fda6d
+main.unlock_to_try_saved	Ваши сохраненные пароли заблокированы. Введите главный пароль, чтобы опробовать их.	694ae67a
+main.master_to_remember	Ваши сохраненные пароли заблокированы. Чтобы запомнить этот пароль, введите главный пароль.	a14af63c
+main.enter_master_to_remember	Введите главный пароль, чтобы запомнить этот пароль.	3f28a8b9
+main.unlock_and_try	Разблокировать и попробовать	2d406384
+main.no_saved_password_fits	Ни один из сохраненных паролей не подошел.	f5d39707
+main.use_saved_password	Использовать сохраненный пароль	ccb81a8c
+main.show_passwords	Показывать пароли	a7656741
+main.save_button	Сохранить	efc007a3
+core.repack_damaged	Не удалось прочитать {0} {0:элемент|элемента|элементов} архива (повреждены). Ничего не преобразовано.	abbaaa71
+core.repack_test_failed	Новый архив не прошел проверку целостности. Исходный архив не изменен.	41a7b625
+core.repack_count_mismatch	В новом архиве {0} {0:файл|файла|файлов}, а в исходном было {1}.	80a46cfa
+main.convert_archive_format	Преобразовать формат архива…	9555ac3f
+main.convert_archive_title	Преобразование формата архива	14c35dc9
+main.remove_archive_password	Снять пароль с архива	b7a726b2
+main.upgrade_archive	Модернизировать архив	95cf43c8
+main.upgrade_archive_tip	Сохраняет имена файлов в UTF-8, чтобы они правильно отображались на любом компьютере. Данные копируются без изменений.	0693060f
+main.upgrade_avoids_problem	 Этого можно избежать, модернизировав архив.	3b1ecb4c
+main.convert_password	Пароль нового архива	f99b5cc8
+main.keep_original_password	Сохранить исходный пароль	ade86a77
+main.no_password	Без пароля	18518368
+main.new_password	Новый пароль	d850ee18
+main.convert_each_keeps_name	Каждый архив сохраняет свое имя с расширением {0}	86eeb4df
+main.password_removed	Пароль снят (новый архив прошел проверку целостности)	8451dd24
+main.archive_upgraded	Архив модернизирован: имена файлов теперь хранятся в UTF-8	abec33f5
+main.items_left_out_original_kept	  (Некоторые элементы не удалось прочитать, и они пропущены, поэтому удаление исходного архива не предлагается)	f4309fa4
+main.conversion	Преобразование	9151f843
+main.password_removal	Снятие пароля	43970eb1
+task.tested	, проверено	0d1a310d
+task.left_out	, пропущено: {0}	170b0356
+shell.convert	Преобразовать формат архива…	9555ac3f
+main.start_converting	Начать преобразование	69bc1019
+main.upgrade_confirm_text	Имена файлов будут окончательно сохранены в UTF-8 точно так, как показано ниже. Если они отображаются искаженно, сначала выберите другую кодировку.	35846f99
+main.upgrade_encoding_uncertain	Кодировка определена, но не точно: внимательно проверьте имена.	28d37b63
+main.upgrade_button	Модернизировать	a6f47e00
+main.convert_names_note	Имена файлов записываются так, как показаны сейчас ({0}). Если они отображаются искаженно, вернитесь и сначала выберите другую кодировку.	4563f36d
+main.tar_names_title	Сохранить имена файлов в UTF-8?	1cc12cbc
+main.tar_names_text	У имен файлов этого архива tar нет отметки кодировки. При изменении архива все они будут окончательно сохранены в UTF-8 точно так, как показано ниже. Если они отображаются искаженно, отмените операцию и сначала выберите другую кодировку в правом верхнем углу.	85e7fd4d
+core.protected_move_cancelled	В {0} ничего не помещено: для этой папки нужны права администратора, а они не предоставлены.	22f8dbad
+core.protected_move_failed	Не удалось переместить результат в {0} ({1}).	8f4f7d89
+main.drag_nothing_written	Туда ничего не помещено. Если для этой папки нужны права администратора, используйте «Извлечь в…» или отключите «Передавать файлы потоком при перетаскивании наружу» в параметрах.	d7f177dc
+main.safety_title	Проверьте этот архив	5298c70e
+main.safety_disguised	{0} {0:файл выдает|файла выдают|файлов выдают} себя за другой тип и может оказаться программой, например {1}	0591efb1
+main.safety_unsafe_paths	У {0} {0:элемента путь|элементов пути|элементов пути} не будут извлечены (небезопасно), например {1}	6618dcd9
+main.safety_both	{0} {0:файл выдает|файла выдают|файлов выдают} себя за другой тип, а {1} {1:путь небезопасен|пути небезопасны|путей небезопасны}, например {2}	6c0af725
+win11.trust_title	Доверять сертификату LycanZip?	9d36cd0b
+win11.trust_text	Новому контекстному меню Windows 11 нужен подписанный пакет. LycanZip подписывает его собственным сертификатом, который Windows пока не знает. Сейчас Windows запросит права администратора, чтобы добавить этот сертификат в хранилище «Доверенные лица» на этом компьютере.\n\nПосле этого пакеты, подписанные этим сертификатом, будут устанавливаться на этом компьютере без предупреждения; LycanZip подписывает им только собственный пакет меню. Позже сертификат можно удалить (certlm.msc, «Доверенные лица»). Версии из Microsoft Store это не нужно.	6d4479fc
+win11.trust_button	Доверять и добавить меню	0c5d5389
+main.copy_tree	Копировать дерево папок	acea5f18
+main.copy_tree_text	Дерево обычным текстом	0f85a1a9
+main.copy_tree_markdown	Список Markdown	94e22505
+main.copy_tree_copied	Дерево папок скопировано в буфер обмена ({0} {0:элемент|элемента|элементов})	59b16418
+main.copy_tree_truncated	… и еще {0} {0:элемент|элемента|элементов}	88cb7cb4
+main.safety_details	Подробнее	badd3851
+main.safety_dialog_title	Подозрительные элементы в этом архиве	4f840fbd
+main.safety_reason_bidi	Скрытый знак направления текста	613d42d3
+main.safety_reason_disguised	Замаскированное двойное расширение	511d2fd9
+main.safety_reason_unsafe_path	Небезопасный путь (пропускается при извлечении)	2f29e198
+main.safety_lookup_vt	Проверить на VirusTotal	43a0dc49
+main.list_font_size	Размер шрифта списка	a2eaa935
+main.list_font_size_desc	Размер текста в списке файлов и в режиме значков; дерево папок следует за ним до 18 пикс.	c9a1971e
+main.font_small	Мелкий (12 пикс.)	09c6beb0
+main.font_medium	Средний (14 пикс.)	7685e9ce
+main.font_large	Крупный (16 пикс.)	a2e86cb2
+preview.open_image_viewer	Открыть в просмотре изображений	62d518a5
+preview.reading_spread_vertical	Вертикальная прокрутка	9d96cf39
+preview.pdf_continuous_scroll	Непрерывная прокрутка	bf2bf036
+preview.pdf_page_jump	Перейти к странице	15e97338
+main.smart_estimate_bar	Сжимаемые {0}% ({1}) · Уже сжатые {2}% ({3})	d17c1654
+main.smart_estimate_all_compressed	Все файлы уже сжаты ({0}) — умное хранение сохранит их без сжатия, чтобы сэкономить время	88a12e6a
+main.smart_estimate_all_compressible	Все файлы сжимаемые ({0})	c2875a4e
+main.normalize_archive	Нормализовать / очистить архив…	69ffdbcf
+main.normalize_title	Нормализация / очистка архива	f53ac5af
+main.normalize_intro	Создает чистый архив UTF-8, удаляя системный мусор и лишние папки-обертки.	afb680cf
+main.normalize_strip_junk	Удалить мусорные файлы macOS / Windows (__MACOSX, .DS_Store, Thumbs.db, desktop.ini)	a1afb67a
+main.normalize_unwrap_root	Убрать лишнюю единственную корневую папку	e4c5f418
+main.normalize_in_place	Заменить исходный архив на месте (с проверкой перед заменой)	c2c417fd
+main.normalize_output_hint	Выходной файл: {0}	33bf7452
+main.normalize_summary_found	Обнаружено мусорных элементов: {0}; единственная корневая папка: {1}	b734986b
+main.normalize_do	Нормализовать	67b991b2
+main.normalize_done	Архив нормализован и обновлен	248cc2ac
+main.normalize_nothing_to_do	Этот архив уже чистый — менять нечего.	ab4e01d9
+welcome.store_default_apps_hint	Windows позволяет выбрать LycanZip приложением по умолчанию для архивов только в параметрах.	54ce397c
+main.store_removed_title	Восстановить контекстное меню и сопоставления файлов?	fdef8d9c
+main.store_removed_text	Версия LycanZip из Microsoft Store удалена. Ранее эта копия отключила свое контекстное меню и типы файлов, чтобы избежать дублирования. Восстановить их для этой копии сейчас?	e2b5c532
+main.store_removed_restore	Восстановить сейчас	1e4932de
+main.store_removed_restored	Контекстное меню и сопоставления файлов восстановлены.	8f80624f
+core.par2_tool_missing	Не найден инструмент PAR2: {0}	163badfa
+core.par2_cannot_start	Не удалось запустить инструмент PAR2 ({0})	b4444837
+core.par2_bad_file	{0} не содержит пригодных данных восстановления PAR2	4d8fa7d2
+core.par2_failed	Ошибка PAR2 (код выхода {0}): {1}	1a11f85c
+main.about_par2_tool	Данные восстановления PAR2 создаёт par2cmdline-turbo (GPL) — отдельная программа, входящая в комплект LycanZip; её лицензия находится в папке licenses.	90eb5cac
+core.par2_repairable	Повреждено, но данные восстановления позволяют это исправить	f5a2f39d
+core.par2_not_repairable	Повреждения слишком велики для данных восстановления: не хватает {0} {0:блока|блоков|блоков} восстановления	65885920
+task.par2_verify	Проверка по данным восстановления	8b1e0318
+task.par2_repair	Восстановление	5f60b1c2
+task.par2_all_correct	Готово  Все файлы в порядке	2a5b468e
+task.par2_repaired	Готово  Восстановлено	2fb2defb
+task.par2_backup_kept	, повреждённый файл сохранён как {0}	d1c4a912
+task.par2_added	, данные восстановления (PAR2) добавлены	6ff44ecd
+task.par2_not_made	Данные восстановления (PAR2) не созданы: {0}	0c7d4e14
+task.par2_can_repair	; найдены данные восстановления (PAR2), попробуйте восстановить	6dff42e3
+main.par2_add	Добавить данные восстановления (PAR2)	fee1acb1
+main.par2_caption	Создаёт рядом с архивом файл .par2, который поможет восстановить его, если часть повреждена или не хватает тома. Храните его вместе с архивом.	6be36b49
+main.par2_level	Размер данных восстановления	9bd88ce3
+main.par2_level_caption	Какую часть архива можно восстановить, в процентах от его размера. Больше — надёжнее, но занимает больше места.	f9e130f2
+main.repair_with_recovery_data	Восстановить по данным восстановления (PAR2)	4ae38637
+main.par2_found_offer_repair	Рядом с архивом найдены данные восстановления (PAR2). Восстановить архив с их помощью? Повреждённый файл будет перемещён в корзину.	9363cdc4
+main.font_larger	Крупнее (18 пикс.)	acd9f24a
+main.font_extra_large	Очень крупный (20 пикс.)	77b01782
+main.font_largest	Огромный (24 пикс.)	d429225e
+shell.verify_par2	Проверить данные восстановления в LycanZip	cfe072e1
+core.volume_missing	Отсутствует один из томов: {0}	f6188009
+core.volume_damaged	Тома не открываются как один архив (том отсутствует или повреждён): {0}	96f78bf5

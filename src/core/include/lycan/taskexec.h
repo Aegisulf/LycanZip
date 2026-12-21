@@ -16,19 +16,16 @@
 #include "lycan/compress.h"
 #include "lycan/extract.h"
 #include "lycan/hash.h"
+#include "lycan/par2.h"
 #include "lycan/repack.h"
 #include "lycan/scan.h"
 #include "lycan/update.h"
 
 namespace lycan {
 
-enum class TaskKind { Extract, Compress, Test, Update, Scan, Hash, Repack };
+enum class TaskKind { Extract, Compress, Test, Update, Scan, Hash, Repack, Par2 };
 enum class TaskState { Queued, Running, Paused, Completed, Failed, Cancelled };
 
-// How much the machine may be used for a task. Only an executor that runs the work in its own process can honour it
-// fully (7z.dll starts its own threads): Normal = as usual; BelowNormal = lower CPU priority; Background = Windows'
-// background mode (low CPU, I/O and memory priority) plus efficiency mode (EcoQoS).
-enum class TaskPriority { Normal, BelowNormal, Background };
 
 // Shared between the queue and a running Execute(): the queue may change things while the task runs.
 struct TaskControl {
@@ -52,6 +49,8 @@ struct TaskSpec {
     bool repackInPlace = false, repackSkipDamaged = false, repackTest = true;
     bool repackStripJunk = false, repackUnwrapSingleDir = false;
     TaskPriority priority = TaskPriority::Normal; // at start (later changes arrive through TaskControl)
+    unsigned par2Redundancy = 0;                  // compress: > 0 = PAR2 recovery data (per cent) is made next to the archive afterwards
+    bool par2Repair = false;                      // par2: `archive` is the .par2 file; false = verify, true = repair
 };
 
 // What came out. Completed / Failed carry the reports; a cancelled task is reported by throwing lycan::Error with
@@ -65,6 +64,7 @@ struct TaskResult {
     ScanReport scan;
     HashReport hash;
     RepackReport repack;
+    Par2Result par2;     // par2 tasks
 };
 
 class TaskExecutor {

@@ -131,6 +131,7 @@ namespace winrt::LycanZip::implementation
         void OnTaskResumeClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         void OnTaskCancelClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         void OnTaskTestClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
+        void OnTaskRepairClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         void OnTaskDeleteClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         void OnTaskOpenFolderClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
 
@@ -228,6 +229,7 @@ namespace winrt::LycanZip::implementation
         fire_and_forget ShowVerifyDialogAsync(std::vector<std::filesystem::path> sums, std::filesystem::path archive = {}, bool closeWhenDone = false);
         fire_and_forget RunVerifyAsync(std::shared_ptr<VerifyState> st);
         fire_and_forget HashSaveAsync(std::vector<std::filesystem::path> paths, bool closeWhenDone);   // "calculate and save as name.sha256": nothing is shown unless it takes long
+        void VerifyPar2Files(std::vector<std::filesystem::path> const& files);
         void QueueVerify(std::vector<std::filesystem::path> paths, bool closeWhenDone);   // one process per file when Explorer starts us: collected into one dialog
         void FlushVerify();
         // A one-line notice above the list (the encoding that was detected, a checksum file next to the archive): icon, text, links, a close button
@@ -446,6 +448,7 @@ namespace winrt::LycanZip::implementation
             Microsoft::UI::Xaml::Controls::ContentDialog dlg);
         Microsoft::UI::Xaml::Controls::ContentDialog MakeDialog(hstring const& title, const wchar_t* glyph = nullptr);
         fire_and_forget ShowMessage(hstring title, hstring body);
+        fire_and_forget ShowCannotOpenArchive(std::filesystem::path path, hstring body);
 
         // Password
         // `works` tells whether a password is right: with it, a locked saved list can be unlocked in the dialog and its passwords tried
@@ -543,6 +546,7 @@ namespace winrt::LycanZip::implementation
         void OnCompressStart();
         void RefreshCompressUi();
         void RebuildSources();
+        void LayoutSourcesHeader();
         void OnSourcesChanged();
         void RebuildMethodItems(lycan::ArchiveType type);
         void RebuildWordItems(bool ppmd);
@@ -632,6 +636,10 @@ namespace winrt::LycanZip::implementation
         static constexpr double kLcDefault[LcCount] = {300, 200, 62, 78, 78, 70, 136, 76, 110, 96};   // widths without what the user dragged
         static constexpr double kLcMin[LcCount] = {120, 80, 44, 56, 56, 44, 90, 44, 70, 76};
         static constexpr double kLcMax = 700;
+        // Above 14 px the columns other than the name grow with the font (their texts would be cut); the name takes what is left anyway
+        double ColScale(int c) const { return c == LcName ? 1.0 : std::max(1.0, ListFontSize() / 14.0); }
+        double ColDefault(int c) const { return std::round(kLcDefault[c] * ColScale(c)); }
+        double ColMin(int c) const { return std::round(kLcMin[c] * ColScale(c)); }
         double colW_[LcCount] = {300, 200, 62, 78, 78, 70, 136, 76, 110, 96};   // the widths the user chose (settings_.listColWidths) or the defaults
         double curW_[LcCount] = {300, 200, 62, 78, 78, 70, 136, 76, 110, 96};   // the widths in use now: the hidden columns are 0, the name takes what is left when everything fits
         double rowW_ = 0;                                      // the width of a row (all columns)
@@ -721,7 +729,7 @@ namespace winrt::LycanZip::implementation
         void ApplyDensity();
         fire_and_forget ShowSafetyBannerAsync();   // a warning above an archive whose names pretend to be another type or whose paths are not safe
         // The text of the list and the icon view: compact rows use the size of Explorer (12), comfortable ones the WinUI size (14)
-        double ListFontSize() const { return (settings_.listFontSize == 12 || settings_.listFontSize == 16) ? static_cast<double>(settings_.listFontSize) : 14.0; }
+        double ListFontSize() const { return static_cast<double>(settings_.listFontSize); }   // LoadSettings and the combo only give kListFontSizes
         void ApplyAccent();
         void UpdateBackdrop();
         void LayoutHomeScene();

@@ -1,6 +1,7 @@
 // Hash values (hash.h): the standard test vectors, the same result however the data is cut up, files (a bad one does not stop
 // the others, cancel), entries of zip and 7z archives (solid, encrypted) against the files they came from, the CRC-32 that the
-// archive itself stores, Windows' own certutil as a second opinion, and the helpers for comparing and checksum files.
+// archive itself stores, Windows' own certutil as a second opinion, the official BLAKE3 test vectors, and the helpers for comparing and
+// checksum files.
 #include "no_dialogs.h"
 #include <windows.h>
 
@@ -90,9 +91,31 @@ int main() {
         EXPECT(HashHex(kHashSha384, "abc", 3) == "cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7");
         EXPECT(HashHex(kHashSha512, "abc", 3) ==
                "ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f");
+        EXPECT(HashHex(kHashBlake3, "abc", 3) == "6437b3ac38465133ffb63b75273a8db548c558465d79db03fd359c6cd5bd9d85");
+        // BLAKE3: the official test vectors (test_vectors.json of BLAKE3-team/BLAKE3, the first 32 bytes; the input is i % 251). The
+        // lengths go across a block (64), a chunk (1024) and many chunks, so the SIMD code that runs several chunks at once is used too.
+        {
+            const struct { size_t len; const char* hex; } v[] = {
+                {0, "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"},
+                {1, "2d3adedff11b61f14c886e35afa036736dcd87a74d27b5c1510225d0f592e213"},
+                {1023, "10108970eeda3eb932baac1428c7a2163b0e924c9a9e25b35bba72b28f70bd11"},
+                {1024, "42214739f095a406f3fc83deb889744ac00df831c10daa55189b5d121c855af7"},
+                {1025, "d00278ae47eb27b34faecf67b4fe263f82d5412916c1ffd97c8cb7fb814b8444"},
+                {102400, "bc3e3d41a1146b069abffad3c0d44860cf664390afce4d9661f7902e7943e085"},
+            };
+            for (auto const& t : v) {
+                std::string in(t.len, '\0');
+                for (size_t i = 0; i < t.len; ++i) in[i] = static_cast<char>(i % 251);
+                EXPECT(HashHex(kHashBlake3, in.data(), in.size()) == t.hex);
+                MultiHasher pieces(kHashBlake3 | kHashCrc32);   // in odd pieces, next to another algorithm
+                for (size_t at = 0; at < in.size(); at += 97) pieces.Update(in.data() + at, (std::min)(size_t{97}, in.size() - at));
+                const auto got = pieces.Finish();
+                EXPECT(got.size() == 2 && got[1] == t.hex);
+            }
+        }
         // the lengths and names that go with them
         for (uint32_t a : HashAlgoList(kHashAll)) EXPECT(HashHex(a, "abc", 3).size() == HashHexLength(a) && HashAlgoName(a)[0] != 0);
-        EXPECT(HashAlgoList(kHashAll).size() == 6 && NormalizeHashAlgos(0) == kHashDefault && NormalizeHashAlgos(0xFF00) == kHashDefault && NormalizeHashAlgos(kHashSha1 | 0x100) == kHashSha1);
+        EXPECT(HashAlgoList(kHashAll).size() == 7 && HashAlgoList(kHashAll).back() == kHashBlake3 && NormalizeHashAlgos(0) == kHashDefault && NormalizeHashAlgos(0xFF00) == kHashDefault && NormalizeHashAlgos(kHashSha1 | 0x100) == kHashSha1);
     }
 
     // ---- several algorithms at once, data cut up in odd pieces ----
@@ -110,7 +133,7 @@ int main() {
             step = step * 3 + 1;
         }
         auto b = pieces.Finish();
-        EXPECT(a.size() == 6 && a == b);
+        EXPECT(a.size() == 7 && a == b);
         const auto algos = HashAlgoList(kHashAll);
         for (size_t i = 0; i < algos.size(); ++i) EXPECT(a[i] == HashHex(algos[i], data.data(), data.size()));
         MultiHasher none(kHashSha256);
@@ -226,7 +249,7 @@ int main() {
     // ---- comparing ----
     {
         EXPECT(HashAlgosForLength(8) == kHashCrc32 && HashAlgosForLength(32) == kHashMd5 && HashAlgosForLength(40) == kHashSha1 &&
-               HashAlgosForLength(64) == kHashSha256 && HashAlgosForLength(96) == kHashSha384 && HashAlgosForLength(128) == kHashSha512 &&
+               HashAlgosForLength(64) == (kHashSha256 | kHashBlake3) && HashAlgosForLength(96) == kHashSha384 && HashAlgosForLength(128) == kHashSha512 &&
                HashAlgosForLength(10) == 0 && HashAlgosForLength(0) == 0);
         EXPECT(NormalizeHashText(L"  BA7816BF 8F01CFEA-414140DE:5DAE2223 ") == "ba7816bf8f01cfea414140de5dae2223");
         EXPECT(NormalizeHashText(L"0xCBF43926") == "cbf43926" && NormalizeHashText(L"\"CBF43926\"") == "cbf43926");
@@ -267,6 +290,14 @@ int main() {
         SumLine l;
         EXPECT(ParseSumLine(HashReportText(real, kHashSha256).substr(0, HashReportText(real, kHashSha256).size() - 1), l) && l.name == f.path && l.hex == f.hex[0]);
         EXPECT(ParseSumLine(HashReportTextAll(real).substr(0, HashReportTextAll(real).size() - 1), l) && l.name == f.path && l.algo == kHashSha256);
+        // SHA-256 and BLAKE3 have the same length: the BSD lines name them, so each value is read back as what it is
+        real.algos = kHashSha256 | kHashBlake3;
+        real.files[0].hex = {HashHex(kHashSha256, "abc", 3), HashHex(kHashBlake3, "abc", 3)};
+        const std::string both = HashReportTextAll(real);
+        const size_t nl = both.find('\n');
+        EXPECT(nl != std::string::npos && both.substr(0, 7) == "SHA256 " && both.substr(nl + 1, 7) == "BLAKE3 ");
+        EXPECT(ParseSumLine(both.substr(nl + 1, both.size() - nl - 2), l) && l.algo == kHashBlake3 && l.hex == real.files[0].hex[1] && l.name == f.path);
+        EXPECT(HashReportText(real, kHashBlake3) == real.files[0].hex[1] + HashReportText(real, kHashSha256).substr(64));   // " *name\n"
     }
 
     // ---- checksum files ----
@@ -278,6 +309,8 @@ int main() {
         EXPECT(ParseSumLine("BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD *x", l) && l.hex == h);
         EXPECT(ParseSumLine("SHA256 (my file.txt) = " + h, l) && l.name == L"my file.txt" && l.algo == kHashSha256 && l.hex == h);
         EXPECT(ParseSumLine("MD5 (a) = 900150983cd24fb0d6963f7d28e17f72", l) && l.algo == kHashMd5);
+        EXPECT(ParseSumLine("BLAKE3 (b3 file) = 6437b3ac38465133ffb63b75273a8db548c558465d79db03fd359c6cd5bd9d85", l) && l.algo == kHashBlake3 && l.name == L"b3 file");
+        EXPECT(ParseSumLine("6437b3ac38465133ffb63b75273a8db548c558465d79db03fd359c6cd5bd9d85  b3sum style", l) && l.algo == 0 && l.name == L"b3sum style");
         EXPECT(ParseSumLine("\xEF\xBB\xBF" + h + " *bom.txt", l) && l.name == L"bom.txt");
         EXPECT(!ParseSumLine("# a comment", l) && !ParseSumLine("; also", l) && !ParseSumLine("", l) && !ParseSumLine("   ", l));
         EXPECT(!ParseSumLine("xyz *name", l) && !ParseSumLine("abcdef *name", l) && !ParseSumLine(h, l) && !ParseSumLine(h + " ", l));  // 6 digits: no algorithm

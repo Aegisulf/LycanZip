@@ -306,6 +306,8 @@ main.big5_traditional_chinese	Big5（繁体字中国語）	10ca6be7
 main.gbk_simplified_chinese	GBK（簡体字中国語）	7b7afee6
 main.shift_jis_japanese	Shift-JIS（日本語）	f3beb558
 main.euc_kr_korean	EUC-KR（韓国語）	beca3484
+main.cp866_cyrillic_dos	CP866（キリル文字、DOS）	6408c0ac
+main.windows_1251_cyrillic	Windows-1251（キリル文字）	f04e762c
 main.opening	「{0}」を開いています…	bf854cfc
 main.total	、合計 {0}	4e479839
 main.many_items_only_part_were_counted	（項目が多すぎるため、一部のみ集計）	dda11ef4
@@ -1024,6 +1026,8 @@ lang.ko_kr	한국어	6e081b59
 lang.de_de	Deutsch	a6a77092
 lang.es_es	Español	2001ca08
 lang.fr_fr	Français	2ca514eb
+lang.pt_br	Português (Brasil)	d53cc7ed
+lang.ru_ru	Русский	5537fc8e
 ## fmt
 fmt.value_paren	{0}（{1}）	4aec5d0a
 fmt.size_bytes	{0}（{1} バイト）	a94a0670
@@ -1539,7 +1543,7 @@ main.safety_reason_disguised	偽装された二重拡張子	511d2fd9
 main.safety_reason_unsafe_path	安全でないパス（展開時にスキップ）	2f29e198
 main.safety_lookup_vt	VirusTotal で確認	43a0dc49
 main.list_font_size	リストのフォント サイズ	a2eaa935
-main.list_font_size_desc	ファイル リストとアイコン表示の文字サイズ	f68a932e
+main.list_font_size_desc	ファイル リストとアイコン表示の文字サイズ。フォルダー ツリーも 18 px まで連動します	c9a1971e
 main.font_small	小 (12 px)	09c6beb0
 main.font_medium	中 (14 px)	7685e9ce
 main.font_large	大 (16 px)	a2e86cb2
@@ -1566,3 +1570,30 @@ main.store_removed_title	右クリックメニューと関連付けを復元し�
 main.store_removed_text	Microsoft Store 版の LycanZip がアンインストールされました。以前は重複を避けるためこのコピーの右クリックメニューと関連付けを無効にしていました。今すぐ復元しますか？	e2b5c532
 main.store_removed_restore	今すぐ復元	1e4932de
 main.store_removed_restored	右クリックメニューとファイル関連付けを復元しました。	8f80624f
+core.par2_tool_missing	PAR2 ツールが見つかりません: {0}	163badfa
+core.par2_cannot_start	PAR2 ツールを起動できませんでした（{0}）	b4444837
+core.par2_bad_file	{0} は使用できる PAR2 修復データではありません	4d8fa7d2
+core.par2_failed	PAR2 が失敗しました（終了コード {0}）: {1}	1a11f85c
+main.about_par2_tool	PAR2 修復データは par2cmdline-turbo（GPL）で作成されます。LycanZip に同梱された別のプログラムで、ライセンスは licenses フォルダーにあります。	90eb5cac
+core.par2_repairable	破損していますが、修復データで修復できます	f5a2f39d
+core.par2_not_repairable	破損が大きく、修復データでは修復できません: あと {0} 個の修復ブロックが必要です	65885920
+task.par2_verify	修復データの確認	8b1e0318
+task.par2_repair	修復	5f60b1c2
+task.par2_all_correct	完了　すべてのファイルが正常です	2a5b468e
+task.par2_repaired	完了　修復しました	2fb2defb
+task.par2_backup_kept	、破損したファイルは {0} として残しました	d1c4a912
+task.par2_added	、修復データ (PAR2) を追加しました	6ff44ecd
+task.par2_not_made	修復データ (PAR2) は作成されませんでした: {0}	0c7d4e14
+task.par2_can_repair	。修復データ (PAR2) があります。「修復」を試してください	6dff42e3
+main.par2_add	修復データ (PAR2) を追加する	fee1acb1
+main.par2_caption	圧縮ファイルの横に .par2 ファイルを作成します。一部が破損したり分割ファイルが 1 つ欠けたりしたときに修復できます。圧縮ファイルと一緒に保管してください。	6be36b49
+main.par2_level	修復データのサイズ	9bd88ce3
+main.par2_level_caption	修復できる量を圧縮ファイルのサイズに対する割合で指定します。大きいほど安全ですが、容量も増えます。	f9e130f2
+main.repair_with_recovery_data	修復データ (PAR2) で修復	4ae38637
+main.par2_found_offer_repair	圧縮ファイルの横に修復データ (PAR2) があります。これで圧縮ファイルを修復しますか? 破損したファイルはごみ箱に移動します。	9363cdc4
+main.font_larger	より大 (18 px)	acd9f24a
+main.font_extra_large	特大 (20 px)	77b01782
+main.font_largest	最大 (24 px)	d429225e
+shell.verify_par2	LycanZip で修復データを検証	cfe072e1
+core.volume_missing	分割ファイルのボリュームが 1 つ見つかりません: {0}	f6188009
+core.volume_damaged	分割ファイルを 1 つの圧縮ファイルとして開けません (ボリュームが見つからないか破損しています): {0}	96f78bf5

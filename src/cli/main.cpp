@@ -11,6 +11,7 @@
 #include <string>
 
 #include <algorithm>
+#include <atomic>
 
 #include "lycan/archive_source.h"
 #include "lycan/compress.h"
@@ -23,6 +24,7 @@
 #include "lycan/scan.h"
 #include "lycan/settings.h"
 #include "lycan/taskexec.h"
+#include "lycan/par2.h"
 #include "lycan/repack.h"
 #include "lycan/update.h"
 #include "lycan/version.h"
@@ -63,7 +65,7 @@ void Usage() {
         "                                            --max-size / --max-ratio: stop when the expanded size or the ratio is over the limit (compression bombs);\n"
         "                                            files with a data error are kept and listed, --discard-broken deletes them instead)\n"
         "  lycanzip-cli t <archive> [-p pw]              tests the integrity\n"
-        "  lycanzip-cli hash <files...> [-a crc32,md5,sha1,sha256,sha384,sha512|all] [-o <file>]\n"
+        "  lycanzip-cli hash <files...> [-a crc32,md5,sha1,sha256,sha384,sha512,blake3|all] [-o <file>]\n"
         "                                            checksums (SHA-256 by default; the output is the same as sha256sum: 'value *name'; with several algorithms: 'SHA256 (name) = value')\n"
         "  lycanzip-cli hash --in <archive> [<item path>...] [-a ...] [-p pw] [-o <file>]   files inside an archive (no path = all of them; nothing is extracted to disk)\n"
         "  lycanzip-cli hash --check <checksum file>   same as verify <checksum file>\n"
@@ -71,8 +73,14 @@ void Usage() {
         "                                            Check .sha256 / .sha1 / .sha512 / .md5 / .sfv files: the files next to the checksum file, or with --in the\n"
         "                                            files inside the archive (names are matched by themselves; --strip / --add-prefix when they cannot be).\n"
         "                                            Only what is wrong is listed. Exit code 0 = all match, 1 = a mismatch, a missing file or an unusable checksum file\n"
-        "  lycanzip-cli scan <archive> [-p pw]           hands every file to the installed antivirus (AMSI); exit code 0 = nothing found, 5 = suspicious files found, 1 = could not scan\n"
-        "  common option: --encoding auto|utf8|big5|gbk|sjis|kr|oem|<code page>  sets the encoding of zip/tar names (detected automatically by default)\n"
+        "  lycanzip-cli par create <files...> [-r 10]  PAR2 recovery data next to the first file, one file <file>.par2 (-r: per cent of the\n"
+        "                                            data, 10 by default; name.7z.001 alone takes all the volumes of the set)\n"
+        "  lycanzip-cli par verify|repair <archive or .par2> [--keep-backup]\n"
+        "                                            checks / repairs with the recovery data; the damaged file par2 leaves as <name>.1 goes to the\n"
+        "                                            Recycle Bin unless --keep-backup. Exit code 0 = fine / repaired, 1 = damaged but repairable,\n"
+        "                                            2 = not repairable, 3 = error. The PAR2 work is done by par2.exe (par2cmdline-turbo, GPL)\n"
+        "  lycanzip-cli scan <archive> [-p pw]          hands every file to the installed antivirus (AMSI); exit code 0 = nothing found, 5 = suspicious files found, 1 = could not scan\n"
+        "  common option: --encoding auto|utf8|big5|gbk|sjis|kr|cp866|cp1251|oem|<code page>  sets the encoding of zip/tar names (detected automatically by default)\n"
         "  lycanzip-cli cat <archive> <index> [-p pw]    writes one item to stdout\n");
 }
 
@@ -112,6 +120,7 @@ std::string BsdName(uint32_t algo) {
         case kHashSha256: return "SHA256";
         case kHashSha384: return "SHA384";
         case kHashSha512: return "SHA512";
+        case kHashBlake3: return "BLAKE3";
     }
     return "";
 }
@@ -132,6 +141,7 @@ bool ParseAlgos(const std::wstring& list, uint32_t& mask) {
         else if (w == L"sha256") mask |= kHashSha256;
         else if (w == L"sha384") mask |= kHashSha384;
         else if (w == L"sha512") mask |= kHashSha512;
+        else if (w == L"blake3" || w == L"b3") mask |= kHashBlake3;
         else if (!w.empty()) return false;
         pos = end + 1;
     }
@@ -231,7 +241,7 @@ int HashCommand(int argc, wchar_t** argv) {
     std::vector<std::wstring> items;
     for (int i = 2; i < argc; ++i) {
         const std::wstring a = argv[i];
-        if (a == L"-a" && i + 1 < argc) { if (!ParseAlgos(argv[++i], algos)) { Err("Unknown algorithm (available: crc32 md5 sha1 sha256 sha384 sha512 all)\n"); return 2; } }
+        if (a == L"-a" && i + 1 < argc) { if (!ParseAlgos(argv[++i], algos)) { Err("Unknown algorithm (available: crc32 md5 sha1 sha256 sha384 sha512 blake3 all)\n"); return 2; } }
         else if (a == L"-o" && i + 1 < argc) sumOut = argv[++i];
         else if (a == L"-p" && i + 1 < argc) { password = argv[++i]; hasPassword = true; }
         else if (a == L"--in" && i + 1 < argc) archive = argv[++i];
@@ -293,6 +303,67 @@ int HashCommand(int argc, wchar_t** argv) {
     }
 }
 
+// lycanzip-cli par create|verify|repair ...  (exit codes: 0 fine / repaired, 1 damaged but repairable, 2 not repairable, 3 error)
+int ParCommand(int argc, wchar_t** argv) {
+    namespace fs = std::filesystem;
+    const std::wstring sub = argv[2];
+    Par2Options opt;
+    std::vector<fs::path> files;
+    for (int i = 3; i < argc; ++i) {
+        const std::wstring a = argv[i];
+        if (a == L"-r" && i + 1 < argc) {
+            opt.redundancy = static_cast<unsigned>(_wtoi(argv[++i]));
+            if (opt.redundancy < 1 || opt.redundancy > 100) { Err("-r takes a per cent from 1 to 100\n"); return 3; }
+        } else if (a == L"--keep-backup") opt.backups = Par2Backups::Keep;
+        else if (!a.empty() && a[0] != L'-') files.push_back(fs::absolute(a));
+        else { Usage(); return 3; }
+    }
+    if (files.empty() || (sub != L"create" && files.size() != 1)) { Usage(); return 3; }
+    const bool tty = _isatty(_fileno(stderr)) != 0;
+    // Ctrl+C stops par2 through the progress callback instead of ending this process, so a stopped repair is rolled back
+    static std::atomic<bool> stop{false};
+    SetConsoleCtrlHandler([](DWORD type) -> BOOL { if (type != CTRL_C_EVENT && type != CTRL_BREAK_EVENT) return FALSE; stop = true; return TRUE; }, TRUE);
+    opt.progress = [tty](uint64_t d, uint64_t t) { if (tty) Err(HashProgressText(d, t)); return !stop; };
+    try {
+        if (sub == L"create") {
+            // name.7z.001 alone stands for all the volumes of the set
+            const fs::path par = Par2PathFor(files[0]);
+            const std::wstring name = files[0].filename().wstring();
+            if (files.size() == 1 && par.stem() != files[0].filename())   // a numbered volume: "name.7z.par2" for "name.7z.001"
+                for (unsigned n = 2;; ++n) {
+                    wchar_t ext[16];
+                    swprintf(ext, std::size(ext), L".%03u", n);
+                    const fs::path v = par.parent_path() / (name.substr(0, name.size() - 4) + ext);
+                    if (!fs::exists(v)) break;
+                    files.push_back(v);
+                }
+            auto r = Par2Create(par, files, opt);
+            if (tty) Err("\r    \r");
+            for (auto& f : r.created) Out(ToUtf8(f.wstring()) + "\n");
+            return 0;
+        }
+        fs::path par = files[0];
+        if (_wcsicmp(par.extension().c_str(), L".par2") != 0) {
+            par = FindPar2For(files[0]);
+            if (par.empty()) { Err("No recovery data (.par2) found for " + ToUtf8(files[0].wstring()) + "\n"); return 3; }
+        }
+        Par2Result r;
+        if (sub == L"verify") r = Par2Verify(par, opt);
+        else if (sub == L"repair") r = Par2Repair(par, opt);
+        else { Usage(); return 3; }
+        if (tty) Err("\r    \r");
+        if (r.status == Par2Status::Ok) Out(sub == L"verify" ? "All files are correct\n" : "Repaired (or nothing needed repairing)\n");
+        else if (r.status == Par2Status::Repairable) Out(std::to_string(r.blocksMissing) + " data blocks are damaged or missing; the recovery data can repair them\n");
+        else Out(std::to_string(r.blocksMissing) + " data blocks are damaged or missing; " + std::to_string(r.blocksNeeded) + " more recovery blocks would be needed to repair them\n");
+        for (auto& b : r.backups) Out("Backup of the damaged file: " + ToUtf8(b.wstring()) + "\n");
+        return r.status == Par2Status::Ok ? 0 : r.status == Par2Status::Repairable ? 1 : 2;
+    } catch (const Error& e) {
+        if (tty) Err("\r    \r");
+        Err(std::string(e.cancelled() ? "Cancelled" : "Error: ") + (e.cancelled() ? "" : e.what()) + "\n");
+        return 3;
+    }
+}
+
 }  // namespace
 
 static int CliMain(int argc, wchar_t** argv) {
@@ -344,6 +415,7 @@ static int CliMain(int argc, wchar_t** argv) {
     std::wstring cmd = argv[1];
     if (cmd == L"hash") return HashCommand(argc, argv);
     if (cmd == L"verify") return VerifyCommand(argc, argv);
+    if (cmd == L"par") return ParCommand(argc, argv);
     std::filesystem::path archive = argv[2];
     std::filesystem::path outDir;
     std::wstring password;
@@ -380,6 +452,8 @@ static int CliMain(int argc, wchar_t** argv) {
             else if (e == L"gbk" || e == L"gb2312") nameCp = 936;
             else if (e == L"sjis" || e == L"shift-jis") nameCp = 932;
             else if (e == L"euckr" || e == L"kr") nameCp = 949;
+            else if (e == L"cp866" || e == L"dos-cyrillic") nameCp = 866;
+            else if (e == L"cp1251" || e == L"windows-1251" || e == L"cyrillic") nameCp = 1251;
             else if (e == L"oem") nameCp = GetOEMCP();
             else if (e != L"auto") nameCp = static_cast<unsigned>(_wtoi(e.c_str()));
             if (e != L"auto" && !nameCp) { Usage(); return 2; }

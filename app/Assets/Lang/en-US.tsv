@@ -306,6 +306,8 @@ main.big5_traditional_chinese	Big5 (Traditional Chinese)
 main.gbk_simplified_chinese	GBK (Simplified Chinese)	
 main.shift_jis_japanese	Shift-JIS (Japanese)	
 main.euc_kr_korean	EUC-KR (Korean)	
+main.cp866_cyrillic_dos	CP866 (Cyrillic, DOS)	# File name encoding menu: what zip tools of a Russian system write
+main.windows_1251_cyrillic	Windows-1251 (Cyrillic)	# File name encoding menu
 main.opening	Opening "{0}"…	
 main.total	, {0} in total	
 main.many_items_only_part_were_counted	(too many items; only partially counted)	
@@ -1024,6 +1026,8 @@ lang.ko_kr	한국어
 lang.de_de	Deutsch
 lang.es_es	Español
 lang.fr_fr	Français
+lang.pt_br	Português (Brasil)
+lang.ru_ru	Русский
 ## fmt
 fmt.value_paren	{0} ({1})	
 fmt.size_bytes	{0} ({1} {1:byte|bytes})	
@@ -1539,7 +1543,7 @@ main.safety_reason_disguised	Disguised double extension	Reason shown for a file 
 main.safety_reason_unsafe_path	Unsafe path (skipped on extract)	Reason shown for an entry with path traversal or absolute path
 main.safety_lookup_vt	Check on VirusTotal	Button that opens VirusTotal for the SHA-256 hash of the first flagged item
 main.list_font_size	List font size	Settings > View: font size of file list and icon view
-main.list_font_size_desc	Text size in the file list and icon view	Caption under List font size
+main.list_font_size_desc	Text size in the file list and icon view; the folder tree follows up to 18 px	Caption under List font size
 main.font_small	Small (12 px)	Font size option 12
 main.font_medium	Medium (14 px)	Font size option 14 (default)
 main.font_large	Large (16 px)	Font size option 16
@@ -1566,3 +1570,30 @@ main.store_removed_title	Restore right-click menu & file associations?	Dialog ti
 main.store_removed_text	The Microsoft Store version of LycanZip was removed. This copy had previously disabled its own right-click menu and file types to avoid duplicates. Would you like to restore them for this copy now?	Dialog body when Store copy has been uninstalled
 main.store_removed_restore	Restore now	Primary button text in Store-removed restore dialog
 main.store_removed_restored	Right-click menu and file associations restored.	Status note shown after restoring menu and file associations
+core.par2_tool_missing	The PAR2 tool is missing: {0}	An error. PAR2 = recovery data files (.par2), keep the name. {0} = the expected path of par2.exe
+core.par2_cannot_start	Couldn't start the PAR2 tool ({0})	An error. {0} = the Windows error code
+core.par2_bad_file	{0} isn't usable PAR2 recovery data	An error. {0} = the path of the .par2 file (damaged, or not a PAR2 file)
+core.par2_failed	PAR2 failed (exit code {0}): {1}	An error. {0} = a number, {1} = the last message of the PAR2 tool (English, not translated)
+main.about_par2_tool	PAR2 recovery data is made by par2cmdline-turbo (GPL), a separate program that comes with LycanZip; its license is in the licenses folder.	About page, under the line about 7-Zip. Keep the names PAR2, par2cmdline-turbo, GPL and the folder name licenses as they are
+core.par2_repairable	Damaged, but the recovery data can repair it	Result of a PAR2 recovery data check (a task card). PAR2 = .par2 recovery files
+core.par2_not_repairable	Too damaged for the recovery data to repair: {0} more recovery {0:block|blocks} needed	Result of a PAR2 check or repair. {0} = a number of recovery blocks
+task.par2_verify	Recovery data check	Title of a task card (followed by the name of the .par2 file)
+task.par2_repair	Repair	Title of a task card (followed by the name of the .par2 file)
+task.par2_all_correct	Done  All files are correct	Status of a finished PAR2 check. Keep the two spaces after Done like task.done
+task.par2_repaired	Done  Repaired	Status of a finished PAR2 repair
+task.par2_backup_kept	, the damaged file is kept as {0}	After task.par2_repaired. {0} = a file name like name.7z.1
+task.par2_added	, recovery data (PAR2) added	After "Done  3 files  1.2 MB → 1.0 MB" of a compression
+task.par2_not_made	Recovery data (PAR2) wasn't made: {0}	After a finished compression (the archive is fine). {0} = the reason
+task.par2_can_repair	; recovery data (PAR2) found, try Repair	After a failed integrity test. Repair = the tooltip of the button main.repair_with_recovery_data
+main.par2_add	Add recovery data (PAR2)	Check box on the compress page
+main.par2_caption	Makes a .par2 file next to the archive that can repair it when part of it is damaged or a volume is missing. Keep it with the archive.	Tooltip of main.par2_add
+main.par2_level	Recovery data size	Accessible name of the list 5% / 10% / 20% / 30%
+main.par2_level_caption	How much of the archive can be repaired, in per cent of its size. More is safer and takes more space.	Tooltip of the list 5% / 10% / 20% / 30%
+main.repair_with_recovery_data	Repair with recovery data (PAR2)	Button of a task card after a failed test or a check that found damage
+main.par2_found_offer_repair	Recovery data (PAR2) was found next to the archive. Repair the archive with it? The damaged file is moved to the Recycle Bin.	After the reason an archive cannot be opened; the button is main.repair_with_recovery_data
+main.font_larger	Larger (18 px)	Font size option 18
+main.font_extra_large	Extra large (20 px)	Font size option 20
+main.font_largest	Largest (24 px)	Font size option 24
+shell.verify_par2	Verify the recovery data with LycanZip	Context menu entry of .par2 files (PAR2 recovery data); a damaged archive can then be repaired from the task card
+core.volume_missing	A volume of the set is missing: {0}	{0} is the full path of the missing volume (name.7z.002); the set cannot be opened or tested without it
+core.volume_damaged	The volumes cannot be opened as one archive (a volume is missing or damaged): {0}	{0} is the path of the first volume (name.7z.001)

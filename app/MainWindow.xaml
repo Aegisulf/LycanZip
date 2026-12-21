@@ -138,6 +138,7 @@
                         <Button Tag="{x:Bind Id}" Click="OnTaskCancelClick" Visibility="{x:Bind CancelVisibility, Mode=OneWay}" ToolTipService.ToolTip="main.cancel" AutomationProperties.Name="main.cancel"><FontIcon Glyph="&#xE711;" FontSize="14" /></Button>
                         <Button Tag="{x:Bind OutputPath, Mode=OneWay}" Click="OnTaskOpenFolderClick" Visibility="{x:Bind OpenFolderVisibility, Mode=OneWay}" ToolTipService.ToolTip="main.open_folder" AutomationProperties.Name="main.open_folder"><FontIcon Glyph="&#xE838;" FontSize="14" /></Button>
                         <Button Tag="{x:Bind Id}" Click="OnTaskTestClick" Visibility="{x:Bind TestVisibility, Mode=OneWay}" ToolTipService.ToolTip="main.test_integrity" AutomationProperties.Name="main.test_integrity"><FontIcon Glyph="&#xE73E;" FontSize="14" Foreground="{ThemeResource SystemFillColorSuccessBrush}" /></Button>
+                        <Button Tag="{x:Bind RepairPar, Mode=OneWay}" Click="OnTaskRepairClick" Visibility="{x:Bind RepairVisibility, Mode=OneWay}" ToolTipService.ToolTip="main.repair_with_recovery_data" AutomationProperties.Name="main.repair_with_recovery_data"><FontIcon Glyph="&#xE90F;" FontSize="14" /></Button>
                         <Button Tag="{x:Bind Id}" Click="OnTaskDeleteClick" Visibility="{x:Bind DeleteVisibility, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind DeleteLabel, Mode=OneWay}" AutomationProperties.Name="{x:Bind DeleteLabel, Mode=OneWay}"><FontIcon Glyph="&#xE74D;" FontSize="14" Foreground="{ThemeResource SystemFillColorCriticalBrush}" /></Button>
                     </StackPanel>
                 </Grid>
@@ -179,6 +180,7 @@
                             <Button Tag="{x:Bind Id}" Click="OnTaskCancelClick" Visibility="{x:Bind CancelVisibility, Mode=OneWay}" AutomationProperties.Name="main.cancel"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE711;" FontSize="14" /><TextBlock Text="main.cancel" /></StackPanel></Button>
                             <Button Tag="{x:Bind OutputPath, Mode=OneWay}" Click="OnTaskOpenFolderClick" Visibility="{x:Bind OpenFolderVisibility, Mode=OneWay}" AutomationProperties.Name="main.open_folder"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE838;" FontSize="14" /><TextBlock Text="main.open_folder" /></StackPanel></Button>
                             <Button Tag="{x:Bind Id}" Click="OnTaskTestClick" Visibility="{x:Bind TestVisibility, Mode=OneWay}" AutomationProperties.Name="main.test_integrity"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE73E;" FontSize="14" Foreground="{ThemeResource SystemFillColorSuccessBrush}" /><TextBlock Text="main.test_integrity" /></StackPanel></Button>
+                            <Button Tag="{x:Bind RepairPar, Mode=OneWay}" Click="OnTaskRepairClick" Visibility="{x:Bind RepairVisibility, Mode=OneWay}" AutomationProperties.Name="main.repair_with_recovery_data"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE90F;" FontSize="14" /><TextBlock Text="main.repair_with_recovery_data" /></StackPanel></Button>
                             <Button Tag="{x:Bind Id}" Click="OnTaskDeleteClick" Visibility="{x:Bind DeleteVisibility, Mode=OneWay}" AutomationProperties.Name="{x:Bind DeleteLabel, Mode=OneWay}"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE74D;" FontSize="14" Foreground="{ThemeResource SystemFillColorCriticalBrush}" /><TextBlock Text="{x:Bind DeleteLabel, Mode=OneWay}" /></StackPanel></Button>
                         </StackPanel>
                     </StackPanel>
@@ -1281,7 +1283,7 @@
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                             <TextBlock Text="main.list_font_size" VerticalAlignment="Center" />
                                             <ComboBox x:Name="ListFontCombo" Grid.Column="1" MinWidth="180" SelectionChanged="OnSettingComboChanged" AutomationProperties.Name="main.list_font_size">
-                                                <ComboBoxItem Content="main.font_small" /><ComboBoxItem Content="main.font_medium" /><ComboBoxItem Content="main.font_large" />
+                                                <ComboBoxItem Content="main.font_small" /><ComboBoxItem Content="main.font_medium" /><ComboBoxItem Content="main.font_large" /><ComboBoxItem Content="main.font_larger" /><ComboBoxItem Content="main.font_extra_large" /><ComboBoxItem Content="main.font_largest" />
                                             </ComboBox>
                                         </Grid>
                                     </Border>
@@ -1605,6 +1607,7 @@
                                     </StackPanel>
                                 </Border>
                                 <TextBlock Text="main.open_source_mit_compression_engine" Opacity="0.7" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="2,4,0,0" />
+                                <TextBlock Text="main.about_par2_tool" Opacity="0.7" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="2,2,0,0" />
                             </StackPanel>
                         </StackPanel>
                     </Grid>
@@ -1699,9 +1702,10 @@
                                 </StackPanel>
                             </Border>
 
-                            <!-- Card 3: Post-Compression Actions (3 switches -> 1 compact row) -->
+                            <!-- Card 3: Post-Compression Actions (3 switches -> 1 compact row; PAR2 recovery data in a second row) -->
                             <Border Style="{StaticResource SettingCard}" Padding="14,10">
-                                <Grid ColumnSpacing="12">
+                                <Grid ColumnSpacing="12" RowSpacing="6">
+                                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="*" />
@@ -1716,6 +1720,17 @@
                                     <CheckBox x:Name="CSumsFiles" Grid.Column="2" MinWidth="0" VerticalAlignment="Center" ToolTipService.ToolTip="sums.setting_files_caption" AutomationProperties.Name="sums.setting_files">
                                         <TextBlock Text="sums.setting_files" TextWrapping="Wrap" />
                                     </CheckBox>
+                                    <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="10">
+                                        <CheckBox x:Name="CPar2" MinWidth="0" VerticalAlignment="Center" ToolTipService.ToolTip="main.par2_caption" AutomationProperties.Name="main.par2_add">
+                                            <TextBlock Text="main.par2_add" TextWrapping="Wrap" />
+                                        </CheckBox>
+                                        <ComboBox x:Name="CPar2Level" MinWidth="90" VerticalAlignment="Center" ToolTipService.ToolTip="main.par2_level_caption" AutomationProperties.Name="main.par2_level">
+                                            <x:String>5%</x:String>
+                                            <x:String>10%</x:String>
+                                            <x:String>20%</x:String>
+                                            <x:String>30%</x:String>
+                                        </ComboBox>
+                                    </StackPanel>
                                 </Grid>
                             </Border>
 
@@ -1769,11 +1784,15 @@
                         <StackPanel x:Name="CSide" Grid.Column="1" Margin="0,0,12,0" VerticalAlignment="Top">
                             <Border x:Name="CSourcesCard" Style="{StaticResource SettingCard}" Padding="14,12">
                                 <StackPanel Spacing="8">
-                                    <Grid ColumnSpacing="6">
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                        <TextBlock x:Name="CSourcesTitle" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
-                                        <Button x:Name="CAddFiles" Grid.Column="1" Content="main.add_files" Padding="8,4" AutomationProperties.Name="main.add_files_button" />
-                                        <Button x:Name="CAddFolder" Grid.Column="2" Content="main.add_folder" Padding="8,4" AutomationProperties.Name="main.add_folder_button" />
+                                    <!-- the buttons go under the title when they do not fit beside it (LayoutSourcesHeader) -->
+                                    <Grid x:Name="CSourcesHeader" ColumnSpacing="6" RowSpacing="6">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                        <TextBlock x:Name="CSourcesTitle" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="NoWrap" VerticalAlignment="Center" />
+                                        <StackPanel x:Name="CSourcesButtons" Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                            <Button x:Name="CAddFiles" Content="main.add_files" Padding="8,4" AutomationProperties.Name="main.add_files_button" />
+                                            <Button x:Name="CAddFolder" Content="main.add_folder" Padding="8,4" AutomationProperties.Name="main.add_folder_button" />
+                                        </StackPanel>
                                     </Grid>
                                     <TextBlock x:Name="CSourcesInfo" Opacity="0.65" Style="{StaticResource CaptionTextBlockStyle}" />
                                     <StackPanel x:Name="CSmartEstimatePanel" Spacing="4" Visibility="Collapsed">
@@ -1850,16 +1869,16 @@
                     <ItemsControl x:Name="TaskList" ItemTemplate="{StaticResource TaskRowTemplate}" />
                 </ScrollViewer>
                 <!-- For the compact window (context menu actions) only: what to do when done; the options are bound to the settings directly -->
-                <!-- the three options share the width (a long text wraps in its column), the button is in a row of its own: no text is hidden behind it -->
+                <!-- one line: the options at their own width, the button at the right end (the compact window has a fixed height; CompactWidthDip makes it wide enough for this row) -->
                 <Grid x:Name="CompactOptions" Grid.Row="2" Visibility="Collapsed" Margin="0,2,0,0" ColumnSpacing="8" RowSpacing="4">
-                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                    <Rectangle Grid.ColumnSpan="4" Height="1" Margin="0,2,0,4" Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Rectangle Grid.ColumnSpan="6" Height="1" Margin="0,2,0,4" Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
                     <TextBlock Grid.Row="1" Text="main.when_done" VerticalAlignment="Center" Opacity="0.75" Margin="0,0,6,0" />
                     <CheckBox x:Name="OptFirst" Grid.Row="1" Grid.Column="1" MinWidth="0" Click="OnCompactOptionClick" />
                     <CheckBox x:Name="OptSecond" Grid.Row="1" Grid.Column="2" MinWidth="0" Click="OnCompactOptionClick" />
                     <CheckBox x:Name="OptClose" Grid.Row="1" Grid.Column="3" MinWidth="0" Click="OnCompactOptionClick" />
-                    <StackPanel Grid.Row="2" Grid.ColumnSpan="4" HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <StackPanel Grid.Row="1" Grid.Column="5" HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                         <HyperlinkButton x:Name="CompactBackgroundButton" Content="main.run_background" Visibility="Collapsed" Click="OnBackgroundClick"
                                          ToolTipService.ToolTip="main.hide_window_tasks_keep_running" AutomationProperties.Name="main.run_background" />
                 <!-- Appears when all tasks are finished: success is "Done", with a failure it is "Close"; Enter and Esc can close it too -->

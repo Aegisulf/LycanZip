@@ -256,6 +256,8 @@
       <_WorkerExe>$(MSBuildThisFileDirectory)..\build\$([System.String]::Copy('$(Configuration)').ToLower())\bin\lycanzip-cli.exe</_WorkerExe>
     </PropertyGroup>
     <Copy SourceFiles="$(_WorkerExe)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" Condition="Exists('$(_WorkerExe)')" />
+    <!-- PAR2 recovery data: par2.exe (par2cmdline-turbo, scripts\fetch-par2.ps1) is run from next to the app -->
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)..\third_party\par2-bin\par2.exe" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" Condition="Exists('$(MSBuildThisFileDirectory)..\third_party\par2-bin\par2.exe')" />
   </Target>
 
   <!-- The context-menu extension (built by CMake, LycanZipShell-<version>.dll) next to the app; the classic menu is registered with its path.

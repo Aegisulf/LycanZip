@@ -104,17 +104,22 @@ namespace winrt::LycanZip::implementation
             s = TrimW(s);
             size_t i = 0;
             bool dot = false;
-            while (i < s.size() && (iswdigit(s[i]) || (!dot && s[i] == L'.'))) { dot |= s[i] == L'.'; ++i; }
+            // A decimal comma ("1,5 GB") is accepted too: several translations show the example that way.
+            while (i < s.size() && (iswdigit(s[i]) || (!dot && (s[i] == L'.' || s[i] == L',')))) { dot |= s[i] == L'.' || s[i] == L','; ++i; }
             if (i == 0) return std::nullopt;
+            std::wstring digits = s.substr(0, i);
+            for (auto& ch : digits) if (ch == L',') ch = L'.';
             double num = 0;
-            try { num = std::stod(s.substr(0, i)); } catch (...) { return std::nullopt; }
+            try { num = std::stod(digits); } catch (...) { return std::nullopt; }
             std::wstring unit = TrimW(s.substr(i));
-            for (auto& ch : unit) ch = static_cast<wchar_t>(towlower(ch));
+            // towlower in the C locale leaves Cyrillic alone, so fold that range by hand.
+            for (auto& ch : unit) ch = (ch >= 0x0410 && ch <= 0x042F) ? static_cast<wchar_t>(ch + 0x20) : static_cast<wchar_t>(towlower(ch));
             double mult = 1048576.0;
-            if (unit == L"b") mult = 1;
-            else if (unit == L"k" || unit == L"kb") mult = 1024.0;
-            else if (unit == L"m" || unit == L"mb" || unit.empty()) mult = 1048576.0;
-            else if (unit == L"g" || unit == L"gb") mult = 1073741824.0;
+            // Russian units as well (\u0431 = b, \u043a = k, \u043c = m, \u0433 = g).
+            if (unit == L"b" || unit == L"\u0431") mult = 1;
+            else if (unit == L"k" || unit == L"kb" || unit == L"\u043a\u0431") mult = 1024.0;
+            else if (unit == L"m" || unit == L"mb" || unit == L"\u043c\u0431" || unit.empty()) mult = 1048576.0;
+            else if (unit == L"g" || unit == L"gb" || unit == L"\u0433\u0431") mult = 1073741824.0;
             else return std::nullopt;
             const double bytes = num * mult;
             if (!(bytes >= 65536.0) || bytes > 1099511627776.0) return std::nullopt;
@@ -217,6 +222,19 @@ namespace winrt::LycanZip::implementation
             s->SaveSettings();
             s->LoadSettingsToUi();
         });
+        // PAR2 recovery data: remembered in the settings (not part of a template)
+        auto par2Changed = [weak](auto&&, auto&&) {
+            auto s = weak.get();
+            if (!s || s->cLoading_) return;
+            s->settings_.par2AfterCompress = s->CPar2().IsChecked() && s->CPar2().IsChecked().Value();
+            static const unsigned levels[] = {5, 10, 20, 30};
+            const int i = s->CPar2Level().SelectedIndex();
+            if (i >= 0 && i < 4) s->settings_.par2Redundancy = levels[i];
+            s->CPar2Level().IsEnabled(s->settings_.par2AfterCompress);
+            s->SaveSettings();
+        };
+        CPar2().Click(par2Changed);
+        CPar2Level().SelectionChanged(par2Changed);
         CSumsArchive().Click(changed);   // part of the template (the settings page has the defaults for the right-click compress without a template)
         CSumsFiles().Click(changed);
         CNameBox().TextChanged([weak](auto&&, auto&&) {
@@ -243,6 +261,7 @@ namespace winrt::LycanZip::implementation
         });
         CAddFiles().Click([weak](auto&&, auto&&) { if (auto s = weak.get()) s->AddSourcesFromPicker(false); });
         CAddFolder().Click([weak](auto&&, auto&&) { if (auto s = weak.get()) s->AddSourcesFromPicker(true); });
+        CSourcesHeader().SizeChanged([weak](auto&&, auto&&) { if (auto s = weak.get()) s->LayoutSourcesHeader(); });
         CBackButton().Click([weak](auto&&, auto&&) { if (auto s = weak.get()) s->LeaveCompressPage(); });
         CCancelButton().Click([weak](auto&&, auto&&) { if (auto s = weak.get()) s->LeaveCompressPage(); });
         CStartButton().Click([weak](auto&&, auto&&) { if (auto s = weak.get()) s->OnCompressStart(); });
@@ -411,6 +430,9 @@ namespace winrt::LycanZip::implementation
         CPathModeCombo().SelectedIndex(p.pathMode == lycan::PathMode::Full ? 1 : 0);
         CParamsBox().Text(hstring{p.customParams});
         CTestAfter().IsChecked(settings_.testAfterCompress);
+        CPar2().IsChecked(settings_.par2AfterCompress);
+        CPar2Level().SelectedIndex(settings_.par2Redundancy <= 5 ? 0 : settings_.par2Redundancy <= 10 ? 1 : settings_.par2Redundancy <= 20 ? 2 : 3);
+        CPar2Level().IsEnabled(settings_.par2AfterCompress);
         CSumsArchive().IsChecked(p.sumsArchive);
         CSumsFiles().IsChecked(p.sumsFiles);
         cLoading_ = false;
@@ -542,11 +564,30 @@ namespace winrt::LycanZip::implementation
         return baseName.empty() ? L"Archive" : baseName;
     }
 
+    // The add buttons go under the title "Sources (n)" when the two do not fit on one line: a long title of some languages
+    // would otherwise be broken in the middle of the word.
+    void MainWindow::LayoutSourcesHeader()
+    {
+        const double avail = CSourcesHeader().ActualWidth();
+        if (avail <= 0) return;
+        TextBlock probe;   // the width the title needs on one line (the title itself is measured by its column)
+        probe.Text(CSourcesTitle().Text());
+        probe.FontSize(CSourcesTitle().FontSize());
+        probe.FontWeight(CSourcesTitle().FontWeight());
+        probe.Measure({INFINITY, INFINITY});
+        auto buttons = CSourcesButtons();
+        const bool below = probe.DesiredSize().Width + CSourcesHeader().ColumnSpacing() + buttons.DesiredSize().Width > avail;
+        Grid::SetRow(buttons, below ? 1 : 0);
+        Grid::SetColumn(buttons, below ? 0 : 1);
+        Grid::SetColumnSpan(buttons, below ? 2 : 1);
+    }
+
     void MainWindow::RebuildSources()
     {
         auto list = CSourcesList();
         list.Children().Clear();
         CSourcesTitle().Text(hstring{lycan::Tf(L"main.sources", cSources_.size())});
+        LayoutSourcesHeader();
         constexpr size_t kMaxShown = 100;
         auto weak = get_weak();
         for (size_t i = 0; i < cSources_.size() && i < kMaxShown; ++i)
@@ -867,7 +908,7 @@ namespace winrt::LycanZip::implementation
 
         {
             std::lock_guard lk(metaM_);
-            uint64_t id = queue_.EnqueueCompress(output, sources, co);
+            uint64_t id = queue_.EnqueueCompress(output, sources, co, settings_.par2AfterCompress ? settings_.par2Redundancy : 0);
             CompressMeta m;
             m.password = co.password;
             m.sources = sources;
@@ -1031,6 +1072,25 @@ namespace winrt::LycanZip::implementation
     }
 
     void MainWindow::OnTaskTestClick(Windows::Foundation::IInspectable const& s, RoutedEventArgs const&) { StartFollowupTest(TagId(s)); }
+    // repair with the PAR2 recovery data next to the archive (a task of its own; par2 leaves the damaged file as name.1, it goes to the Recycle Bin)
+    void MainWindow::OnTaskRepairClick(Windows::Foundation::IInspectable const& s, RoutedEventArgs const&)
+    {
+        const auto button = s.as<FrameworkElement>();
+        const auto par = unbox_value<hstring>(button.Tag());
+        if (par.empty()) return;
+        queue_.EnqueuePar2(std::filesystem::path(std::wstring(par)), true);
+        // the repair card takes the place of the failed card that offered it (a compact window would otherwise show both)
+        if (auto row = button.DataContext().try_as<LycanZip::TaskRow>()) RemoveTaskRow(row.Id());
+    }
+
+    // .par2 files (right-click "Verify", dropped, the command line): one verify task per set; a damaged set gets the Repair button
+    void MainWindow::VerifyPar2Files(std::vector<fs::path> const& files)
+    {
+        std::vector<fs::path> sets;
+        for (auto const& f : files)
+            if (auto main = lycan::Par2MainFile(f); std::find(sets.begin(), sets.end(), main) == sets.end()) sets.push_back(std::move(main));
+        for (auto const& s : sets) queue_.EnqueuePar2(s, false);
+    }
     // ---------------------------------------------------------------- Repacking (DESIGN.md "重新封裝")
 
     // "Convert the archive format": the new archive page with the archives as its sources. The format, the template, the level

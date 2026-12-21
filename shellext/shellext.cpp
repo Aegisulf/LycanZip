@@ -290,12 +290,19 @@ bool HasArchiveExt(const std::wstring& path) {
 bool IsArchive(const std::wstring& path) { return HasArchiveExt(path) && !PathIsDirectoryW(path.c_str()); }
 
 // Checksum files (.sha256 ...: keep in step with kSumExts of src/core/shellreg.cpp): their entry is "Verify the checksum file"
-const wchar_t* const kSumExts[] = {L".sha256", L".sha1", L".sha384", L".sha512", L".md5", L".sfv"};
+const wchar_t* const kSumExts[] = {L".sha256", L".sha1", L".sha384", L".sha512", L".md5", L".sfv", L".b3", L".par2"};
 bool IsSumFile(const std::wstring& path) {
     const wchar_t* ext = PathFindExtensionW(path.c_str());
     return std::any_of(std::begin(kSumExts), std::end(kSumExts), [&](const wchar_t* e) { return _wcsicmp(ext, e) == 0; }) && !PathIsDirectoryW(path.c_str());
 }
 bool AllSumFiles(const std::vector<std::wstring>& paths) { return !paths.empty() && std::all_of(paths.begin(), paths.end(), [](const std::wstring& p) { return IsSumFile(p); }); }
+bool AllPar2Files(const std::vector<std::wstring>& paths) {
+    return !paths.empty() && std::all_of(paths.begin(), paths.end(), [](const std::wstring& p) { return _wcsicmp(PathFindExtensionW(p.c_str()), L".par2") == 0; });
+}
+// The one entry of checksum files: .par2 recovery files (all of them) have their own title, the app verifies them as PAR2 sets
+std::wstring VerifyTitle(const std::vector<std::wstring>& paths, const Config& c) {
+    return Tr(AllPar2Files(paths) ? L"shell.verify_par2" : L"shell.verify_checksum", c);
+}
 
 bool HasContentExt(const std::wstring& path) {
     const wchar_t* ext = PathFindExtensionW(path.c_str());
@@ -682,8 +689,12 @@ private:
 // The entry of a checksum file (.sha256, .md5, .sfv ...): one command that checks every selected checksum file in one window
 class VerifyCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplorerCommand> {
 public:
-    IFACEMETHODIMP GetTitle(IShellItemArray*, PWSTR* name) override {
-        try { return SHStrDupW(Tr(L"shell.verify_checksum", LoadConfig()).c_str(), name); } catch (...) { *name = nullptr; return E_FAIL; }
+    IFACEMETHODIMP GetTitle(IShellItemArray* items, PWSTR* name) override {
+        try {
+            std::vector<std::wstring> paths;
+            if (!GetPaths(items, paths)) paths.clear();
+            return SHStrDupW(VerifyTitle(paths, LoadConfig()).c_str(), name);
+        } catch (...) { *name = nullptr; return E_FAIL; }
     }
     IFACEMETHODIMP GetIcon(IShellItemArray*, PWSTR* icon) override {
         try { return SHStrDupW(ExeIcon(kIconHash).c_str(), icon); } catch (...) { *icon = nullptr; return E_FAIL; }
@@ -914,7 +925,7 @@ public:
     IFACEMETHODIMP GetTitle(IShellItemArray* items, PWSTR* name) override {
         try {
             if (items) Build(items);
-            return SHStrDupW(m_.verify ? Tr(L"shell.verify_checksum", LoadConfig()).c_str() : L"LycanZip", name);
+            return SHStrDupW(m_.verify ? VerifyTitle(m_.sel.paths, LoadConfig()).c_str() : L"LycanZip", name);
         } catch (...) { *name = nullptr; return E_FAIL; }
     }
     IFACEMETHODIMP GetIcon(IShellItemArray*, PWSTR* icon) override {
@@ -997,7 +1008,7 @@ public:
             UINT next = idFirst;
             if (m.verify) {
                 Node n;
-                n.title = Tr(L"shell.verify_checksum", LoadConfig());
+                n.title = VerifyTitle(m.sel.paths, LoadConfig());
                 n.flags = L"--verify";
                 n.icon = ExeIcon(kIconHash);
                 std::vector<Node> one;

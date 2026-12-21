@@ -39,6 +39,8 @@ struct TaskInfo {
     ScanReport scan;
     HashReport hash;
     RepackReport repack;
+    Par2Result par2;
+    bool par2Repair = false;     // par2: a repair (else a verify)
     bool repackInPlace = false;  // repack: the archive itself is replaced (removing the password)
     bool Finished() const { return state == TaskState::Completed || state == TaskState::Failed || state == TaskState::Cancelled; }
 };
@@ -74,8 +76,11 @@ public:
 
     uint64_t EnqueueExtract(std::filesystem::path archive, std::filesystem::path destDir, ExtractOptions options = {},
                             OpenOptions open = {}, std::vector<uint32_t> indices = {});
+    // par2Redundancy > 0: PAR2 recovery data (that per cent) is made next to the archive in the same task (par2.h)
     uint64_t EnqueueCompress(std::filesystem::path output, std::vector<std::filesystem::path> inputs,
-                             CompressOptions options = {});
+                             CompressOptions options = {}, unsigned par2Redundancy = 0);
+    // Verify (repair = false) or repair the files that a .par2 file describes (par2.h)
+    uint64_t EnqueuePar2(std::filesystem::path par2File, bool repair);
     uint64_t EnqueueTest(std::filesystem::path archive, OpenOptions open = {});
     // Changes an archive in place (see update.h); the archive must not be open anywhere in the app while this runs.
     // Hands every file of the archive to the installed antimalware product (see scan.h); password through open.password

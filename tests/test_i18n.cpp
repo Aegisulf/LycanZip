@@ -59,13 +59,14 @@ int main() {
     EXPECT(i18n::MapLanguageTag(L"zh-Hans-CN") == L"zh-CN");
     EXPECT(i18n::MapLanguageTag(L"zh-SG") == L"zh-CN");
     EXPECT(i18n::MapLanguageTag(L"en-GB") == L"en-US");
-    EXPECT(i18n::MapLanguageTag(L"ru-RU") == L"en-US");  // a language that is not supported: English
+    EXPECT(i18n::MapLanguageTag(L"it-IT") == L"en-US");  // a language that is not supported: English
     EXPECT(i18n::MapLanguageTag(L"ja-JP") == L"ja-JP" && i18n::MapLanguageTag(L"ja") == L"ja-JP" && i18n::MapLanguageTag(L"ko-KR") == L"ko-KR");
     EXPECT(i18n::MapLanguageTag(L"de-AT") == L"de-DE" && i18n::MapLanguageTag(L"es-MX") == L"es-ES" && i18n::MapLanguageTag(L"fr-CA") == L"fr-FR");  // by the first part
+    EXPECT(i18n::MapLanguageTag(L"pt-PT") == L"pt-BR" && i18n::MapLanguageTag(L"pt") == L"pt-BR" && i18n::MapLanguageTag(L"ru-BY") == L"ru-RU" && i18n::MapLanguageTag(L"uk-UA") == L"en-US");
 
     // ---- the list of languages (languages.h) ----
     EXPECT(LanguageIndex(L"en-US") >= 0 && LanguageIndex(L"EN-us") == LanguageIndex(L"en-US"));
-    EXPECT(LanguageIndex(L"zh-CN") >= 0 && LanguageIndex(L"auto") == -1 && LanguageIndex(L"") == -1 && LanguageIndex(L"ru-RU") == -1);
+    EXPECT(LanguageIndex(L"zh-CN") >= 0 && LanguageIndex(L"auto") == -1 && LanguageIndex(L"") == -1 && LanguageIndex(L"it-IT") == -1);
     for (int i = 0; i < kLanguageCount; ++i) {
         EXPECT(LanguageIndex(kLanguages[i].code) == i);                       // no code twice
         EXPECT(LanguageForTag(kLanguages[i].code) == kLanguages[i].code);     // every language is what its own tag maps to
@@ -157,6 +158,21 @@ int main() {
     EXPECT(i18n::Load(dir, L"fr-FR") == 1 && i18n::Current() == L"fr-FR");
     EXPECT(Tf(L"main.templates", 0) == L"0 mod\u00e8le" && Tf(L"main.templates", 1) == L"1 mod\u00e8le" && Tf(L"main.templates", 2) == L"2 mod\u00e8les");
     fs::remove(dir / "fr-FR.tsv");
+    // Portuguese (Brazil) too
+    WriteFile(dir / "pt-BR.tsv", "main.templates\t{0} {0:modelo|modelos}\th4\n");
+    EXPECT(i18n::Load(dir, L"pt-BR") == 1 && Tf(L"main.templates", 0) == L"0 modelo" && Tf(L"main.templates", 1) == L"1 modelo" && Tf(L"main.templates", 2) == L"2 modelos");
+    fs::remove(dir / "pt-BR.tsv");
+    // Russian has three forms (one / few / many, with 11-14 as many); a text that falls back to English keeps its two forms
+    WriteFile(dir / "ru-RU.tsv", "main.templates\t{0} {0:\xD1\x88\xD0\xB0\xD0\xB1\xD0\xBB\xD0\xBE\xD0\xBD|\xD1\x88\xD0\xB0\xD0\xB1\xD0\xBB\xD0\xBE\xD0\xBD\xD0\xB0|"
+                                 "\xD1\x88\xD0\xB0\xD0\xB1\xD0\xBB\xD0\xBE\xD0\xBD\xD0\xBE\xD0\xB2}\th4\n");
+    EXPECT(i18n::Load(dir, L"ru-RU") == 1 && i18n::Current() == L"ru-RU");
+    for (int n : {1, 21, 101}) EXPECT(Tf(L"main.templates", n) == std::to_wstring(n) + L" шаблон");
+    for (int n : {2, 4, 22, 103}) EXPECT(Tf(L"main.templates", n) == std::to_wstring(n) + L" шаблона");
+    for (int n : {0, 5, 11, 12, 14, 20, 111}) EXPECT(Tf(L"main.templates", n) == std::to_wstring(n) + L" шаблонов");
+    WriteFile(dir / "ru-RU.tsv", "main.extract\t\xD0\x98\xD0\xB7\xD0\xB2\xD0\xBB\xD0\xB5\xD1\x87\xD1\x8C\th1\n");   // main.templates not translated
+    EXPECT(i18n::Load(dir, L"ru-RU") == 1 && Tf(L"main.templates", 1) == L"1 template" && Tf(L"main.templates", 21) == L"21 templates" &&
+           Tf(L"main.templates", 3) == L"3 templates");                      // the English text, with its two forms
+    fs::remove(dir / "ru-RU.tsv");
     EXPECT(i18n::Load(dir, L"fr-FR") == 0 && i18n::IsSourceLanguage());          // no file: English
     EXPECT(std::wstring(Tr(L"main.extract")) == L"Extract");
     EXPECT(i18n::EnglishOf(L"Extract").empty() && i18n::EnglishOf(L"解壓縮").empty());   // English: nothing behind it

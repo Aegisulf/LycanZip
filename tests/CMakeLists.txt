@@ -132,6 +132,11 @@ add_dependencies(test_worker lycanzip)
 add_test(NAME worker COMMAND test_worker)
 set_tests_properties(worker PROPERTIES TIMEOUT 600)
 
+add_executable(test_par2 test_par2.cpp)
+target_link_libraries(test_par2 PRIVATE lycan_core)
+add_dependencies(test_par2 lycanzip)   # par2.exe is copied next to the binaries when the CLI is built
+add_test(NAME par2 COMMAND test_par2)
+
 add_executable(test_sevenzip_pin test_sevenzip_pin.cpp)
 add_dependencies(test_sevenzip_pin lycanzip)
 if(LYCAN_7Z_PIN_SHA256)

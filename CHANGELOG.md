@@ -4,6 +4,18 @@ All notable changes to LycanZip are listed here, one section per version. Versio
 [Semantic Versioning](https://semver.org/): from 1.0 on, the settings files (`settings.ini`, `presets.ini`) and the command line
 stay compatible within a major version. Release notes are taken from this file.
 
+## 1.4.0 (2026-12-21)
+
+- PAR2 recovery data: "Add recovery data (PAR2)" on the New archive page (5, 10, 20 or 30 % of the archive; also used by the context menu's Compress commands) writes one file, `name.zip.par2`, next to the archive. When an archive fails its test, cannot be opened or cannot be extracted and recovery data sits next to it, the task card or the message offers "Repair with recovery data (PAR2)"; the damaged file goes to the Recycle Bin. `.par2` files get "Verify the recovery data with LycanZip" in the context menu, and `lycanzip-cli.exe par create|verify|repair` does the same on the command line. The PAR2 work is done by [par2cmdline-turbo](https://github.com/animetosho/par2cmdline-turbo) 1.5.0 (GPL-2.0-or-later), shipped as `par2.exe` and run as a separate program; its source archive is attached to this release.
+- BLAKE3 hash values, next to CRC-32, MD5 and the SHA family: in the hash dialog for files, folders and the content of archives, and in `lycanzip-cli.exe hash -a blake3`. It uses the official C implementation of BLAKE3, with SSE2 / SSE4.1 / AVX2 / AVX-512 where the processor has them.
+- Fixed: a split archive with a volume missing (`name.7z.002` gone) passed the integrity test and opened as a single joined file. It now fails with a message that names the missing volume.
+- Checksum files: `.b3` and `B3SUMS` files (as written by `b3sum`) are read and checked as BLAKE3 (`.b3` files also get "Verify the checksum file" in the context menu), and "Save as a checksum file" writes a `.b3` file when BLAKE3 is chosen and none of SHA-256, SHA-384 and SHA-512 is. A 64-digit value in any other checksum file is still read as SHA-256; a `BLAKE3 (name) = value` line names its algorithm itself.
+- Two new interface languages: Portuguese (Brazil) and Russian. Russian texts use its three plural forms (1 файл, 2 файла, 5 файлов).
+- Cyrillic file names in old zip and tar archives: CP866 (what zip tools of a Russian system write) and Windows-1251 are detected automatically and can be chosen in the file name encoding menu, or with `--encoding cp866` / `cp1251` in `lycanzip-cli.exe`. Names of a Western, Greek or Hebrew system are not taken for Cyrillic.
+- The split size of a new archive also accepts a decimal comma (`1,5 GB`), as the hint shows in several languages, and Russian units (`МБ`, `ГБ`).
+- The list font size also offers 18, 20 and 24 px (Settings > View); the folder tree follows up to 18 px and the columns widen with the font (asked for in issue #1).
+- Fixed: on the New archive page a long "Sources" title (Russian, Portuguese, French) was broken in the middle of the word; the add buttons now go under it when both do not fit.
+
 ## 1.3.1 (2026-12-02)
 
 - Fixed: closing the window after creating an archive could trigger an unhandled teardown exception in the preview pane destructor, causing LycanZip to report "closed unexpectedly last time" on the next launch.

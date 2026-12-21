@@ -606,6 +606,18 @@ int main(int argc, char** argv) {
             auto req = lycan::ParseLaunchArgs({L"--verify", s1.wstring(), s2.wstring()});
             EXPECT(req.valid && req.action == lycan::LaunchAction::Verify && req.paths.size() == 2);
         }
+        {   // .par2 recovery files: the same command, with its own title
+            const fs::path p1 = touch(L"a.zip.par2"), p2 = touch(L"a.zip.vol000+01.par2");
+            auto pars = MakeArray({p1, p2});
+            auto v = create(kVerifyClassic);
+            PWSTR t = nullptr;
+            EXPECT(v && pars && SUCCEEDED(v->GetTitle(pars.Get(), &t)) && Str(t) == L"用 LycanZip 驗證修復資料");
+            auto mixed = MakeArray({p1, s1});
+            EXPECT(v && mixed && SUCCEEDED(v->GetTitle(mixed.Get(), &t)) && Str(t) == L"用 LycanZip 驗證校驗檔");
+            auto b3 = MakeArray({touch(L"a.b3")});   // BLAKE3 checksum files (b3sum) are checksum files too
+            EXPCMDSTATE st = ECS_HIDDEN;
+            EXPECT(v && b3 && SUCCEEDED(v->GetTitle(b3.Get(), &t)) && Str(t) == L"用 LycanZip 驗證校驗檔" && SUCCEEDED(v->GetState(b3.Get(), FALSE, &st)) && st == ECS_ENABLED);
+        }
         writeSettings("language=en-US\nshell_items=add,fmt1,fmt2,each,encrypt,opencontent,open,here,folder,to,test,images,audio,merge,hashsave\n");
         {
             auto v = create(kVerifyClassic);

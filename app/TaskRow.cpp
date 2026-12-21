@@ -75,7 +75,8 @@ namespace winrt::LycanZip::implementation
 
         const wchar_t* verb = info.kind == TaskKind::Extract ? lycan::Tr(L"main.extraction") : info.kind == TaskKind::Compress ? lycan::Tr(L"main.compression")
                               : info.kind == TaskKind::Update ? lycan::Tr(L"main.change_archive") : info.kind == TaskKind::Scan ? lycan::Tr(L"main.scan_malware")
-                              : info.kind == TaskKind::Repack ? lycan::Tr(info.repackInPlace ? L"main.password_removal" : L"main.conversion") : lycan::Tr(L"task.test");
+                              : info.kind == TaskKind::Repack ? lycan::Tr(info.repackInPlace ? L"main.password_removal" : L"main.conversion")
+                              : info.kind == TaskKind::Par2 ? lycan::Tr(info.par2Repair ? L"task.par2_repair" : L"task.par2_verify") : lycan::Tr(L"task.test");
         title_ = hstring{std::wstring(verb) + std::wstring{lycan::Tr(L"fmt.gap")} + info.title};
 
         std::wstring status;
@@ -129,6 +130,13 @@ namespace winrt::LycanZip::implementation
                 if (info.compress.storedFiles) status += lycan::Tf(L"task.already_compressed_file_s_stored", info.compress.storedFiles);
                 if (info.compress.thumbsDbSkipped) status += lycan::Tf(L"task.thumbs_db_skipped", info.compress.thumbsDbSkipped);
                 if (!info.compress.warnings.empty()) status += std::wstring{lycan::Tr(L"fmt.gap")} + L"⚠ " + info.compress.warnings[0].Text();
+                if (!info.compress.par2Files.empty()) status += lycan::Tr(L"task.par2_added");
+                if (!info.compress.par2Error.empty()) status += std::wstring{lycan::Tr(L"fmt.gap")} + L"⚠ " + lycan::Tf(L"task.par2_not_made", info.compress.par2Error.Text());
+            }
+            else if (info.kind == TaskKind::Par2)
+            {
+                status = lycan::Tr(info.par2Repair ? L"task.par2_repaired" : L"task.par2_all_correct");
+                if (!info.par2.backups.empty()) status += lycan::Tf(L"task.par2_backup_kept", info.par2.backups[0].filename().wstring());
             }
             else if (info.kind == TaskKind::Scan) status = lycan::Tr(L"task.done_plain") + lycan_app::ScanSummary(info.scan, SizeText(info.scan.bytes));
             else if (info.kind == TaskKind::Repack)
@@ -182,6 +190,13 @@ namespace winrt::LycanZip::implementation
                 status = info.scan.amsiHr ? lycan_app::ScanProblemText(info.scan.amsiHr) : lycan::Tr(L"task.failed_plain") + lycan_app::ScanSummary(info.scan, SizeText(info.scan.bytes));
             if (info.kind == TaskKind::Update && !info.update.errors.empty()) status += lycan::Tf(L"fmt.paren", info.update.errors[0].Text());
             if (info.kind == TaskKind::Repack && !info.repack.errors.empty()) status += lycan::Tf(L"fmt.paren", info.repack.errors[0].Text());
+            // recovery data next to the archive: offer the repair (a failed test, or a PAR2 check that found what it can repair)
+            if (info.kind == TaskKind::Test || (info.kind == TaskKind::Par2 && !info.par2Repair && info.par2.status == lycan::Par2Status::Repairable))
+            {
+                const auto par = info.kind == TaskKind::Par2 ? info.target : lycan::FindPar2For(info.target);
+                repairPar_ = hstring{par.wstring()};
+                if (!par.empty() && info.kind == TaskKind::Test) status += lycan::Tr(L"task.par2_can_repair");
+            }
             break;
         case TaskState::Cancelled: status = lycan::Tr(L"task.cancelled"); break;
         }
@@ -221,7 +236,7 @@ namespace winrt::LycanZip::implementation
 
         for (auto n : {L"LitGeometry", L"LitBrush", L"StateGlyph", L"StateGlyphBrush", L"StateGlyphVisibility", L"RingErrorVisibility",
                        L"SpinnerVisibility", L"Title", L"StatusText", L"Progress", L"IsIndeterminate", L"PauseVisibility", L"ResumeVisibility",
-                       L"CancelVisibility", L"OpenFolderVisibility", L"ProgressVisibility", L"OutputPath", L"TestVisibility", L"DeleteVisibility"})
+                       L"CancelVisibility", L"OpenFolderVisibility", L"ProgressVisibility", L"OutputPath", L"TestVisibility", L"DeleteVisibility", L"RepairVisibility", L"RepairPar"})
             Raise(n);
     }
 }

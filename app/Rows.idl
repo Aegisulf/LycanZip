@@ -100,6 +100,8 @@ namespace LycanZip
         Microsoft.UI.Xaml.Visibility OpenFolderVisibility{ get; };
         Microsoft.UI.Xaml.Visibility TestVisibility{ get; };    // finished compression: "test the integrity" button
         Microsoft.UI.Xaml.Visibility DeleteVisibility{ get; };  // finished task: "delete the originals" button
+        Microsoft.UI.Xaml.Visibility RepairVisibility{ get; };  // failed test / PAR2 check with recovery data next to the archive: "repair" button
+        String RepairPar{ get; };                               // the .par2 file the repair uses
         String DeleteLabel{ get; };
         Microsoft.UI.Xaml.Visibility ProgressVisibility{ get; };
         String OutputPath{ get; };

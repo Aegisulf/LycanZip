@@ -1,6 +1,7 @@
 #include "lycan/launch.h"
 
 #include "lycan/checksum.h"
+#include "lycan/par2.h"
 #include "lycan/shellitems.h"
 
 #include <windows.h>
@@ -142,8 +143,8 @@ LaunchRequest ParseLaunchArgs(const std::vector<std::wstring>& args) {
             r.valid = false;
             r.error = L"This option takes exactly one file";
         }
-    } else if (!r.paths.empty() && std::all_of(r.paths.begin(), r.paths.end(), [](const std::filesystem::path& p) { return IsSumFile(p); })) {
-        r.action = LaunchAction::Verify;   // a checksum file given alone (or several): check it, do not compress it
+    } else if (!r.paths.empty() && std::all_of(r.paths.begin(), r.paths.end(), [](const std::filesystem::path& p) { return IsSumFile(p) || IsPar2File(p); })) {
+        r.action = LaunchAction::Verify;   // a checksum or .par2 file given alone (or several): check it, do not compress it
     } else if (r.paths.size() == 1) {
         r.action = LaunchAction::Open;  // a single path: open (the UI decides whether it is an archive, otherwise it becomes "create an archive")
     } else if (r.paths.size() > 1) {

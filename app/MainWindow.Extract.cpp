@@ -667,6 +667,16 @@ namespace winrt::LycanZip::implementation
             ShowMessage(lycan::Tr(L"main.wrong_password"), lycan::Tr(L"main.archive_could_not_be_opened_with"));
             return;
         }
+        if (info.state == lycan::TaskState::Failed && meta.openFile.empty())   // damaged data: offer the repair when PAR2 recovery data lies next to the archive
+        {
+            auto row = taskById_.find(info.id);
+            if (const auto par = lycan::FindPar2For(meta.archive); !par.empty() && row != taskById_.end())
+            {
+                auto self = get_self<implementation::TaskRow>(row->second);
+                self->SetRepairPar(par);
+                self->SetNote(lycan::Tr(L"task.par2_can_repair"));
+            }
+        }
         if (!meta.openFile.empty())
         {
             // temporary extraction done -> open with the default program. If there is no associated program, open the "Choose an app" dialog instead

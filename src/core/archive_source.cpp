@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "archive_impl.h"
+#include "lycan/compress.h"
 #include "lycan/encoding.h"
 #include "lycan/error.h"
 #include "lycan/security.h"
@@ -742,7 +743,32 @@ std::unique_ptr<ArchiveSource> ArchiveSource::Open(const std::filesystem::path& 
     }
     LoadEntries(impl);
 
-    if (Lower(impl.format) == L"split" && impl.entries.size() == 1) ExpandSplit(impl, options);
+    if (Lower(impl.format) == L"split" && impl.entries.size() == 1 && !ExpandSplit(impl, options)) {
+        // The joined file is named as an archive (name.7z.001 -> name.7z) but does not open: a volume is missing or damaged. Showing the
+        // Split view instead (one item, the joined file) would let a test of the set pass. Split files of anything else stay joinable.
+        ArchiveType t;
+        if (GuessArchiveType(impl.entries[0].path, t)) {
+            const std::wstring name = file.filename().wstring();   // "name.7z.001": the first volume that is not there
+            const std::wstring stem = name.substr(0, name.size() - 3);
+            for (int n = 2; n < 1000; ++n) {
+                wchar_t num[8];
+                swprintf_s(num, L"%03d", n);
+                std::error_code ec;
+                if (std::filesystem::exists(file.parent_path() / (stem + num), ec)) continue;
+                bool later = false;   // a gap: a volume after this one exists
+                for (int m = n + 1; m < n + 50 && !later; ++m) {
+                    swprintf_s(num, L"%03d", m);
+                    later = std::filesystem::exists(file.parent_path() / (stem + num), ec);
+                }
+                if (later) {
+                    swprintf_s(num, L"%03d", n);
+                    throw Error(S_FALSE, Message::Make(L"core.volume_missing", stem + num));
+                }
+                break;
+            }
+            throw Error(S_FALSE, Message::Make(L"core.volume_damaged", file.wstring()));
+        }
+    }
 
     if (IsSingleStreamCompressor(impl.format) && impl.entries.size() == 1 && !impl.entries[0].isDir &&
         LooksTarred(file, impl.entries)) {

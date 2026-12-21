@@ -217,12 +217,14 @@ void PutCompressReport(Writer& w, const CompressReport& c) {
     w.U64(c.files); w.U64(c.dirs); w.U64(c.bytesIn); w.U64(c.bytesOut);
     w.Paths(c.outputs);
     w.Msgs(c.skipped); w.Msgs(c.errors); w.Msgs(c.warnings); w.U32(c.thumbsDbSkipped); w.U32(c.storedFiles);
+    w.Paths(c.par2Files); w.Msg(c.par2Error);
 }
 CompressReport GetCompressReport(Reader& r) {
     CompressReport c;
     c.files = r.U64(); c.dirs = r.U64(); c.bytesIn = r.U64(); c.bytesOut = r.U64();
     c.outputs = r.Paths();
     c.skipped = r.Msgs(); c.errors = r.Msgs(); c.warnings = r.Msgs(); c.thumbsDbSkipped = r.U32(); c.storedFiles = r.U32();
+    c.par2Files = r.Paths(); c.par2Error = r.Msg();
     return c;
 }
 
@@ -350,6 +352,7 @@ void PutSpec(Writer& w, const TaskSpec& s, TaskPriority priority) {
     w.U32(s.hashAlgos);
     w.Bool(s.repackInPlace); w.Bool(s.repackSkipDamaged); w.Bool(s.repackTest);
     w.Bool(s.repackStripJunk); w.Bool(s.repackUnwrapSingleDir);
+    w.U32(s.par2Redundancy); w.Bool(s.par2Repair);
 }
 
 struct WireSpec {
@@ -390,6 +393,7 @@ WireSpec GetSpec(Reader& r) {
     s.hashAlgos = r.U32();
     s.repackInPlace = r.Bool(); s.repackSkipDamaged = r.Bool(); s.repackTest = r.Bool();
     s.repackStripJunk = r.Bool(); s.repackUnwrapSingleDir = r.Bool();
+    s.par2Redundancy = r.U32(); s.par2Repair = r.Bool();
     return ws;
 }
 
@@ -440,6 +444,8 @@ public:
     ~ProcessExecutor() override { if (job_) CloseHandle(job_); }  // kills the workers that are still running
 
     TaskResult Execute(const TaskSpec& spec, const ProgressFn& progress, TaskControl& control) override {
+        // par2 runs in its own process (par2.exe) already: no worker in between
+        if (spec.kind == TaskKind::Par2) return MakeInProcessExecutor()->Execute(spec, progress, control);
         struct Handles {
             HANDLE toChildR = nullptr, toChildW = nullptr, fromChildR = nullptr, fromChildW = nullptr;
             PROCESS_INFORMATION pi{};

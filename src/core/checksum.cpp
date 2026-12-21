@@ -174,11 +174,13 @@ uint32_t SumAlgoForPath(const fs::path& file) {
     if (ext == L".sha512") return kHashSha512;
     if (ext == L".md5") return kHashMd5;
     if (ext == L".sfv") return kHashCrc32;
+    if (ext == L".b3") return kHashBlake3;
     const std::wstring name = Lower(file.filename().wstring());
     if (name == L"sha256sums" || name == L"sha256sum") return kHashSha256;
     if (name == L"sha1sums" || name == L"sha1sum") return kHashSha1;
     if (name == L"sha512sums" || name == L"sha512sum") return kHashSha512;
     if (name == L"md5sums" || name == L"md5sum") return kHashMd5;
+    if (name == L"b3sums" || name == L"b3sum") return kHashBlake3;
     return 0;
 }
 
@@ -189,6 +191,7 @@ const wchar_t* SumExtensionFor(uint32_t algo) {
         case kHashSha1: return L".sha1";
         case kHashSha384: return L".sha384";
         case kHashSha512: return L".sha512";
+        case kHashBlake3: return L".b3";
         default: return L".sha256";
     }
 }
@@ -210,6 +213,9 @@ SumFile ReadSumFile(const fs::path& file) {
     }
     if (data.size() >= 3 && data.compare(0, 3, "\xEF\xBB\xBF") == 0) data.erase(0, 3);
     const bool sfv = Lower(file.extension().wstring()) == L".sfv";
+    // A line without the name of its algorithm: the length of the value decides, and when two algorithms have that length
+    // (SHA-256 and BLAKE3 both have 64 digits) the name of the checksum file does (.b3, B3SUMS); otherwise the lowest bit (SHA-256).
+    const uint32_t fileAlgo = SumAlgoForPath(file);
     size_t pos = 0;
     while (pos < data.size()) {
         size_t end = data.find('\n', pos);
@@ -225,7 +231,12 @@ SumFile ReadSumFile(const fs::path& file) {
         if (ParseSumLine(line, sl)) {
             e.name = sl.name;
             e.hex = sl.hex;
-            e.algo = sl.algo ? sl.algo : (HashAlgosForLength(sl.hex.size()) & (~HashAlgosForLength(sl.hex.size()) + 1));  // the lowest bit
+            if (sl.algo) {
+                e.algo = sl.algo;
+            } else {
+                const uint32_t fits = HashAlgosForLength(sl.hex.size());
+                e.algo = (fits & fileAlgo) ? fileAlgo : (fits & (~fits + 1));  // the one of the file name, else the lowest bit
+            }
             if (e.algo) { sf.entries.push_back(std::move(e)); continue; }
         }
         if (!sfv && ParseSfvLine(line, e)) { sf.entries.push_back(std::move(e)); continue; }  // an .sfv style line in a file with another name
@@ -377,7 +388,7 @@ SumVerifyReport VerifySumAgainstArchive(const SumFile& sums, ArchiveSource& arch
 }
 
 ArchiveSidecars FindArchiveSidecars(const fs::path& archive) {
-    static const wchar_t* const kExts[] = {L".sha256", L".sha512", L".sha384", L".sha1", L".md5", L".sfv"};
+    static const wchar_t* const kExts[] = {L".sha256", L".sha512", L".sha384", L".b3", L".sha1", L".md5", L".sfv"};
     ArchiveSidecars s;
     std::error_code ec;
     const std::wstring stem = ArchiveBaseName(archive);

@@ -1,5 +1,5 @@
 #pragma once
-// Checksum files (.sha256, .sha1, .sha512, .md5, .sfv, SHA256SUMS ...): reading them, checking the files they list (on disk or
+// Checksum files (.sha256, .sha1, .sha512, .md5, .sfv, .b3, SHA256SUMS ...): reading them, checking the files they list (on disk or
 // inside an archive) and making them (for a folder, and next to a new archive). The hash values themselves come from hash.h.
 //
 // Names in a checksum file are relative to the folder the checksum file is in. The report of a check lists only what is wrong
@@ -17,8 +17,8 @@
 
 namespace lycan {
 
-// The algorithm a checksum file name stands for: .sha256 / .sha1 / .sha384 / .sha512 / .md5 / .sfv (CRC-32) and the names that
-// sha256sum style tools write (SHA256SUMS, MD5SUMS ...). 0 = not a checksum file.
+// The algorithm a checksum file name stands for: .sha256 / .sha1 / .sha384 / .sha512 / .md5 / .sfv (CRC-32) / .b3 (BLAKE3) and the
+// names that sha256sum style tools write (SHA256SUMS, MD5SUMS, B3SUMS ...). 0 = not a checksum file.
 uint32_t SumAlgoForPath(const std::filesystem::path& file);
 inline bool IsSumFile(const std::filesystem::path& file) { return SumAlgoForPath(file) != 0; }
 
@@ -129,7 +129,7 @@ SumWriteResult WriteArchiveSums(const std::filesystem::path& archive, const std:
 SumWriteResult WriteSumFile(const std::filesystem::path& out, const std::vector<std::filesystem::path>& paths, const std::filesystem::path& base,
                             const SumWriteOptions& options = {});
 
-// The extension for a checksum file of that algorithm: L".sha256" ... L".md5", L".sfv"
+// The extension for a checksum file of that algorithm: L".sha256" ... L".md5", L".sfv", L".b3"
 const wchar_t* SumExtensionFor(uint32_t algo);
 
 }  // namespace lycan

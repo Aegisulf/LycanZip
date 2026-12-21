@@ -51,6 +51,12 @@ STYLE = {
              "«…» quotation marks, decimal comma.",
     "fr-FR": "Formal address (vous). Windows 11 terms (Explorateur de fichiers, Paramètres). « … » quotation marks with spaces, a "
              "space before : ; ? ! , decimal comma, Ko / Mo / Go for sizes.",
+    "pt-BR": "Informal address (você), as Windows 11 in Brazilian Portuguese. Windows terms (Explorador de Arquivos, Lixeira, "
+             "Configurações, aplicativos padrão). Archive = arquivo compactado (arquivo alone is a file). Decimal comma. "
+             "Plural: {0:singular|plural}; 0 takes the singular, as in French.",
+    "ru-RU": "Address with вы (lowercase). е, not ё. «…» quotation marks. Windows terms (Проводник, Корзина, Параметры). "
+             "КБ / МБ / ГБ in fixed texts. Plural has three forms {0:one|few|many}, e.g. {0:файл|файла|файлов} "
+             "(1, 21 / 2-4, 22-24 / 0, 5-20); verbs and adjectives agree with the number too.",
 }
 
 HEADER = ["No.", "ID", "Where", "Note", "English", "{lang}", "Suggested translation", "Comment"]

@@ -1,6 +1,7 @@
 #include "lycan/taskexec.h"
 
 #include "lycan/archive_source.h"
+#include "lycan/error.h"
 
 namespace lycan {
 namespace {
@@ -37,10 +38,48 @@ public:
                 break;
             }
             case TaskKind::Compress: {
+                // with recovery data the archive is the first 95 % of the progress, par2 the rest (par2 is fast next to compression)
+                const bool par = spec.par2Redundancy > 0;
+                uint64_t whole = 0;
                 CompressOptions co = spec.compressOptions;
-                co.progress = progress;
+                co.progress = [&](uint64_t done, uint64_t total) {
+                    if (!par) return progress(done, total);
+                    whole = total + total / 19;
+                    return progress(done, whole);
+                };
                 r.compress = CreateArchive(spec.output, spec.inputs, co);
                 if (!r.compress.ok()) { r.state = TaskState::Failed; r.error = Message::Make(L"core.task_unreadable"); }
+                else if (par && !r.compress.outputs.empty()) {
+                    Par2Options po;
+                    po.redundancy = spec.par2Redundancy;
+                    po.priority = spec.priority;
+                    po.progress = [&](uint64_t done, uint64_t total) {
+                        const uint64_t w = whole ? whole : 1000, from = w - w / 20;
+                        return progress(from + (total ? (w - from) * done / total : 0), w);
+                    };
+                    try {
+                        r.compress.par2Files = Par2Create(Par2PathFor(r.compress.outputs[0]), r.compress.outputs, po).created;
+                    } catch (const Error& e) {
+                        if (e.cancelled()) {   // a cancelled task leaves nothing behind: the archive goes too
+                            std::error_code ec;
+                            for (auto& o : r.compress.outputs) std::filesystem::remove(o, ec);
+                            throw;
+                        }
+                        r.compress.par2Error = e.message();   // the archive is fine; the task row says what went wrong
+                    }
+                }
+                break;
+            }
+            case TaskKind::Par2: {
+                Par2Options po;
+                po.progress = progress;
+                po.priority = spec.priority;
+                r.par2 = spec.par2Repair ? Par2Repair(spec.archive, po) : Par2Verify(spec.archive, po);
+                if (r.par2.status == Par2Status::Repairable) { r.state = TaskState::Failed; r.error = Message::Make(L"core.par2_repairable"); }
+                else if (r.par2.status == Par2Status::NotRepairable) {
+                    r.state = TaskState::Failed;
+                    r.error = Message::Make(L"core.par2_not_repairable", std::to_wstring(r.par2.blocksNeeded));
+                }
                 break;
             }
             case TaskKind::Scan: {

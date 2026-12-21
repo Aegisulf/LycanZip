@@ -306,6 +306,8 @@ main.big5_traditional_chinese	Big5 (chino tradicional)	10ca6be7
 main.gbk_simplified_chinese	GBK (chino simplificado)	7b7afee6
 main.shift_jis_japanese	Shift-JIS (japonés)	f3beb558
 main.euc_kr_korean	EUC-KR (coreano)	beca3484
+main.cp866_cyrillic_dos	CP866 (cirílico, DOS)	6408c0ac
+main.windows_1251_cyrillic	Windows-1251 (cirílico)	f04e762c
 main.opening	Abriendo «{0}»…	bf854cfc
 main.total	, {0} en total	4e479839
 main.many_items_only_part_were_counted	(demasiados elementos; recuento parcial)	dda11ef4
@@ -1024,6 +1026,8 @@ lang.ko_kr	한국어	6e081b59
 lang.de_de	Deutsch	a6a77092
 lang.es_es	Español	2001ca08
 lang.fr_fr	Français	2ca514eb
+lang.pt_br	Português (Brasil)	d53cc7ed
+lang.ru_ru	Русский	5537fc8e
 ## fmt
 fmt.value_paren	{0} ({1})	4aec5d0a
 fmt.size_bytes	{0} ({1} {1:byte|bytes})	a94a0670
@@ -1539,7 +1543,7 @@ main.safety_reason_disguised	Doble extensión disfrazada	511d2fd9
 main.safety_reason_unsafe_path	Ruta no segura (se omitirá al extraer)	2f29e198
 main.safety_lookup_vt	Comprobar en VirusTotal	43a0dc49
 main.list_font_size	Tamaño de fuente de la lista	a2eaa935
-main.list_font_size_desc	Tamaño del texto en la lista de archivos y vista de iconos	f68a932e
+main.list_font_size_desc	Tamaño del texto en la lista de archivos y vista de iconos; el árbol de carpetas lo sigue hasta 18 px	c9a1971e
 main.font_small	Pequeño (12 px)	09c6beb0
 main.font_medium	Mediano (14 px)	7685e9ce
 main.font_large	Grande (16 px)	a2e86cb2
@@ -1566,3 +1570,30 @@ main.store_removed_title	¿Restaurar el menú contextual y las asociaciones de a
 main.store_removed_text	Se desinstaló la versión de Microsoft Store de LycanZip. Esta copia había desactivado su propio menú contextual y tipos de archivo para evitar duplicados. ¿Deseas restaurarlos ahora?	e2b5c532
 main.store_removed_restore	Restaurar ahora	1e4932de
 main.store_removed_restored	Menú contextual y asociaciones de archivos restaurados.	8f80624f
+core.par2_tool_missing	Falta la herramienta PAR2: {0}	163badfa
+core.par2_cannot_start	No se pudo iniciar la herramienta PAR2 ({0})	b4444837
+core.par2_bad_file	{0} no contiene datos de recuperación PAR2 utilizables	4d8fa7d2
+core.par2_failed	PAR2 ha fallado (código de salida {0}): {1}	1a11f85c
+main.about_par2_tool	Los datos de recuperación PAR2 los crea par2cmdline-turbo (GPL), un programa independiente incluido con LycanZip; su licencia está en la carpeta licenses.	90eb5cac
+core.par2_repairable	Dañado, pero los datos de recuperación pueden repararlo	f5a2f39d
+core.par2_not_repairable	Demasiado dañado para repararlo con los datos de recuperación: faltan {0} {0:bloque|bloques} de recuperación	65885920
+task.par2_verify	Comprobación con datos de recuperación	8b1e0318
+task.par2_repair	Reparación	5f60b1c2
+task.par2_all_correct	Listo  Todos los archivos son correctos	2a5b468e
+task.par2_repaired	Listo  Reparado	2fb2defb
+task.par2_backup_kept	, el archivo dañado se conserva como {0}	d1c4a912
+task.par2_added	, datos de recuperación (PAR2) añadidos	6ff44ecd
+task.par2_not_made	No se crearon los datos de recuperación (PAR2): {0}	0c7d4e14
+task.par2_can_repair	; hay datos de recuperación (PAR2), pruebe a repararlo	6dff42e3
+main.par2_add	Añadir datos de recuperación (PAR2)	fee1acb1
+main.par2_caption	Crea un archivo .par2 junto al archivo comprimido que permite repararlo si una parte se daña o falta un volumen. Guárdelo junto con el archivo comprimido.	6be36b49
+main.par2_level	Tamaño de los datos de recuperación	9bd88ce3
+main.par2_level_caption	Qué parte del archivo comprimido se puede reparar, en porcentaje de su tamaño. Más es más seguro y ocupa más espacio.	f9e130f2
+main.repair_with_recovery_data	Reparar con datos de recuperación (PAR2)	4ae38637
+main.par2_found_offer_repair	Se encontraron datos de recuperación (PAR2) junto al archivo comprimido. ¿Repararlo con ellos? El archivo dañado se moverá a la Papelera de reciclaje.	9363cdc4
+main.font_larger	Más grande (18 px)	acd9f24a
+main.font_extra_large	Muy grande (20 px)	77b01782
+main.font_largest	Enorme (24 px)	d429225e
+shell.verify_par2	Verificar los datos de recuperación con LycanZip	cfe072e1
+core.volume_missing	Falta un volumen del conjunto: {0}	f6188009
+core.volume_damaged	Los volúmenes no se pueden abrir como un solo archivo comprimido (falta un volumen o está dañado): {0}	96f78bf5

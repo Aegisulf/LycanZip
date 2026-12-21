@@ -2,6 +2,7 @@
 /out/
 /third_party/7zip/
 /third_party/zstd/
+/third_party/blake3/
 *.obj
 *.pdb
 *.ilk
@@ -14,6 +15,7 @@ CMakeUserPresets.json
 /app/shots/
 /assets/design/export/
 /third_party/7zip-bin/
+/third_party/par2-bin/
 /third_party/velopack/
 /dist/
 __pycache__/

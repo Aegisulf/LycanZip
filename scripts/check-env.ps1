@@ -95,7 +95,9 @@ Section "Third-party files (not in Git, get them again on a new computer)"
 $hdr = Join-Path $root "third_party\7zip\CPP\7zip\Archive\IArchive.h"
 if (Test-Path $hdr) { Report "ok" "7-Zip interface headers (third_party\7zip)" } else { Report "fail" "The 7-Zip interface headers are missing" "Run .\scripts\fetch-7zip.ps1 (downloads and verifies SHA256)" }
 if (Test-Path (Join-Path $root "third_party\zstd\lib\zstd.h")) { Report "ok" "Zstandard source (third_party\zstd)" } else { Report "fail" "The Zstandard source is missing" "Run .\scripts\fetch-zstd.ps1 (downloads and verifies SHA256)" }
+if (Test-Path (Join-Path $root "third_party\blake3\c\blake3.h")) { Report "ok" "BLAKE3 source (third_party\blake3)" } else { Report "fail" "The BLAKE3 source is missing" "Run .\scripts\fetch-blake3.ps1 (downloads and verifies SHA256)" }
 $dll = Join-Path $root "third_party\7zip-bin\7z.dll"
+if (Test-Path (Join-Path $root "third_party\par2-bin\par2.exe")) { Report "ok" "par2.exe (third_party\par2-bin)" } else { Report "warn" "par2.exe is missing (third_party\par2-bin)" "Run .\scripts\fetch-par2.ps1 (PAR2 recovery data and its test; needed for packaging)" }
 if (Test-Path $dll) { Report "ok" "7z.dll (third_party\7zip-bin)" } else { Report "warn" "7z.dll is missing (third_party\7zip-bin)" "Run .\scripts\fetch-7zip.ps1 -Binaries (needed for packaging and running; or set LYCAN_7Z_DLL, or install 7-Zip)" }
 $pkgs = Join-Path $root "app\packages"
 $props = Join-Path $root "app\packages.props"

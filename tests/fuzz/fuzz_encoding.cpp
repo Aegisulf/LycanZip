@@ -10,7 +10,8 @@ using namespace lycan;
 
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
     if (size < 2) return 0;
-    const unsigned acp = (data[0] & 1) ? kCpBig5 : 1252;
+    static const unsigned acps[] = {kCpBig5, 1252, kCpCyrillic, 1253};  // CJK, Western, Cyrillic, Greek (the Cyrillic penalty)
+    const unsigned acp = acps[data[0] & 3];
     std::vector<std::string> names;
     std::string cur;
     for (size_t i = 1; i < size; ++i) {
@@ -24,7 +25,7 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
     names.push_back(cur);
     EncodingGuess g = DetectNameEncoding(names, acp);
     (void)g;
-    for (unsigned cp : {kCpUtf8, kCpBig5, kCpGbk, kCpShiftJis, kCpEucKr, kCpOem437}) {
+    for (unsigned cp : {kCpUtf8, kCpBig5, kCpGbk, kCpShiftJis, kCpEucKr, kCpOem437, kCpOem866, kCpCyrillic}) {
         for (auto& n : names) {
             std::wstring w = DecodeName(n, cp);
             std::string raw;

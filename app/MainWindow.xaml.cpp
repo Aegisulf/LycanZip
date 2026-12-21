@@ -53,7 +53,8 @@ namespace winrt::LycanZip::implementation
         // File name encoding menu
         struct Enc { const wchar_t* label; unsigned cp; };
         for (auto const& e : {Enc{lycan::Tr(L"main.auto_detect"), 0}, Enc{L"UTF-8", 65001}, Enc{lycan::Tr(L"main.big5_traditional_chinese"), 950}, Enc{lycan::Tr(L"main.gbk_simplified_chinese"), 936},
-                              Enc{lycan::Tr(L"main.shift_jis_japanese"), 932}, Enc{lycan::Tr(L"main.euc_kr_korean"), 949}})
+                              Enc{lycan::Tr(L"main.shift_jis_japanese"), 932}, Enc{lycan::Tr(L"main.euc_kr_korean"), 949},
+                              Enc{lycan::Tr(L"main.cp866_cyrillic_dos"), 866}, Enc{lycan::Tr(L"main.windows_1251_cyrillic"), 1251}})
         {
             ComboBoxItem item;
             item.Content(box_value(e.label));
@@ -281,7 +282,11 @@ namespace winrt::LycanZip::implementation
                 english += measure(en.empty() ? text : en);
             }
             const double extra = shown - english;
-            return extra > 0 ? 620 + static_cast<int>(std::ceil(extra)) + 12 : 620;  // a little room to spare at the right edge
+            const int buttons = extra > 0 ? 620 + static_cast<int>(std::ceil(extra)) + 12 : 620;  // a little room to spare at the right edge
+            // the "when done" row in one line: label, the three check boxes of a compression (box + gap ~40), the Done button, margins and padding of the card (~60)
+            double row = measure(lycan::Tr(L"main.when_done")) + 6 + (std::max)({88.0, measure(lycan::Tr(L"main.done")) + 24, measure(lycan::Tr(L"main.run_background")) + 24}) + 60 + 12 + 4 * 8;
+            for (const wchar_t* id : {L"main.show_explorer", L"main.test_integrity", L"main.close_window"}) row += measure(lycan::Tr(id)) + 40;
+            return (std::max)(buttons, static_cast<int>(std::ceil(row)));
         }();
         return width;
     }
@@ -945,6 +950,18 @@ namespace winrt::LycanZip::implementation
         if (compact_ && !dialogOpen_ && !closing_) ResizeDip(CompactWidthDip(), 256);
     }
 
+    // "cannot open the archive"; with PAR2 recovery data next to it the question offers the repair (a task of its own)
+    fire_and_forget MainWindow::ShowCannotOpenArchive(fs::path path, hstring body)
+    {
+        auto strong = get_strong();
+        const fs::path par = lycan::FindPar2For(path);
+        if (par.empty()) { ShowMessage(lycan::Tr(L"main.cannot_open_archive"), body); co_return; }
+        OpGuard guard{this};
+        if (co_await ConfirmAsync(lycan::Tr(L"main.cannot_open_archive"), hstring{std::wstring(body) + L"\n\n" + lycan::Tr(L"main.par2_found_offer_repair")},
+                                  lycan::Tr(L"main.repair_with_recovery_data")))
+            queue_.EnqueuePar2(par, true);
+    }
+
     fire_and_forget MainWindow::ShowMessage(hstring title, hstring body)
     {
         auto strong = get_strong();
@@ -1235,8 +1252,25 @@ namespace winrt::LycanZip::implementation
             }
             HashSaveAsync(req.paths, fromLaunch);
             break;
-        case LaunchAction::Hash:
         case LaunchAction::Verify:
+            if (std::any_of(req.paths.begin(), req.paths.end(), [](fs::path const& p) { return lycan::IsPar2File(p); }))
+            {
+                // .par2 files are PAR2 sets to verify (task cards), not checksum lists
+                std::vector<fs::path> sums;
+                std::vector<fs::path> pars;
+                for (auto const& p : req.paths) (lycan::IsPar2File(p) ? pars : sums).push_back(p);
+                if (sums.empty())
+                {
+                    if (fromLaunch) { compactExtract_ = false; compactTest_ = true; EnterCompact(); }   // like "Test": a task card in the small window
+                    VerifyPar2Files(pars);
+                    break;
+                }
+                VerifyPar2Files(pars);
+                QueueVerify(std::move(sums), false);   // a mixed selection: the window stays (its task cards), only the checksum dialog closes
+                break;
+            }
+            [[fallthrough]];
+        case LaunchAction::Hash:
             if (fromLaunch)
             {
                 // the window only hosts the dialog: the small window (the dialog makes it as big as it needs), not the home page behind it
@@ -1380,7 +1414,7 @@ namespace winrt::LycanZip::implementation
         }
         {
             std::lock_guard lk(metaM_);
-            uint64_t id = queue_.EnqueueCompress(std::move(output), std::move(paths), co);
+            uint64_t id = queue_.EnqueueCompress(std::move(output), std::move(paths), co, settings_.par2AfterCompress ? settings_.par2Redundancy : 0);   // the compress page setting, like test_after_compress
             CompressMeta m;
             m.sources = std::move(sources);
             m.testAfter = settings_.testAfterCompress;
@@ -1458,7 +1492,7 @@ namespace winrt::LycanZip::implementation
                 password = std::wstring(pw);
                 continue;
             }
-            ShowMessage(lycan::Tr(L"main.cannot_open_archive"), hstring{errorText.empty() ? lycan::Tf(L"main.file_format_unrecognized_file", path.wstring()) : errorText});
+            ShowCannotOpenArchive(path, hstring{errorText.empty() ? lycan::Tf(L"main.file_format_unrecognized_file", path.wstring()) : errorText});
             co_return;
         }
 
@@ -1707,7 +1741,7 @@ namespace winrt::LycanZip::implementation
         {
             restorePos_ = {};
             EndLoading(true);
-            ShowMessage(lycan::Tr(L"main.cannot_open_archive"), hstring{errorText.empty() ? lycan::Tr(L"main.file_format_unrecognized_file_damaged") : errorText});
+            ShowCannotOpenArchive(path, hstring{errorText.empty() ? lycan::Tr(L"main.file_format_unrecognized_file_damaged") : errorText});
             co_return;
         }
         password_ = password;
@@ -2164,7 +2198,7 @@ namespace winrt::LycanZip::implementation
             row.SetExtra(ratioText, crcText, methodText, n.isEncrypted);
             ApplyShellIcon(row);
             const double font = ListFontSize();
-            row.SetLayout(cellW, cellBox, nameLines, iconDip, font <= 12.0 ? 17.0 : font >= 16.0 ? 23.0 : 20.0);   // line height scaled with font size (12 / 14 / 16)
+            row.SetLayout(cellW, cellBox, nameLines, iconDip, std::round(font * 1.43));   // line height scaled with font size (12 / 14 / 16 -> 17 / 20 / 23)
             rows.push_back(row);
         }
         const ULONGLONG t1 = GetTickCount64();
@@ -3110,7 +3144,7 @@ namespace winrt::LycanZip::implementation
         RefreshList(true);  // keep the selection
     }
 
-    // Row height: compact / comfortable, plus user list font size (12 / 14 / 16). It has to be ItemContainerStyle to take effect at once; it must be BasedOn the default style, otherwise the items lose their template and become empty
+    // Row height: compact / comfortable, plus user list font size (kListFontSizes). It has to be ItemContainerStyle to take effect at once; it must be BasedOn the default style, otherwise the items lose their template and become empty
     void MainWindow::ApplyDensity()
     {
         const double font = ListFontSize();
@@ -3129,7 +3163,16 @@ namespace winrt::LycanZip::implementation
         EntryList().FontSize(font);
         EntryGrid().FontSize(font);
         if (viewMode_ != lycan::ViewMode::Details) ApplyViewMode();
-        const double headerFont = font <= 12.0 ? 11.5 : font >= 16.0 ? 13.0 : 12.0;
+        const double headerFont = font <= 12.0 ? 11.5 : font <= 14.0 ? 12.0 : font <= 16.0 ? 13.0 : 14.0;
+        // the tree follows, but a narrow pane has no room for more than 18; TreeView.FontSize does not reach the items, their default style sets its own
+        try
+        {
+            Style style{xaml_typename<TreeViewItem>()};
+            style.BasedOn(FolderTree().Resources().Lookup(box_value(xaml_typename<TreeViewItem>())).as<Style>());   // the implicit style with the narrower template
+            style.Setters().Append(Setter(Control::FontSizeProperty(), box_value(std::min(font, 18.0))));
+            FolderTree().ItemContainerStyle(style);
+        }
+        catch (...) {}
         for (auto const& child : ListHeader().Children())
             if (auto b = child.try_as<Button>())
                 if (auto tb = b.Content().try_as<TextBlock>()) tb.FontSize(headerFont);
@@ -3546,7 +3589,7 @@ namespace winrt::LycanZip::implementation
 
     void MainWindow::LoadColWidths()
     {
-        for (int c = 0; c < LcCount; ++c) colW_[c] = kLcDefault[c];
+        for (int c = 0; c < LcCount; ++c) colW_[c] = ColDefault(c);
         const std::string& text = settings_.listColWidths;
         size_t pos = 0;
         while (pos < text.size())
@@ -3560,7 +3603,7 @@ namespace winrt::LycanZip::implementation
             for (int c = 0; c < LcCount; ++c)
                 if (item.compare(0, eq, kColKeys[c]) == 0)
                 {
-                    try { colW_[c] = std::clamp(static_cast<double>(std::stoi(item.substr(eq + 1))), kLcMin[c], kLcMax); } catch (...) {}
+                    try { colW_[c] = std::clamp(static_cast<double>(std::stoi(item.substr(eq + 1))), ColMin(c), kLcMax); } catch (...) {}
                 }
         }
     }
@@ -3570,7 +3613,7 @@ namespace winrt::LycanZip::implementation
     {
         std::string out;
         for (int c = 0; c < LcCount; ++c)
-            if (std::abs(colW_[c] - kLcDefault[c]) >= 1.0)
+            if (std::abs(colW_[c] - ColDefault(c)) >= 1.0)
                 out += (out.empty() ? "" : ",") + std::string(kColKeys[c]) + "=" + std::to_string(static_cast<int>(colW_[c] + 0.5));
         return out;
     }
@@ -3701,7 +3744,7 @@ namespace winrt::LycanZip::implementation
     void MainWindow::InitListHeader()
     {
         LoadColWidths();
-        for (int c = 0; c < LcCount; ++c) curW_[c] = kLcDefault[c];
+        for (int c = 0; c < LcCount; ++c) curW_[c] = ColDefault(c);
         for (int c = 0; c < LcCount; ++c)
         {
             Border grip;
@@ -3749,7 +3792,7 @@ namespace winrt::LycanZip::implementation
                 auto s = weak.get();
                 if (!s || s->colDrag_ != c) return;
                 const double dx = e.GetCurrentPoint(nullptr).Position().X - s->colDragX_;
-                s->colW_[c] = std::clamp(s->colDragW_ + dx, kLcMin[c], kLcMax);
+                s->colW_[c] = std::clamp(s->colDragW_ + dx, s->ColMin(c), kLcMax);
                 s->UpdateListColumns();
                 e.Handled(true);
             });
@@ -3768,7 +3811,7 @@ namespace winrt::LycanZip::implementation
             grip.DoubleTapped([weak, c](auto&&, Input::DoubleTappedRoutedEventArgs const& e) {
                 auto s = weak.get();
                 if (!s) return;
-                s->colW_[c] = kLcDefault[c];
+                s->colW_[c] = s->ColDefault(c);
                 s->settings_.listColWidths = s->ColWidthsText();
                 s->SaveSettings();
                 s->UpdateListColumns();
@@ -3788,7 +3831,7 @@ namespace winrt::LycanZip::implementation
 
     void MainWindow::ResetColWidths()
     {
-        for (int c = 0; c < LcCount; ++c) colW_[c] = kLcDefault[c];
+        for (int c = 0; c < LcCount; ++c) colW_[c] = ColDefault(c);
         settings_.listColWidths.clear();
         SaveSettings();
         UpdateListColumns();
@@ -4223,6 +4266,7 @@ namespace winrt::LycanZip::implementation
             AddPathsToArchive(std::move(paths), CurrentFolderPath());
             co_return;
         }
+        if (!paths.empty() && std::all_of(paths.begin(), paths.end(), [](fs::path const& p) { return lycan::IsPar2File(p); })) { VerifyPar2Files(paths); co_return; }
         // checksum files: check them (against the archive that is on screen, when there is one)
         if (!paths.empty() && std::all_of(paths.begin(), paths.end(), [](fs::path const& p) { return lycan::IsSumFile(p); }))
         {

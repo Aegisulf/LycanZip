@@ -10,7 +10,7 @@ namespace winrt::LycanZip::implementation
     // Which algorithm's checksum file "Save as a checksum file" writes (the strongest of the chosen ones) and its extension
     static uint32_t HashSumAlgo(uint32_t algos)
     {
-        for (uint32_t a : {lycan::kHashSha256, lycan::kHashSha512, lycan::kHashSha384, lycan::kHashSha1, lycan::kHashMd5, lycan::kHashCrc32})
+        for (uint32_t a : {lycan::kHashSha256, lycan::kHashSha512, lycan::kHashSha384, lycan::kHashBlake3, lycan::kHashSha1, lycan::kHashMd5, lycan::kHashCrc32})
             if (algos & a) return a;
         return lycan::kHashSha256;
     }
@@ -22,6 +22,7 @@ namespace winrt::LycanZip::implementation
         case lycan::kHashSha256: return L"sha256";
         case lycan::kHashSha512: return L"sha512";
         case lycan::kHashSha384: return L"sha384";
+        case lycan::kHashBlake3: return L"b3";
         case lycan::kHashSha1: return L"sha1";
         case lycan::kHashMd5: return L"md5";
         default: return L"txt";  // CRC-32: "CRC32 (name) = value" lines are not a format of their own

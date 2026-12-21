@@ -1,7 +1,8 @@
 #pragma once
-// Hash values (checksums) of files and of the files inside an archive: CRC-32, MD5, SHA-1, SHA-256, SHA-384, SHA-512.
+// Hash values (checksums) of files and of the files inside an archive: CRC-32, MD5, SHA-1, SHA-256, SHA-384, SHA-512, BLAKE3.
 // A file is read once, however many algorithms are asked for. MD5 and the SHA family come from Windows (CNG, hardware
-// accelerated where the CPU has it); CRC-32 is our own. A hash value only tells that a file is the same as the one the
+// accelerated where the CPU has it); CRC-32 is our own; BLAKE3 is the official C code of the BLAKE3 team (third_party/blake3,
+// SSE2 / SSE4.1 / AVX2 / AVX-512 chosen at run time). A hash value only tells that a file is the same as the one the
 // value was made from; whether the value itself can be trusted depends on where it came from. MD5 and SHA-1 are fine to
 // notice a damaged download, but they do not keep anyone from changing a file on purpose.
 #include "lycan/message.h"
@@ -17,13 +18,13 @@ namespace lycan {
 
 // A set of algorithms (bit mask). The order of the results is the order of the bits.
 enum HashAlgo : uint32_t {
-    kHashCrc32 = 1, kHashMd5 = 2, kHashSha1 = 4, kHashSha256 = 8, kHashSha384 = 16, kHashSha512 = 32,
+    kHashCrc32 = 1, kHashMd5 = 2, kHashSha1 = 4, kHashSha256 = 8, kHashSha384 = 16, kHashSha512 = 32, kHashBlake3 = 64,
 };
-inline constexpr uint32_t kHashAll = 63;
+inline constexpr uint32_t kHashAll = 127;
 inline constexpr uint32_t kHashDefault = kHashCrc32 | kHashMd5 | kHashSha1 | kHashSha256;
 
-const wchar_t* HashAlgoName(uint32_t algo);                // one bit: "CRC-32", "MD5", "SHA-1", "SHA-256" ...
-size_t HashHexLength(uint32_t algo);                       // one bit: 8, 32, 40, 64, 96, 128
+const wchar_t* HashAlgoName(uint32_t algo);                // one bit: "CRC-32", "MD5", "SHA-1", "SHA-256" ... "BLAKE3"
+size_t HashHexLength(uint32_t algo);                       // one bit: 8, 32, 40, 64, 96, 128, 64 (BLAKE3: its default 32 bytes)
 std::vector<uint32_t> HashAlgoList(uint32_t mask);         // the set bits, lowest first
 uint32_t NormalizeHashAlgos(uint32_t mask);                // unknown bits dropped; nothing left = kHashDefault
 
@@ -80,18 +81,19 @@ std::string HashReportTextAll(const HashReport& report, const std::filesystem::p
 
 // ---- comparing and checksum files --------------------------------------------------------------------------------------
 
-// Which algorithms give a value of that many hex digits (8 = CRC-32, 32 = MD5, 40 = SHA-1, 64 = SHA-256 ...); 0 = none.
+// Which algorithms give a value of that many hex digits (8 = CRC-32, 32 = MD5, 40 = SHA-1, 64 = SHA-256 and BLAKE3 ...); 0 = none.
+// More than one bit can be set: a value of 64 digits alone does not tell SHA-256 from BLAKE3.
 uint32_t HashAlgosForLength(size_t hexDigits);
 
 // What the user pasted, reduced to its hex digits in lower case: spaces, tabs, dashes, colons and quotes are dropped and a
 // leading "0x" is ignored. Anything else (a letter that is not a hex digit ...) gives "".
 std::string NormalizeHashText(std::wstring_view text);
 
-// One line of a checksum file: "<hex> *<name>" or "<hex>  <name>" (sha256sum, md5sum) or "SHA256 (<name>) = <hex>" (BSD).
+// One line of a checksum file: "<hex> *<name>" or "<hex>  <name>" (sha256sum, md5sum, b3sum) or "SHA256 (<name>) = <hex>" (BSD).
 struct SumLine {
     std::string hex;                    // lower case
     std::wstring name;
-    uint32_t algo = 0;                  // set by the BSD form ("SHA256 (..)"); 0 = by the length of the value
+    uint32_t algo = 0;                  // set by the BSD form ("SHA256 (..)", "BLAKE3 (..)"); 0 = by the length of the value
 };
 bool ParseSumLine(std::string_view utf8Line, SumLine& out);
 std::string FormatSumLine(const std::string& hex, const std::wstring& name);   // "<hex> *<name>" (binary mode), UTF-8, no newline

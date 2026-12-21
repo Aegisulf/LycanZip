@@ -130,12 +130,88 @@ Score ScoreKorean(const std::string& s) {
     return r;
 }
 
+// ---- Cyrillic single-byte (CP866, Windows-1251) ----------------------------------------
+// Every byte is one character, so the double-byte structure says nothing. Three things do:
+// - how common the letter is in Russian (the frequent letters of one code page are mostly rare letters or symbols in the other,
+//   which is what separates CP866 from Windows-1251, and Cyrillic from a CJK code page);
+// - letter case: an upper-case letter right after a lower-case one is unlikely;
+// - a Cyrillic letter next to a Latin letter in the same word is unlikely: that is how a Western name in another code page looks
+//   (Größe or Café, made on a German or French system), and it must not be taken for Cyrillic.
+
+// The character of a byte >= 0x80: a Cyrillic letter (U+0400..U+04FF), 0 for anything else, 0xFFFF for a byte the code page does not have.
+unsigned CyrillicChar(unsigned cp, unsigned b) {
+    if (cp == kCpOem866) {
+        if (b <= 0x9F) return 0x410 + (b - 0x80);               // А..Я
+        if (b <= 0xAF) return 0x430 + (b - 0xA0);               // а..п
+        if (Between(b, 0xE0, 0xEF)) return 0x440 + (b - 0xE0);  // р..я
+        static const unsigned extra[] = {0x401, 0x451, 0x404, 0x454, 0x407, 0x457, 0x40E, 0x45E};  // Ё ё Є є Ї ї Ў ў
+        if (Between(b, 0xF0, 0xF7)) return extra[b - 0xF0];
+        return 0;                                               // box drawing, symbols
+    }
+    if (b >= 0xC0) return 0x410 + (b - 0xC0);                   // А..я
+    switch (b) {
+        case 0x98: return 0xFFFF;                               // not assigned in Windows-1251
+        case 0xA8: return 0x401; case 0xB8: return 0x451;       // Ё ё
+        case 0xAA: return 0x404; case 0xBA: return 0x454;       // Є є
+        case 0xB2: return 0x406; case 0xB3: return 0x456;       // І і
+        case 0xAF: return 0x407; case 0xBF: return 0x457;       // Ї ї
+        case 0xA1: return 0x40E; case 0xA2: return 0x45E;       // Ў ў
+        case 0xA5: return 0x490; case 0xB4: return 0x491;       // Ґ ґ
+        default: return 0;                                      // punctuation, the letters of other Slavic languages
+    }
+}
+
+bool IsCyrillicUpper(unsigned ch) { return Between(ch, 0x400, 0x42F) || ch == 0x490; }
+
+// How common the letter is in Russian file names (the frequency of the letter in Russian text, in three steps).
+double CyrillicWeight(unsigned ch) {
+    if (Between(ch, 0x410, 0x42F)) ch += 0x20;
+    if (Between(ch, 0x430, 0x44F)) {
+        //                            а    б    в    г    д    е    ж    з    и    й    к    л    м    н    о    п
+        static const double w[32] = {1.2, 0.8, 1.2, 0.8, 1.2, 1.2, 0.3, 0.8, 1.2, 0.8, 1.2, 1.2, 1.2, 1.2, 1.2, 1.2,
+        //                            р    с    т    у    ф    х    ц    ч    ш    щ    ъ    ы    ь    э    ю    я
+                                     1.2, 1.2, 1.2, 1.2, 0.3, 0.3, 0.3, 0.8, 0.3, 0.3, 0.3, 0.8, 0.8, 0.3, 0.3, 0.8};
+        return w[ch - 0x430];
+    }
+    switch (ch) {
+        case 0x406: case 0x456: case 0x407: case 0x457: case 0x404: case 0x454: return 0.6;  // і ї є: common in Ukrainian
+        default: return 0.3;                                                                // ё ґ ў
+    }
+}
+
+bool IsAsciiLetter(unsigned b) { return Between(b | 0x20, 'a', 'z'); }
+
+Score ScoreCyrillic(unsigned cp, const std::string& s) {
+    Score r;
+    for (size_t i = 0; i < s.size(); ++i) {
+        const unsigned b = static_cast<unsigned char>(s[i]);
+        if (b < 0x80) continue;
+        ++r.units;
+        const unsigned ch = CyrillicChar(cp, b);
+        if (ch == 0xFFFF) { ++r.invalid; continue; }
+        if (!ch) continue;  // a symbol in a name: no evidence either way
+        const unsigned prev = i ? static_cast<unsigned char>(s[i - 1]) : 0;
+        const unsigned next = i + 1 < s.size() ? static_cast<unsigned char>(s[i + 1]) : 0;
+        if (IsAsciiLetter(prev) || IsAsciiLetter(next)) continue;  // Cyrillic glued to Latin: a Western name, most likely
+        double w = CyrillicWeight(ch);
+        if (IsCyrillicUpper(ch)) {
+            const unsigned pch = prev >= 0x80 ? CyrillicChar(cp, prev) : 0;
+            const bool afterLower = pch && pch != 0xFFFF && !IsCyrillicUpper(pch);
+            w *= afterLower ? 0.1 : 0.9;  // upper case starts a word, or the word is all upper case
+        }
+        r.sum += w;
+    }
+    return r;
+}
+
 Score Run(unsigned cp, const std::string& s) {
     switch (cp) {
         case kCpUtf8: return ScoreUtf8(s);
         case kCpBig5: return ScoreBig5(s);
         case kCpGbk: return ScoreGbk(s);
         case kCpShiftJis: return ScoreSjis(s);
+        case kCpOem866:
+        case kCpCyrillic: return ScoreCyrillic(cp, s);
         default: return ScoreKorean(s);
     }
 }
@@ -152,7 +228,7 @@ EncodingGuess DetectNameEncoding(const std::vector<std::string>& names, unsigned
         }
     if (all.empty()) return g;
 
-    static const unsigned cands[] = {kCpUtf8, kCpBig5, kCpGbk, kCpShiftJis, kCpEucKr};
+    static const unsigned cands[] = {kCpUtf8, kCpBig5, kCpGbk, kCpShiftJis, kCpEucKr, kCpOem866, kCpCyrillic};
     int bestUnits = 0;
     for (unsigned cp : cands) {
         Score s = Run(cp, all);
@@ -162,8 +238,14 @@ EncodingGuess DetectNameEncoding(const std::vector<std::string>& names, unsigned
         g.ranked.push_back({cp, mean});
     }
     // Two safeguards: the ANSI code page of the system gets a small bonus (Big5 / GBK are close, and this leans towards the language of the user)
+    // (a Cyrillic system: its ANSI code page is 1251, but zip tools write names in its OEM code page 866, so both lean that way)
     for (auto& c : g.ranked)
-        if (c.codepage == systemAcp) c.score += 0.05;
+        if (c.codepage == systemAcp || (systemAcp == kCpCyrillic && c.codepage == kCpOem866)) c.score += 0.05;
+    // On a Greek, Hebrew, Arabic or Thai system the OEM code page has its letters where CP866 has Cyrillic (CP737 even in the same
+    // places), and its own archives were decoded right by the OEM fallback before: Cyrillic must have clearly more evidence there.
+    if (systemAcp == 1253 || systemAcp == 1255 || systemAcp == 1256 || systemAcp == 874)
+        for (auto& c : g.ranked)
+            if (c.codepage == kCpOem866 || c.codepage == kCpCyrillic) c.score -= 0.35;
     std::stable_sort(g.ranked.begin(), g.ranked.end(),
                      [](const EncodingCandidate& a, const EncodingCandidate& b) { return a.score > b.score; });
 
@@ -208,6 +290,8 @@ const wchar_t* CodepageName(unsigned cp) {
         case kCpShiftJis: return L"Shift-JIS (CP932)";
         case kCpEucKr: return L"EUC-KR (CP949)";
         case kCpOem437: return L"CP437";
+        case kCpOem866: return L"CP866 (DOS Cyrillic)";
+        case kCpCyrillic: return L"Windows-1251 (Cyrillic)";
         default: return L"?";
     }
 }

@@ -25,6 +25,8 @@ inline constexpr LanguageInfo kLanguages[] = {
     {L"de-DE", L"lang.de_de"},
     {L"es-ES", L"lang.es_es"},
     {L"fr-FR", L"lang.fr_fr"},
+    {L"pt-BR", L"lang.pt_br"},
+    {L"ru-RU", L"lang.ru_ru"},
 };
 inline constexpr int kLanguageCount = static_cast<int>(std::size(kLanguages));
 

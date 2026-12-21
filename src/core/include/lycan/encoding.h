@@ -1,7 +1,8 @@
 #pragma once
 // File name encoding detection. The names in ZIP / TAR etc. have no encoding mark, a common source of garbled names:
-// archives made with Big5 / GBK / Shift-JIS / EUC-KR and unpacked on a system of another language.
-// The input is the raw bytes; they are scored by structural plausibility (double-byte ranges, common character blocks); pure functions, unit-testable.
+// archives made with Big5 / GBK / Shift-JIS / EUC-KR / CP866 / Windows-1251 and unpacked on a system of another language.
+// The input is the raw bytes; they are scored by structural plausibility (double-byte ranges, common character blocks; for the
+// single-byte Cyrillic code pages letter frequency and letter case); pure functions, unit-testable.
 #include <string>
 #include <vector>
 
@@ -13,6 +14,8 @@ constexpr unsigned kCpGbk = 936;
 constexpr unsigned kCpShiftJis = 932;
 constexpr unsigned kCpEucKr = 949;
 constexpr unsigned kCpOem437 = 437;
+constexpr unsigned kCpOem866 = 866;     // Cyrillic, DOS: what Windows and most zip tools of a Russian system write
+constexpr unsigned kCpCyrillic = 1251;  // Cyrillic, Windows ANSI
 
 struct EncodingCandidate {
     unsigned codepage = 0;

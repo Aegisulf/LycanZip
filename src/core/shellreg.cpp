@@ -30,7 +30,7 @@ const wchar_t* const kArchiveExts[] = {L".zip", L".7z",  L".rar", L".tar", L".gz
 
 // Checksum files get "Verify the checksum file". Keep in step with shellext/shellext.cpp and the package manifests of the
 // release (the release flow checks that they match).
-const wchar_t* const kSumExts[] = {L".sha256", L".sha1", L".sha384", L".sha512", L".md5", L".sfv"};
+const wchar_t* const kSumExts[] = {L".sha256", L".sha1", L".sha384", L".sha512", L".md5", L".sfv", L".b3", L".par2"};
 
 struct Key {
     HKEY h = nullptr;
@@ -158,6 +158,12 @@ std::filesystem::path EnsureShellHome(const std::filesystem::path& exeDir, const
         if (!fs::exists(from, ec)) continue;
         if (fs::exists(to, ec) && fs::file_size(to, ec) == fs::file_size(from, ec) && fs::last_write_time(to, ec) >= fs::last_write_time(from, ec)) continue;
         fs::copy_file(from, to, fs::copy_options::overwrite_existing, ec);   // a DLL that is loaded cannot be replaced: the registration reports it
+    }
+    // Windows reads the logos of the menu package from its external location (this folder), not from the package: without them Settings shows no icon
+    fs::create_directories(home / L"Assets", ec);
+    for (const wchar_t* name : {L"StoreLogo.png", L"Square44x44Logo.png", L"Square150x150Logo.png"}) {
+        const fs::path from = exeDir / L"Assets" / name;
+        if (fs::exists(from, ec)) fs::copy_file(from, home / L"Assets" / name, fs::copy_options::overwrite_existing, ec);
     }
     // the DLL finds the exe (its icons and the program the entries start) through this file: the DLL is not in the folder of the exe
     const auto u8 = (exeDir / L"LycanZip.exe").u8string();

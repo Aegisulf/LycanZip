@@ -73,7 +73,7 @@ namespace winrt::LycanZip::implementation
         ViewModeCombo().SelectedIndex(settings_.browseFlat ? 1 : 0);
         OpenPolicyCombo().SelectedIndex(static_cast<int>(settings_.openIn));
         DensityCombo().SelectedIndex(settings_.compactRows ? 0 : 1);
-        ListFontCombo().SelectedIndex(settings_.listFontSize == 12 ? 0 : settings_.listFontSize == 16 ? 2 : 1);
+        ListFontCombo().SelectedIndex(static_cast<int32_t>(std::find(std::begin(lycan::kListFontSizes), std::end(lycan::kListFontSizes), settings_.listFontSize) - std::begin(lycan::kListFontSizes)));
         FolderTreeToggle().IsOn(settings_.showFolderTree);
         PreviewPaneToggle().IsOn(settings_.previewPane);
         DblPreviewCombo().SelectedIndex(settings_.doubleClickPreview ? 0 : 1);
@@ -170,10 +170,7 @@ namespace winrt::LycanZip::implementation
         const bool oldCompactRows = settings_.compactRows;
         const unsigned oldListFontSize = settings_.listFontSize;
         settings_.compactRows = idx(DensityCombo(), 1) == 0;
-        {
-            static constexpr unsigned kFontSizes[3] = {12, 14, 16};
-            settings_.listFontSize = kFontSizes[idx(ListFontCombo(), 2)];
-        }
+        settings_.listFontSize = lycan::kListFontSizes[idx(ListFontCombo(), static_cast<int>(std::size(lycan::kListFontSizes)) - 1)];
         const bool densityFontChanged = (oldCompactRows != settings_.compactRows) || (oldListFontSize != settings_.listFontSize);
         settings_.showFolderTree = FolderTreeToggle().IsOn();
         settings_.previewPane = PreviewPaneToggle().IsOn();
@@ -208,6 +205,7 @@ namespace winrt::LycanZip::implementation
         SaveSettings();
         ApplySettings();
         if (rememberChanged) ViewStyleCombo().IsEnabled(!settings_.rememberViewMode);
+        if (oldListFontSize != settings_.listFontSize) { LoadColWidths(); UpdateListColumns(); }   // the default widths follow the font
         if ((thumbChanged || densityFontChanged) && tree_ && !viewChanged) { UpdateViewMenuChecks(); RefreshList(true); }
         if (viewChanged) ApplyViewSettings();  // only when the default view itself changed is the view of the archive open now overridden (not reset because another setting changed)
         if (hideMetaChanged) RebuildTree();

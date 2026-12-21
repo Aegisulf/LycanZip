@@ -56,6 +56,9 @@ void RememberExtractDir(std::vector<std::wstring>& list, const std::wstring& dir
 unsigned DefaultPrefetchMB(uint64_t totalPhysBytes);
 unsigned DefaultPrefetchMB();  // for this machine
 
+// Font sizes (DIP) of the file list, in the order of the settings-page combo; the folder tree follows up to 18
+inline constexpr unsigned kListFontSizes[] = {12, 14, 16, 18, 20, 24};
+
 struct Settings {
     ThemeMode theme = ThemeMode::System;
     AccentTheme accent = AccentTheme::Moonlight;
@@ -72,6 +75,8 @@ struct Settings {
     bool keepDamaged = true;                        // extraction: files with a data error are kept (not deleted) and listed in the message at the end; off = they are deleted
     bool skipMacMetadata = true;                    // extraction leaves out __MACOSX, ._ files and .DS_Store (junk.h)
     bool testAfterCompress = false;                 // test the integrity of the new archive automatically after compressing
+    bool par2AfterCompress = false;                 // after compressing: PAR2 recovery data next to the archive (par2.h)
+    unsigned par2Redundancy = 10;                   // its size in per cent of the archive (5, 10, 20 or 30 on the compress page)
     bool sumsArchive = false;                       // after compressing: write name.zip.sha256 (the checksum of the archive) next to it
     bool sumsFiles = false;                         // after compressing: write name.sha256 (the checksums of the files that went in) next to it
 
@@ -88,7 +93,7 @@ struct Settings {
     bool browseFlat = false;                        // default browsing mode: false = one level (folder navigation), true = list everything
     bool shellIcons = true;                         // the list and the folder tree use the Windows file icons (false = the coloured icons of LycanZip)
     bool compactRows = true;                        // row height of the list: compact (default) / comfortable
-    unsigned listFontSize = 14;                     // font size (DIP) in the file list and icon view: 12, 14 (default), or 16
+    unsigned listFontSize = 14;                     // font size (DIP) in the file list and icon view: one of kListFontSizes, 14 by default
     bool showFolderTree = true;
     bool previewPane = true;                        // the preview pane under the folder tree (all view modes)
     unsigned previewPaneHeight = 260;               // its height (DIP, 120-1200; the window caps it at 70 % of the left column)

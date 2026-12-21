@@ -306,6 +306,8 @@ main.big5_traditional_chinese	Big5 (繁體中文)	10ca6be7
 main.gbk_simplified_chinese	GBK (簡體中文)	7b7afee6
 main.shift_jis_japanese	Shift-JIS (日文)	f3beb558
 main.euc_kr_korean	EUC-KR (韓文)	beca3484
+main.cp866_cyrillic_dos	CP866 (西里爾文，DOS)	6408c0ac
+main.windows_1251_cyrillic	Windows-1251 (西里爾文)	f04e762c
 main.opening	正在開啟「{0}」…	bf854cfc
 main.total	，共 {0}	4e479839
 main.many_items_only_part_were_counted	（項目很多，只統計了一部分）	dda11ef4
@@ -1024,6 +1026,8 @@ lang.ko_kr	한국어	6e081b59
 lang.de_de	Deutsch	a6a77092
 lang.es_es	Español	2001ca08
 lang.fr_fr	Français	2ca514eb
+lang.pt_br	Português (Brasil)	d53cc7ed
+lang.ru_ru	Русский	5537fc8e
 ## fmt
 fmt.value_paren	{0}（{1}）	4aec5d0a
 fmt.size_bytes	{0}（{1} 位元組）	a94a0670
@@ -1539,7 +1543,7 @@ main.safety_reason_disguised	偽裝雙重副檔名	511d2fd9
 main.safety_reason_unsafe_path	不安全的路徑（解壓時將略過）	2f29e198
 main.safety_lookup_vt	以 VirusTotal 查詢	43a0dc49
 main.list_font_size	清單字型大小	a2eaa935
-main.list_font_size_desc	檔案清單與圖示檢視中的文字大小	f68a932e
+main.list_font_size_desc	檔案清單與圖示檢視中的文字大小；資料夾樹跟著調整，最大 18 px	c9a1971e
 main.font_small	小（12 px）	09c6beb0
 main.font_medium	中（14 px）	7685e9ce
 main.font_large	大（16 px）	a2e86cb2
@@ -1566,3 +1570,30 @@ main.store_removed_title	要恢復右鍵選單與檔案關聯嗎？	fdef8d9c
 main.store_removed_text	偵測到先前共存的 Microsoft Store 版 LycanZip 已移除。此版本先前為避免重複而停用了自身的右鍵選單與檔案關聯，要現在恢復嗎？	e2b5c532
 main.store_removed_restore	立即恢復	1e4932de
 main.store_removed_restored	已恢復右鍵選單與檔案關聯。	8f80624f
+core.par2_tool_missing	找不到 PAR2 工具：{0}	163badfa
+core.par2_cannot_start	無法啟動 PAR2 工具 ({0})	b4444837
+core.par2_bad_file	{0} 不是可用的 PAR2 修復資料	4d8fa7d2
+core.par2_failed	PAR2 執行失敗（結束碼 {0}）：{1}	1a11f85c
+main.about_par2_tool	PAR2 修復資料由 par2cmdline-turbo（GPL）產生，它是隨 LycanZip 附帶的獨立程式，授權文件在 licenses 資料夾。	90eb5cac
+core.par2_repairable	已損壞，但修復資料可以修復	f5a2f39d
+core.par2_not_repairable	損壞太多，修復資料不足以修復：還需要 {0} 個修復區塊	65885920
+task.par2_verify	修復資料檢查	8b1e0318
+task.par2_repair	修復	5f60b1c2
+task.par2_all_correct	完成　所有檔案都正確	2a5b468e
+task.par2_repaired	完成　已修復	2fb2defb
+task.par2_backup_kept	，損壞的檔案保留為 {0}	d1c4a912
+task.par2_added	，已加入修復資料 (PAR2)	6ff44ecd
+task.par2_not_made	沒有產生修復資料 (PAR2)：{0}	0c7d4e14
+task.par2_can_repair	；找到修復資料 (PAR2)，可以試試「修復」	6dff42e3
+main.par2_add	附加修復資料 (PAR2)	fee1acb1
+main.par2_caption	在壓縮檔旁邊產生 .par2 檔，壓縮檔部分損壞或少了一個分卷時可以用來修復。請和壓縮檔放在一起保存。	6be36b49
+main.par2_level	修復資料大小	9bd88ce3
+main.par2_level_caption	可以修復的部分佔壓縮檔大小的百分比。越大越安全，也越佔空間。	f9e130f2
+main.repair_with_recovery_data	用修復資料 (PAR2) 修復	4ae38637
+main.par2_found_offer_repair	壓縮檔旁邊有修復資料 (PAR2)。要用它修復壓縮檔嗎？損壞的檔案會移到資源回收筒。	9363cdc4
+main.font_larger	較大（18 px）	acd9f24a
+main.font_extra_large	特大（20 px）	77b01782
+main.font_largest	最大（24 px）	d429225e
+shell.verify_par2	用 LycanZip 驗證修復資料	cfe072e1
+core.volume_missing	分卷壓縮檔少了一個分卷：{0}	f6188009
+core.volume_damaged	這些分卷無法合成一個壓縮檔開啟（有分卷遺失或損壞）：{0}	96f78bf5

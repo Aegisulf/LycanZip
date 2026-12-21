@@ -98,6 +98,8 @@ int main() {
         EXPECT(r.valid && r.action == LaunchAction::Verify && r.paths.size() == 2);
         r = ParseLaunchArgs({L"C:\\a.sha256", L"C:\\b.txt"});
         EXPECT(r.valid && r.action == LaunchAction::Add);
+        r = ParseLaunchArgs({L"C:\\a.zip.par2", L"C:\\a.zip.vol000+01.PAR2"});   // PAR2 recovery files: verified too
+        EXPECT(r.valid && r.action == LaunchAction::Verify && r.paths.size() == 2);
         EXPECT(!ParseLaunchArgs({L"--verify"}).valid);
         r = ParseLaunchArgs({L"--hash-save", L"C:\\a", L"C:\\b.txt"});
         EXPECT(r.valid && r.action == LaunchAction::HashSave && r.paths.size() == 2 && !r.IsQuickAction() && !r.IsPreviewOnly());
@@ -187,8 +189,11 @@ int main() {
         EXPECT(!IsInstalledLayout(root / L"app"));                         // the folder is not called current
         EXPECT(ShellHome(cur, data) == data / L"shell");
         { std::ofstream(ShellDllPath(cur)) << "dll one"; std::ofstream(cur / L"LycanZipShell.msix") << "package"; }
+        fs::create_directories(cur / L"Assets");
+        { std::ofstream(cur / L"Assets" / L"Square44x44Logo.png") << "png"; }
         const fs::path home = EnsureShellHome(cur, data);
         EXPECT(home == data / L"shell" && fs::exists(ShellDllPath(home)) && fs::exists(home / L"LycanZipShell.msix"));
+        EXPECT(fs::exists(home / L"Assets" / L"Square44x44Logo.png"));   // Windows reads the package logos from here
         EXPECT(fs::file_size(ShellDllPath(home)) == 7);
         {   // the DLL finds the exe through this file (it has no LycanZip.exe beside it)
             std::ifstream in(home / L"LycanZip.exepath", std::ios::binary);

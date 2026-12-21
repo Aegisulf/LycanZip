@@ -22,6 +22,8 @@ namespace winrt::LycanZip::implementation
         Microsoft::UI::Xaml::Visibility ProgressVisibility() const { return vis(showProgress_); }
         Microsoft::UI::Xaml::Visibility TestVisibility() const { return vis(testable_ && !testing_); }
         Microsoft::UI::Xaml::Visibility DeleteVisibility() const { return vis(deletable_ && !testing_); }
+        Microsoft::UI::Xaml::Visibility RepairVisibility() const { return vis(!repairPar_.empty()); }
+        hstring RepairPar() const { return repairPar_; }
         hstring DeleteLabel() const { return deleteLabel_; }
         hstring OutputPath() const { return outputPath_; }
         Microsoft::UI::Xaml::Media::Geometry LitGeometry() const { return lit_; }
@@ -44,6 +46,7 @@ namespace winrt::LycanZip::implementation
 
         // The buttons of a finished task (the owner decides what is possible)
         void SetTestable(bool v) { testable_ = v; Raise(L"TestVisibility"); }
+        void SetRepairPar(std::filesystem::path const& par) { repairPar_ = hstring{par.wstring()}; Raise(L"RepairVisibility"); Raise(L"RepairPar"); }
         void SetDeletable(bool v, hstring const& label)
         {
             deletable_ = v;
@@ -87,7 +90,7 @@ namespace winrt::LycanZip::implementation
         }
 
         uint64_t id_;
-        hstring title_, status_, outputPath_, note_;
+        hstring title_, status_, outputPath_, note_, repairPar_;
         Microsoft::UI::Xaml::Media::Geometry lit_{nullptr};
         Microsoft::UI::Xaml::Media::Brush litBrush_{nullptr}, glyphBrush_{nullptr};
         hstring glyph_;

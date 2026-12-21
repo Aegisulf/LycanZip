@@ -306,6 +306,8 @@ main.big5_traditional_chinese	Big5 (chinois traditionnel)	10ca6be7
 main.gbk_simplified_chinese	GBK (chinois simplifié)	7b7afee6
 main.shift_jis_japanese	Shift-JIS (japonais)	f3beb558
 main.euc_kr_korean	EUC-KR (coréen)	beca3484
+main.cp866_cyrillic_dos	CP866 (cyrillique, DOS)	6408c0ac
+main.windows_1251_cyrillic	Windows-1251 (cyrillique)	f04e762c
 main.opening	Ouverture de « {0} »…	bf854cfc
 main.total	, {0} au total	4e479839
 main.many_items_only_part_were_counted	(trop d’éléments ; comptage partiel)	dda11ef4
@@ -1024,6 +1026,8 @@ lang.ko_kr	한국어	6e081b59
 lang.de_de	Deutsch	a6a77092
 lang.es_es	Español	2001ca08
 lang.fr_fr	Français	2ca514eb
+lang.pt_br	Português (Brasil)	d53cc7ed
+lang.ru_ru	Русский	5537fc8e
 ## fmt
 fmt.value_paren	{0} ({1})	4aec5d0a
 fmt.size_bytes	{0} ({1} {1:octet|octets})	a94a0670
@@ -1539,7 +1543,7 @@ main.safety_reason_disguised	Double extension trompeuse	511d2fd9
 main.safety_reason_unsafe_path	Chemin non sûr (ignoré lors de l’extraction)	2f29e198
 main.safety_lookup_vt	Vérifier sur VirusTotal	43a0dc49
 main.list_font_size	Taille de police de la liste	a2eaa935
-main.list_font_size_desc	Taille du texte dans la liste des fichiers et l’affichage en icônes	f68a932e
+main.list_font_size_desc	Taille du texte dans la liste des fichiers et l’affichage en icônes ; l’arborescence suit jusqu’à 18 px	c9a1971e
 main.font_small	Petite (12 px)	09c6beb0
 main.font_medium	Moyenne (14 px)	7685e9ce
 main.font_large	Grande (16 px)	a2e86cb2
@@ -1566,3 +1570,30 @@ main.store_removed_title	Restaurer le menu contextuel et les associations de fic
 main.store_removed_text	La version Microsoft Store de LycanZip a été supprimée. Cette copie avait désactivé son propre menu contextuel et ses types de fichiers pour éviter les doublons. Voulez-vous les restaurer maintenant ?	e2b5c532
 main.store_removed_restore	Restaurer maintenant	1e4932de
 main.store_removed_restored	Menu contextuel et associations de fichiers restaurés.	8f80624f
+core.par2_tool_missing	L’outil PAR2 est introuvable : {0}	163badfa
+core.par2_cannot_start	Impossible de démarrer l’outil PAR2 ({0})	b4444837
+core.par2_bad_file	{0} ne contient pas de données de récupération PAR2 utilisables	4d8fa7d2
+core.par2_failed	Échec de PAR2 (code de sortie {0}) : {1}	1a11f85c
+main.about_par2_tool	Les données de récupération PAR2 sont créées par par2cmdline-turbo (GPL), un programme distinct fourni avec LycanZip ; sa licence se trouve dans le dossier licenses.	90eb5cac
+core.par2_repairable	Endommagé, mais les données de récupération peuvent le réparer	f5a2f39d
+core.par2_not_repairable	Trop endommagé pour les données de récupération : il manque {0} {0:bloc|blocs} de récupération	65885920
+task.par2_verify	Vérification par données de récupération	8b1e0318
+task.par2_repair	Réparation	5f60b1c2
+task.par2_all_correct	Terminé  Tous les fichiers sont corrects	2a5b468e
+task.par2_repaired	Terminé  Réparé	2fb2defb
+task.par2_backup_kept	, le fichier endommagé est conservé sous le nom {0}	d1c4a912
+task.par2_added	, données de récupération (PAR2) ajoutées	6ff44ecd
+task.par2_not_made	Les données de récupération (PAR2) n’ont pas été créées : {0}	0c7d4e14
+task.par2_can_repair	 ; données de récupération (PAR2) trouvées, essayez de réparer	6dff42e3
+main.par2_add	Ajouter des données de récupération (PAR2)	fee1acb1
+main.par2_caption	Crée un fichier .par2 à côté de l’archive pour la réparer si une partie est endommagée ou si un volume manque. Conservez-le avec l’archive.	6be36b49
+main.par2_level	Taille des données de récupération	9bd88ce3
+main.par2_level_caption	Quelle part de l’archive peut être réparée, en pourcentage de sa taille. Plus est plus sûr et prend plus de place.	f9e130f2
+main.repair_with_recovery_data	Réparer avec les données de récupération (PAR2)	4ae38637
+main.par2_found_offer_repair	Des données de récupération (PAR2) se trouvent à côté de l’archive. La réparer avec elles ? Le fichier endommagé sera déplacé dans la Corbeille.	9363cdc4
+main.font_larger	Plus grande (18 px)	acd9f24a
+main.font_extra_large	Très grande (20 px)	77b01782
+main.font_largest	Énorme (24 px)	d429225e
+shell.verify_par2	Vérifier les données de récupération avec LycanZip	cfe072e1
+core.volume_missing	Un volume de l’ensemble est manquant : {0}	f6188009
+core.volume_damaged	Les volumes ne peuvent pas être ouverts comme une seule archive (un volume est manquant ou endommagé) : {0}	96f78bf5

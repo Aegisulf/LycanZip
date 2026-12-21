@@ -172,6 +172,25 @@ try:
     out = root / "out_vol"
     run("x", str(root / "vol.7z.001"), "-o", str(out), check_rc=0)
     check((out / "data.bin").exists() and sha(out / "data.bin") == sha(big / "data.bin"), "multi-volume .7z.001 extracts")
+    # a volume missing in the middle, then the last one: the set must not test as fine (the Split view of what is left once did)
+    import shutil
+    miss = root / "miss"
+    miss.mkdir()
+    for f in root.glob("vol.7z.0*"):
+        shutil.copy(f, miss / f.name)
+    (miss / "vol.7z.002").unlink()
+    p = run("t", str(miss / "vol.7z.001"))
+    err = (p.stdout + p.stderr).decode("utf-8", errors="replace")
+    check(p.returncode != 0 and "vol.7z.002" in err and "missing" in err, "a missing middle volume fails the test and is named")
+    shutil.copy(root / "vol.7z.002", miss / "vol.7z.002")
+    last = sorted(miss.glob("vol.7z.0*"))[-1]
+    last.unlink()
+    p = run("t", str(miss / "vol.7z.001"))
+    check(p.returncode != 0 and "cannot be opened as one archive" in (p.stdout + p.stderr).decode("utf-8", errors="replace"), "a missing last volume fails the test")
+    # split files of something that is not an archive still open as the joined file
+    (miss / "movie.bin.001").write_bytes(os.urandom(5000))
+    (miss / "movie.bin.002").write_bytes(os.urandom(5000))
+    run("t", str(miss / "movie.bin.001"), check_rc=0)
 
     # smart extraction
     one = root / "one_folder.zip"
@@ -202,8 +221,10 @@ try:
         ("gbk", "936", ["测试资料夹/报告书.docx", "测试资料夹/会议记录.txt", "使用手册.pdf"]),
         ("sjis", "932", ["テスト/日本語のファイル.txt", "設計書/説明資料.pptx", "ひらがなカタカナ.txt"]),
         ("kr", "949", ["한국어/파일.txt", "프로젝트/설계문서.docx", "안녕하세요.txt"]),
+        ("cp866", "866", ["Документы/Отчет за 2023 год.docx", "Документы/Протокол совещания.txt", "Фотографии/Отпуск на море.jpg"]),
+        ("cp1251", "1251", ["Документы/Отчет за 2023 год.docx", "Документы/Протокол совещания.txt", "Фотографии/Отпуск на море.jpg"]),
     ]
-    pycp = {"950": "cp950", "936": "gbk", "932": "cp932", "949": "cp949"}
+    pycp = {"950": "cp950", "936": "gbk", "932": "cp932", "949": "cp949", "866": "cp866", "1251": "cp1251"}
     for tag, cp, names in enc_cases:
         arc = root / f"enc_{tag}.zip"
         make_legacy_zip(arc, [(n.encode(pycp[cp]), ("data " + n).encode("utf-8")) for n in names])
@@ -446,6 +467,16 @@ try:
     lines = p.stdout.decode("utf-8").splitlines()
     check(lines == [f"MD5 ({hdir / 'a b.txt'}) = {want(hdir / 'a b.txt', 'md5')}", f"SHA1 ({hdir / 'a b.txt'}) = {want(hdir / 'a b.txt', 'sha1')}",
                     f"SHA512 ({hdir / 'a b.txt'}) = {want(hdir / 'a b.txt', 'sha512')}"], "hash: several algorithms are written as 'ALGO (name) = value'")
+    # BLAKE3 (hashlib has none: the well-known value of "abc"); "b3" is accepted too
+    (hdir / "abc.txt").write_bytes(b"abc")
+    b3abc = "6437b3ac38465133ffb63b75273a8db548c558465d79db03fd359c6cd5bd9d85"
+    for name in ("blake3", "B3"):
+        p = run("hash", str(hdir / "abc.txt"), "-a", name, check_rc=0)
+        check(p.stdout.decode("utf-8").splitlines() == [f"{b3abc} *{hdir / 'abc.txt'}"], f"hash: -a {name} gives the BLAKE3 value in the b3sum format")
+    p = run("hash", str(hdir / "abc.txt"), "-a", "sha256,blake3", check_rc=0)
+    check(p.stdout.decode("utf-8").splitlines() == [f"SHA256 ({hdir / 'abc.txt'}) = {want(hdir / 'abc.txt', 'sha256')}", f"BLAKE3 ({hdir / 'abc.txt'}) = {b3abc}"],
+          "hash: SHA-256 and BLAKE3 together are told apart by name")
+    (hdir / "abc.txt").unlink()
     run("hash", str(hdir / "missing.bin"), check_rc=1)
     run("hash", str(hdir / "a b.txt"), "-a", "nope", check_rc=2)
     # written to a file, then checked (names relative to the checksum file)
@@ -466,6 +497,10 @@ try:
         run("hash", "--check", "sums2.md5", check_rc=0)
         (hdir / "sums3.txt").write_text(f"SHA1 (sub/c.txt) = {want(hdir / 'sub' / 'c.txt', 'sha1')}\n", encoding="utf-8")
         run("hash", "--check", "sums3.txt", check_rc=0)
+        # BLAKE3 written as B3SUMS and checked: the 64 digits are read as BLAKE3 because of the name (as SHA-256 they would all fail)
+        run("hash", "sub/c.txt", "-a", "blake3", "-o", "B3SUMS", check_rc=0)
+        p = run("hash", "--check", "B3SUMS", check_rc=0)
+        check("All 1 files match" in p.stdout.decode("utf-8"), "hash --check: a B3SUMS file is checked with BLAKE3")
         # verify: several checksum files at once, .sfv, a checksum file that cannot be used
         (hdir / "ok.sfv").write_text("; made by a test\nsub/c.txt %08X\n" % (zlib.crc32((hdir / "sub" / "c.txt").read_bytes()) & 0xFFFFFFFF), encoding="utf-8")
         p = run("verify", "ok.sfv", "sums2.md5", check_rc=0)

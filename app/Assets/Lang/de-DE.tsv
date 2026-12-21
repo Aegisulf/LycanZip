@@ -306,6 +306,8 @@ main.big5_traditional_chinese	Big5 (traditionelles Chinesisch)	10ca6be7
 main.gbk_simplified_chinese	GBK (vereinfachtes Chinesisch)	7b7afee6
 main.shift_jis_japanese	Shift-JIS (Japanisch)	f3beb558
 main.euc_kr_korean	EUC-KR (Koreanisch)	beca3484
+main.cp866_cyrillic_dos	CP866 (Kyrillisch, DOS)	6408c0ac
+main.windows_1251_cyrillic	Windows-1251 (Kyrillisch)	f04e762c
 main.opening	„{0}“ wird geöffnet…	bf854cfc
 main.total	, insgesamt {0}	4e479839
 main.many_items_only_part_were_counted	(zu viele Elemente; nur teilweise gezählt)	dda11ef4
@@ -1024,6 +1026,8 @@ lang.ko_kr	한국어	6e081b59
 lang.de_de	Deutsch	a6a77092
 lang.es_es	Español	2001ca08
 lang.fr_fr	Français	2ca514eb
+lang.pt_br	Português (Brasil)	d53cc7ed
+lang.ru_ru	Русский	5537fc8e
 ## fmt
 fmt.value_paren	{0} ({1})	4aec5d0a
 fmt.size_bytes	{0} ({1} {1:Byte|Bytes})	a94a0670
@@ -1539,7 +1543,7 @@ main.safety_reason_disguised	Getarnte doppelte Erweiterung	511d2fd9
 main.safety_reason_unsafe_path	Unsicherer Pfad (wird beim Extrahieren übersprungen)	2f29e198
 main.safety_lookup_vt	Auf VirusTotal prüfen	43a0dc49
 main.list_font_size	Listenschriftgröße	a2eaa935
-main.list_font_size_desc	Textgröße in der Dateiliste und Symbolansicht	f68a932e
+main.list_font_size_desc	Textgröße in der Dateiliste und Symbolansicht; die Ordnerstruktur folgt bis 18 px	c9a1971e
 main.font_small	Klein (12 px)	09c6beb0
 main.font_medium	Mittel (14 px)	7685e9ce
 main.font_large	Groß (16 px)	a2e86cb2
@@ -1566,3 +1570,30 @@ main.store_removed_title	Kontextmenü und Dateizuordnungen wiederherstellen?	fde
 main.store_removed_text	Die Microsoft Store-Version von LycanZip wurde entfernt. Diese Kopie hatte ihr eigenes Kontextmenü und ihre Dateitypen deaktiviert, um Duplikate zu vermeiden. Möchten Sie sie jetzt wiederherstellen?	e2b5c532
 main.store_removed_restore	Jetzt wiederherstellen	1e4932de
 main.store_removed_restored	Kontextmenü und Dateizuordnungen wiederhergestellt.	8f80624f
+core.par2_tool_missing	Das PAR2-Tool fehlt: {0}	163badfa
+core.par2_cannot_start	Das PAR2-Tool konnte nicht gestartet werden ({0})	b4444837
+core.par2_bad_file	{0} enthält keine verwendbaren PAR2-Wiederherstellungsdaten	4d8fa7d2
+core.par2_failed	PAR2 ist fehlgeschlagen (Exitcode {0}): {1}	1a11f85c
+main.about_par2_tool	PAR2-Wiederherstellungsdaten werden von par2cmdline-turbo (GPL) erstellt, einem separaten Programm, das mit LycanZip geliefert wird; die Lizenz steht im Ordner licenses.	90eb5cac
+core.par2_repairable	Beschädigt, kann aber mit den Wiederherstellungsdaten repariert werden	f5a2f39d
+core.par2_not_repairable	Zu stark beschädigt für die Wiederherstellungsdaten: {0} weitere {0:Wiederherstellungsblock|Wiederherstellungsblöcke} nötig	65885920
+task.par2_verify	Prüfung mit Wiederherstellungsdaten	8b1e0318
+task.par2_repair	Reparatur	5f60b1c2
+task.par2_all_correct	Fertig  Alle Dateien sind in Ordnung	2a5b468e
+task.par2_repaired	Fertig  Repariert	2fb2defb
+task.par2_backup_kept	, die beschädigte Datei bleibt als {0} erhalten	d1c4a912
+task.par2_added	, Wiederherstellungsdaten (PAR2) hinzugefügt	6ff44ecd
+task.par2_not_made	Wiederherstellungsdaten (PAR2) wurden nicht erstellt: {0}	0c7d4e14
+task.par2_can_repair	; Wiederherstellungsdaten (PAR2) gefunden, versuchen Sie die Reparatur	6dff42e3
+main.par2_add	Wiederherstellungsdaten (PAR2) hinzufügen	fee1acb1
+main.par2_caption	Erstellt neben dem Archiv eine .par2-Datei, mit der es repariert werden kann, wenn ein Teil beschädigt ist oder ein Teilarchiv fehlt. Bewahren Sie sie zusammen mit dem Archiv auf.	6be36b49
+main.par2_level	Größe der Wiederherstellungsdaten	9bd88ce3
+main.par2_level_caption	Wie viel des Archivs repariert werden kann, in Prozent seiner Größe. Mehr ist sicherer und braucht mehr Platz.	f9e130f2
+main.repair_with_recovery_data	Mit Wiederherstellungsdaten (PAR2) reparieren	4ae38637
+main.par2_found_offer_repair	Neben dem Archiv wurden Wiederherstellungsdaten (PAR2) gefunden. Das Archiv damit reparieren? Die beschädigte Datei wird in den Papierkorb verschoben.	9363cdc4
+main.font_larger	Größer (18 px)	acd9f24a
+main.font_extra_large	Sehr groß (20 px)	77b01782
+main.font_largest	Maximal (24 px)	d429225e
+shell.verify_par2	Wiederherstellungsdaten mit LycanZip überprüfen	cfe072e1
+core.volume_missing	Ein Teil des geteilten Archivs fehlt: {0}	f6188009
+core.volume_damaged	Die Teile lassen sich nicht als ein Archiv öffnen (ein Teil fehlt oder ist beschädigt): {0}	96f78bf5

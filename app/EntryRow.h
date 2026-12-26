@@ -118,7 +118,7 @@ namespace winrt::LycanZip::implementation
             return hstring{ext};
         }
         bool IsDir() const { return isDir_; }
-        hstring Glyph() const { return hstring{GlyphForCategory(category())}; }
+        hstring Glyph() const { return hstring{glyph_ ? glyph_ : GlyphForCategory(category())}; }
         Microsoft::UI::Xaml::Media::Brush GlyphBrush() const { return BrushForCategory(category()); }
         bool IsSelected() const { return selected_; }
         void IsSelected(bool v) { if (selected_ != v) { selected_ = v; Raise(L"IsSelected"); RaiseCheck(); } }
@@ -154,6 +154,7 @@ namespace winrt::LycanZip::implementation
         hstring IconKey() const
         {
             if (nodeId_ == 0 || isEncrypted_) return {};
+            if (!iconKey_.empty()) return iconKey_;
             if (isDir_) return L"<dir>";
             std::wstring n{name_};
             const auto dot = n.rfind(L'.');
@@ -162,6 +163,8 @@ namespace winrt::LycanZip::implementation
             std::transform(ext.begin(), ext.end(), ext.begin(), [](wchar_t c) { return static_cast<wchar_t>(towlower(c)); });
             return hstring{ext};
         }
+        // A drive or a folder with an icon of its own (ShellIcons.h); glyph: the symbol while the icons of Windows are off (a string literal, null = the folder)
+        void SetIconKey(std::wstring const& key, const wchar_t* glyph = nullptr) { iconKey_ = hstring{key}; glyph_ = glyph; }
         void SetShellIcons(Microsoft::UI::Xaml::Media::ImageSource const& smallIcon, Microsoft::UI::Xaml::Media::ImageSource const& largeIcon)
         {
             shellSmall_ = smallIcon;
@@ -223,6 +226,8 @@ namespace winrt::LycanZip::implementation
         uint32_t nodeId_;
         hstring name_, folder_, sizeText_, packedText_, modifiedText_;
         bool isDir_, isEncrypted_, showPath_;
+        hstring iconKey_;
+        const wchar_t* glyph_ = nullptr;
         hstring ratioText_, crcText_, methodText_;
         bool lock_ = false;
     };

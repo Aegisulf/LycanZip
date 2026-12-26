@@ -54,7 +54,9 @@ namespace winrt::LycanZip::implementation
         struct Enc { const wchar_t* label; unsigned cp; };
         for (auto const& e : {Enc{lycan::Tr(L"main.auto_detect"), 0}, Enc{L"UTF-8", 65001}, Enc{lycan::Tr(L"main.big5_traditional_chinese"), 950}, Enc{lycan::Tr(L"main.gbk_simplified_chinese"), 936},
                               Enc{lycan::Tr(L"main.shift_jis_japanese"), 932}, Enc{lycan::Tr(L"main.euc_kr_korean"), 949},
-                              Enc{lycan::Tr(L"main.cp866_cyrillic_dos"), 866}, Enc{lycan::Tr(L"main.windows_1251_cyrillic"), 1251}})
+                              Enc{lycan::Tr(L"main.cp866_cyrillic_dos"), 866}, Enc{lycan::Tr(L"main.windows_1251_cyrillic"), 1251},
+                              Enc{lycan::Tr(L"main.koi8_r_cyrillic"), 20866}, Enc{lycan::Tr(L"main.cp857_turkish_dos"), 857},
+                              Enc{lycan::Tr(L"main.windows_874_thai"), 874}})
         {
             ComboBoxItem item;
             item.Content(box_value(e.label));
@@ -76,7 +78,7 @@ namespace winrt::LycanZip::implementation
         RootGrid().ActualThemeChanged([weak = get_weak()](auto&&, auto&&) { if (auto self = weak.get()) self->UpdateBackdrop(); });
         // the twinkling stars of the home page rest while the window is not the active one (minimized included)
         Activated([weak = get_weak()](auto&&, WindowActivatedEventArgs const& e) {
-            if (auto self = weak.get()) { self->windowActive_ = e.WindowActivationState() != WindowActivationState::Deactivated; self->UpdateTwinkle(); }
+            if (auto self = weak.get()) { self->windowActive_ = e.WindowActivationState() != WindowActivationState::Deactivated; self->UpdateTwinkle(); if (self->windowActive_) self->RefreshFolder(); }
         });
         // a contrast theme switched on or off while the program runs: the background goes away / comes back, and the rows get their colours again
         hcWatch_ = lycan_app::WatchHighContrast([weak = get_weak()] {
@@ -97,12 +99,16 @@ namespace winrt::LycanZip::implementation
             lycan_app::CloseAudioPreview(id);
             lycan_app::SettingsHub::Get().Unsubscribe(id);
             if (auto self = weak.get()) {
+                self->closing_ = true;   // the object lives on while work that is still queued holds it: nothing may touch the closed window
                 self->notifier_.Detach();
                 try { self->CloseQuickLook(); } catch (...) {}
+                try { self->RememberBrowseFolder(); } catch (...) {}
                 try { if (self->previewPane_) self->previewPane_->Reset({}, {}); } catch (...) {}
             }
         });
         EntryList().SizeChanged([weak = get_weak()](auto&&, auto&&) { if (auto s = weak.get()) s->UpdateListColumns(); });
+        // A fixed width: with only MaxWidth the settings are centered by their desired width (narrow on tabs whose texts do not wrap) but drawn 820 wide, so they sit to the right
+        SettingsScroll().SizeChanged([weak = get_weak()](auto&&, SizeChangedEventArgs const& e) { if (auto s = weak.get()) s->SettingsContent().Width(std::min(820.0, static_cast<double>(e.NewSize().Width))); });
         for (ListViewBase list : {EntryList().as<ListViewBase>(), EntryGrid().as<ListViewBase>()})
         {
             list.PreviewKeyDown([weak = get_weak()](auto&&, Input::KeyRoutedEventArgs const& e) {
@@ -169,6 +175,12 @@ namespace winrt::LycanZip::implementation
         AppWindow().Closing([weak = get_weak()](Microsoft::UI::Windowing::AppWindow const&, Microsoft::UI::Windowing::AppWindowClosingEventArgs const& e) {
             auto self = weak.get();
             if (!self || self->closeConfirmed_) return;
+            if (self->fileOps_ > 0)
+            {   // it would be cut off in the middle; only its own window can cancel it
+                e.Cancel(true);
+                if (!self->dialogOpen_) self->ShowMessage(lycan::Tr(L"main.tasks_still_running"), lycan::Tr(L"main.file_operation_running"));
+                return;
+            }
             const int n = self->UnfinishedTaskCount();
             if (n == 0)
             {
@@ -344,7 +356,8 @@ namespace winrt::LycanZip::implementation
     // The icon in front of the breadcrumb: the archive's file-type icon (the generic glyph while there is none)
     void MainWindow::UpdateArchiveIcon()
     {
-        auto bmp = FileIconImage(currentPath_);
+        auto bmp = folder_ ? nullptr : FileIconImage(currentPath_);
+        PathGlyph().Glyph(folder_ ? L"\uE8B7" : L"\uE7B8");
         PathIcon().Source(bmp);
         PathIcon().Visibility(bmp ? Visibility::Visible : Visibility::Collapsed);
         PathGlyph().Visibility(bmp ? Visibility::Collapsed : Visibility::Visible);
@@ -700,6 +713,9 @@ namespace winrt::LycanZip::implementation
         lycan_app::CloseImagePreview(this);  // the previews belong to the archive that is going away
         lycan_app::CloseAudioPreview(this);
         if (previewPane_) { previewPane_->Reset({}, {}); paneKey_.clear(); }
+        LeaveFolder();
+        returnFolder_.clear();
+        returnSelect_.clear();
         SetWindowTitle(L"");
         archiveInfo_.clear();
         UnlockArchiveFile();
@@ -1104,7 +1120,7 @@ namespace winrt::LycanZip::implementation
         UpdateTaskPanelMax();
         TaskList().ItemTemplate(RootGrid().Resources().Lookup(box_value(L"TaskRowTemplate")).as<DataTemplate>());
         ResizeToDefault();
-        ShowView(current_ ? View::Archive : View::Home);
+        ShowView(Source() ? View::Archive : View::Home);
     }
 
     // The compact window closes by itself when "no flow is running and all tasks succeeded"; with a failure it stays for the user to see
@@ -1527,7 +1543,7 @@ namespace winrt::LycanZip::implementation
         lycan::ExtractOptions eo;
         eo.skipMacMetadata = settings_.skipMacMetadata;
         eo.keepDamaged = settings_.keepDamaged;
-        const lycan::ExtractMode mode = job.noFolder ? lycan::ExtractMode::NoFolder : job.folderMode ? lycan::ExtractMode::Folder : settings_.extractMode;
+        const lycan::ExtractMode mode = job.noFolder ? lycan::ExtractMode::NoFolder : job.folderMode ? lycan::ExtractMode::Folder : job.mode.value_or(settings_.extractMode);
         eo.smart = mode == lycan::ExtractMode::Auto;
         eo.overwrite = lycan::ToOverwriteMode(settings_.conflict);
         if (eo.overwrite == lycan::OverwriteMode::Ask) { auto rule = std::make_shared<std::atomic<int>>(0); eo.onConflict = [this, rule](lycan::ConflictInfo const& ci) { return AskConflict(ci, rule); }; }
@@ -1555,6 +1571,7 @@ namespace winrt::LycanZip::implementation
     void MainWindow::OnDragOver(Windows::Foundation::IInspectable const&, DragEventArgs const& e)
     {
         if (dragOutActive_) return;  // files dragged out of an archive must not be received by our own window again
+        if (FolderDragOver(e)) return;
         if (e.DataView().Contains(Windows::ApplicationModel::DataTransfer::StandardDataFormats::StorageItems()))
         {
             e.AcceptedOperation(Windows::ApplicationModel::DataTransfer::DataPackageOperation::Copy);
@@ -1563,12 +1580,12 @@ namespace winrt::LycanZip::implementation
         }
     }
 
-    void MainWindow::OnDragLeave(Windows::Foundation::IInspectable const&, DragEventArgs const&) { SetDragGlow(false); }
+    void MainWindow::OnDragLeave(Windows::Foundation::IInspectable const&, DragEventArgs const&) { SetDragGlow(false); ForgetDrag(); }
 
     fire_and_forget MainWindow::OnDrop(Windows::Foundation::IInspectable const&, DragEventArgs const& e)
     {
         auto strong = get_strong();
-        if (dragOutActive_) co_return;
+        if (dragOutActive_ || FolderDrop(e)) co_return;
         auto deferral = e.GetDeferral();
         SetDragGlow(false);
         PlaySfx(L"drop");
@@ -1599,6 +1616,7 @@ namespace winrt::LycanZip::implementation
         lycan::OpenOptions oo;
         oo.tempDir = lycan_app::ScratchOverride();
         oo.nameCodepage = currentCp_;
+        oo.shared = folder_;
         if (!password_.empty())
             oo.password = [pw = password_](std::wstring& out) { out = pw; return true; };
         return oo;
@@ -1762,6 +1780,13 @@ namespace winrt::LycanZip::implementation
             lycan_app::CloseImagePreview(this);
             lycan_app::CloseAudioPreview(this);
         }
+        if (folder_)
+        {   // opened while a folder was shown: going back leads to that folder
+            returnFolder_ = folder_->Folder();
+            returnSelect_ = path.filename().wstring();
+        }
+        else if (currentPath_ != path) { returnFolder_.clear(); returnSelect_.clear(); }
+        LeaveFolder();
         current_ = src;
         currentPath_ = path;
         currentCp_ = codepage;
@@ -1895,6 +1920,7 @@ namespace winrt::LycanZip::implementation
             }
         }
 
+        UpdateModeUi();
         ShowSumsBanner();
         ShowSafetyBannerAsync();
         listFxUntil_ = GetTickCount64() + 400;
@@ -1981,7 +2007,16 @@ namespace winrt::LycanZip::implementation
         };
         need(L"<dir>");
         if (entries_) for (auto const& it : entries_) need(std::wstring{it.as<LycanZip::EntryRow>().IconKey()});
+        if (folder_) for (auto const& [id, tn] : treeNodes_) need(std::wstring{tn.Content().as<LycanZip::EntryRow>().IconKey()});   // drives and known folders have their own
         if (!missing.empty()) LoadShellIconsAsync(std::vector<std::wstring>(missing.begin(), missing.end()));
+    }
+
+    // The icon of a tree node that was made after the list was filled
+    void MainWindow::RequestShellIcon(std::wstring const& key)
+    {
+        if (!settings_.shellIcons) return;
+        const std::wstring k = key + L"|" + std::to_wstring(lycan_app::ShellIconPx(18, GetDpiForWindow(Hwnd()) / 96.0));
+        if (!shellIconCache_.count(k)) LoadShellIconsAsync({k});
     }
 
     winrt::fire_and_forget MainWindow::LoadShellIconsAsync(std::vector<std::wstring> keys)
@@ -2050,12 +2085,21 @@ namespace winrt::LycanZip::implementation
         tn.HasUnrealizedChildren(false);
     }
 
-    void MainWindow::OnTreeExpanding(TreeView const&, TreeViewExpandingEventArgs const& args) { RealizeTreeChildren(args.Node()); }
+    void MainWindow::OnTreeExpanding(TreeView const&, TreeViewExpandingEventArgs const& args)
+    {
+        if (folder_) RealizeFolderChildrenAsync(args.Node());
+        else RealizeTreeChildren(args.Node());
+    }
 
     void MainWindow::OnTreeItemInvoked(TreeView const&, TreeViewItemInvokedEventArgs const& args)
     {
         auto item = args.InvokedItem();
-        if (auto tn = item.try_as<TreeViewNode>()) NavigateTo(NodeIdOf(tn), false);
+        if (folder_)
+        {
+            if (auto tn = item.try_as<TreeViewNode>()) OpenFolderNode(NodeIdOf(tn));
+            else if (auto row = item.try_as<LycanZip::EntryRow>()) OpenFolderNode(row.NodeId());
+        }
+        else if (auto tn = item.try_as<TreeViewNode>()) NavigateTo(NodeIdOf(tn), false);
         else if (auto row = item.try_as<LycanZip::EntryRow>()) NavigateTo(row.NodeId(), false);
     }
 
@@ -2069,7 +2113,8 @@ namespace winrt::LycanZip::implementation
             {
                 auto tn = FolderTree().NodeFromContainer(tvi);
                 if (!tn) return;
-                RealizeTreeChildren(tn);
+                if (folder_ && tn.HasUnrealizedChildren()) { tn.IsExpanded(true); return; }   // OnTreeExpanding lists the folders inside
+                if (!folder_) RealizeTreeChildren(tn);
                 if (tn.Children().Size() > 0) tn.IsExpanded(!tn.IsExpanded());
                 return;
             }
@@ -2124,6 +2169,11 @@ namespace winrt::LycanZip::implementation
     void MainWindow::NavigateTo(uint32_t node, bool syncTree)
     {
         if (!tree_ || node >= tree_->NodeCount() || !tree_->Node(node).isDir) return;
+        if (folder_ && node != tree_->Root())
+        {   // each folder of this PC is listed on its own
+            BrowseAsync(folder_->PathOf(tree_->Node(node).entryIndex), {}, BrowseKind::Go);
+            return;
+        }
         curNode_ = node;
         if (!query_.empty())
         {
@@ -2132,7 +2182,7 @@ namespace winrt::LycanZip::implementation
             SearchBox().Text(L"");
             syncingUi_ = false;
         }
-        if (syncTree) ExpandTreeTo(node);
+        if (syncTree && !folder_) ExpandTreeTo(node);
         listFxUntil_ = GetTickCount64() + 350;
         RefreshList();
     }
@@ -2184,18 +2234,19 @@ namespace winrt::LycanZip::implementation
             auto const& n = tree_->Node(id);
             auto row = make<implementation::EntryRow>(
                 id, hstring{n.name}, showPath ? hstring{tree_->ParentPath(id)} : hstring{},
-                n.isDir ? hstring{lycan::Tf(L"fmt.n_items_short", n.children.size())} : hstring{FormatSize(n.size)},
-                n.isDir ? hstring{} : hstring{FormatSize(n.packedSize)},
+                n.isDir ? (folder_ ? hstring{} : hstring{lycan::Tf(L"fmt.n_items_short", n.children.size())}) : hstring{FormatSize(n.size)},
+                n.isDir || folder_ ? hstring{} : hstring{FormatSize(n.packedSize)},
                 n.mtimeFileTime ? hstring{FormatTime(n.mtimeFileTime)} : hstring{}, n.isDir, n.isEncrypted && !passwordVerified_, showPath);   // after the password was given the lock is gone
             // the columns that are off by default: ratio (a solid archive does not tell the packed size of an item), CRC, method, the lock
             hstring ratioText, crcText, methodText;
-            if (!n.isDir)
+            if (!n.isDir && !folder_)
             {
                 ratioText = (n.size == 0 || n.packedSize == 0 || solidArchive) ? hstring{L"\u2014"} : hstring{std::to_wstring(std::lround(100.0 * static_cast<double>(n.packedSize) / static_cast<double>(n.size))) + L"%"};
                 if (n.hasCrc) { wchar_t b[16]; swprintf_s(b, L"%08X", n.crc); crcText = b; }
                 methodText = hstring{tree_->MethodName(n.methodIdx)};
             }
             row.SetExtra(ratioText, crcText, methodText, n.isEncrypted);
+            if (folder_ && n.isDir) get_self<implementation::EntryRow>(row)->SetIconKey(OwnIconKey(folder_->Folder() / n.name, n.attributes));
             ApplyShellIcon(row);
             const double font = ListFontSize();
             row.SetLayout(cellW, cellBox, nameLines, iconDip, std::round(font * 1.43));   // line height scaled with font size (12 / 14 / 16 -> 17 / 20 / 23)
@@ -2232,6 +2283,8 @@ namespace winrt::LycanZip::implementation
 
         // Breadcrumb
         crumbNodes_.clear();
+        crumbPaths_.clear();
+        for (fs::path p = folder_ ? folder_->Folder() : fs::path(); !p.empty(); p = lycan::FolderAbove(p)) crumbPaths_.insert(crumbPaths_.begin(), p);
         for (uint32_t x = curNode_;; x = tree_->Node(x).parent)
         {
             crumbNodes_.push_back(x);
@@ -2239,25 +2292,30 @@ namespace winrt::LycanZip::implementation
         }
         std::reverse(crumbNodes_.begin(), crumbNodes_.end());
         std::vector<Windows::Foundation::IInspectable> names;
-        for (uint32_t x : crumbNodes_)
+        for (size_t i = 0; i < crumbPaths_.size(); ++i)
+        {
+            const std::wstring name = crumbPaths_[i].has_filename() && i > 0 ? crumbPaths_[i].filename().wstring() : crumbPaths_[i].wstring();
+            names.push_back(make<implementation::CrumbItem>(hstring{name}, i + 1 == crumbPaths_.size()));
+        }
+        if (!folder_) for (uint32_t x : crumbNodes_)
             names.push_back(make<implementation::CrumbItem>(x == tree_->Root() ? hstring{currentPath_.filename().wstring()} : hstring{tree_->Node(x).name}, x == curNode_));
         Crumbs().ItemsSource(single_threaded_vector<Windows::Foundation::IInspectable>(std::move(names)));
-        UpButton().IsEnabled(curNode_ != tree_->Root());
+        UpButton().IsEnabled(folder_ ? crumbPaths_.size() > 1 : curNode_ != tree_->Root() || !returnFolder_.empty());
         UpdateViewMenuChecks();
 
         std::wstring status = lycan::Tf(L"fmt.n_items", ids.size());
         if (!query_.empty()) status = lycan::Tf(L"main.found_matching_including", ids.size(), query_);
         else if (flat_) status += lycan::Tr(L"main.list_all_suffix");
         const std::wstring noThumbs = thumbMode && anyImage ? ThumbUnavailableReason() : std::wstring{};
-        if (!noThumbs.empty()) status += std::wstring{lycan::Tr(L"fmt.dot_gap")} + noThumbs;  // a permanent note: nothing is broken, this kind of archive makes no thumbnails
-        status = archiveInfo_ + std::wstring{lycan::Tr(L"fmt.bar_gap")} + status;
+        if (!noThumbs.empty()) status += std::wstring{lycan::Tr(L"fmt.dot_gap")} + lycan::Tr(L"main.no_thumbnails");  // a permanent note: nothing is broken (the reason is in the tooltip)
+        if (!folder_) status = archiveInfo_ + std::wstring{lycan::Tr(L"fmt.bar_gap")} + status;
         ArchiveStatus().Text(hstring{status});
-        Microsoft::UI::Xaml::Controls::ToolTipService::SetToolTip(ArchiveStatus(), box_value(hstring{status}));
+        Microsoft::UI::Xaml::Controls::ToolTipService::SetToolTip(ArchiveStatus(), box_value(hstring{noThumbs.empty() ? status : status + L"\n" + noThumbs}));
         UpdateSelectionUi();
         if (!noThumbs.empty() && !thumbNoteShown_)
         {
             thumbNoteShown_ = true;
-            ShowStatusNote(lycan::Tf(L"main.image_thumbnails_on_but_double", noThumbs));
+            ShowStatusNote(noThumbs);
         }
     }
 
@@ -2300,12 +2358,12 @@ namespace winrt::LycanZip::implementation
     // The reading session is made when a file is first needed (an encrypted archive waits until the password is verified)
     bool MainWindow::EnsureThumbSession()
     {
-        if (!current_ || !ThumbUnavailableReason().empty()) return false;
-        if (current_->Caps().encrypted && !passwordVerified_) return false;
-        const std::wstring key = currentPath_.wstring() + L"|" + password_;
+        if (!Source() || !ThumbUnavailableReason().empty()) return false;
+        if (current_ && current_->Caps().encrypted && !passwordVerified_) return false;
+        const std::wstring key = folder_ ? L"folder|" + std::to_wstring(reinterpret_cast<uintptr_t>(folder_.get())) : currentPath_.wstring() + L"|" + password_;
         if (key != thumbSessionKey_)
         {
-            thumbs_.Reset(currentPath_, MakeOpenOptions(), true);
+            thumbs_.Reset(SourcePath(), MakeOpenOptions(), true);
             thumbSessionKey_ = key;
         }
         return true;
@@ -2316,7 +2374,7 @@ namespace winrt::LycanZip::implementation
         if (!row || !tree_ || !ThumbsActive() || row.NodeId() >= tree_->NodeCount()) return;
         auto const& n = tree_->Node(row.NodeId());
         if (n.isDir || (n.isEncrypted && !passwordVerified_) || n.entryIndex == lycan::kNoEntry || !lycan_app::CanPreviewImage(n.name) || lycan::IsMacMetadataPath(n.path)) return;
-        if (!EnsureThumbSession()) return;
+        if (OnlineOnly(row.NodeId()) || !EnsureThumbSession()) return;
         const uint32_t px = ThumbDimsFor(settings_.thumbSize).px;
         if (auto img = thumbs_.Get(n.entryIndex, px)) { row.SetThumb(img.as<Microsoft::UI::Xaml::Media::ImageSource>()); return; }
         thumbs_.Request(n.entryIndex, n.size, px, [row](Windows::Foundation::IInspectable const& i) {
@@ -2327,12 +2385,18 @@ namespace winrt::LycanZip::implementation
     void MainWindow::OnCrumbClicked(BreadcrumbBar const&, BreadcrumbBarItemClickedEventArgs const& args)
     {
         auto i = static_cast<size_t>(args.Index());
-        if (i < crumbNodes_.size()) NavigateTo(crumbNodes_[i], true);
+        if (folder_)
+        {
+            if (i + 1 < crumbPaths_.size()) BrowseAsync(crumbPaths_[i], crumbPaths_[i + 1].filename().wstring(), BrowseKind::Go);
+        }
+        else if (i < crumbNodes_.size()) NavigateTo(crumbNodes_[i], true);
     }
 
     void MainWindow::OnUpClick(Windows::Foundation::IInspectable const&, RoutedEventArgs const&)
     {
-        if (tree_ && curNode_ != tree_->Root()) NavigateTo(tree_->Node(curNode_).parent, true);
+        if (folder_) BrowseUp();
+        else if (tree_ && curNode_ == tree_->Root() && !returnFolder_.empty()) OnNavBackClick(nullptr, nullptr);
+        else if (tree_ && curNode_ != tree_->Root()) NavigateTo(tree_->Node(curNode_).parent, true);
     }
 
     void MainWindow::OnSortClick(Windows::Foundation::IInspectable const& sender, RoutedEventArgs const&)
@@ -2374,7 +2438,7 @@ namespace winrt::LycanZip::implementation
 
     void MainWindow::OnFlatToggleClick(Windows::Foundation::IInspectable const&, RoutedEventArgs const&)
     {
-        if (syncingUi_ || !tree_) return;
+        if (syncingUi_ || !tree_ || folder_) return;
         flat_ = FlatToggle().IsChecked();
         RefreshList();
     }
@@ -2768,12 +2832,12 @@ namespace winrt::LycanZip::implementation
     void MainWindow::UpdatePanePreview()
     {
         if (!previewPane_) return;
-        if (!current_ || !tree_ || view_ != View::Archive) { previewPane_->Show({}); return; }
-        const std::wstring key = currentPath_.wstring() + L"|" + password_ + L"|" + std::to_wstring(currentCp_) + L"|" +
-                                 std::to_wstring(reinterpret_cast<uintptr_t>(current_.get()));
+        if (!Source() || !tree_ || view_ != View::Archive) { previewPane_->Show({}); return; }
+        const std::wstring key = SourcePath().wstring() + L"|" + password_ + L"|" + std::to_wstring(currentCp_) + L"|" +
+                                 std::to_wstring(reinterpret_cast<uintptr_t>(Source()));
         if (key != paneKey_)
         {
-            previewPane_->Reset(currentPath_, MakeOpenOptions());
+            previewPane_->Reset(SourcePath(), MakeOpenOptions());
             paneKey_ = key;
         }
         const double scale = RootGrid().XamlRoot() ? RootGrid().XamlRoot().RasterizationScale() : 1.0;
@@ -2792,8 +2856,16 @@ namespace winrt::LycanZip::implementation
 
         lycan_app::PaneInfo info;
         const auto nodes = SelectedNodes();
-        auto const& all = current_->Entries();
-        if (nodes.empty())
+        auto const& all = Source()->Entries();
+        if (nodes.empty() && folder_)
+        {   // nothing selected: the folder that is shown
+            const auto dirs = std::count_if(all.begin(), all.end(), [](auto const& e) { return e.isDir; });
+            info.kind = lycan_app::PaneKind::Folder;
+            info.title = crumbPaths_.size() > 1 ? folder_->Folder().filename().wstring() : folder_->Folder().wstring();
+            info.icon = icon(L"<dir>");
+            info.rows.emplace_back(lycan::Tr(L"main.properties"), lycan::Tf(L"main.file_s_folder_s", all.size() - static_cast<size_t>(dirs), dirs));
+        }
+        else if (nodes.empty())
         {   // nothing selected: the archive itself
             uint64_t files = 0, dirs = 0, unpacked = 0, packed = 0;
             uint32_t encrypted = 0;
@@ -2829,8 +2901,12 @@ namespace winrt::LycanZip::implementation
             info.kind = lycan_app::PaneKind::Folder;
             info.title = n.name;
             info.icon = icon(L"<dir>");
-            info.rows.emplace_back(lycan::Tr(L"main.properties"), lycan::Tf(L"fmt.n_files", n.fileCount));
-            info.rows.emplace_back(lycan::Tr(L"main.size"), FormatSize(n.totalSize));
+            if (folder_) info.rows.emplace_back(lycan::Tr(L"main.modified"), FormatTime(n.mtimeFileTime));   // what is inside was not looked at
+            else
+            {
+                info.rows.emplace_back(lycan::Tr(L"main.properties"), lycan::Tf(L"fmt.n_files", n.fileCount));
+                info.rows.emplace_back(lycan::Tr(L"main.size"), FormatSize(n.totalSize));
+            }
         }
         else
         {
@@ -2852,6 +2928,11 @@ namespace winrt::LycanZip::implementation
                 info.rows.emplace_back(lycan::Tr(L"main.col_crc"), crc);
             }
             if (n.isEncrypted) info.rows.emplace_back(lycan::Tr(L"main.info_encrypted_label"), lycan::Tr(L"main.yes"));
+            if (OnlineOnly(nodes[0]))
+            {   // reading it would download it
+                info.rows.emplace_back(lycan::Tr(L"main.location"), lycan::Tr(L"main.online_only"));
+                info.kind = lycan_app::PaneKind::Folder;
+            }
             if (n.entryIndex == lycan::kNoEntry) info.kind = lycan_app::PaneKind::Folder;   // (cannot happen for a file; nothing to read)
         }
         const bool isImg = info.kind == lycan_app::PaneKind::File && !info.locked && lycan_app::CanPreviewImage(info.title);
@@ -2866,7 +2947,7 @@ namespace winrt::LycanZip::implementation
 
     void MainWindow::ToggleQuickLook()
     {
-        if (!previewPane_ || !current_ || !tree_ || view_ != View::Archive || compact_) return;
+        if (!previewPane_ || !Source() || !tree_ || view_ != View::Archive || compact_) return;
         if (QuickLookOverlay().Visibility() == Visibility::Visible)
         {
             CloseQuickLook();
@@ -3273,19 +3354,21 @@ namespace winrt::LycanZip::implementation
     void MainWindow::UpdateSelectionUi()
     {
         SchedulePanePreview();
+        if (folder_ && tree_) UpdateFolderButtons();
         if (statusNoteActive_ && lastNoteSelection_ == SelectedNodes()) return;  // a message is shown and the selection did not change: keep the message
         HideStatusNote();
-        if (!tree_ || !entries_ || !current_) { SelectionBar().Visibility(Visibility::Collapsed); return; }
+        if (!tree_ || !entries_ || !Source()) { SelectionBar().Visibility(Visibility::Collapsed); return; }
         auto nodes = SelectedNodes();
         const size_t count = nodes.size();
         SelectionBar().Visibility(count ? Visibility::Visible : Visibility::Collapsed);
         if (count)
         {
             uint64_t bytes = 0;
-            auto const& all = current_->Entries();
+            auto const& all = Source()->Entries();
             for (uint32_t i : tree_->EntryIndices(nodes))
                 if (!all[i].isDir) bytes += all[i].size;
-            SelectionText().Text(hstring{lycan::Tf(L"main.selected", count, FormatSize(bytes))});
+            const bool unknown = folder_ && std::any_of(nodes.begin(), nodes.end(), [&](uint32_t n) { return tree_->Node(n).isDir; });   // what is inside was not looked at
+            SelectionText().Text(hstring{unknown ? lycan::Tf(L"main.selected_count", count) : lycan::Tf(L"main.selected", count, FormatSize(bytes))});
         }
         if (count == 0) SelectAllBox().IsChecked(false);
         else if (count == entries_.Size()) SelectAllBox().IsChecked(true);
@@ -3377,10 +3460,8 @@ namespace winrt::LycanZip::implementation
     {
         if (!tree_ || nodes.empty()) return;
         std::wstring text;
-        for (uint32_t n : nodes) text += (text.empty() ? L"" : L"\r\n") + tree_->Node(n).path;
-        Windows::ApplicationModel::DataTransfer::DataPackage dp;
-        dp.SetText(hstring{text});
-        Windows::ApplicationModel::DataTransfer::Clipboard::SetContent(dp);
+        for (uint32_t n : nodes) text += (text.empty() ? L"" : L"\r\n") + (folder_ ? folder_->PathOf(tree_->Node(n).entryIndex).wstring() : tree_->Node(n).path);
+        CopyText(text);
     }
 
     // ---- Open / double click / keyboard
@@ -3443,12 +3524,25 @@ namespace winrt::LycanZip::implementation
         else if (args.Key() == Windows::System::VirtualKey::Delete)
         {
             auto nodes = SelectedNodes();
-            if (!nodes.empty()) { args.Handled(true); DeleteNodesAsync(std::move(nodes)); }
+            if (nodes.empty()) return;
+            args.Handled(true);
+            if (folder_) DeleteFilesAsync(FolderPathsOf(nodes), GetKeyState(VK_SHIFT) < 0);
+            else DeleteNodesAsync(std::move(nodes));
         }
         else if (args.Key() == Windows::System::VirtualKey::F2)
         {
             auto nodes = SelectedNodes();
-            if (nodes.size() == 1) { args.Handled(true); RenameNodeAsync(nodes[0]); }
+            if (nodes.size() != 1) return;
+            args.Handled(true);
+            if (folder_) RenameFileAsync(FolderPathsOf(nodes)[0]);
+            else RenameNodeAsync(nodes[0]);
+        }
+        // here and not with the shortcuts of the window: text that is selected in the preview keeps its own Ctrl+C
+        else if (folder_ && (args.Key() == Windows::System::VirtualKey::C || args.Key() == Windows::System::VirtualKey::X) &&
+                 GetKeyState(VK_CONTROL) < 0 && GetKeyState(VK_SHIFT) >= 0 && GetKeyState(VK_MENU) >= 0)
+        {
+            args.Handled(true);
+            PutFilesOnClipboard(FolderPathsOf(SelectedNodes()), args.Key() == Windows::System::VirtualKey::X);
         }
     }
 
@@ -3456,6 +3550,11 @@ namespace winrt::LycanZip::implementation
     fire_and_forget MainWindow::OpenEntryFileAsync(uint32_t node)
     {
         auto strong = get_strong();
+        if (folder_)
+        {
+            if (tree_ && node < tree_->NodeCount() && !tree_->Node(node).isDir) OpenLocalFile(folder_->PathOf(tree_->Node(node).entryIndex));
+            co_return;
+        }
         if (!current_ || !tree_ || node >= tree_->NodeCount()) co_return;
         auto const& n = tree_->Node(node);
         if (n.isDir || n.entryIndex == lycan::kNoEntry) co_return;
@@ -3583,6 +3682,8 @@ namespace winrt::LycanZip::implementation
         }
         return nullptr;
     }
+
+    ScrollViewer MainWindow::ListScroller() { return FindScrollViewer(ActiveList()); }
 
     // The names of the columns in settings.ini (list_col_widths=name=320,type=70)
     static const char* const kColKeys[] = {"name", "path", "type", "size", "packed", "ratio", "modified", "encrypted", "method", "crc"};
@@ -4077,7 +4178,7 @@ namespace winrt::LycanZip::implementation
             VirtualKeyModifiers mods;
             std::function<bool(MainWindow&)> act;  // returns true = handled (otherwise the key is passed on to the control as usual)
         };
-        auto inArchive = [](MainWindow& w) { return w.view_ == View::Archive && w.current_ && w.tree_ && !w.dialogOpen_; };
+        auto inArchive = [](MainWindow& w) { return w.view_ == View::Archive && w.Source() && w.tree_ && !w.dialogOpen_; };
         auto hasSel = [](MainWindow& w) { return !w.SelectedNodes().empty(); };
 
         std::vector<Def> defs;
@@ -4114,7 +4215,18 @@ namespace winrt::LycanZip::implementation
         defs.push_back({lycan::Tr(L"main.archive_view"), lycan::Tr(L"main.open_selected_item_file_enter"), L"Enter", VirtualKey::None, N, nullptr});
         defs.push_back({lycan::Tr(L"main.archive_view"), lycan::Tr(L"main.rename_selected_item_zip_7z_tar"), L"F2", VirtualKey::None, N, nullptr});
         defs.push_back({lycan::Tr(L"main.archive_view"), lycan::Tr(L"main.delete_selected_items_from_archive"), L"Delete", VirtualKey::None, N, nullptr});
+        defs.push_back({lycan::Tr(L"main.archive_view"), lycan::Tr(L"main.delete_files_keys"), L"Delete  /  Shift + Delete", VirtualKey::None, N, nullptr});
+        defs.push_back({lycan::Tr(L"main.archive_view"), lycan::Tr(L"main.cut_copy_files_keys"), L"Ctrl + X  /  Ctrl + C", VirtualKey::None, N, nullptr});
         defs.push_back({lycan::Tr(L"main.archive_view"), lycan::Tr(L"main.up_one_level"), L"Backspace  /  Alt + ↑", VirtualKey::Up, A, [inArchive](MainWindow& w) { if (!inArchive(w)) return false; w.OnUpClick(nullptr, nullptr); return true; }});
+        defs.push_back({lycan::Tr(L"main.archive_view"), lycan::Tr(L"main.back_previous_folder"), L"Alt + ←", VirtualKey::Left, A, [inArchive](MainWindow& w) {
+            if (!inArchive(w) || w.NavBackButton().Visibility() != Visibility::Visible) return false;
+            w.OnNavBackClick(nullptr, nullptr); return true; }});
+        defs.push_back({lycan::Tr(L"main.archive_view"), lycan::Tr(L"main.edit_path_browsing"), L"Alt + D", VirtualKey::D, A, [inArchive](MainWindow& w) {
+            if (!inArchive(w) || !w.folder_) return false;
+            w.BeginPathEdit(); return true; }});
+        defs.push_back({lycan::Tr(L"main.archive_view"), lycan::Tr(L"main.refresh_folder"), L"F5", VirtualKey::F5, N, [inArchive](MainWindow& w) {
+            if (!inArchive(w) || !w.folder_) return false;
+            w.RefreshFolder(); return true; }});
         defs.push_back({lycan::Tr(L"main.archive_view"), lycan::Tr(L"main.extract_here_only_selected_items"), L"Ctrl + E", VirtualKey::E, C, [inArchive, hasSel](MainWindow& w) {
             if (!inArchive(w)) return false;
             if (hasSel(w)) w.OnExtractSelHereClick(nullptr, nullptr); else w.OnExtractHereClick(nullptr, nullptr);
@@ -4311,7 +4423,7 @@ namespace winrt::LycanZip::implementation
     // preview is only reported after the user asked (no detection beforehand).
     void MainWindow::PreviewImages()
     {
-        if (!current_ || !tree_ || !entries_) return;
+        if (!Source() || !tree_ || !entries_) return;
         uint32_t pick = lycan::kNoNode, fallback = lycan::kNoNode;
         auto nodes = SelectedNodes();
         if (nodes.size() == 1)
@@ -4341,7 +4453,7 @@ namespace winrt::LycanZip::implementation
     fire_and_forget MainWindow::PreviewAudio(uint32_t pick)
     {
         auto strong = get_strong();
-        if (!current_ || !tree_ || !entries_) co_return;
+        if (!Source() || !tree_ || !entries_) co_return;
         lycan_app::AudioRequest req;
         uint32_t picked = lycan::kNoNode;
         auto nodes = SelectedNodes();
@@ -4356,6 +4468,7 @@ namespace winrt::LycanZip::implementation
             const uint32_t id = it.as<LycanZip::EntryRow>().NodeId();
             auto const& n = tree_->Node(id);
             if (n.isDir || n.entryIndex == lycan::kNoEntry || !lycan_app::IsPreviewableAudioName(n.name) || lycan::IsMacMetadataPath(n.path)) continue;
+            if (id != picked && OnlineOnly(id)) continue;
             if (id == picked) req.start = req.items.size();
             req.items.push_back({n.entryIndex, n.name, n.path, n.size});
         }
@@ -4365,9 +4478,9 @@ namespace winrt::LycanZip::implementation
             co_return;
         }
         if (!co_await EnsurePasswordAsync()) co_return;  // an encrypted archive needs its password first
-        if (!current_ || !tree_) co_return;
+        if (!Source() || !tree_) co_return;
         req.owner = this;
-        req.archive = currentPath_;
+        req.archive = SourcePath();
         req.open = MakeOpenOptions();
         req.loopMode = static_cast<int>(settings_.audioLoop);
         req.onLoopMode = [weak = get_weak()](int m) { if (auto s = weak.get()) { s->settings_.audioLoop = static_cast<lycan::AudioLoop>(m); s->SaveSettings(); } };
@@ -4380,7 +4493,7 @@ namespace winrt::LycanZip::implementation
     fire_and_forget MainWindow::PreviewNode(uint32_t node)
     {
         auto strong = get_strong();
-        if (!current_ || !tree_ || node >= tree_->NodeCount()) co_return;
+        if (!Source() || !tree_ || node >= tree_->NodeCount()) co_return;
         {
             auto const& n = tree_->Node(node);
             if (n.isDir || n.entryIndex == lycan::kNoEntry || !lycan_app::IsPreviewableImageName(n.name)) co_return;
@@ -4391,11 +4504,11 @@ namespace winrt::LycanZip::implementation
             }
         }
         if (!co_await EnsurePasswordAsync()) co_return;  // an encrypted archive needs its password verified first
-        if (!current_ || !tree_) co_return;
+        if (!Source() || !tree_) co_return;
 
         lycan_app::PreviewRequest req;
         req.owner = this;
-        req.archive = currentPath_;
+        req.archive = SourcePath();
         req.open = MakeOpenOptions();
         req.prefetchBytes = static_cast<uint64_t>(settings_.prefetchMB) << 20;
         req.enlargeSmall = settings_.previewEnlargeSmall;
@@ -4412,7 +4525,10 @@ namespace winrt::LycanZip::implementation
         req.openExternal = [weak = get_weak(), archive = currentPath_](uint32_t n) {
             if (auto s = weak.get()) if (s->current_ && s->currentPath_ == archive) s->OpenEntryFileAsync(n);  // the archive has been replaced: do not handle it
         };
-        req.thumbReads = current_->Caps().randomAccess && !current_->Caps().solid;  // a solid archive is not read actively for thumbnails
+        if (folder_) req.openExternal = [weak = get_weak(), src = folder_, tree = tree_](uint32_t n) {
+            if (auto s = weak.get()) s->OpenLocalFile(src->PathOf(tree->Node(n).entryIndex));   // (the list of the preview, wherever the window is by now)
+        };
+        req.thumbReads = folder_ || current_->Caps().randomAccess && !current_->Caps().solid;  // a solid archive is not read actively for thumbnails
         // All pictures in the current list (same folder / search result), in the order of the screen; the left and right keys page
         if (entries_)
         {
@@ -4421,6 +4537,7 @@ namespace winrt::LycanZip::implementation
                 const uint32_t id = it.as<LycanZip::EntryRow>().NodeId();
                 auto const& n = tree_->Node(id);
                 if (n.isDir || n.entryIndex == lycan::kNoEntry || !lycan_app::CanPreviewImage(n.name) || lycan::IsMacMetadataPath(n.path)) continue;
+                if (id != node && OnlineOnly(id)) continue;   // the preview reads its neighbours ahead
                 if (id == node) req.start = req.items.size();
                 req.items.push_back({n.entryIndex, n.name, n.path, n.size, id, n.packedSize, n.mtimeFileTime});
             }
@@ -4436,6 +4553,7 @@ namespace winrt::LycanZip::implementation
         {
             auto const& n = tree_->Node(id);
             if (n.isDir || n.entryIndex == lycan::kNoEntry || !lycan_app::CanPreviewImage(n.name) || lycan::IsMacMetadataPath(n.path)) continue;
+            if (OnlineOnly(id)) continue;
             req.book.push_back({n.entryIndex, n.name, n.path, n.size, id, n.packedSize, n.mtimeFileTime});
         }
         req.readingStore = ReadingStorePath();
@@ -4545,10 +4663,16 @@ namespace winrt::LycanZip::implementation
 
     void MainWindow::OnEntryDragStarting(Windows::Foundation::IInspectable const&, DragItemsStartingEventArgs const& e)
     {
-        if (!current_ || !tree_ || dragOutActive_ || bandPending_ || bandActive_) { e.Cancel(true); return; }
+        if (!Source() || !tree_ || dragOutActive_ || bandPending_ || bandActive_) { e.Cancel(true); return; }
         std::vector<uint32_t> nodes;
         for (auto const& it : e.Items())
             if (auto row = it.try_as<LycanZip::EntryRow>()) nodes.push_back(row.NodeId());
+        if (folder_)
+        {   // (inside the event, as the virtual files below)
+            e.Cancel(true);
+            DragFiles(FolderPathsOf(nodes));
+            return;
+        }
         if (BeginDragOut(nodes, StripPrefixForView(), L"", e.Data()) != DragOutResult::Provider) e.Cancel(true);  // (virtual files: the drag already ran)
     }
 
@@ -4556,12 +4680,19 @@ namespace winrt::LycanZip::implementation
     // folder named after the archive"
     void MainWindow::OnTreeDragStarting(Windows::Foundation::IInspectable const&, TreeViewDragItemsStartingEventArgs const& e)
     {
-        if (!current_ || !tree_ || dragOutActive_) { e.Cancel(true); return; }
+        if (!Source() || !tree_ || dragOutActive_) { e.Cancel(true); return; }
         uint32_t node = lycan::kNoNode;
         for (auto const& it : e.Items())
         {
             if (auto tn = it.try_as<TreeViewNode>()) { node = NodeIdOf(tn); break; }
             if (auto row = it.try_as<LycanZip::EntryRow>()) { node = row.NodeId(); break; }
+        }
+        if (folder_)
+        {
+            e.Cancel(true);
+            const auto tn = treeNodes_.find(node);
+            if (tn != treeNodes_.end() && tn->second.Depth() > 0) DragFiles({folderPaths_.at(node)});   // not the drives and places
+            return;
         }
         if (node == lycan::kNoNode || node >= tree_->NodeCount()) { e.Cancel(true); return; }
         std::wstring strip, wrap;
@@ -4601,7 +4732,7 @@ namespace winrt::LycanZip::implementation
 
     void MainWindow::OnEntryContextRequested(UIElement const& sender, Input::ContextRequestedEventArgs const& args)
     {
-        if (!current_ || !tree_ || !entries_) return;
+        if (!Source() || !tree_ || !entries_) return;
         args.Handled(true);
 
         // Right click on an item that is not selected: select only that one first (as in Explorer)
@@ -4629,7 +4760,8 @@ namespace winrt::LycanZip::implementation
         };
         auto sep = [&] { fly.Items().Append(MenuFlyoutSeparator{}); };
 
-        if (!nodes.empty()) AddNodeMenuItems(fly, nodes, StripPrefixForView());
+        if (!nodes.empty() && folder_) AddFolderMenuItems(fly, nodes);
+        else if (!nodes.empty()) AddNodeMenuItems(fly, nodes, StripPrefixForView());
         else
         {
             // View / sort: the same options as the "View" menu of the toolbar (shared ApplyViewChoice)
@@ -4665,7 +4797,7 @@ namespace winrt::LycanZip::implementation
             sortSub.Icon(MenuIcon(L"\uE8CB"));
             radio(sortSub, lycan::Tr(L"main.name"), sortKey_ == lycan::SortKey::Name, L's', 0, L"ctxsort");
             radio(sortSub, lycan::Tr(L"main.size"), sortKey_ == lycan::SortKey::Size, L's', 1, L"ctxsort");
-            radio(sortSub, lycan::Tr(L"main.packed_size"), sortKey_ == lycan::SortKey::PackedSize, L's', 2, L"ctxsort");
+            if (!folder_) radio(sortSub, lycan::Tr(L"main.packed_size"), sortKey_ == lycan::SortKey::PackedSize, L's', 2, L"ctxsort");
             radio(sortSub, lycan::Tr(L"main.modified"), sortKey_ == lycan::SortKey::Modified, L's', 3, L"ctxsort");
             radio(sortSub, lycan::Tr(L"main.type"), sortKey_ == lycan::SortKey::Type, L's', 4, L"ctxsort");
             sortSub.Items().Append(MenuFlyoutSeparator{});
@@ -4673,6 +4805,17 @@ namespace winrt::LycanZip::implementation
             radio(sortSub, lycan::Tr(L"main.descending"), !sortAsc_, L'd', 0, L"ctxdir");
             fly.Items().Append(sortSub);
             sep();
+            if (folder_)
+            {
+                add(lycan::Tr(L"main.new_folder"), [this, dir = folder_->Folder()] { NewLocalFolderAsync(dir); }, {}, L"\uE8F4", IconTone::Accent);
+                if (ClipboardHasFiles()) add(lycan::Tr(L"main.paste"), [this] { PasteFilesAsync(); }, L"Ctrl+V", L"\uE77F");
+                sep();
+                add(lycan::Tr(L"main.select_all"), [this] { ActiveList().SelectAll(); }, L"Ctrl+A", L"\uE8B3");
+                add(lycan::Tr(L"main.refresh_folder"), [this] { RefreshFolder(); }, L"F5", L"\uE72C");
+                if (crumbPaths_.size() > 1) add(lycan::Tr(L"main.up_one_level"), [this] { OnUpClick(nullptr, nullptr); }, L"Backspace", L"\uE74A");
+            }
+            else
+            {
             add(lycan::Tr(L"main.add_files"), [this] { AddFromPickerAsync(false, CurrentFolderPath()); }, {}, L"\uE710", IconTone::Accent);
             add(lycan::Tr(L"main.add_folder"), [this] { AddFromPickerAsync(true, CurrentFolderPath()); }, {}, L"\uE8F4", IconTone::Accent);
             add(lycan::Tr(L"main.new_folder"), [this] { NewFolderAsync(CurrentFolderPath()); }, {}, L"\uE8F4", IconTone::Accent);
@@ -4687,6 +4830,7 @@ namespace winrt::LycanZip::implementation
                 RefreshList();
             });
             if (curNode_ != tree_->Root()) add(lycan::Tr(L"main.up_one_level"), [this] { OnUpClick(nullptr, nullptr); }, L"Backspace", L"\uE74A");
+            }
         }
 
         lycan_app::RefreshCursorWhenOpened(fly);
@@ -4782,11 +4926,7 @@ namespace winrt::LycanZip::implementation
                 ILFree(pidl);
             }
         });
-        add(lycan::Tr(L"main.copy_file_path"), [this] {
-            Windows::ApplicationModel::DataTransfer::DataPackage dp;
-            dp.SetText(hstring{currentPath_.wstring()});
-            Windows::ApplicationModel::DataTransfer::Clipboard::SetContent(dp);
-        }, L"\uE8C8");
+        add(lycan::Tr(L"main.copy_file_path"), [this] { CopyText(currentPath_.wstring()); }, L"\uE8C8");
         if (!IsVolumePath(currentPath_))  // a split archive is several files: deleting one of them would leave the rest behind
         {
             sep();
@@ -4794,9 +4934,17 @@ namespace winrt::LycanZip::implementation
         }
     }
 
+    // A folder of the archive (or the archive itself), from the tree or the path bar
+    void MainWindow::AddArchiveNodeMenuItems(MenuFlyout const& fly, uint32_t node)
+    {
+        if (node == tree_->Root()) { AddArchiveMenuItems(fly); return; }
+        const std::wstring parent = tree_->ParentPath(node);
+        AddNodeMenuItems(fly, {node}, parent.empty() ? std::wstring() : parent + L"/");
+    }
+
     void MainWindow::OnTreeContextRequested(UIElement const& sender, Input::ContextRequestedEventArgs const& args)
     {
-        if (!current_ || !tree_) return;
+        if (!Source() || !tree_) return;
         uint32_t node = lycan::kNoNode;
         for (auto d = args.OriginalSource().try_as<DependencyObject>(); d; d = Microsoft::UI::Xaml::Media::VisualTreeHelper::GetParent(d))
         {
@@ -4806,15 +4954,11 @@ namespace winrt::LycanZip::implementation
                 break;
             }
         }
-        if (node == lycan::kNoNode || node >= tree_->NodeCount()) return;
+        if (node == lycan::kNoNode || (folder_ ? !treeNodes_.count(node) : node >= tree_->NodeCount())) return;
         args.Handled(true);
         MenuFlyout fly;
-        if (node == tree_->Root()) AddArchiveMenuItems(fly);
-        else
-        {
-            const std::wstring parent = tree_->ParentPath(node);
-            AddNodeMenuItems(fly, {node}, parent.empty() ? std::wstring() : parent + L"/");
-        }
+        if (folder_) AddFolderPathMenuItems(fly, folderPaths_.at(node), treeNodes_.at(node).Depth() > 0);
+        else AddArchiveNodeMenuItems(fly, node);
         lycan_app::RefreshCursorWhenOpened(fly);
         Windows::Foundation::Point pt{};
         if (args.TryGetPosition(sender, pt))

@@ -23,9 +23,10 @@ No ads, no bundled software, no telemetry.
 
 ## Why LycanZip
 
-- **Everything 7-Zip opens, in a modern window.** The packing and unpacking is done by the [7-Zip](https://www.7-zip.org/) engine; the interface is WinUI 3, in ten languages.
-- **Old archives with readable names.** File names in Big5, GBK, Shift-JIS, EUC-KR and Cyrillic (CP866, Windows-1251) are detected automatically, and an old zip or tar can be upgraded to UTF-8 names.
-- **Look inside without unpacking.** Press Space for Quick Look, or keep a preview pane open: pictures, text, audio and PDF (with continuous scrolling); a picture viewer and an audio player; a reading mode for comic books and tall strips.
+- **Everything 7-Zip opens, in a modern window.** Compression and extraction are done by the [7-Zip](https://www.7-zip.org/) engine; the interface is WinUI 3, in ten languages.
+- **Old archives with readable names.** File names in Big5, GBK, Shift-JIS, EUC-KR, Cyrillic (CP866, Windows-1251, KOI8-R), Turkish (CP857) and Thai (Windows-874) are detected automatically, and an old zip or tar can be upgraded to UTF-8 names.
+- **Look inside without extracting.** Press Space for Quick Look, or keep a preview pane open: pictures, text, audio and PDF (with continuous scrolling); a picture viewer and an audio player; a reading mode for comic books and tall strips.
+- **Your folders in the same window.** Browse the drives and folders of your PC, preview files, open an archive and go back; copy, move, rename and delete as in File Explorer.
 - **Careful with what comes out.** Unsafe paths are refused, links are not followed, decompression bombs are caught, and the "downloaded from the internet" mark is passed on to every file.
 - **Yours.** Nothing is collected. The only network request is an optional check for a new version, off by default.
 
@@ -35,26 +36,28 @@ No ads, no bundled software, no telemetry.
 |---|---|
 | **[Microsoft Store](https://apps.microsoft.com/detail/9PB97QFZM56W)** | Updated by Windows; its entries are in the new top-level Windows 11 menu with nothing to set up. |
 | **[Installer](https://aegisulf.com/lycanzip/download/)** | One click, per user, no administrator rights; can update itself (off until you switch it on). Its entries can be in the new Windows 11 menu after you trust LycanZip’s own certificate once. |
-| **[Zip / portable](https://aegisulf.com/lycanzip/download/)** | Unpack and run; the portable zip keeps its settings next to the program (a USB stick). The new Windows 11 menu works as with the installer. |
+| **[Zip / portable](https://aegisulf.com/lycanzip/download/)** | Extract and run; the portable zip keeps its settings next to the program (a USB stick). The new Windows 11 menu works as with the installer. |
 
 Windows 10 version 1809 or newer, or Windows 11; 64-bit. Nothing else to install.
 
-Only the Store version is code-signed (by the Store); for the others, check the SHA-256 shown on the download page against your download. One copy is enough: when the Store version is installed it provides the right-click menu and the file types, and the other versions switch their own off.
+Only the Store version is code-signed (by the Store); for the others, check the SHA-256 shown on the download page against your download. One copy is enough: when the Store version is installed it provides the context menu and the file types, and the other versions switch their own off.
 
 ## Features
 
 **Open and browse**
 - zip, 7z, rar (extract only), tar, gz, xz, bz2, zst, iso, cab and everything else the 7-Zip engine reads, including split archives (`.7z.001`, `.part1.rar`, `.z01`) and double-layer formats such as `.tar.gz` (opened as one tar).
-- Folder tree, breadcrumb, details / list / icon views, search, check boxes, band selection.
+- Browse folders: drives and folders of the PC in the same window, with cut, copy, paste, drag and drop, rename, new folder and delete (to the Recycle Bin); archives open in place and Back returns to the folder. The path bar also takes a typed path (Alt+D).
+- Folder tree, path bar, details / list / icon views, search, check boxes, band selection.
 - Quick Look: press Space on an item for an instant preview over the list; PDFs scroll continuously, with zoom and page jump.
 - Preview pane under the folder tree (pictures, text, PDF, audio), with a larger window that follows the selection.
-- Picture preview with a thumbnail strip, EXIF orientation and animated GIF / WebP; pictures can be saved in another format and set as the desktop picture. Audio player with tags and technical information.
+- Picture preview with a thumbnail strip, EXIF orientation and animated GIF / WebP; pictures can be saved in another format and set as the desktop background. Audio player with tags and technical information.
 - Reading mode: a whole book in order, two pages side by side, right to left, a vertical scroll for tall strips, the page remembered per book; `.cbz`, `.cbr`, `.cb7` and `.cbt` open in it.
 - File names of old zip / tar archives are detected automatically, and you can choose the encoding yourself.
 
 **Create and change**
-- zip, 7z, tar, tar.gz, tar.xz, tar.bz2, zst, tar.zst and iso; a New archive page that estimates how well the files will compress; templates, levels, solid blocks, split volumes, AES-256, encrypted file names in 7z, checksum files written next to the archive.
+- zip, 7z, tar, tar.gz, tar.xz, tar.bz2, tar.zst and iso; a New archive page that estimates how well the files will compress; templates, levels, solid blocks, split volumes, AES-256, encrypted file names in 7z, a comment in a ZIP, checksum files written next to the archive.
 - Add, delete, rename and replace items inside zip, 7z and tar archives, with a safe temporary copy and an optional backup.
+- Add, edit or remove the comment of a ZIP archive.
 - Convert an archive to another format, one or several at once; the new archive is tested and the original stays until you delete it.
 - Upgrade an old zip or tar to UTF-8 file names, after a preview of how they will look; the data is copied as it is.
 - One-click clean: removes `__MACOSX`, `.DS_Store` and `Thumbs.db`, unwraps a needless single top folder and changes old zip file names to UTF-8.
@@ -70,7 +73,7 @@ Only the Store version is code-signed (by the Store); for the others, check the 
 
 **Checksums**
 - CRC-32, MD5, SHA-1, SHA-256, SHA-384, SHA-512 and BLAKE3 for files, folders and the content of archives; verify `.sha256` / `.md5` / `.sfv` / `.b3` files.
-- PAR2 recovery data: written next to a new archive when you choose it; a damaged archive, or one with a missing volume, can then be repaired from the task card, the "cannot open" message or the context menu of the `.par2` file.
+- PAR2 recovery data: written next to a new archive when you choose it; a damaged archive, or one with a missing volume, can then be repaired from the task card, the "can't open" message or the context menu of the `.par2` file.
 - "Look up on VirusTotal" opens the page of the SHA-256 of an archive, or of a file in it, in your browser (only the hash is in the address; nothing is uploaded).
 
 **Safety**
@@ -80,7 +83,7 @@ Only the Store version is code-signed (by the Store); for the others, check the 
 - File Explorer context menu (classic and the new Windows 11 menu), right-drag menu, file types (registered for the current user only, and only when you switch them on).
 - Portable mode: a file `LycanZip.portable` next to the exe keeps all settings in the program folder.
 - Interface languages: English, Traditional Chinese, Simplified Chinese, Japanese, Korean, German, Spanish, French, Portuguese (Brazil), Russian.
-- Themes, accent colours and a search in the settings (Ctrl+F).
+- Themes, accent colors and a search in the settings (Ctrl+F).
 - A command line tool, `lycanzip-cli.exe`.
 
 ## Command line
@@ -95,8 +98,9 @@ lycanzip-cli u <archive> <operations...>      changes an existing zip / 7z / tar
 lycanzip-cli convert <archive> <new archive> [-t zip|7z|tar|tgz|txz|tbz2] [-p pw] [--new-password pw | --no-password]
 lycanzip-cli hash <files...> [-a sha256,...]  checksums;  verify <checksum files...> checks them
 lycanzip-cli par create <files...> [-r 10]   PAR2 recovery data;  par verify|repair <archive or .par2>
+lycanzip-cli comment <archive> [--set <text> | --file <path> | --clear]   the comment of a zip
 lycanzip-cli cat <archive> <index> [-p pw]    writes one item to stdout
-common option: --encoding auto|utf8|big5|gbk|sjis|kr|cp866|cp1251|oem|<code page>
+common option: --encoding auto|utf8|big5|gbk|sjis|kr|cp866|cp1251|koi8r|cp857|cp874|oem|<code page>
 ```
 
 Run `lycanzip-cli` without arguments for the complete list. Without `-o`, `x` extracts smartly next to the archive; with `-o` it puts the content exactly into that folder. `lycanzip-cli info` prints the version and the environment (please attach it to a bug report).

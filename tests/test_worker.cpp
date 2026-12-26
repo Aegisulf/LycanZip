@@ -15,6 +15,7 @@
 
 #include "lycan/archive_source.h"
 #include "lycan/taskqueue.h"
+#include "lycan/zipcomment.h"
 
 using namespace lycan;
 namespace fs = std::filesystem;
@@ -157,6 +158,19 @@ int main() {
         EXPECT(ReadAll(root / "out1" / "src" / "r.bin") == ReadAll(root / "src" / "r.bin"));
         std::lock_guard lk(m);
         EXPECT(!seen.empty() && seen.front() == TaskState::Queued && seen.back() == TaskState::Completed);
+    }
+
+    // 1b) the comment of a new zip goes through the worker process (CompressOptions::zipComment is serialized)
+    {
+        TaskQueue q(1, MakeExec());
+        CompressOptions co;
+        co.zipComment = L"from the worker 說明";
+        auto c = q.EnqueueCompress(root / "commented.zip", {root / "src" / "sub"}, co);
+        EXPECT(q.Wait(c, 60000));
+        TaskInfo ci;
+        q.Get(c, ci);
+        EXPECT(ci.state == TaskState::Completed);
+        EXPECT(ReadZipComment(root / "commented.zip").text == L"from the worker 說明");
     }
 
     // 2) cancel while compressing: ends quickly as Cancelled, the worker is gone, nothing is left behind

@@ -57,6 +57,9 @@ struct CompressOptions {
     // of being packed again. Costs a second pass over the stored data when stored and packed files are mixed. Not used with
     // level 0 (everything is stored anyway). The "smallest" preset switches it off.
     bool storeCompressed = true;
+    // zip only: the comment of the archive (empty = none); written after 7-Zip has made the file (zipcomment.h). In a split set it
+    // goes to the last volume. Longer than 65535 bytes as UTF-8: CreateArchive fails before it starts.
+    std::wstring zipComment;
     ProgressFn progress;             // false cancels; nothing is left behind when cancelled or failed
 };
 

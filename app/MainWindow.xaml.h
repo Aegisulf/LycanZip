@@ -24,7 +24,9 @@
 #include "lycan/exectype.h"
 #include "lycan/versioncheck.h"
 #include "lycan/fileassoc.h"
+#include "lycan/fileops.h"
 #include "lycan/launch.h"
+#include "lycan/localfolder.h"
 #include "lycan/presets.h"
 #include "lycan/settings.h"
 #include "lycan/shellreg.h"
@@ -97,6 +99,10 @@ namespace winrt::LycanZip::implementation
         fire_and_forget OnNewFromFilesClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         fire_and_forget OnNewFromFolderClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         void OnBackClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
+        void OnBrowseFoldersClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
+        void OnNavBackClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
+        void OnSelOpenClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
+        void OnFolderNewClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         void BuildExtractToMenu();
         void OnExtractToSplitClick(Microsoft::UI::Xaml::Controls::SplitButton const&, Microsoft::UI::Xaml::Controls::SplitButtonClickEventArgs const&);
         void OnExtractHereSplitClick(Microsoft::UI::Xaml::Controls::SplitButton const&, Microsoft::UI::Xaml::Controls::SplitButtonClickEventArgs const&);
@@ -152,12 +158,15 @@ namespace winrt::LycanZip::implementation
         void OnRestartExplorerClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         winrt::fire_and_forget CheckForUpdateAsync(bool manual);      // versioncheck.h: asks the web site; manual = the button (ignores the setting, the schedule and "skip")
         void ShowUpdateNotice(lycan::LatestInfo const& info);
+        void ShowUpdateAction(lycan::LatestInfo const& info, lycan::InstallChannel channel);   // the same action in the About page, next to "Check now"
+        std::function<void()> updateAction_;
         winrt::fire_and_forget InstallUpdateAsync();                  // the installed copy: downloads the signed update, installs it, starts again (src/updater)
         winrt::fire_and_forget PrepareUpdateAsync();                  // the installed copy, after the automatic check: downloads the signed update in the background
         void ApplyReadyUpdate();                                      // the downloaded update: starts the update program and ends this process
         bool updateBusy_ = false;
         std::shared_ptr<lycan::InstalledUpdater> readyUpdater_;       // the update that was downloaded in the background
         void OnUpdateCheckNowClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
+        void OnUpdateActionClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         bool win11MenuBusy_ = false;
         void OnFileAssocToggled(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         void OnOpenDefaultAppsClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
@@ -192,6 +201,10 @@ namespace winrt::LycanZip::implementation
         void OnTreeDragStarting(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::Controls::TreeViewDragItemsStartingEventArgs const&);
         void OnTreeDragCompleted(Microsoft::UI::Xaml::Controls::TreeView const&, Microsoft::UI::Xaml::Controls::TreeViewDragItemsCompletedEventArgs const&) { dragOutActive_ = false; }
         void OnTreeContextRequested(Microsoft::UI::Xaml::UIElement const&, Microsoft::UI::Xaml::Input::ContextRequestedEventArgs const&);
+        void OnPathContextRequested(Microsoft::UI::Xaml::UIElement const&, Microsoft::UI::Xaml::Input::ContextRequestedEventArgs const&);
+        void OnPathBoxTapped(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::Input::TappedRoutedEventArgs const&);
+        void OnPathEditKeyDown(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::Input::KeyRoutedEventArgs const&);
+        void OnPathEditLostFocus(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         enum class DragOutResult { Cancel, Done, Provider };
         DragOutResult BeginDragOut(std::vector<uint32_t> const& nodes, std::wstring const& strip, std::wstring const& wrap,
                                    Windows::ApplicationModel::DataTransfer::DataPackage const& data);
@@ -263,6 +276,8 @@ namespace winrt::LycanZip::implementation
         void VirusTotalNode(uint32_t node);                                   // the SHA-256 of one file of the archive, then its page at VirusTotal
         void OnVirusTotalArchiveClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);   // the same for the archive file
         fire_and_forget ShowArchiveInfoAsync();
+        // The comment of a ZIP archive (true = written); `before` is what was read when the dialog opened (the file must not have changed since)
+        Windows::Foundation::IAsyncOperation<bool> EditZipCommentAsync(std::filesystem::path file, lycan::ZipCommentInfo before);
         void OnArchiveInfoClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         void OnHashArchiveClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         std::map<uint64_t, std::function<void(lycan::TaskInfo const&)>> hashHandlers_;  // the dialog of a hash task (it has no card)
@@ -386,7 +401,7 @@ namespace winrt::LycanZip::implementation
         Windows::Foundation::IAsyncOperation<bool> ConfirmSyncAsync(std::filesystem::path archive, std::vector<lycan::UpdateOp> ops, lycan::UpdateOptions uo);
         fire_and_forget StartCompressAsync();
         void FinishUpdateTask(lycan::TaskInfo const& info, TaskMeta& meta);
-        Windows::Foundation::IAsyncOperation<hstring> AskEntryNameAsync(hstring title, hstring initial);
+        Windows::Foundation::IAsyncOperation<hstring> AskEntryNameAsync(hstring title, hstring initial, int32_t select = 0);   // select: so many characters of the name are selected
         uint64_t updateTask_ = 0;        // the Update task of this window that has not finished (one at a time)
         std::filesystem::path restoreFor_;
         std::wstring restoreFolder_;
@@ -522,6 +537,7 @@ namespace winrt::LycanZip::implementation
             bool test = false;             // only test the integrity
             std::filesystem::path dest;    // empty = next to the archive
             bool noFolder = false;         // contents go straight into dest (merging several archives)
+            std::optional<lycan::ExtractMode> mode;   // chosen for this run (empty = the setting)
         };
         Windows::Foundation::IAsyncAction QuickExtractOne(QuickJob job);
         static std::filesystem::path DefaultArchiveOutput(std::vector<std::filesystem::path> const& inputs, const wchar_t* ext, bool unique = true,
@@ -747,6 +763,7 @@ namespace winrt::LycanZip::implementation
         // The icons of Windows (ShellIcons.h): the pictures are made once per kind of file; rows and tree nodes get them when they are there
         void ApplyShellIcon(LycanZip::EntryRow const& row);
         void RefreshShellIcons();
+        void RequestShellIcon(std::wstring const& key);
         winrt::fire_and_forget LoadShellIconsAsync(std::vector<std::wstring> keys);
         std::unordered_map<std::wstring, Microsoft::UI::Xaml::Media::ImageSource> shellIconCache_;   // "key|px"
         std::unordered_set<std::wstring> shellIconPending_;
@@ -792,6 +809,75 @@ namespace winrt::LycanZip::implementation
         bool passwordVerified_ = false;
         bool updatingEncoding_ = false;
         Windows::Foundation::Collections::IVector<Windows::Foundation::IInspectable> entries_{nullptr};
+
+        // ---- Browsing the folders of this PC (MainWindow.Folder.cpp). The archive view shows folder_ while current_ is empty
+        enum class BrowseKind { Start, Go, Back, Refresh };
+        std::shared_ptr<lycan::LocalFolderSource> folder_;
+        std::vector<std::filesystem::path> browseHistory_;      // the folders before this one
+        std::filesystem::path returnFolder_;                    // an archive was opened from this folder: going back leads there
+        std::wstring returnSelect_;                             // ... with this file selected
+        uint64_t browseSeq_ = 0;                                // a newer request makes the lists that are on their way stale
+        bool browsePending_ = false, browseBusy_ = false;
+        std::vector<std::filesystem::path> folderPaths_;        // the paths of the nodes of the folder tree (by node id)
+        std::vector<std::filesystem::path> crumbPaths_;
+        uint32_t folderTreeBuild_ = 0, folderTreeSync_ = 0;
+        lycan::IFileSource* Source() const;
+        std::filesystem::path SourcePath() const { return folder_ ? folder_->Folder() : currentPath_; }
+        fire_and_forget BrowseAsync(std::filesystem::path dir, std::wstring select, BrowseKind kind);
+        fire_and_forget ShowBrowseBusyAsync(uint64_t seq);
+        void EndBrowse();
+        void BrowseUp();
+        void BeginPathEdit();
+        void EndPathEdit();
+        fire_and_forget GoToTypedPathAsync(std::wstring text);
+        void RefreshFolder();
+        void ShowFolder(std::shared_ptr<lycan::LocalFolderSource> src, std::wstring const& select, bool refresh);
+        void LeaveFolder();
+        void RememberBrowseFolder();
+        void UpdateModeUi();
+        void UpdateFolderButtons();
+        std::vector<std::filesystem::path> FolderPathsOf(std::vector<uint32_t> const& nodes) const;
+        bool AllArchives(std::vector<uint32_t> const& nodes) const;
+        bool OnlineOnly(uint32_t node) const;
+        void OpenLocalFile(std::filesystem::path const& file);
+        void ExtractFolderSelection(std::filesystem::path const& dest, std::optional<lycan::ExtractMode> mode);
+        void ExtractFolderSelectionTo();
+        void AddFolderMenuItems(Microsoft::UI::Xaml::Controls::MenuFlyout const& fly, std::vector<uint32_t> const& nodes);
+        struct FolderItem { std::wstring name, iconKey; };   // a folder in the tree; iconKey: only when it has an icon of its own
+        static std::wstring OwnIconKey(std::filesystem::path const& folder, uint32_t attributes);
+        static std::vector<FolderItem> FolderItems(lycan::LocalFolderSource const& src);
+        Microsoft::UI::Xaml::Controls::TreeViewNode MakeFolderNode(std::filesystem::path const& path, std::wstring const& label, int32_t depth, std::wstring const& iconKey = {}, const wchar_t* glyph = nullptr);
+        fire_and_forget BuildFolderRootsAsync();
+        Windows::Foundation::IAsyncAction RealizeFolderChildrenAsync(Microsoft::UI::Xaml::Controls::TreeViewNode tn);
+        fire_and_forget SyncFolderTreeAsync();
+        void OpenFolderNode(uint32_t id);
+        void SetFolderChildren(Microsoft::UI::Xaml::Controls::TreeViewNode const& tn, std::vector<FolderItem> const& items);
+        fire_and_forget RelistTreeAsync(std::vector<std::filesystem::path> dirs);
+        // ... and changing the files in them (MainWindow.FileOps.cpp)
+        int fileOps_ = 0;                                       // operations of Windows that are running
+        std::set<std::wstring> selectAfter_;                    // the names that the next refresh selects
+        std::vector<std::filesystem::path> dragPaths_;          // our own files while they are dragged
+        std::vector<std::filesystem::path> foreignPaths_;       // those another program drags over the window
+        bool dragAsked_ = false;
+        struct DropPlace { std::filesystem::path path; bool archive = false; };
+        void StartFileOp(lycan::FileOp op, std::function<void()> after = {});
+        void FinishFileOp(lycan::FileOp const& op, lycan::FileOpResult const& res);
+        fire_and_forget DeleteFilesAsync(std::vector<std::filesystem::path> paths, bool permanent);
+        fire_and_forget RenameFileAsync(std::filesystem::path path);
+        fire_and_forget NewLocalFolderAsync(std::filesystem::path into);
+        void PutFilesOnClipboard(std::vector<std::filesystem::path> const& paths, bool cut);
+        bool ClipboardIsCut();
+        void PasteIntoFolder(std::vector<std::filesystem::path> const& paths, std::filesystem::path const& into);
+        void AddFileOpMenuItems(Microsoft::UI::Xaml::Controls::MenuFlyout const& fly, std::vector<std::filesystem::path> const& paths, bool canChange, std::filesystem::path const& pasteInto, bool keys);
+        void AddFolderPathMenuItems(Microsoft::UI::Xaml::Controls::MenuFlyout const& fly, std::filesystem::path const& dir, bool canChange);
+        void AddArchiveNodeMenuItems(Microsoft::UI::Xaml::Controls::MenuFlyout const& fly, uint32_t node);
+        void DragFiles(std::vector<std::filesystem::path> paths);
+        std::optional<DropPlace> DropPlaceAt(Microsoft::UI::Xaml::DragEventArgs const& e);
+        bool FolderDragOver(Microsoft::UI::Xaml::DragEventArgs const& e);
+        bool FolderDrop(Microsoft::UI::Xaml::DragEventArgs const& e);
+        void ForgetDrag();
+        fire_and_forget AddToArchiveFileAsync(std::filesystem::path archive, std::vector<std::filesystem::path> paths);
+        Microsoft::UI::Xaml::Controls::ScrollViewer ListScroller();
 
         // Archive view state
         std::shared_ptr<lycan::ArchiveTree> tree_;

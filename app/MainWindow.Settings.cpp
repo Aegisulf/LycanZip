@@ -237,7 +237,7 @@ namespace winrt::LycanZip::implementation
         int n = 0;
         for (auto const& t : queue_.Snapshot())
             if (!t.Finished()) ++n;
-        return n;
+        return n + fileOps_;
     }
 
     MainWindow::TaskStats MainWindow::CollectTaskStats()
@@ -1191,6 +1191,7 @@ namespace winrt::LycanZip::implementation
             const Visibility v2 = secondary ? Visibility::Visible : Visibility::Collapsed;
             ExtractToText().Visibility(v2);
             AddText().Visibility(v2);
+            FolderNewText().Visibility(v2);
             PreviewText().Visibility(v2);
             ViewText().Visibility(v2);
             ExtractHereText().Visibility(primary ? Visibility::Visible : Visibility::Collapsed);
@@ -2275,6 +2276,7 @@ namespace winrt::LycanZip::implementation
         {
             UpdateStatusText().Text(lycan::Tr(L"main.update_checking"));
             UpdateCheckNowButton().IsEnabled(false);
+            UpdateActionLink().Visibility(Visibility::Collapsed);
         }
         std::wstring url;
         {
@@ -2309,7 +2311,8 @@ namespace winrt::LycanZip::implementation
             }
             if (!manual && self->settings_.skipUpdateVersion == latest->version) return;
             if (manual) self->UpdateStatusText().Text(hstring{lycan::Tf(L"main.update_available", lycan::WideFromUtf8(latest->version))});
-            if (channel == lycan::InstallChannel::Store) return;   // the manual check says so above; the Store does the update
+            if (channel == lycan::InstallChannel::Store) return;   // the Store version has no Updates card; the Store does the update
+            if (manual) self->ShowUpdateAction(*latest, channel);
             self->ShowUpdateNotice(*latest);
             if (!manual && channel == lycan::InstallChannel::Installed) self->PrepareUpdateAsync();   // the installed copy has the update ready when the user looks
         });
@@ -2515,6 +2518,35 @@ namespace winrt::LycanZip::implementation
         ShellExecuteW(nullptr, L"open", url, nullptr, nullptr, SW_SHOWNORMAL);
     }
 
+    // The notice with the action is on the start page, out of sight while the settings are open: the About page offers the same action itself
+    void MainWindow::ShowUpdateAction(lycan::LatestInfo const& info, lycan::InstallChannel channel)
+    {
+        if (channel == lycan::InstallChannel::Winget || channel == lycan::InstallChannel::Scoop)
+        {
+            const std::wstring cmd = channel == lycan::InstallChannel::Winget ? L"winget upgrade Aegisulf.LycanZip" : L"scoop update lycanzip";
+            UpdateStatusText().Text(hstring{lycan::Tf(L"main.update_available", lycan::WideFromUtf8(info.version)) + L"\n" +
+                                            lycan::Tf(L"main.update_with_command", cmd)});
+            return;
+        }
+        if (channel == lycan::InstallChannel::Installed)
+        {
+            UpdateActionLink().Content(box_value(lycan::Tr(L"main.update_install_now")));
+            updateAction_ = [this]() { InstallUpdateAsync(); };
+        }
+        else
+        {
+            const std::wstring page = lycan::WideFromUtf8(info.page.empty() ? std::string("https://aegisulf.com/lycanzip/download/") : info.page);
+            UpdateActionLink().Content(box_value(lycan::Tr(L"main.update_download")));
+            updateAction_ = [page]() { OpenAboutLink(page.c_str()); };
+        }
+        UpdateActionLink().Visibility(Visibility::Visible);
+    }
+
+    void MainWindow::OnUpdateActionClick(Windows::Foundation::IInspectable const&, RoutedEventArgs const&)
+    {
+        if (updateAction_) updateAction_();
+    }
+
     void MainWindow::OnOpenWebsiteClick(Windows::Foundation::IInspectable const&, RoutedEventArgs const&) { OpenAboutLink(L"https://aegisulf.com/lycanzip/"); }
     void MainWindow::OnOpenSourceClick(Windows::Foundation::IInspectable const&, RoutedEventArgs const&) { OpenAboutLink(L"https://github.com/Aegisulf/LycanZip"); }
 
@@ -2623,6 +2655,6 @@ namespace winrt::LycanZip::implementation
 
     void MainWindow::OnSettingsBackClick(Windows::Foundation::IInspectable const&, RoutedEventArgs const&)
     {
-        ShowView(viewBeforeSettings_ == View::Archive && !current_ ? View::Home : viewBeforeSettings_);
+        ShowView(viewBeforeSettings_ == View::Archive && !Source() ? View::Home : viewBeforeSettings_);
     }
 }

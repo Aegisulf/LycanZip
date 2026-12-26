@@ -299,6 +299,7 @@ void PutRepackReport(Writer& w, const RepackReport& p) {
     w.Path(p.output); w.Paths(p.outputs);
     w.U64(p.archiveBefore); w.U64(p.archiveAfter); w.Bool(p.tested);
     w.Msgs(p.skipped); w.Msgs(p.warnings); w.Msgs(p.errors);
+    w.Paths(p.par2Files); w.Msg(p.par2Error);
 }
 RepackReport GetRepackReport(Reader& r) {
     RepackReport p;
@@ -306,6 +307,7 @@ RepackReport GetRepackReport(Reader& r) {
     p.output = r.Path(); p.outputs = r.Paths();
     p.archiveBefore = r.U64(); p.archiveAfter = r.U64(); p.tested = r.Bool();
     p.skipped = r.Msgs(); p.warnings = r.Msgs(); p.errors = r.Msgs();
+    p.par2Files = r.Paths(); p.par2Error = r.Msg();
     return p;
 }
 
@@ -314,12 +316,14 @@ void PutCompressOptions(Writer& w, const CompressOptions& c) {
     w.Str(c.password); w.Bool(c.encryptFileNames); w.U64(c.volumeSize); w.Bool(c.overwrite); w.U32(c.threads);
     w.Str(c.method); w.U64(c.dictSize); w.U32(c.wordSize); w.I64(c.solidSize); w.Str(c.zipEncryption);
     w.U8(static_cast<uint8_t>(c.pathMode)); w.Str(c.customParams); w.Path(c.tempDir); w.Bool(c.skipThumbsDb); w.Bool(c.storeCompressed); w.Str(c.isoLabel); w.Bool(c.isoKeepTimes);
+    w.Str(c.zipComment);
 }
 void GetCompressOptions(Reader& r, CompressOptions& c) {
     c.type = static_cast<ArchiveType>(r.U8()); c.profile = static_cast<Profile>(r.U8()); c.level = r.I32();
     c.password = r.Str(); c.encryptFileNames = r.Bool(); c.volumeSize = r.U64(); c.overwrite = r.Bool(); c.threads = r.U32();
     c.method = r.Str(); c.dictSize = r.U64(); c.wordSize = r.U32(); c.solidSize = r.I64(); c.zipEncryption = r.Str();
     c.pathMode = static_cast<PathMode>(r.U8()); c.customParams = r.Str(); c.tempDir = r.Path(); c.skipThumbsDb = r.Bool(); c.storeCompressed = r.Bool(); c.isoLabel = r.Str(); c.isoKeepTimes = r.Bool();
+    c.zipComment = r.Str();
 }
 
 void PutSpec(Writer& w, const TaskSpec& s, TaskPriority priority) {

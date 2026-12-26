@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Write starting corpora for the libFuzzer targets: <out>/paths, <out>/encoding, <out>/open."""
+"""Write starting corpora for the libFuzzer targets: <out>/paths, <out>/encoding, <out>/open ... (one folder for each target)."""
 import os
+import struct
 import subprocess
 import sys
 
@@ -14,7 +15,7 @@ NAMES = [
 
 def main():
     out = sys.argv[1]
-    for sub in ("paths", "encoding", "open", "iso", "update"):
+    for sub in ("paths", "encoding", "open", "iso", "update", "zipcomment"):
         os.makedirs(os.path.join(out, sub), exist_ok=True)
     # paths: UTF-16LE, names separated by newline
     for i, n in enumerate(NAMES):
@@ -52,6 +53,21 @@ def main():
                 blob += s.encode("utf-8") + b"\n"
         with open(os.path.join(out, "encoding", cp), "wb") as f:
             f.write(bytes(blob))
+    # the single-byte code pages: Russian (KOI8-R), Turkish (CP857), Thai (CP874)
+    for cp, names in (("koi8_r", ["\u0444\u0430\u0439\u043b.txt", "\u041f\u0430\u043f\u043a\u0430/\u043e\u0442\u0447\u0435\u0442.doc"]),
+                      ("cp857", ["\u0130STANBUL.txt", "\u015fark\u0131/\u011f\u00fcne\u015f.mp3"]),
+                      ("cp874", ["\u0e44\u0e1f\u0e25\u0e4c.txt", "\u0e20\u0e32\u0e1e/\u0e17\u0e30\u0e40\u0e25.jpg"])):
+        with open(os.path.join(out, "encoding", cp), "wb") as f:
+            f.write(b"\x00" + b"".join(n.encode(cp) + b"\n" for n in names))
+    # zipcomment: the end of a zip file (end of central directory record + comment)
+    def eocd(comment, length=None, disk=0):
+        return struct.pack("<4sHHHHIIH", b"PK\x05\x06", disk, disk, 0, 0, 0, 0, len(comment) if length is None else length) + comment
+    zip64 = struct.pack("<4sQHHIIQQQQ", b"PK\x06\x06", 44, 45, 45, 0, 0, 0, 0, 0, 0) + struct.pack("<4sIQI", b"PK\x06\x07", 0, 0, 1)
+    for name, data in {"empty": eocd(b""), "utf8": eocd("\u8a3b\u89e3 caf\u00e9\r\nline 2".encode("utf-8")), "big5": eocd("\u4e2d\u6587\u8a3b\u89e3".encode("big5")),
+                       "junk_after": eocd(b"abc") + b"more", "cut": eocd(b"abc", 500), "split": eocd(b"x", disk=2), "zip64": zip64 + eocd(b"z"),
+                       "record_in_comment": eocd(b"a" + eocd(b"inner"))}.items():
+        with open(os.path.join(out, "zipcomment", name), "wb") as f:
+            f.write(data)
     # open: the seed archives of the corpus test, prefixed with the extension selector byte
     here = os.path.dirname(os.path.abspath(__file__))
     tmp = os.path.join(out, "_seeds")

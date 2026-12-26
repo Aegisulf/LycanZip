@@ -6,6 +6,47 @@
 namespace lycan {
 namespace {
 
+// PAR2 recovery data made in the same task, after the new archive (compress, repack): the archive is the first 95 % of the
+// progress, par2 the rest (par2 is fast next to compression)
+class Par2Step {
+public:
+    Par2Step(const TaskSpec& spec, const ProgressFn& progress) : spec_(spec), progress_(progress) {}
+
+    ProgressFn ArchiveProgress() {
+        if (!spec_.par2Redundancy) return progress_;
+        return [this](uint64_t done, uint64_t total) {
+            whole_ = total + total / 19;
+            return progress_(done, whole_);
+        };
+    }
+
+    void Run(const std::vector<std::filesystem::path>& outputs, std::vector<std::filesystem::path>& made, Message& error) {
+        if (!spec_.par2Redundancy || outputs.empty()) return;
+        Par2Options po;
+        po.redundancy = spec_.par2Redundancy;
+        po.priority = spec_.priority;
+        po.progress = [this](uint64_t done, uint64_t total) {
+            const uint64_t w = whole_ ? whole_ : 1000, from = w - w / 20;
+            return progress_(from + (total ? (w - from) * done / total : 0), w);
+        };
+        try {
+            made = Par2Create(Par2PathFor(outputs[0]), outputs, po).created;
+        } catch (const Error& e) {
+            if (e.cancelled()) {   // a cancelled task leaves nothing behind: the archive goes too
+                std::error_code ec;
+                for (auto& o : outputs) std::filesystem::remove(o, ec);
+                throw;
+            }
+            error = e.message();   // the archive is fine; the task row says what went wrong
+        }
+    }
+
+private:
+    const TaskSpec& spec_;
+    const ProgressFn& progress_;
+    uint64_t whole_ = 0;
+};
+
 class InProcessExecutor final : public TaskExecutor {
 public:
     TaskResult Execute(const TaskSpec& spec, const ProgressFn& progress, TaskControl&) override {
@@ -38,36 +79,12 @@ public:
                 break;
             }
             case TaskKind::Compress: {
-                // with recovery data the archive is the first 95 % of the progress, par2 the rest (par2 is fast next to compression)
-                const bool par = spec.par2Redundancy > 0;
-                uint64_t whole = 0;
+                Par2Step par(spec, progress);
                 CompressOptions co = spec.compressOptions;
-                co.progress = [&](uint64_t done, uint64_t total) {
-                    if (!par) return progress(done, total);
-                    whole = total + total / 19;
-                    return progress(done, whole);
-                };
+                co.progress = par.ArchiveProgress();
                 r.compress = CreateArchive(spec.output, spec.inputs, co);
                 if (!r.compress.ok()) { r.state = TaskState::Failed; r.error = Message::Make(L"core.task_unreadable"); }
-                else if (par && !r.compress.outputs.empty()) {
-                    Par2Options po;
-                    po.redundancy = spec.par2Redundancy;
-                    po.priority = spec.priority;
-                    po.progress = [&](uint64_t done, uint64_t total) {
-                        const uint64_t w = whole ? whole : 1000, from = w - w / 20;
-                        return progress(from + (total ? (w - from) * done / total : 0), w);
-                    };
-                    try {
-                        r.compress.par2Files = Par2Create(Par2PathFor(r.compress.outputs[0]), r.compress.outputs, po).created;
-                    } catch (const Error& e) {
-                        if (e.cancelled()) {   // a cancelled task leaves nothing behind: the archive goes too
-                            std::error_code ec;
-                            for (auto& o : r.compress.outputs) std::filesystem::remove(o, ec);
-                            throw;
-                        }
-                        r.compress.par2Error = e.message();   // the archive is fine; the task row says what went wrong
-                    }
-                }
+                else par.Run(r.compress.outputs, r.compress.par2Files, r.compress.par2Error);
                 break;
             }
             case TaskKind::Par2: {
@@ -127,9 +144,11 @@ public:
                 ro.stripJunk = spec.repackStripJunk;
                 ro.unwrapSingleDir = spec.repackUnwrapSingleDir;
                 ro.scratch = spec.openOptions.tempDir;
-                ro.progress = progress;
+                Par2Step par(spec, progress);
+                ro.progress = par.ArchiveProgress();
                 r.repack = RepackArchive(spec.archive, spec.output, ro);
                 if (!r.repack.ok()) { r.state = TaskState::Failed; r.error = Message::Make(L"core.task_test_failed"); }
+                else par.Run(r.repack.outputs, r.repack.par2Files, r.repack.par2Error);
                 break;
             }
         }

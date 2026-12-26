@@ -79,14 +79,14 @@ main.appearance	外观	41def7a0
 main.language	语言	89b86ab0
 main.interface_language_restart	界面语言。更改后需要重新启动 LycanZip 才会生效。	522335fd
 main.saved_takes_effect_after	已保存，重新启动后生效。	636c48e5
-main.follow_system	跟随系统	1b16bcb0
+main.follow_system	跟随系统	3af274f1
 main.theme	主题	a797e309
-main.follow_system_fixed_light_dark	跟随系统，或固定为浅色 / 深色 / 高对比（不管 Windows 的设置）	595f2484
+main.follow_system_fixed_light_dark	跟随系统，或固定为浅色 / 深色 / 高对比（不管 Windows 的设置）	6d4c508f
 main.light	浅色	a36ef8ab
 main.dark	深色	ae1ef014
 main.high_contrast_black	高对比（黑底）	c341a6f4
 main.accent_color	主题色	e49578ed
-main.accent_color_buttons_selection	按钮、选取、进度与链接的强调色。“跟随系统”使用 Windows 的强调色。	b47a1f66
+main.accent_color_buttons_selection	按钮、选取、进度与链接的强调色。“跟随系统”使用 Windows 的强调色。	31784f11
 main.background	背景	64dd60fe
 main.full_gradient_plus_moonlit_scene	完整：渐变加首页的月夜场景；仅渐变：只有背景色；关闭：纯系统材质（Mica）。渐变会跟随主题色与深色 / 浅色变化。	142c9f0e
 main.full	完整	10b28a8c
@@ -243,7 +243,7 @@ main.format_mode	格式与模式	4b4d4074
 main.format	格式	041a5dec
 main.zip_most_compatible_7z_compresses	ZIP 最通用；7z 压缩率高且可加密文件名；TAR 系列常见于 Linux / macOS。	ca896635
 main.mode	模式	a7b93d21
-main.no_need_understand_parameters_just	不必理解参数：挑一个适合的取向就好。	be399537
+main.no_need_understand_parameters_just	不必理解参数：挑一个适合的取向就好。	a68236c8
 main.volume_label_optional	磁盘标签（选填）	da788598
 main.file_name_by_default	默认使用文件名	7ce76df4
 main.volume_label	磁盘标签	ac51eb2d
@@ -261,7 +261,7 @@ main.new_archive_read_once_after	完成后自动读一遍新压缩文件，确�
 main.advanced_options	高级选项	63c9e0ba
 main.rarely_needed_leave_defaults_if	平时用不到；不确定就保持默认。	b7a59502
 main.compression_method	压缩方法	9d0a4081
-main.auto_picks_by_format_mode_deflate	“自动”会按格式与模式挑选（ZIP 为 Deflate、7z 为 LZMA2）。	d621daf6
+main.auto_picks_by_format_mode_deflate	“自动”会按格式与模式挑选（ZIP 为 Deflate、7z 为 LZMA2）。	962ba32f
 main.compression_level	压缩等级	bd95ecae
 main.overrides_level_mode_store_only	覆盖“模式”的默认等级。“仅存储”不压缩，只是把文件装进去。	0605216f
 main.dictionary_size	字典大小	b45d8fe0
@@ -346,7 +346,7 @@ main.integrity_test	完整性测试	911e049a
 main.lycanzip_closed_unexpectedly_at	LycanZip 在 {0} 意外退出了。	00a441fb
 main.open_at_time	当时打开着 {0} 个压缩文件：	2d012cbd
 main.not_finished	有 {0} 个任务没有完成：	f6add7bc
-main.destination_extraction_may_contain	解压的目标位置可能留下不完整的文件，请自行检查。	3f2bf8f0
+main.destination_extraction_may_contain	解压的目标位置可能留下不完整的文件，请自行检查。	b27a3fd3
 main.removed_unfinished_compression	已清除 {0} 个未完成的压缩临时文件。	b7eb9a2b
 main.crash_report_including_memory_dump	崩溃记录（含内存转储）在：{0}\n分享给别人之前请注意，转储可能包含文件路径和程序内存里的内容。	7d581963
 main.lycanzip_closed_unexpectedly_last	LycanZip 上次意外退出	c3563d24
@@ -374,7 +374,7 @@ main.already_lycanzip	　✓ 已是 LycanZip	3e869938
 main.not_registered_yet_turn_on_switch	\n\n尚未注册。请先打开上方的开关。	fd8f8732
 main.cannot_update_file_associations	无法更新文件关联	fc71ec5a
 main.registered	已注册	a844fcf8
-main.lycanzip_can_now_handle_archives	LycanZip 现在可以处理压缩文件了。\n\nWindows 不允许程序自行更改默认设置，请点击“打开默认应用设置”，在列表中为想要的格式选择 LycanZip。	0e2f1128
+main.lycanzip_can_now_handle_archives	LycanZip 现在可以处理压缩文件了。\n\nWindows 不允许程序自行更改默认设置，请点击“打开默认应用设置”，在列表中为想要的格式选择 LycanZip。	d13a4465
 main.cannot_open_settings	无法打开设置	2bf2a15a
 main.please_open_settings_apps_default	请手动打开“设置 → 应用 → 默认应用”。	9c106eb2
 main.menu_add_to_archive	添加到压缩文件…	2cdc38ad
@@ -402,7 +402,7 @@ main.templates_compress_with_template	“用模板压缩”列表里的模板	7e
 main.cannot_update_right_click_menu	无法更新右键菜单	41826d22
 main.pc_not_running_windows_11_there	这台电脑不是 Windows 11，没有新式右键菜单。	92fac2bb
 main.version_has_no_signed_menu_package	这个版本还没有签名的菜单包，暂时不能启用。	e2d429cd
-main.store_explorer_note	这是 Microsoft Store 版。右键菜单与文件类型是安装包的一部分：安装时由 Windows 添加、卸载时由 Windows 移除，所以这里不需要另外注册。\n• 右键菜单：Windows 11 在新式菜单与“显示更多选项”里，Windows 10 在普通的右键菜单里。用下面的开关显示或隐藏，再往下的列表可以选择要显示哪些项目。\n• 文件类型：LycanZip 会出现在压缩文件的“打开方式”列表里。要设为默认程序只能由你在 Windows 设置里选择（“打开默认应用设置”）。	c2fd0d80
+main.store_explorer_note	这是 Microsoft Store 版。右键菜单与文件类型是安装包的一部分：安装时由 Windows 添加、卸载时由 Windows 移除，所以这里不需要另外注册。\n• 右键菜单：Windows 11 在新式菜单与“显示更多选项”里，Windows 10 在普通的右键菜单里。用下面的开关显示或隐藏，再往下的列表可以选择要显示哪些项目。\n• 文件类型：LycanZip 会出现在压缩文件的“打开方式”列表里。要设为默认程序只能由你在 Windows 设置里选择（“打开默认应用设置”）。	cdcd157d
 main.status_built_in	已内置	6b0c36de
 main.setup_skipped	已略过设置	779afd28
 main.you_can_change_everything_later	之后都可以在“设置”里更改。\n\n右键菜单和文件关联还没有开启：需要的话，请到“设置”的“文件资源管理器”分页自行开启。	754fa5fa
@@ -457,9 +457,9 @@ main.filename_encoding_detected	已自动检测文件名编码	c41d79fe
 main.currently_using_if_file_names_look	当前使用 {0}。若文件名看起来是乱码，请在右上角切换编码。	0e4991b7
 main.found_matching_including	找到 {0} 个符合“{1}”的项目（含子文件夹）	4962ec29
 main.list_all_suffix	（全部列出）	c0df9304
-main.image_thumbnails_on_but_double	图片缩略图功能已开启，但{0}。可以双击图片进入预览查看。	8f08dad3
-main.archive_solid_so_no_thumbnails	此压缩文件为固实压缩，不生成缩略图（读取一张图片必须先解开前面的数据）	3d10c64f
-main.archive_format_cannot_read_single	此压缩文件格式无法单独读取一张图片，不生成缩略图	dd45aa8f
+main.no_thumbnails	不显示缩略图	c2375994
+main.archive_solid_so_no_thumbnails	固实压缩文件不显示缩略图，因为读取一张图片必须先解压前面的数据。双击图片即可预览。	2334d928
+main.archive_format_cannot_read_single	此格式无法单独读取一张图片，因此不显示缩略图。双击图片即可预览。	76424bbd
 main.show_image_thumbnails_icon_view_not_supported_by_archive	图标视图显示图片缩略图（此压缩文件不支持：{0}）	7b2d680e
 main.solid_compression	固实压缩	d4b061ba
 main.format_limitation	格式限制	77990b7f
@@ -590,7 +590,7 @@ main.update_existing_only	仅更新现有	0500c630
 main.only_files_archive_newer_on_disk	只更新压缩包里已有、而且磁盘上比较新的文件；不加入新的文件。	35f981f8
 main.file_already_exists	文件已经存在	b1b0ec61
 main.add_to_this_archive	加入到这个压缩包	5a23e49d
-main.add_these_files_what_not	把这次的文件加进去，原本的内容不重新压缩（下面选择处理同名文件的方式）。	c38aabe2
+main.add_these_files_what_not	把这次的文件加进去，原本的内容不重新压缩（下面选择处理同名文件的方式）。	6e91690e
 main.save_as_new_file	另存为新文件	ae076f13
 main.saved_as	保存为“{0}”。	cc3ec09c
 main.replace	替换它	5e4bd6c5
@@ -614,7 +614,7 @@ main.delete_from_archive	从压缩文件删除？	83290f91
 main.delete_one_from_archive	要把“{0}”从压缩文件删除吗？	5bb9cc9c
 main.delete_these_items_from_archive	要把这 {0} 个项目从压缩文件删除吗？	e9d5f1d5
 main.items_taken_out_archive_itself_not	项目会直接从压缩文件里拿掉，不会进回收站。修改前的压缩文件会留成 .bak。	5e7d72d9
-main.items_taken_out_archive_itself_not_moved_recycle_bin_cannot_be	项目会直接从压缩文件里拿掉，不会进回收站，也无法恢复。	0f5da694
+main.items_taken_out_archive_itself_not_moved_recycle_bin_cannot_be	项目会直接从压缩文件里拿掉，不会进回收站，也无法恢复。	fd387b12
 main.editing_after_you_save_you_asked	正在编辑“{0}”：存档后会询问要不要存回压缩文件。	586def92
 main.archive_was_changed	压缩文件被改动了	366dc893
 main.while_was_being_edited_another	“{0}”编辑的期间，压缩文件被别的程序改动了，所以不能存回去。修改后的文件还在：\n{1}	24f0efc0
@@ -724,7 +724,7 @@ main.delete_template	删除这个模板	9414be5d
 main.show_right_click_menu_compress	显示在右键菜单的“用模板压缩”	3bfd9a94
 main.fixed_format	（此格式固定）	383cd7ca
 main.two_passwords_do_not_match	两次输入的密码不一致。	4edbd2dc
-main.zip_passwords_can_only_use_letters	ZIP 的密码只能使用字母、数字与常见符号；要用中文等字符请改选 7z。	49150c83
+main.zip_passwords_can_only_use_letters	ZIP 的密码只能使用字母、数字与常见符号；要用中文等字符请改选 7z。	8f7e9e71
 main.zipcrypto_weakly_encrypted	ZipCrypto 的加密强度较低；需要安全性请改用 AES-256（模式选“平衡”，加密方法选“AES-256”）。	eb3cf368
 main.iso_images_not_compressed_do_not	ISO 不压缩，也不支持密码与分卷。	ef7b274d
 main.tar_family_does_not_support	TAR 系列不支持密码与分卷。	971a8929
@@ -826,7 +826,7 @@ main.no_format_can_only_be_extracted	否（这个格式只能解压缩）	b75cf7
 main.archive_comment	压缩文件注释	7ec7e1af
 ## welcome
 welcome.welcome_lycanzip	欢迎使用 LycanZip	2a1448ba
-welcome.free_open_source_ad_free_light	开源、无广告、轻量的压缩工具。先挑几个喜欢的设置，之后都能在设置页修改。	f8c5f342
+welcome.free_open_source_ad_free_light	开源、无广告、轻量的压缩工具。先挑几个喜欢的设置，之后都能在设置页修改。	0af44ceb
 welcome.language_changes_after_restart	更改语言后需要重新启动才会生效。	8fd16493
 welcome.short_sound_when_task_finishes	任务完成、失败时的短音。打开时会先播放一次试听。	12bb78d5
 welcome.when_show_animations_off_windows	Windows 的“显示动画”关闭时，不管这里怎么设置都不会播放。	87e4ec47
@@ -1113,7 +1113,7 @@ main.desktop	桌面	532c67fe
 main.documents	文档	687c8286
 main.downloads	下载	a862c2b2
 main.paste	粘贴	db248300
-scan.affected_item_note	杀毒软件可能会把“lycanzip-cli.exe”（或 LycanZip）列为“受影响的项目”。那是把文件内容交给它检查的程序，内容没有写入磁盘，也不表示这个程序本身有问题。	6fba3070
+scan.affected_item_note	杀毒软件可能会把“lycanzip-cli.exe”（或 LycanZip）列为“受影响的项目”。那是把文件内容交给它检查的程序，内容没有写入磁盘，也不表示这个程序本身有问题。	410f679d
 ## core
 core.cannot_list_folder	{0} : 无法枚举文件夹	595a3cc5
 core.skipped_link	{0} (符号链接 / 联接点)	7cc5b706
@@ -1137,39 +1137,39 @@ core.create_failed	创建压缩文件失败	90d456f9
 core.temp_space_plain	临时空间不足，已改为一般压缩（没有跳过已压缩的文件）	74e430a7
 core.cannot_read_back_temp	无法读回临时的压缩文件	b0e76526
 core.zip_password_ascii	ZIP 加密只支持英文数字与一般符号的密码；若要使用中文等字符，请改用 7z 格式	eb33d87a
-core.zip_aes_password_long	ZIP 的 AES 加密密码最长 99 个字符；请缩短密码，或改用 7z 格式	f09d8efc
+core.zip_aes_password_long	ZIP 的 AES 加密密码最长 99 个字符；请缩短密码，或改用 7z 格式	05192267
 core.no_input	没有输入	8dc8debc
-core.iso_no_volumes	ISO 不支持分卷	32f98325
-core.iso_no_password	ISO 不支持密码	2d083ff0
+core.iso_no_volumes	ISO 不支持分卷	149d6cad
+core.iso_no_password	ISO 不支持密码	86b1e5bf
 core.volume_too_small	分卷大小至少 64 KB	4d68d5a0
 core.volumes_zip_7z_only	分卷仅支持 zip 与 7z	8ed1c78f
 core.tar_no_password	tar 系列格式不支持密码，请改用 zip 或 7z	e51c78ab
 core.nothing_to_compress	没有可压缩的内容	2672e759
 core.target_exists	目标文件已存在: {0}	37b33c23
-core.cannot_create_output	无法创建输出文件: {0}	861c3cbf
-core.cannot_create_temp	无法创建临时文件	71288840
-core.cannot_rename_temp_output	无法将临时输出重命名为: {0}	7554dad7
+core.cannot_create_output	无法创建输出文件: {0}	8c2b4977
+core.cannot_create_temp	无法创建临时文件	8e0446b4
+core.cannot_rename_temp_output	无法将临时输出重命名为: {0}	8c009200
 core.invalid_name	名称无效: {0}	64268bd2
 core.file_not_found	找不到文件: {0}	e28dca49
 core.nothing_to_delete	没有指定要删除的项目	a6fb797b
 core.not_in_archive	压缩文件内找不到: {0}	d9f85d0b
 core.nothing_to_rename	没有指定要重命名的项目	68c8d63a
-core.cannot_move_into_itself	不能把文件夹移到它自己里面: {0}	60172ad7
+core.cannot_move_into_itself	不能把文件夹移到它自己里面: {0}	2d257c8d
 core.name_taken	压缩文件内已有同名项目: {0}	e16328f5
-core.is_folder_cannot_replace	这是文件夹，不能替换内容: {0}	a8d67a24
-core.replacement_is_folder	要替换成的内容不能是文件夹: {0}	7e4b64b2
+core.is_folder_cannot_replace	这是文件夹，不能替换内容: {0}	1ea95ab4
+core.replacement_is_folder	要替换成的内容不能是文件夹: {0}	253821a1
 core.nothing_to_add	没有要添加的文件	5f89bc7f
 core.folder_name_taken	压缩文件内已有同名的文件夹: {0}	83595597
 core.file_name_taken	压缩文件内已有同名的文件: {0}	b08fb67c
-core.nothing_deleted_unreadable	有文件无法读取，所以没有删除压缩文件里的任何项目	5876ea75
+core.nothing_deleted_unreadable	有文件无法读取，所以没有删除压缩文件里的任何项目	b37f2fae
 core.archive_not_found	找不到压缩文件: {0}	573a9161
-core.archive_cannot_modify	这种压缩文件无法修改: {0}	f552428f
+core.archive_cannot_modify	这种压缩文件无法修改: {0}	6a8bc15e
 core.password_needed_to_modify	压缩文件有加密的项目，修改时需要提供密码	6540948a
 core.wrong_password	密码错误: {0}	74a0ee51
 core.tar_no_password_short	tar 不支持密码	68738544
-core.disk_full_modify	磁盘空间不足：修改压缩文件需要约 {0} MB 的空间（目前剩 {1} MB）	cf14287c
-core.cannot_create_temp_file	无法创建临时文件: {0}	07f9843a
-core.cannot_replace_archive	无法换上修改后的压缩文件（文件可能正被其他程序使用，或没有写入权限）: {0}	ed4f9793
+core.disk_full_modify	磁盘空间不足：修改压缩文件需要约 {0} MB 的空间（目前剩 {1} MB）	caf15efe
+core.cannot_create_temp_file	无法创建临时文件: {0}	1a719c7f
+core.cannot_replace_archive	无法换上修改后的压缩文件（文件可能正被其他程序使用，或没有写入权限）: {0}	fd03fc25
 core.disk_full_target	目标磁盘空间不足：需要约 {0} MB，可用 {1} MB	ec3d2a79
 core.op_ok	OK	9ce3bd42
 core.op_unsupported_method	不支持的压缩方法	ef2a9e38
@@ -1183,15 +1183,15 @@ core.op_headers_error	标头错误	93d23602
 core.op_wrong_password	密码错误	fc2066fe
 core.op_unknown	未知错误	e5fd9aa2
 core.path_reason	{0} : {1}	4d3c418a
-core.get_items_failed	无法读取项目数量	79b3b3df
-core.disk_full_extract	磁盘空间不足，无法写入解压的文件	f303f678
+core.get_items_failed	无法读取项目数量	1b93c2b5
+core.disk_full_extract	磁盘空间不足，无法写入解压的文件	c5e2ee41
 core.extract_failed	解压失败	5991eb87
 core.cancelled_no_password	已取消（未提供密码）	fba45152
 core.temp_write_failed	写入临时文件失败	5ff6a944
-core.cannot_open_file	无法打开文件: {0}	f47ed1c3
+core.cannot_open_file	无法打开文件: {0}	243b865e
 core.unknown_format	无法识别的压缩格式或文件已损坏: {0}	e81496d0
 core.item_index_out_of_range	项目索引超出范围	58869057
-core.read_item_failed	读取项目失败: {0}	13501ab1
+core.read_item_failed	读取项目失败: {0}	b39d06d5
 core.is_folder	这是文件夹	e971b3a4
 core.encrypted_needs_password	已加密，需要密码	5c440053
 core.link_no_content	链接没有内容	7f28c297
@@ -1208,15 +1208,15 @@ core.cannot_replace_file	{0} : 无法替换现有的文件 ({1})	af34f55c
 core.bomb_total	展开后总量超过上限，已中止（可能是压缩炸弹）	aa7db100
 core.bomb_ratio	压缩比异常偏高，已中止（可能是压缩炸弹）	97e64e36
 core.bomb_actual	实际展开量超过上限，已中止（可能是压缩炸弹）	3826ab3c
-core.cannot_create_target	无法创建目标文件夹: {0}	75abb342
-core.disk_full	磁盘空间不足	a0ec91c6
-core.cannot_write_output	无法写入输出文件（磁盘空间不足？）	34b6b5b2
+core.cannot_create_target	无法创建目标文件夹: {0}	8a0fdb38
+core.disk_full	磁盘空间不足	dabeb238
+core.cannot_write_output	无法写入输出文件（磁盘空间不足？）	5cd6aef8
 core.iso_nothing	没有可放进 ISO 的内容	1af43464
-core.iso_file_too_big	ISO 文件里单个文件不能超过 4 GB（这个版本还不支持 UDF）: {0}	5c20d6f9
-core.iso_cannot_read	{0} (无法读取)	c2f1f002
+core.iso_file_too_big	ISO 文件里单个文件不能超过 4 GB（这个版本还不支持 UDF）: {0}	4fc48607
+core.iso_cannot_read	{0} (无法读取)	9f30a47e
 core.iso_short_read	{0} (读取时文件变短或无法读取)	cc9ed007
 core.launch_list_needs_path	--list 需要文件路径	39e20492
-core.launch_cannot_read_list	无法读取列表文件: {0}	dfab0013
+core.launch_cannot_read_list	无法读取列表文件: {0}	b5e86700
 core.launch_unknown_option	未知的选项: {0}	df63ee43
 core.launch_no_files	没有指定任何文件	62b2324d
 core.path_empty	空路径	4dd56da4
@@ -1227,17 +1227,17 @@ core.path_traversal	路径穿越 (..)	46858ead
 core.path_colon	含 NTFS 备用数据流或非法冒号	7756e2a5
 core.path_component_empty	清理后组件为空	bac592df
 core.path_no_component	路径无有效组件	ec228d1c
-core.path_renamed	文件名含 Windows 不允许的字符或保留名称，已自动转换	f43897c6
-core.dll_not_found	找不到 7z.dll（可设置环境变量 LYCAN_7Z_DLL，或放在 exe 同一文件夹）	bedf1866
-core.dll_load_failed	无法加载 7z.dll: {0}	7970328f
+core.path_renamed	文件名含 Windows 不允许的字符或保留名称，已自动转换	b6e05871
+core.dll_not_found	找不到 7z.dll（可设置环境变量 LYCAN_7Z_DLL，或放在 exe 同一文件夹）	bcacee87
+core.dll_load_failed	无法加载 7z.dll: {0}	66d7555a
 core.dll_missing_exports	7z.dll 缺少必要的导出函数	303fec2b
 core.dll_formats_failed	GetNumberOfFormats 失败	f25e7f29
-core.task_extract_failed	部分项目解压失败	73d74623
+core.task_extract_failed	部分项目解压失败	b465ed34
 core.task_test_failed	有项目测试失败	5d96975e
-core.task_unreadable	部分文件无法读取	a0499c76
-core.task_no_amsi	无法使用 Windows 的恶意软件扫描接口（AMSI）	ce19a6fc
+core.task_unreadable	部分文件无法读取	221c4079
+core.task_no_amsi	无法使用 Windows 的恶意软件扫描接口（AMSI）	c281e1fd
 core.task_threat_found	发现可疑的文件	c358268b
-core.task_hash_failed	有文件无法计算	cfa8f7b7
+core.task_hash_failed	有文件无法计算	096f796a
 core.temp_space_need	临时空间不足：需要约 {0} MB，“{2}”只剩 {1} MB	08f0bbc5
 core.temp_space_full	临时空间不足：“{2}”已满（剩 {1} MB）	04139f08
 main.open_preview_key	按住按键打开压缩文件时直接预览图片	4ec4fba1
@@ -1286,8 +1286,8 @@ shell.preset_fast	快速	8db6a2f1
 shell.preset_mail	邮件 / 分享	bd390aae
 shell.preset_backup	备份	dd96994d
 shell.preset_store	仅存储，不压缩	05d2dfd8
-preview.set_wallpaper	设为桌面背景…	a8535aeb
-preview.wallpaper_title	设为桌面背景	bddfd29e
+preview.set_wallpaper	设为桌面背景…	179ef67e
+preview.wallpaper_title	设为桌面背景	f22d4930
 preview.wallpaper_hint	这会更换你的桌面背景。图片的副本会存放在文件夹“{0}”，所以关闭压缩文件后桌面背景仍然在（之后可自行删除）。	545a014e
 preview.wallpaper_position	图片位置	57ec5754
 preview.wallpaper_fill	填充	7adb6736
@@ -1299,9 +1299,9 @@ preview.wallpaper_span	跨所有屏幕	f9ac80c1
 preview.wallpaper_screen	屏幕	5cc847f9
 preview.wallpaper_all_screens	所有屏幕	36e42090
 preview.wallpaper_screen_n	屏幕 {0}	450737fa
-preview.wallpaper_set	设为桌面背景	bddfd29e
-preview.wallpaper_done	桌面背景已更换	db9a8288
-preview.wallpaper_failed	无法更换桌面背景	fdcbceb4
+preview.wallpaper_set	设为桌面背景	f22d4930
+preview.wallpaper_done	桌面背景已更换	608c9e4c
+preview.wallpaper_failed	无法更换桌面背景	22511e38
 preview.save_as_original	原始文件（{0}）	55a52041
 preview.save_as_type	{0} 图片	4b7c0e56
 main.updates	更新	c76d1807
@@ -1309,7 +1309,7 @@ main.update_check	检查新版本	459eada1
 main.update_check_hint	每周一次向 aegisulf.com 询问最新版本的编号。不会发送其他数据。安装版会一并下载更新，但只有在你选择时才会安装。	ff79bd40
 main.update_check_now	立即检查	2ce5dd0d
 main.update_checking	检查中...	494d0f68
-main.update_check_failed	无法连接到网站。	16d35b69
+main.update_check_failed	无法连接到网站。	8ebc8a68
 main.update_up_to_date	LycanZip {0} 已是最新版本。	c3b654ab
 main.update_available	有新版本 {0}	d3f8a66c
 main.update_with_command	请用这个命令更新：{0}	1d9bdc7c
@@ -1323,15 +1323,15 @@ fmt.bar_gap	　｜　	af18a86b
 fmt.list_sep	、	d3bc9a37
 fmt.comma	，	d3bc9a37
 main.restart_explorer	重启文件资源管理器	4f2f2310
-main.restart_explorer_hint	右键菜单的更改还没出现时使用：开启或关闭菜单之后，或更新之后。	9826207f
+main.restart_explorer_hint	右键菜单的更改还没出现时使用：开启或关闭菜单之后，或更新之后。	e40eeb1a
 main.restart_explorer_do	重启	b134bd55
 main.restart_explorer_title	要重启文件资源管理器吗？	1247b286
 main.restart_explorer_question	打开的文件夹窗口会关闭，任务栏会短暂消失。请先完成文件资源管理器里正在做的事。	bb88d250
 main.menu_updated	LycanZip 已更新	40f2217e
-main.menu_updated_restart_explorer	重启文件资源管理器后，右键菜单也会使用新版。	4f4ab0bd
+main.menu_updated_restart_explorer	重启文件资源管理器后，右键菜单也会使用新版。	2cc03e26
 main.off	关闭	e3de5ab0
 main.virustotal_lookup	在 VirusTotal 查询	45155d86
-main.virustotal_lookup_tip	计算 SHA-256 后用浏览器打开 VirusTotal。只会发送哈希值，不会上传文件。VirusTotal 没见过的哈希值，不代表文件安全。	162ec07b
+main.virustotal_lookup_tip	计算 SHA-256 后用浏览器打开 VirusTotal。只会发送哈希值，不会上传文件。VirusTotal 没见过的哈希值，不代表文件安全。	3b81e2ba
 main.resize_column	调整列宽	a352329f
 main.reset_column_widths	还原列宽	0d1aad85
 main.ratio	压缩率	794f65e9
@@ -1353,30 +1353,30 @@ main.info_link	链接目标：{0}\n	3502a252
 main.info_block	固实块：{0}\n	81074eb6
 main.info_offset	从压缩文件的第 {0} 字节开始\n	5f8618a5
 main.info_comment	注释：{0}\n	5491205f
-core.dll_not_pinned	7z.dll 不是 LycanZip 附带的那一个，所以没有加载：{0}。请重新安装 LycanZip 以获取正确的文件	ab86763d
-core.dll_missing_pinned	在 LycanZip 旁边找不到 7z.dll。请重新安装 LycanZip 以找回该文件	2568bd9b
+core.dll_not_pinned	7z.dll 不是 LycanZip 附带的那一个，所以没有加载：{0}。请重新安装 LycanZip 以获取正确的文件	55756a28
+core.dll_missing_pinned	在 LycanZip 旁边找不到 7z.dll。请重新安装 LycanZip 以找回该文件	669d60e7
 main.update_install_now	立即安装	8607e4ba
 main.update_install_title	安装更新	ac0f0e99
 main.update_install_question	要下载并安装 LycanZip {0}（{1}）吗？LycanZip 会关闭，并自动重新启动。	77267b1b
 main.update_downloading	正在下载更新… {0}%	a19e7001
 main.update_not_in_feed	目前还没有可以安装的新版本，请稍后再试。	7bc79e7b
-main.update_failed	无法下载更新，或更新未通过验证，没有做任何更改。请稍后再试。	aa9ff9d1
+main.update_failed	无法下载更新，或更新未通过验证，没有做任何更改。请稍后再试。	fd6c8a20
 main.update_tasks_running	还有任务正在运行。请等它们完成，或取消它们，再安装更新。	5f0e8545
 main.update_ready	版本 {0} 已可安装	bb0155f4
 main.update_ready_hint	LycanZip 会关闭并自动重新启动，完成更新。	2953ac9d
 main.update_restart_now	重新启动并更新	68d74304
 main.two_copies_title	LycanZip 安装了两份	ae047f6d
-main.two_copies_store_owns	这台电脑也安装了 Microsoft Store 版的 LycanZip。右键菜单与文件类型由 Store 版提供，所以这一份已经把自己的关掉，文件资源管理器只会显示一个 LycanZip。\n\n只保留一份会比较简单：可以在“已安装的应用”中卸载不用的那一份。\n\n这一份：{0}	a26b2e9a
-main.two_copies_other_has_menu	另一份 LycanZip 也注册了自己的右键菜单或文件类型，文件资源管理器可能会显示两个 LycanZip。请启动那一份一次（它发现这个版本时会把自己的关掉），或在“已安装的应用”中卸载它。\n\n另一份：{0}	35d66071
+main.two_copies_store_owns	这台电脑也安装了 Microsoft Store 版的 LycanZip。右键菜单与文件类型由 Store 版提供，所以这一份已经把自己的关掉，文件资源管理器只会显示一个 LycanZip。\n\n只保留一份会比较简单：可以在“已安装的应用”中卸载不用的那一份。\n\n这一份：{0}	6e235cb1
+main.two_copies_other_has_menu	另一份 LycanZip 也注册了自己的右键菜单或文件类型，文件资源管理器可能会显示两个 LycanZip。请启动那一份一次（它发现这个版本时会把自己的关掉），或在“已安装的应用”中卸载它。\n\n另一份：{0}	a43a4a6a
 main.open_installed_apps	打开“已安装的应用”	2765c7aa
-main.store_version_provides_menu	这台电脑安装了 Microsoft Store 版的 LycanZip：右键菜单与文件类型由它提供，所以这一份的都是关闭的。	f670f18e
-main.other_copy_note	另一份 LycanZip 也注册了右键菜单或文件类型：{0}\n请启动它一次（它发现这个版本时会把自己的关掉），或卸载它，文件资源管理器就只会显示一个 LycanZip。	883c2d94
-main.store_menu_switch_hint	显示或隐藏文件资源管理器里所有的 LycanZip 项目（右键菜单；Windows 11 还有右键拖放的菜单）。下次打开菜单时生效，不会注册或删除任何东西。	756e4de1
+main.store_version_provides_menu	这台电脑安装了 Microsoft Store 版的 LycanZip：右键菜单与文件类型由它提供，所以这一份的都是关闭的。	19146172
+main.other_copy_note	另一份 LycanZip 也注册了右键菜单或文件类型：{0}\n请启动它一次（它发现这个版本时会把自己的关掉），或卸载它，文件资源管理器就只会显示一个 LycanZip。	b1a4b9fa
+main.store_menu_switch_hint	显示或隐藏文件资源管理器里所有的 LycanZip 项目（右键菜单；Windows 11 还有右键拖放的菜单）。下次打开菜单时生效，不会注册或删除任何东西。	ace7880d
 main.welcome_offer_title	第一次使用 LycanZip？	e06f512c
-main.welcome_offer_hint	花一分钟选择外观、声音与预览方式。	ebdcfb8d
+main.welcome_offer_hint	花一分钟选择外观、声音与预览方式。	730a2801
 main.welcome_offer_start	开始设置	a5041fda
 main.welcome_offer_no	不用了	5f5c4384
-welcome.file_explorer_menu	文件资源管理器的右键菜单	7000f59a
+welcome.file_explorer_menu	文件资源管理器的右键菜单	82d75ff4
 main.view_small_icons	小图标	9fd460c2
 main.view_medium_icons	中图标	66c5bbfe
 main.view_large_icons	大图标	7d71ad7d
@@ -1438,14 +1438,14 @@ main.remember_run_passwords_desc	用对的密码会留在内存中并优先尝�
 main.remember_password_default	“记住这个密码”默认勾选	7f51be69
 main.remember_password_default_desc	在密码对话框中。关闭时，只有你勾选的密码才会保存。	dbbb2f08
 main.saved_passwords	已保存的密码	b3c61c55
-main.saved_passwords_desc	保存在设置旁的 passwords.dat，以你的 Windows 账户加密，只有这台电脑的这个账户能读取（便携版搬到别的电脑后读不出来）。无法防范在你的账户下运行的恶意程序。	c21e27eb
+main.saved_passwords_desc	保存在设置旁的 passwords.dat，以你的 Windows 账户加密，只有这台电脑的这个账户能读取（便携版搬到别的电脑后读不出来）。无法防范在你的账户下运行的恶意程序。	91b1c1ad
 main.add_password	添加密码	7b7a8260
 main.import_passwords	导入…	4834caf8
 main.export_passwords	导出…	0a116345
 main.clear_unreadable_passwords	删除已保存的密码	2063bc45
 main.saved_passwords_unreadable	无法读取已保存的密码：它们是在另一个 Windows 账户或另一台电脑上保存的，或者文件已损坏。	bf64511e
 main.clear_unreadable_passwords_question	要删除 passwords.dat 吗？里面的密码会丢失，之后可以重新保存新的密码。	942eb96f
-main.no_saved_passwords	还没有保存任何密码。输入密码时勾选“记住这个密码”，或在这里添加。	0be995a4
+main.no_saved_passwords	还没有保存任何密码。输入密码时勾选“记住这个密码”，或在这里添加。	43e4fe89
 main.hidden_password	已隐藏的密码	a51156d2
 main.never_used	尚未使用	984ec5ee
 main.copy_password	复制密码	cda3abab
@@ -1492,8 +1492,8 @@ main.no_saved_password_fits	已保存的密码都不正确。	f5d39707
 main.use_saved_password	使用已保存的密码	ccb81a8c
 main.show_passwords	显示密码	a7656741
 main.save_button	保存	efc007a3
-core.repack_damaged	压缩文件中有 {0} 个项目无法读取（已损坏），没有进行转换。	abbaaa71
-core.repack_test_failed	新的压缩文件没有通过完整性测试，原压缩文件没有更改。	41a7b625
+core.repack_damaged	压缩文件中有 {0} 个项目无法读取（已损坏），没有进行转换。	8a4df8cd
+core.repack_test_failed	新的压缩文件没有通过完整性测试，原压缩文件没有更改。	95bd5e13
 core.repack_count_mismatch	新的压缩文件有 {0} 个文件，原压缩文件有 {1} 个。	80a46cfa
 main.convert_archive_format	转换压缩文件格式…	9555ac3f
 main.convert_archive_title	转换压缩文件格式	14c35dc9
@@ -1508,28 +1508,28 @@ main.new_password	新的密码	d850ee18
 main.convert_each_keeps_name	每个压缩文件沿用原来的文件名，扩展名改为 {0}	86eeb4df
 main.password_removed	已移除密码（新的压缩文件已通过完整性测试）	8451dd24
 main.archive_upgraded	已升级压缩文件：文件名现在以 UTF-8 保存	abec33f5
-main.items_left_out_original_kept	（有些项目无法读取而被跳过，所以不提供删除原文件）	f4309fa4
+main.items_left_out_original_kept	（有些项目无法读取而被跳过，所以不提供删除原文件）	49d22ec2
 main.conversion	转换	9151f843
 main.password_removal	移除密码	43970eb1
 task.tested	，已测试	0d1a310d
 task.left_out	，跳过 {0} 个	170b0356
 shell.convert	转换压缩文件格式…	9555ac3f
 main.start_converting	开始转换	69bc1019
-main.upgrade_confirm_text	升级后文件名会照下面的样子以 UTF-8 永久保存。如果看起来是乱码，请先换一个编码。	35846f99
-main.upgrade_encoding_uncertain	自动检测的编码不确定，请仔细确认文件名。	28d37b63
+main.upgrade_confirm_text	升级后文件名会照下面的样子以 UTF-8 永久保存。如果看起来是乱码，请先换一个编码。	21bb7734
+main.upgrade_encoding_uncertain	自动检测的编码不确定，请仔细确认文件名。	c682e23e
 main.upgrade_button	升级	a6f47e00
-main.convert_names_note	文件名会照当前显示的样子（{0}）写入。如果看起来是乱码，请先返回换一个编码。	4563f36d
+main.convert_names_note	文件名会照当前显示的样子（{0}）写入。如果看起来是乱码，请先返回换一个编码。	27179ba1
 main.tar_names_title	以 UTF-8 保存文件名？	1cc12cbc
-main.tar_names_text	这个 tar 压缩文件的文件名没有编码标记。修改时所有文件名都会照下面的样子以 UTF-8 永久保存。如果看起来是乱码，请取消，先在右上角换一个编码。	85e7fd4d
+main.tar_names_text	这个 tar 压缩文件的文件名没有编码标记。修改时所有文件名都会照下面的样子以 UTF-8 永久保存。如果看起来是乱码，请取消，先在右上角换一个编码。	0f7ef943
 core.protected_move_cancelled	没有放入 {0}：此文件夹需要管理员权限，但未获得。	22f8dbad
-core.protected_move_failed	无法将结果移到 {0}（{1}）。	8f4f7d89
+core.protected_move_failed	无法将结果移到 {0}（{1}）。	7af78f29
 main.drag_nothing_written	没有放入任何文件。如果该文件夹需要管理员权限，请改用“解压到…”，或在设置中关闭“拖出文件时直接流式传输”。	d7f177dc
 main.safety_title	请留意这个压缩文件	5298c70e
 main.safety_disguised	{0} 个文件伪装成其他类型，可能是程序，例如 {1}	0591efb1
-main.safety_unsafe_paths	{0} 个项目的路径不安全，解压时会跳过，例如 {1}	6618dcd9
+main.safety_unsafe_paths	{0} 个项目的路径不安全，解压时会跳过，例如 {1}	2aa19e93
 main.safety_both	{0} 个文件伪装成其他类型，{1} 个路径不安全，例如 {2}	6c0af725
 win11.trust_title	要信任 LycanZip 的证书吗？	9d36cd0b
-win11.trust_text	Windows 11 的新式右键菜单需要已签名的包。LycanZip 使用自己的证书签名，但 Windows 还不认识这个证书。接下来 Windows 会请求管理员权限，把这个证书添加到这台电脑的“受信任人”。\n\n之后，用这个证书签名的包在这台电脑上安装时不会出现警告；LycanZip 只用它签名自己的菜单包。以后也可以移除这个证书（certlm.msc 中的“受信任人”）。Microsoft Store 版不需要这一步。	6d4479fc
+win11.trust_text	Windows 11 的新式右键菜单需要已签名的包。LycanZip 使用自己的证书签名，但 Windows 还不认识这个证书。接下来 Windows 会请求管理员权限，把这个证书添加到这台电脑的“受信任人”。\n\n之后，用这个证书签名的包在这台电脑上安装时不会出现警告；LycanZip 只用它签名自己的菜单包。以后也可以移除这个证书（certlm.msc 中的“受信任人”）。Microsoft Store 版不需要这一步。	455f440a
 win11.trust_button	信任并添加菜单	0c5d5389
 main.copy_tree	复制目录结构	acea5f18
 main.copy_tree_text	纯文本树状图	0f85a1a9
@@ -1566,10 +1566,10 @@ main.normalize_do	开始整理	67b991b2
 main.normalize_done	压缩包已整理并更新完成	248cc2ac
 main.normalize_nothing_to_do	此压缩包已经很干净，没有需要整理的项目。	ab4e01d9
 welcome.store_default_apps_hint	Microsoft Store 版需在 Windows 设置中将 LycanZip 设为默认压缩包打开程序。	54ce397c
-main.store_removed_title	要恢复右键菜单与文件关联吗？	fdef8d9c
-main.store_removed_text	检测到先前共存的 Microsoft Store 版 LycanZip 已移除。此版本先前为避免重复而停用了自身的右键菜单与文件关联，要现在恢复吗？	e2b5c532
+main.store_removed_title	要恢复右键菜单与文件关联吗？	77a6f9fa
+main.store_removed_text	检测到先前共存的 Microsoft Store 版 LycanZip 已移除。此版本先前为避免重复而停用了自身的右键菜单与文件关联，要现在恢复吗？	fd86d06c
 main.store_removed_restore	立即恢复	1e4932de
-main.store_removed_restored	已恢复右键菜单与文件关联。	8f80624f
+main.store_removed_restored	已恢复右键菜单与文件关联。	a0a64ab1
 core.par2_tool_missing	找不到 PAR2 工具：{0}	163badfa
 core.par2_cannot_start	无法启动 PAR2 工具 ({0})	b4444837
 core.par2_bad_file	{0} 不是可用的 PAR2 修复数据	4d8fa7d2
@@ -1596,4 +1596,48 @@ main.font_extra_large	特大（20 px）	77b01782
 main.font_largest	最大（24 px）	d429225e
 shell.verify_par2	用 LycanZip 验证修复数据	cfe072e1
 core.volume_missing	分卷压缩包缺少一个分卷：{0}	f6188009
-core.volume_damaged	这些分卷无法合成一个压缩包打开（有分卷丢失或损坏）：{0}	96f78bf5
+core.volume_damaged	这些分卷无法合成一个压缩包打开（有分卷丢失或损坏）：{0}	515c08be
+main.browse_folders	浏览文件夹	f757eb7f
+main.back_previous_folder	返回上一个文件夹	c00b41e7
+main.back_previous_folder_tip	返回上一个文件夹（Alt+←）	e9a8bbcf
+main.refresh_folder	刷新	56e3badc
+main.cannot_open_folder	无法打开文件夹	6109bf43
+main.online_only	仅联机可用（打开时会下载）	f0de25d6
+main.cut	剪切	38d13bda
+main.copy	复制	af74f7c5
+main.drop_move_to	移动到 {0}	5b834774
+main.drop_copy_to	复制到 {0}	27908652
+main.drop_add_to	添加到 {0}	237fd567
+main.delete_permanently_title	永久删除？	afd1aa16
+main.delete_permanently_one	要永久删除“{0}”吗？此操作无法撤消。	cce2a4d4
+main.delete_permanently_many	要永久删除这 {0} 个项目吗？此操作无法撤消。	1ff226ed
+main.drive_has_no_recycle_bin	此驱动器没有回收站。	38ac7e9e
+main.file_operation_failed	无法更改文件	217d5a4c
+main.file_operation_running	Windows 仍在复制、移动或删除文件。请等待其完成，或在它自己的窗口中取消。	1ffa9910
+main.open_archive_to_add	“{0}”已加密，或使用旧编码的文件名。请先打开它，再把文件拖进去。	25fa6082
+main.delete_files_keys	删除所选文件：移到回收站 / 永久删除（浏览文件夹）	e8a74beb
+main.cut_copy_files_keys	剪切 / 复制所选文件（浏览文件夹）	e2bea0bf
+main.selected_count	已选 {0} 项	e5084bff
+main.koi8_r_cyrillic	KOI8-R（西里尔文，Unix）	77ea6573
+main.cp857_turkish_dos	CP857（土耳其文，DOS）	9a65bd98
+main.windows_874_thai	Windows-874（泰文）	fd55522b
+core.zip_comment_too_long	注释太长：{0} 字节（上限为 {1}）	fb4899d1
+core.zip_comment_cannot_edit	无法修改这个压缩文件的注释：{0}	e4ec2dcd
+core.zip_comment_changed	读取之后压缩文件被其他程序修改了。请重新打开后再试一次。	faf1eca4
+core.zip_comment_write_failed	无法写入注释（文件可能正被其他程序使用，或没有写入权限）：{0}	63999b4c
+core.zip_comment_reason_not_zip	这不是 ZIP 压缩文件	8f7a6a7e
+core.zip_comment_reason_no_end_record	ZIP 压缩文件的结尾记录丢失或损坏	6d0689e0
+core.zip_comment_reason_data_after_end	压缩文件结尾之后还有其他数据	ba1697b8
+core.zip_comment_reason_split	这是分卷压缩文件	c2ef6a97
+core.zip_comment_reason_read_only	文件是只读的	ede81c2a
+core.zip_comment_volume_failed	压缩文件已创建，但注释无法写入最后一个分卷	83ed1be9
+core.zip_comment_not_kept	压缩文件已修改，但无法保留原来的注释	6d63447e
+main.add_comment	添加注释…	a527a0d0
+main.edit_comment	编辑注释…	9a48ed39
+main.no_comment	没有注释	8e785c90
+main.comment_bytes_used	{0} / {1} 字节	cfefec86
+main.remove_comment	删除注释	fc3b84eb
+main.save_comment	保存	efc007a3
+main.add_archive_comment	添加压缩文件注释…	5ef4e7c1
+main.edit_path	编辑路径	9bf5f294
+main.edit_path_browsing	编辑路径（浏览文件夹）	62b1a707

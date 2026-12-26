@@ -12,6 +12,7 @@
 #include "lycan/security.h"
 #include "lycan/tempdir.h"
 #include "lycan/update.h"
+#include "lycan/zipcomment.h"
 
 namespace lycan {
 namespace fs = std::filesystem;
@@ -109,6 +110,8 @@ RepackReport RepackArchive(const fs::path& archive, const fs::path& output, cons
     OpenOptions oo = o.open;
     oo.tempDir = o.scratch;
     auto src = ArchiveSource::Open(archive, oo);
+    const NameEncodingInfo srcNames = src->NameEncoding();
+    const ZipCommentInfo oldComment = ReadZipComment(archive, srcNames.applicable ? srcNames.codepage : 0);
     {
         ArchiveType srcType = ArchiveType::Zip;
         const bool sameFormat = src->Caps().canModify && WritableTypeOf(*src, srcType) && srcType == o.compress.type;
@@ -218,6 +221,15 @@ RepackReport RepackArchive(const fs::path& archive, const fs::path& output, cons
     }
     const uint64_t expectedFiles = o.stripJunk ? CountRegularFiles(inputs) : rep.files;
     CompressOptions co = o.compress;
+    if (co.type == ArchiveType::Zip && co.zipComment.empty() && oldComment.isZip && !oldComment.raw.empty()) {
+        // the comment of the old zip goes to the new one (when it still fits after the conversion to UTF-8)
+        try {
+            (void)EncodeZipComment(oldComment.text);
+            co.zipComment = oldComment.text;
+        } catch (const Error&) {
+            rep.warnings.push_back(Message::Make(L"core.zip_comment_not_kept"));
+        }
+    }
     co.overwrite = o.inPlace;    // the scratch file next to the archive may be left from an earlier attempt
     co.pathMode = PathMode::Relative;
     co.skipThumbsDb = false;     // the archive had them: they stay

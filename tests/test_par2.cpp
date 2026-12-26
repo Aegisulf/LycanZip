@@ -232,6 +232,53 @@ int main() {
         q.Wait(t);
         EXPECT(q.Get(t, info) && info.state == TaskState::Completed);
     }
+    // a conversion adds recovery data too (split here: one set over all volumes); not with inPlace; cancelling in the PAR2 part leaves nothing
+    for (const bool worker : {false, true}) {
+        const fs::path cdir = root / (worker ? L"轉換 worker" : L"轉換");
+        fs::create_directories(cdir);
+        Write(cdir / L"a.bin", Random(2 << 20, 31));
+        TaskQueue q(1, worker ? MakeProcessExecutor() : MakeInProcessExecutor());
+        CompressOptions co;
+        co.type = ArchiveType::Zip;
+        co.level = 0;
+        const uint64_t made = q.EnqueueCompress(cdir / L"a.zip", {cdir / L"a.bin"}, co);
+        q.Wait(made);
+        co.type = ArchiveType::SevenZip;
+        co.volumeSize = 1 << 20;
+        TaskInfo info;
+        const uint64_t id = q.EnqueueRepack(cdir / L"a.zip", cdir / L"b.7z", co, {}, false, false, true, false, false, 10);
+        q.Wait(id);
+        EXPECT(q.Get(id, info) && info.state == TaskState::Completed && info.repack.tested);
+        EXPECT(info.repack.outputs.size() == 3 && info.repack.par2Error.empty());
+        EXPECT(info.repack.par2Files.size() == 1 && info.repack.par2Files[0] == cdir / L"b.7z.par2");
+        EXPECT(Par2Verify(cdir / L"b.7z.par2", {}).status == Par2Status::Ok);
+
+        co.volumeSize = 0;
+        const uint64_t plain = q.EnqueueRepack(cdir / L"a.zip", cdir / L"c.7z", co, {}, false, false, true);
+        q.Wait(plain);
+        EXPECT(q.Get(plain, info) && info.state == TaskState::Completed && !fs::exists(cdir / L"c.7z.par2"));
+        co.type = ArchiveType::Zip;
+        const uint64_t inPlace = q.EnqueueRepack(cdir / L"a.zip", {}, co, {}, true, false, true, false, false, 10);
+        q.Wait(inPlace);
+        EXPECT(q.Get(inPlace, info) && info.state == TaskState::Completed && !fs::exists(cdir / L"a.zip.par2"));
+    }
+    {
+        const fs::path cdir = root / L"轉換";
+        TaskSpec spec;
+        spec.kind = TaskKind::Repack;
+        spec.archive = cdir / L"a.zip";
+        spec.output = cdir / L"stop.7z";
+        spec.compressOptions.type = ArchiveType::SevenZip;
+        spec.compressOptions.level = 0;
+        spec.repackTest = true;
+        spec.par2Redundancy = 10;
+        bool cancelled = false;
+        TaskControl control;
+        try {
+            MakeInProcessExecutor()->Execute(spec, [](uint64_t done, uint64_t total) { return !total || done * 100 <= total * 96; }, control);
+        } catch (const Error& e) { cancelled = e.cancelled(); }
+        EXPECT(cancelled && !fs::exists(spec.output) && !fs::exists(cdir / L"stop.7z.par2") && fs::exists(spec.archive));
+    }
     EXPECT(Par2PathFor(root / L"a.7z") == root / L"a.7z.par2");
     EXPECT(Par2PathFor(root / L"a.7z.001") == root / L"a.7z.par2");
     {   // the main file of a set, from one of its volumes (the right-click menu may get any of them)

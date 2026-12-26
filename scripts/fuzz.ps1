@@ -3,7 +3,7 @@
 # A crash leaves a crash-<hash> file in the corpus folder of that target; rerun the target with that file to reproduce.
 param(
     [int]$Seconds = 300,
-    [string[]]$Targets = @("paths", "encoding", "open", "iso", "update"),
+    [string[]]$Targets = @("paths", "encoding", "open", "iso", "update", "zipcomment"),
     [switch]$NoBuild,
     [string]$CorpusDir = ""
 )

@@ -38,6 +38,8 @@ struct RepackReport {
     std::vector<Message> skipped;                 // items left out (damaged with skipDamaged, or refused by the safety rules)
     std::vector<Message> warnings;                // from packing (ZipCrypto is weak ...), or the counts do not match
     std::vector<Message> errors;                  // the test of the new archive failed (not inPlace: the file is kept)
+    std::vector<std::filesystem::path> par2Files; // PAR2 recovery data made after the archive (TaskSpec::par2Redundancy)
+    Message par2Error;                            // making it failed (the archive itself is fine)
     bool ok() const { return errors.empty(); }
 };
 

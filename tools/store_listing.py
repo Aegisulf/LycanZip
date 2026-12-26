@@ -10,18 +10,38 @@ and remove the spaces around search terms. Run gen_store_art.py first. Output: d
     python tools/store_listing.py <exported.csv>
 
 Without a CSV it writes the folder for tools/msstore.py (the submission API) instead: dist/store-listing/<VERSION>/msstore/
-release-notes/<lang>.txt and listings/<lang>/images/screenshots/<n>-<name>.png, from the same texts and images.
+release-notes/<lang>.txt and listings/<lang>/images/screenshots/<n>-<name>.png, from the same texts and images; for the
+languages of FIRST_LISTING also listings/<lang>/description.txt, features.txt and keywords.txt from docs/STORE-LISTING.md.
 """
 import csv
 import io
 import json
 import os
+import re
 import shutil
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, os.path.join(ROOT, "assets", "design", "tools"))
 import gen_store_art as art   # noqa: E402  (the order and names of the images)
+
+# Languages that have no listing in Partner Center yet: msstore.py --listing adds them with these texts. Empty it once they are in.
+FIRST_LISTING = {"pt-BR", "ru-RU"}
+
+
+def listing_texts(key):
+    """(description, features, search terms) of a language in docs/STORE-LISTING.md: its "## ... (xx-yy)" section,
+    whose bold headings come in the order product name, description, what's new, features, search terms."""
+    doc = open(os.path.join(ROOT, "docs", "STORE-LISTING.md"), encoding="utf-8").read()
+    m = re.search(r"^## .*\(%s\)\n(.*?)(?=^---$|^## |\Z)" % re.escape(key.lower()), doc, re.M | re.S)
+    if not m:
+        sys.exit("no section (%s) in docs/STORE-LISTING.md" % key.lower())
+    parts = [p.strip() for p in re.split(r"^\*\*.*\*\*.*$", m.group(1), flags=re.M)[1:]]
+    if len(parts) != 5:
+        sys.exit("the section (%s) of docs/STORE-LISTING.md does not have five headings" % key.lower())
+    features = [re.sub(r"^\d+\.\s*", "", l) for l in parts[3].splitlines() if l.strip()]
+    terms = [t.strip() for t in parts[4].split(",") if t.strip()]
+    return parts[1], features, terms
 
 
 def notes_of(key, texts):
@@ -54,6 +74,12 @@ def write_msstore(texts, out):
         open(os.path.join(store, "release-notes", key + ".txt"), "w", encoding="utf-8").write(notes_of(key, texts))
         shots = os.path.join(store, "listings", key, "images", "screenshots")
         os.makedirs(shots)
+        if key in FIRST_LISTING:
+            description, features, terms = listing_texts(key)
+            folder = os.path.join(store, "listings", key)
+            open(os.path.join(folder, "description.txt"), "w", encoding="utf-8").write(description)
+            open(os.path.join(folder, "features.txt"), "w", encoding="utf-8").write("\n".join(features))
+            open(os.path.join(folder, "keywords.txt"), "w", encoding="utf-8").write("\n".join(terms))
         for i, (name, src) in enumerate(images_of(key, texts), 1):
             shutil.copyfile(src, os.path.join(shots, "%02d-%s.png" % (i, name)))
     print(store)

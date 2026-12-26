@@ -83,7 +83,7 @@ try {
             $p = Fresh-App (Join-Path $zips "$name.zip") $ini
             $sw = [Diagnostics.Stopwatch]::StartNew()
             $win = $null; $end = (Get-Date).AddSeconds(240)
-            while (-not $win -and (Get-Date) -lt $end) { try { $w = Get-Win $p; if ($w -and (Find $w "解壓縮到此")) { $win = $w } } catch { }; if (-not $win) { Start-Sleep -Milliseconds 300 } }
+            while (-not $win -and (Get-Date) -lt $end) { try { $w = Get-Win $p; if ($w -and (Find $w "解壓縮到此處")) { $win = $w } } catch { }; if (-not $win) { Start-Sleep -Milliseconds 300 } }
             $tOpen = [Math]::Round($sw.Elapsed.TotalSeconds, 1)
             if (-not $win) { Say ("{0,-12} {1,-8} NOT OPEN after {2} s" -f $name, $view, $tOpen); $failures++; continue }
             $script:probeWin = $win; $script:maxLatency = 0.0
@@ -134,7 +134,7 @@ try {
         $baseZip = "$t\base.zip"
         $ini = "compact_close_when_done=true`nview_mode=details`n[state]`nwelcome_done=true`n"
         $p = Fresh-App $baseZip $ini
-        $win = Get-Win $p; Wait-Find $win "解壓縮到此" 30 | Out-Null; Start-Sleep -Seconds 2
+        $win = Get-Win $p; Wait-Find $win "解壓縮到此處" 30 | Out-Null; Start-Sleep -Seconds 2
         $null = Busy-Time $p 30
         $memStart = Mem-MB $p
         Say "the main window shows base.zip: $memStart MB, $(Count-Windows $p.Id) window(s)"

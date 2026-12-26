@@ -79,6 +79,13 @@ namespace
         void await_resume() const noexcept {}
     };
 
+    inline void CopyText(std::wstring const& text)
+    {
+        winrt::Windows::ApplicationModel::DataTransfer::DataPackage dp;
+        dp.SetText(winrt::hstring{text});
+        winrt::Windows::ApplicationModel::DataTransfer::Clipboard::SetContent(dp);
+    }
+
     inline std::wstring FromUtf8(std::string const& s)
     {
         if (s.empty()) return {};

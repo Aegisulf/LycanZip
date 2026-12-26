@@ -186,7 +186,7 @@ try:
     last = sorted(miss.glob("vol.7z.0*"))[-1]
     last.unlink()
     p = run("t", str(miss / "vol.7z.001"))
-    check(p.returncode != 0 and "cannot be opened as one archive" in (p.stdout + p.stderr).decode("utf-8", errors="replace"), "a missing last volume fails the test")
+    check(p.returncode != 0 and "can't be opened as one archive" in (p.stdout + p.stderr).decode("utf-8", errors="replace"), "a missing last volume fails the test")
     # split files of something that is not an archive still open as the joined file
     (miss / "movie.bin.001").write_bytes(os.urandom(5000))
     (miss / "movie.bin.002").write_bytes(os.urandom(5000))
@@ -223,8 +223,12 @@ try:
         ("kr", "949", ["한국어/파일.txt", "프로젝트/설계문서.docx", "안녕하세요.txt"]),
         ("cp866", "866", ["Документы/Отчет за 2023 год.docx", "Документы/Протокол совещания.txt", "Фотографии/Отпуск на море.jpg"]),
         ("cp1251", "1251", ["Документы/Отчет за 2023 год.docx", "Документы/Протокол совещания.txt", "Фотографии/Отпуск на море.jpg"]),
+        ("koi8r", "20866", ["Документы/Отчет за 2023 год.docx", "Документы/Протокол совещания.txt", "Фотографии/Отпуск на море.jpg"]),
+        ("cp857", "857", ["Belgeler/Yıllık Rapor 2023.docx", "Belgeler/Toplantı Notları.txt", "Fotoğraflar/Tatil Şubat.jpg"]),
+        ("cp874", "874", ["เอกสาร/รายงานประจำปี.docx", "รูปภาพ/วันหยุด.jpg", "ภาษาไทย.txt"]),
     ]
-    pycp = {"950": "cp950", "936": "gbk", "932": "cp932", "949": "cp949", "866": "cp866", "1251": "cp1251"}
+    pycp = {"950": "cp950", "936": "gbk", "932": "cp932", "949": "cp949", "866": "cp866", "1251": "cp1251", "20866": "koi8_r",
+            "857": "cp857", "874": "cp874"}
     for tag, cp, names in enc_cases:
         arc = root / f"enc_{tag}.zip"
         make_legacy_zip(arc, [(n.encode(pycp[cp]), ("data " + n).encode("utf-8")) for n in names])
@@ -553,6 +557,41 @@ try:
     check(" cli] INFO  cli: l" in text, "log: LYCAN_LOG=debug adds the detailed lines")
     p = subprocess.run([exe, "info"], capture_output=True, env=env)
     check(str(logdir) in p.stdout.decode("utf-8", errors="replace"), "info: tells where the log is")
+
+    # ZIP comments: comment reads / sets / clears in place, a --comment sets it when creating
+    cdir = root / "comments"
+    cdir.mkdir()
+    carc = cdir / "c.zip"
+    run("a", str(carc), str(hdir / "sub"), check_rc=0)
+    p = run("comment", str(carc), check_rc=0)
+    check(p.stdout == b"", "comment: a zip without a comment prints nothing")
+    run("comment", str(carc), "--set", "說明 v1", check_rc=0)
+    p = run("comment", str(carc), check_rc=0)
+    check(p.stdout.decode("utf-8").rstrip("\r\n") == "說明 v1", "comment: --set is read back")
+    with zipfile.ZipFile(carc) as z:
+        check(z.comment.decode("utf-8") == "說明 v1", "comment: other tools read the comment as UTF-8")
+        check(z.testzip() is None, "comment: the archive is still valid after --set")
+    cfile = cdir / "note.txt"
+    cfile.write_bytes(b"\xef\xbb\xbf" + "第一行\n第二行".encode("utf-8"))
+    run("comment", str(carc), "--file", str(cfile), check_rc=0)
+    with zipfile.ZipFile(carc) as z:
+        check(z.comment == "第一行\r\n第二行".encode("utf-8"), "comment: --file drops the BOM and stores CR LF")
+    run("comment", str(carc), "--clear", check_rc=0)
+    with zipfile.ZipFile(carc) as z:
+        check(z.comment == b"", "comment: --clear removes it")
+    run("comment", str(carc), "--set", "a", "--clear", check_rc=2)
+    run("comment", str(cdir / "nope.zip"), check_rc=1)
+    run("a", str(cdir / "c.7z"), str(hdir / "sub"), check_rc=0)
+    p = run("comment", str(cdir / "c.7z"), "--set", "x", check_rc=1)
+    check(p.stderr.strip() != b"", "comment: a .7z cannot be given a comment (the reason is on stderr)")
+    run("a", str(cdir / "made.zip"), str(hdir / "sub"), "--comment", "x", check_rc=0)
+    with zipfile.ZipFile(cdir / "made.zip") as z:
+        check(z.comment == b"x", "a --comment: the new zip has the comment")
+    run("a", str(cdir / "made2.zip"), str(hdir / "sub"), "--comment-file", str(cfile), check_rc=0)
+    with zipfile.ZipFile(cdir / "made2.zip") as z:
+        check(z.comment == "第一行\r\n第二行".encode("utf-8"), "a --comment-file: the new zip has the comment")
+    p = run("a", str(cdir / "made.7z"), str(hdir / "sub"), "--comment", "x", check_rc=0)
+    check(b"comment" in p.stderr.lower(), "a --comment on a .7z: warns that only zip has a comment")
 
     # does not exist / not an archive
     run("l", str(root / "nope.zip"), check_rc=1)

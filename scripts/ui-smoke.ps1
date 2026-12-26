@@ -1,14 +1,19 @@
 ﻿# UI smoke test: operates LycanZip with UI Automation and verifies the main flows.
-# Usage: .\scripts\ui-smoke.ps1 [-Config Debug|Release] [-KeepShots] [-Section name,name ...] [-List]
+# Usage: .\scripts\ui-smoke.ps1 [-Config Debug|Release] [-KeepShots] [-Section name,name ...] [-List] [-Background]
 # Without -Section it runs everything; -List lists the names of all sections. Which section belongs to which source, and advice: see docs/TESTING.md.
 # It creates LycanZip.portable next to the exe so that the settings are written next to the exe (the settings of the user are not touched); removed at the end.
 # Note: needs an interactive desktop (it really operates windows); do not touch the mouse and keyboard while it runs.
-param([ValidateSet("Debug", "Release")][string]$Config = "Debug", [switch]$KeepShots, [string[]]$Section = @(), [switch]$List)
+# -Background: on a hidden desktop, so the PC can be used meanwhile; the sections that cannot run there ($ForegroundOnly) are listed as NOT RUN.
+param([ValidateSet("Debug", "Release")][string]$Config = "Debug", [switch]$KeepShots, [string[]]$Section = @(), [switch]$List, [switch]$Background)
 $ErrorActionPreference = "Stop"
-$AllSections = @("conflict", "settings", "password", "shell", "compress", "instance", "view", "viewmodes", "accent", "open", "listui", "preview", "flicker", "previewmeta", "animated", "fitmodes", "thumbs", "layout", "ctxmenu", "columns", "iconview", "nodecoder", "descend", "encoding", "i18n", "multiwin", "closeguard", "previewleak", "multipreview", "crash", "extractmodes", "compactopts", "afterbuttons", "saveimage", "workerproc", "background", "execopen", "audiopreview", "loadview", "bandfull", "tempdir", "previewpane", "settingssearch", "settingstabs", "titlebar", "paste", "tplmenu", "hash", "checksums", "firstframe", "hashsave", "feedbacka", "diaglog", "win11menu", "stalepath", "compactdone", "dataafterend", "keepdamaged", "dragimage", "previewonly", "shiftopen", "passwords", "masterpw", "repack", "reading", "stripdrag", "lockopen", "updatecheck", "installupdate", "virustotal", "colscroll", "newcols", "solidstream", "convertwall", "shellitems", "macmeta", "dupnames", "dragorder", "dragtemp", "treemenu", "previewfix", "smartstore", "modify", "editfile", "scan", "volumes", "existingout", "isocreate", "contrast", "welcome", "bombcheck", "par2")
+$AllSections = @("conflict", "settings", "password", "shell", "compress", "instance", "view", "viewmodes", "accent", "open", "listui", "preview", "flicker", "previewmeta", "animated", "fitmodes", "thumbs", "layout", "ctxmenu", "columns", "iconview", "nodecoder", "descend", "encoding", "i18n", "multiwin", "closeguard", "previewleak", "multipreview", "crash", "extractmodes", "compactopts", "afterbuttons", "saveimage", "workerproc", "background", "execopen", "audiopreview", "loadview", "bandfull", "tempdir", "previewpane", "settingssearch", "settingstabs", "titlebar", "paste", "tplmenu", "hash", "checksums", "firstframe", "hashsave", "feedbacka", "diaglog", "win11menu", "stalepath", "compactdone", "dataafterend", "keepdamaged", "dragimage", "previewonly", "shiftopen", "passwords", "masterpw", "repack", "reading", "stripdrag", "lockopen", "updatecheck", "installupdate", "virustotal", "colscroll", "newcols", "solidstream", "convertwall", "shellitems", "macmeta", "dupnames", "dragorder", "dragtemp", "treemenu", "previewfix", "smartstore", "modify", "editfile", "scan", "volumes", "existingout", "isocreate", "zipcomment", "contrast", "welcome", "bombcheck", "par2", "browse", "browseops", "browsedrag")
+# Not on the hidden desktop: they send real mouse or keyboard events, or change something the user shares with it (the clipboard: hash, diaglog; a package
+# or a program is installed: win11menu, installupdate)
+$ForegroundOnly = @("browsedrag", "view", "viewmodes", "open", "listui", "preview", "flicker", "previewmeta", "animated", "fitmodes", "thumbs", "ctxmenu", "columns", "iconview", "nodecoder", "encoding", "multiwin", "previewleak", "multipreview", "extractmodes", "saveimage", "execopen", "audiopreview", "loadview", "bandfull", "tempdir", "previewpane", "settingssearch", "titlebar", "paste", "hash", "feedbacka", "diaglog", "win11menu", "compactdone", "dragimage", "previewonly", "masterpw", "repack", "reading", "stripdrag", "installupdate", "virustotal", "colscroll", "newcols", "solidstream", "convertwall", "macmeta", "dupnames", "dragorder", "dragtemp", "treemenu", "previewfix", "modify", "editfile")
 if ($List) { $AllSections; exit 0 }
 foreach ($sec in $Section) { if ($AllSections -notcontains $sec) { throw "未知的區段: $sec（可用：$($AllSections -join ', ')）" } }
-function Want($n) { return ($Section.Count -eq 0) -or ($Section -contains $n) }
+$script:ran = @()   # which section started when (to say in which one the program crashed)
+function Want($n) { $w = ($Section.Count -eq 0) -or ($Section -contains $n); if ($w) { $script:ran += [pscustomobject]@{ Name = $n; At = Get-Date } }; return $w }
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.Forms, System.Drawing
 $root = Split-Path $PSScriptRoot -Parent
 $exe = Join-Path $root "app\bin\$Config\LycanZip.exe"
@@ -23,6 +28,21 @@ $shots = Join-Path $root "app\shots"
 New-Item -ItemType Directory -Force $shots | Out-Null
 
 . (Join-Path $PSScriptRoot "ui-helpers.ps1")
+
+
+if ($Background) {
+    $named = @($Section | Where-Object { $ForegroundOnly -contains $_ })
+    if ($named) { throw "These sections cannot run in the background: $($named -join ', ')" }
+    $run = if ($Section.Count) { $Section } else { $AllSections | Where-Object { $ForegroundOnly -notcontains $_ } }
+    $code = 1
+    try { $code = Invoke-OnHiddenDesktop "& '$($PSCommandPath -replace "'", "''")' -Config $Config -Section $($run -join ',')$(if ($KeepShots) { ' -KeepShots' }); exit `$LASTEXITCODE" }
+    finally {   # (Ctrl+C: the test had no chance to clean up)
+        Stop-AndWait (Get-Tested LycanZip)
+        Remove-Item -LiteralPath $portable, $settingsFile -Force -ErrorAction SilentlyContinue
+    }
+    if (-not $Section.Count) { Write-Host "NOT RUN in the background ($($ForegroundOnly.Count) sections, run them without -Background): $($ForegroundOnly -join ', ')" -ForegroundColor Yellow }
+    exit $code
+}
 
 
 # ---- Prepare the test data ----
@@ -40,7 +60,7 @@ Set-Content $portable "" ; if (Test-Path $settingsFile) { Remove-Item -LiteralPa
 
 
 # ---- Shared helper functions (any section may use them) ----
-function Reset-State { Get-Process LycanZip -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep -Milliseconds 400; if (Test-Path $settingsFile) { Remove-Item -LiteralPath $settingsFile -Force }; Remove-Item "$exeDir\presets.ini", "$exeDir\passwords.dat", "$exeDir\reading.tsv" -Force -ErrorAction SilentlyContinue
+function Reset-State { Stop-AndWait (Get-Tested LycanZip); Start-Sleep -Milliseconds 400; if (Test-Path $settingsFile) { Remove-Item -LiteralPath $settingsFile -Force }; Remove-Item "$exeDir\presets.ini", "$exeDir\passwords.dat", "$exeDir\reading.tsv" -Force -ErrorAction SilentlyContinue
     Set-Content -Path $settingsFile -Value "compact_close_when_done=true`nview_mode=details`nicon_thumbnails=false" -Encoding ascii }   # the details list is the view of most tests (the program starts new users in the icon view with thumbnails: the welcome section and the iconview / thumbs sections set their own)   # the compact window stays open by default now (the Done button); most of the tests are of what happens when it closes by itself (the compactdone section tests the default)
 function Start-Raw([string[]]$argList) { if ($argList -and $argList.Count) { Start-Process $exe -ArgumentList $argList -PassThru } else { Start-Process $exe -PassThru } }
 function Wait-Exit($proc, [int]$sec) { $proc.WaitForExit($sec * 1000) }
@@ -51,12 +71,20 @@ function Q($s) { "`"$s`"" }
         }
         return $null
     }
+# An archive whose extraction takes several seconds on any disk: LZMA is unpacked on one core (stored data was done in a second on a fast SSD, before a test could press Pause)
+function New-SlowZip($zip, [int]$count) {
+    $src = "$zip.src"; New-Item -ItemType Directory $src | Out-Null
+    $buf = New-Object byte[] (14MB); (New-Object Random 7).NextBytes($buf); $text = [Text.Encoding]::ASCII.GetBytes([Convert]::ToBase64String($buf))
+    foreach ($i in 1..$count) { [IO.File]::WriteAllBytes("$src\f$i.bin", $text) }
+    Push-Location $src; 7z a -tzip -mm=LZMA -mx=1 $zip "./*" | Out-Null; Pop-Location
+    Remove-Item -LiteralPath $src -Recurse -Force
+}
 function Row-Text($w, $name) { (Find-Row $w $name).FindFirst($TS::Descendants, (ByName $name)) }   # the row in the list (the tree has text with the same name too, so Find cannot be used directly)
 Add-Type -Namespace Mouse -Name M -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetProcessDPIAware(); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint x,uint y,uint d,UIntPtr e);' -ErrorAction SilentlyContinue
 [Mouse.M]::SetProcessDPIAware() | Out-Null
     function Double-Click($el) {
         $r = $el.Current.BoundingRectangle; [Mouse.M]::SetCursorPos([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2)) | Out-Null; Start-Sleep -Milliseconds 200
-        1..2 | ForEach-Object { [Mouse.M]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [Mouse.M]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 60 }
+        1..2 | ForEach-Object { [SafeInput]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [SafeInput]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 60 }
         Start-Sleep -Milliseconds 800
     }
 Add-Type -Namespace Win -Name D -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetProcessDPIAware(); [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int hh, bool r); [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd); [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r); [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr h); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint x,uint y,uint d,UIntPtr e); [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L,T,R,B; }' -ErrorAction SilentlyContinue
@@ -70,12 +98,12 @@ try {
         Reset-State
     # ===== 1. Default settings, conflict question =====
     $p = Start-App "$t\sample.zip"; $win = Get-Win $p
-    Check ($null -ne (Wait-Find $win "解壓縮到此")) "opens an archive from the command line"
-    Click (Find $win "解壓縮到此")
+    Check ($null -ne (Wait-Find $win "解壓縮到此處")) "opens an archive from the command line"
+    Click (Find $win "解壓縮到此處")
     $r = Wait-Task $win "^完成　"; Check ($null -ne $r) "first extraction completes ($r)"
     Check (Test-Path "$t\sample\readme.txt") "smart extract created sample\ wrapper"
 
-    Click (Find $win "解壓縮到此")                          # second time: the file exists already -> the default is "ask me"
+    Click (Find $win "解壓縮到此處")                          # second time: the file exists already -> the default is "ask me"
     $dlgTitle = Wait-Find $win "檔案已存在" 8
     Check ($null -ne $dlgTitle) "conflict dialog appears (policy = ask)"
     if ($dlgTitle) {
@@ -91,11 +119,11 @@ try {
     }
 
     # Automatic choice: "keep the newer" - when the content and the time are the same the existing file is kept, no new copy is made, and the whole batch is asked only once
-    Click (Find $win "解壓縮到此")
+    Click (Find $win "解壓縮到此處")
     $dlg2 = Wait-Find $win "檔案已存在" 8
     Check ($null -ne $dlg2) "conflict dialog appears again for the auto-rule test"
     if ($dlg2) {
-        Select-Combo $win "自動選擇" "保留較新的"
+        Select-Combo $win "自動選擇" "保留較新的檔案"
         Click (Find $win "確定")
         Start-Sleep -Seconds 2
         Check (-not (Test-Path "$t\sample\readme (3).txt")) "auto rule 'keep newer': identical timestamps keep the existing file (no new copy)"
@@ -106,7 +134,7 @@ try {
     if (Want "settings") {
         Reset-State
     # ===== 2. Settings page =====
-    $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     Click (Find $win "設定")
     Check ($null -ne (Wait-Find $win "同時執行的工作數")) "settings page opens"
     # The context menu switch must show the real state of the registry (read-only check; the test never changes the context menu of the user)
@@ -160,12 +188,12 @@ try {
     Check ($ini -match "sound_set=wave") "settings persisted: sound_set=wave (the sound set can be changed)"
     Check ($ini -match "notifications=false") "settings persisted: notifications=false"
     Click (Find $win "返回")
-    Check ($null -ne (Wait-Find $win "解壓縮到此" 3)) "back from settings returns to the archive view"
+    Check ($null -ne (Wait-Find $win "解壓縮到此處" 3)) "back from settings returns to the archive view"
 
     # The overwrite policy works: first tamper with the existing file, then extract, the content should be restored
     New-Item -ItemType Directory "$t\sample" -Force | Out-Null   # when this section runs alone, the earlier sections did not extract anything
     Set-Content "$t\sample\readme.txt" "TAMPERED"
-    Click (Find $win "解壓縮到此"); Start-Sleep -Seconds 3
+    Click (Find $win "解壓縮到此處"); Start-Sleep -Seconds 3
     $content = (Get-Content "$t\sample\readme.txt" -Raw).Trim()
     if ($content -ne "x") {
         Shot $p "overwrite-debug"
@@ -174,7 +202,7 @@ try {
     Check ($content -eq "x") "overwrite policy: existing file replaced without asking (content='$content')"
 
     # Restart: the settings are still there
-    $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null
+    $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null
     Click (Find $win "設定")
     Wait-Find $win "同時執行的工作數" | Out-Null
     Open-SettingsTab $win "壓縮"
@@ -186,13 +214,13 @@ try {
         Reset-State
     # ===== 3. Password (zip with encrypted content): wrong password -> retry -> right =====
     $p = Start-App "$t\enc.zip"; $win = Get-Win $p
-    Wait-Find $win "解壓縮到此" | Out-Null
-    Click (Find $win "解壓縮到此")
+    Wait-Find $win "解壓縮到此處" | Out-Null
+    Click (Find $win "解壓縮到此處")
     $pw = Wait-Find $win "密碼" 8
     Check ($null -ne $pw) "password dialog appears for encrypted zip"
     if ($pw) {
         Type-Into (Find $win "密碼") "WRONG"; Click (Find $win "確定")
-        $warn = Wait-Find $win "密碼不正確，請再試一次。" 8
+        $warn = Wait-Find $win "密碼不正確，請再試一次" 8
         Check ($null -ne $warn) "wrong password is rejected and the dialog asks again"
         Shot $p "password-retry"
         Type-Into (Find $win "密碼") "Secret123"; Click (Find $win "確定")
@@ -203,13 +231,13 @@ try {
 
     # ===== 4. Password (7z with data-level encryption): not a "false success" =====
     $p = Start-App "$t\seven.7z"; $win = Get-Win $p
-    Wait-Find $win "解壓縮到此" | Out-Null
-    Click (Find $win "解壓縮到此")
+    Wait-Find $win "解壓縮到此處" | Out-Null
+    Click (Find $win "解壓縮到此處")
     $pw = Wait-Find $win "密碼" 8
     Check ($null -ne $pw) "password dialog appears for encrypted 7z"
     if ($pw) {
         Type-Into (Find $win "密碼") "nope"; Click (Find $win "確定")
-        Check ($null -ne (Wait-Find $win "密碼不正確，請再試一次。" 8)) "7z: wrong password rejected up front"
+        Check ($null -ne (Wait-Find $win "密碼不正確，請再試一次" 8)) "7z: wrong password rejected up front"
         Click (Find $win "取消")
         Start-Sleep -Milliseconds 500
         Check (-not (Test-Path "$t\seven")) "cancelling the password dialog extracts nothing"
@@ -221,9 +249,9 @@ try {
     Check ($null -ne $pw) "header-encrypted 7z asks for a password on open"
     if ($pw) {
         Type-Into (Find $win "密碼") "bad"; Click (Find $win "確定")
-        Check ($null -ne (Wait-Find $win "密碼不正確，請再試一次。" 8)) "header-encrypted 7z: wrong password → asks again"
+        Check ($null -ne (Wait-Find $win "密碼不正確，請再試一次" 8)) "header-encrypted 7z: wrong password → asks again"
         Type-Into (Find $win "密碼") "Secret123"; Click (Find $win "確定")
-        Check ($null -ne (Wait-Find $win "解壓縮到此" 8)) "header-encrypted 7z opens with the correct password"
+        Check ($null -ne (Wait-Find $win "解壓縮到此處" 8)) "header-encrypted 7z opens with the correct password"
     }
     }
 
@@ -231,7 +259,7 @@ try {
         Reset-State
     # ===== 6. Context menu actions (with the same command lines Explorer uses; nothing is written to the registry) =====
 
-    Get-Process LycanZip -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep -Milliseconds 500
+    Stop-AndWait (Get-Tested LycanZip); Start-Sleep -Milliseconds 500
     $qx = Join-Path $t "qx"; New-Item -ItemType Directory $qx | Out-Null
     Copy-Item "$t\sample.zip" "$qx\one.zip"; Copy-Item "$t\sample.zip" "$qx\two.zip"
 
@@ -276,7 +304,7 @@ try {
     $p = Start-Raw @("--open-content", (Q "$nx\report.docx"))
     $w3 = Get-Win $p
     Check ($null -ne (Wait-Find $w3 "readme.txt" 12)) "open-content: a .docx is opened as an archive and its entries are listed"
-    Stop-Process -Id $p.Id -Force
+    Stop-AndWait $p
     $p = Start-Raw @("--add-encrypted", (Q "$nx\item1.txt"))
     $w3 = Get-Win $p
     Check ($null -ne (Wait-Find $w3 "新增壓縮檔" 10)) "add-encrypted: shows the compress page"
@@ -284,7 +312,7 @@ try {
     $pwFocused = $false
     foreach ($e in $w3.FindAll($TS::Descendants, (ByName "密碼"))) { if ($e.Current.HasKeyboardFocus) { $pwFocused = $true } }
     Check $pwFocused "add-encrypted: the password box has the keyboard focus"
-    Stop-Process -Id $p.Id -Force
+    Stop-AndWait $p
     }
 
     # making an archive whose file exists already: save as a new name / replace / add to it (the update modes)
@@ -307,9 +335,9 @@ try {
         # the second time the name is taken: it asks
         $pr, $ww = Run-Add @("$eo\a.txt")
         Click (Find $ww "開始壓縮")
-        $q = Wait-Find $ww "檔案已經存在" 8
+        $q = Wait-Find $ww "檔案已存在" 8
         Check ($null -ne $q) "existing output: a name that is taken asks what to do"
-        Check (($null -ne (Find $ww "加入到這個壓縮檔")) -and ($null -ne (Find $ww "另存新檔")) -and ($null -ne (Find $ww "取代它"))) "existing output: it offers add to it, save as a new file and replace it"
+        Check (($null -ne (Find $ww "加入到此壓縮檔")) -and ($null -ne (Find $ww "另存新檔")) -and ($null -ne (Find $ww "取代"))) "existing output: it offers add to it, save as a new file and replace it"
         # the default is the old behaviour: a new name (2)
         Click (Find $ww "確定")
         Check (Wait-Exit $pr 25) "existing output: the window closes after the compression"
@@ -317,19 +345,19 @@ try {
         # cancel: nothing is made, the page stays
         $pr, $ww = Run-Add @("$eo\a.txt")
         Click (Find $ww "開始壓縮")
-        Wait-Find $ww "檔案已經存在" 8 | Out-Null
+        Wait-Find $ww "檔案已存在" 8 | Out-Null
         Click (Find $ww "取消")
         Start-Sleep -Milliseconds 800
         Check (-not (Test-Path "$eo\a (3).zip")) "existing output: cancelling makes nothing"
-        Stop-Process -Id $pr.Id -Force -ErrorAction SilentlyContinue
+        Stop-AndWait $pr
         # add to it (update mode: new files only come in when newer): the second source goes into a.zip
         $pr, $ww = Run-Add @("$eo\a.txt", "$eo\b.txt")
         Check ($null -ne (Find $ww "新增壓縮檔")) "existing output: the page for two files"
-        Stop-Process -Id $pr.Id -Force -ErrorAction SilentlyContinue
+        Stop-AndWait $pr
         $pr, $ww = Run-Add @("$eo\a.txt")
         Click (Find $ww "開始壓縮")
-        Wait-Find $ww "檔案已經存在" 8 | Out-Null
-        Check (Pick-Radio $ww "加入到這個壓縮檔") "existing output: 'add to it' can be chosen"
+        Wait-Find $ww "檔案已存在" 8 | Out-Null
+        Check (Pick-Radio $ww "加入到此壓縮檔") "existing output: 'add to it' can be chosen"
         Start-Sleep -Milliseconds 500
         Check ($null -ne (Wait-Find $ww "同名檔案的處理方式" 4)) "existing output: choosing 'add to it' shows the update modes"
         Click (Find $ww "確定")
@@ -350,7 +378,7 @@ try {
         Select-Combo $w2 "格式" "ISO"; Start-Sleep -Milliseconds 600
         Check ($null -ne (Find $w2 "磁碟標籤")) "iso: choosing ISO shows the label box"
         Check ($null -ne (Find $w2 "保留檔案的修改時間")) "iso: and the switch for the modified times"
-        Check (Has-Text $w2 "ISO 沒有壓縮，也不支援密碼與分割。" 4) "iso: the page says that there is no compression, password or splitting"
+        Check (Has-Text $w2 "ISO 不進行壓縮，也不支援密碼與分割" 4) "iso: the page says that there is no compression, password or splitting"
         Check (-not (Find $w2 "密碼").Current.IsEnabled) "iso: the password box is disabled"
         Check (-not (Find-Combo $w2 "模式").Current.IsEnabled) "iso: the mode is disabled"
         Type-Into (Find $w2 "磁碟標籤") "SMOKE DISC"; Start-Sleep -Milliseconds 300
@@ -364,6 +392,43 @@ try {
         Check (([Text.Encoding]::ASCII.GetString($bytes, 32768 + 1, 5) -eq "CD001") -and ([Text.Encoding]::ASCII.GetString($bytes, 32768 + 40, 10) -eq "SMOKE_DISC")) "iso: the volume descriptor has the label"
     }
 
+    # the comment of a new zip on the create page: a link until it is wanted, written into the archive, only for ZIP
+    if (Want "zipcomment") {
+        Reset-State
+        $zc = Join-Path $t "zip_comment"; Remove-Item $zc -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory "$zc\stuff" -Force | Out-Null
+        Set-Content "$zc\stuff\a.txt" ("alpha " * 50)
+        $p = Start-Raw @("--add", (Q "$zc\stuff"))
+        $w2 = Get-Win $p
+        Wait-Find $w2 "新增壓縮檔" 10 | Out-Null; Start-Sleep -Milliseconds 1000
+        Select-Combo $w2 "格式" "7z"; Start-Sleep -Milliseconds 600
+        Check ($null -eq (Find $w2 "新增壓縮檔註解…")) "zipcomment: a 7z has no comment link"
+        Select-Combo $w2 "格式" "ZIP"; Start-Sleep -Milliseconds 600
+        $link = Wait-Find $w2 "新增壓縮檔註解…" 4
+        Check ($null -ne $link) "zipcomment: a zip offers the comment link"
+        $editCond = New-Object Windows.Automation.AndCondition((ByName "壓縮檔註解"), (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::Edit)))
+        Check ($null -eq $w2.FindFirst($TS::Descendants, $editCond)) "zipcomment: the comment box is hidden until the link is clicked"
+        if ($link) {
+            Click $link; Start-Sleep -Milliseconds 500
+            $box = $w2.FindFirst($TS::Descendants, $editCond)
+            Check ($null -ne $box) "zipcomment: the link shows the comment box"
+            if ($box) {
+                Type-Into $box "Created comment"
+                Check (Has-Text $w2 "15 / 65*" 3) "zipcomment: the page counts the bytes of the comment"
+            }
+        }
+        Click (Find $w2 "開始壓縮")
+        Check (Wait-Exit $p 30) "zipcomment: the window closes after the archive is made"
+        Check (Test-Path "$zc\stuff.zip") "zipcomment: stuff.zip is made"
+        if (Test-Path "$zc\stuff.zip") {
+            $b = [IO.File]::ReadAllBytes("$zc\stuff.zip"); $want = [Text.Encoding]::UTF8.GetBytes("Created comment")
+            $tail = [Text.Encoding]::UTF8.GetString($b, $b.Length - $want.Length, $want.Length)
+            $len = $b[$b.Length - $want.Length - 2] + 256 * $b[$b.Length - $want.Length - 1]
+            Check (($tail -eq "Created comment") -and ($len -eq $want.Length)) "zipcomment: the new zip ends with the comment (UTF-8, its length before it)"
+            7z t "$zc\stuff.zip" | Out-Null
+            Check ($LASTEXITCODE -eq 0) "zipcomment: 7-Zip tests the new zip as good"
+        }
+    }
+
     # the program's own high contrast look (settings > theme): the page is pure black, it is saved, it is there again at the next start, and the
     # other themes bring the usual background back (the colour of the page is read from the screen)
     if (Want "contrast") {
@@ -371,21 +436,21 @@ try {
         function Page-Pixel($w) {
             return (Grab-Pixel $w 0.5 0.75)
         }
-        $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 600
+        $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 600
         Click (Find $win "設定"); Start-Sleep -Milliseconds 900
         Select-Combo $win "主題" "高對比（黑底）"; Start-Sleep -Milliseconds 1200
         $px = Page-Pixel $win
         Check (($px.R -le 6) -and ($px.G -le 6) -and ($px.B -le 6)) "contrast: choosing the high contrast theme makes the page pure black (got $($px.R),$($px.G),$($px.B))"
         Check ((Get-Content $settingsFile -Raw -Encoding UTF8) -match "theme=contrast-black") "contrast: the choice is saved (theme=contrast-black)"
-        Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 700
-        $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 1200
+        Stop-AndWait $p; Start-Sleep -Milliseconds 700
+        $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 1200
         $px = Page-Pixel $win
         Check (($px.R -le 6) -and ($px.G -le 6) -and ($px.B -le 6)) "contrast: it is there again at the next start (got $($px.R),$($px.G),$($px.B))"
         Click (Find $win "設定"); Start-Sleep -Milliseconds 900
         Select-Combo $win "主題" "深色"; Start-Sleep -Milliseconds 1200
         $px = Page-Pixel $win
         Check ($px.R + $px.G + $px.B -gt 20) "contrast: switching to the dark theme brings the usual background back (got $($px.R),$($px.G),$($px.B))"
-        Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+        Stop-AndWait $p
     }
 
     # the welcome window: shown at the first start (welcome_done=false), three steps, the first two show their choices at once and nothing
@@ -414,8 +479,8 @@ try {
         $wel = Find-Welcome $p
         Check ($null -ne $wel) "welcome: the window is shown at the first start"
         if ($wel) {
-            foreach ($n in "語言", "主題", "主題色", "音效", "動畫") { Check ($null -ne (Find $wel $n)) "welcome: step 1 has '$n'" }
-            Check ($null -ne (Find $wel "跟隨系統")) "welcome: the themes are offered (the system, light, dark, high contrast)"
+            foreach ($n in "語言", "主題", "輔色", "音效", "動畫") { Check ($null -ne (Find $wel $n)) "welcome: step 1 has '$n'" }
+            Check ($null -ne (Find $wel "使用系統設定")) "welcome: the themes are offered (the system, light, dark, high contrast)"
             Pick $wel "高對比（黑底）" | Out-Null; Start-Sleep -Milliseconds 800
             Check (-not ((Get-Content $settingsFile -Raw -Encoding UTF8) -match "theme=contrast-black")) "welcome: a choice is shown at once but not saved before Finish"
             Click (Find $wel "下一步"); Start-Sleep -Milliseconds 600
@@ -446,11 +511,11 @@ try {
             Check (Test-Path "HKCU:\Software\LycanZipTest_welcome\Classes") "welcome: Finish registers the menu and the associations (under the test key)"
             Check ($null -eq (Find-Welcome $p 1)) "welcome: the window is gone after Finish"
         }
-        Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 700
+        Stop-AndWait $p; Start-Sleep -Milliseconds 700
         # 2. the next start: not again
         $p = Start-Raw @()
         Check ($null -eq (Find-Welcome $p 5)) "welcome: not shown again at the next start"
-        Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 700
+        Stop-AndWait $p; Start-Sleep -Milliseconds 700
         # 3. Skip: nothing changes, and it is done
         Set-Content -Path $settingsFile -Value "[state]`nwelcome_done=false`n" -Encoding UTF8
         Remove-Item "HKCU:\Software\LycanZipTest_welcome" -Recurse -Force -ErrorAction SilentlyContinue
@@ -467,7 +532,7 @@ try {
             Check ($ini -notmatch "check_updates=true") "welcome: Skip leaves the update check off"
             Check (-not (Test-Path "HKCU:\Software\LycanZipTest_welcome\Classes")) "welcome: Skip registers nothing"
         } else { Check $false "welcome: the window is shown (skip test)" }
-        Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 700
+        Stop-AndWait $p; Start-Sleep -Milliseconds 700
         # 4. a settings file from before the window existed: no window
         Set-Content -Path $settingsFile -Value "compact_close_when_done=true" -Encoding ascii
         $p = Start-Raw @()
@@ -479,27 +544,27 @@ try {
         $btn = Wait-Find $win "重新顯示歡迎視窗" 5
         Check ($null -ne $btn) "welcome: the About page has 'show the welcome window again'"
         if ($btn) { Click $btn; Check ($null -ne (Find-Welcome $p)) "welcome: the button shows the window" }
-        Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 700
+        Stop-AndWait $p; Start-Sleep -Milliseconds 700
         # 5. the first start is a double-click on an archive (the Store does not start the program after it is installed): no window, a notice above
         #    the list offers it; "No, thanks" counts as seen
         Set-Content -Path $settingsFile -Value "[state]`nwelcome_done=false`n" -Encoding UTF8
-        $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null
+        $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null
         Check ($null -eq (Find-Welcome $p 3)) "welcome: opened with an archive, the window does not cover the archive"
         Check ($null -ne (Wait-Find $win "第一次使用 LycanZip？" 6)) "welcome: opened with an archive, a notice offers the welcome window"
-        $no = Find $win "不用了"
+        $no = Find $win "不用，謝謝"
         if ($no) { Click $no; Start-Sleep -Milliseconds 900 }
         Check ($null -eq (Find $win "第一次使用 LycanZip？") -and ((Get-Content $settingsFile -Raw -Encoding UTF8) -match "welcome_done=true")) "welcome: 'No, thanks' hides the notice and counts as seen"
-        Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 700
-        $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 1500
+        Stop-AndWait $p; Start-Sleep -Milliseconds 700
+        $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 1500
         Check ($null -eq (Find $win "第一次使用 LycanZip？")) "welcome: once seen, no notice any more"
-        Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 700
+        Stop-AndWait $p; Start-Sleep -Milliseconds 700
         # 6. "Set up" in the notice opens the window
         Set-Content -Path $settingsFile -Value "[state]`nwelcome_done=false`n" -Encoding UTF8
-        $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null
+        $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null
         $go = Wait-Find $win "開始設定" 6
         if ($go) { Click $go }
         Check ($null -ne (Find-Welcome $p)) "welcome: 'Set up' in the notice opens the welcome window"
-        Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 700
+        Stop-AndWait $p; Start-Sleep -Milliseconds 700
         # 7. the Store version: step 3 has the menu switch (a setting), the Windows 11 menu and the file types are built in
         Set-Content -Path $settingsFile -Value "[state]`nwelcome_done=false`n" -Encoding UTF8
         $env:LYCAN_TEST_STORE_UI = "1"
@@ -518,7 +583,7 @@ try {
             Check (($ini -match "shell_menu=false") -and -not (Test-Path "HKCU:\Software\LycanZipTest_welcome\Classes")) "welcome (Store): switching the menu off is kept as shell_menu=false and nothing is registered"
         } else { Check $false "welcome (Store): the window is shown" }
         Remove-Item Env:LYCAN_TEST_STORE_UI -ErrorAction SilentlyContinue
-        Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+        Stop-AndWait $p
         Remove-Item "HKCU:\Software\LycanZipTest_welcome" -Recurse -Force -ErrorAction SilentlyContinue
         Remove-Item Env:LYCAN_TEST_REG_ROOT -ErrorAction SilentlyContinue
         $env:LYCAN_NO_WELCOME = "1"
@@ -544,28 +609,28 @@ try {
         Check ($null -ne (Find $w "繼續解壓縮")) "bomb check: the question offers to continue (and to cancel)"
         Click (Find $w "取消"); Start-Sleep -Milliseconds 2500
         Check (-not (Test-Path "$bd\a\zeros")) "bomb check: cancelling extracts nothing"
-        Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 700
+        Stop-AndWait $p; Start-Sleep -Milliseconds 700
         # 2. continuing extracts
         $p = Start-Raw @("--extract-here", (Q "$bd\b\zeros.zip")); $w = Get-Win $p
         Wait-Find $w "此壓縮檔展開後非常大" 15 | Out-Null
         Click (Find $w "繼續解壓縮")
         $ok = $false; $end = (Get-Date).AddSeconds(20); while (-not $ok -and (Get-Date) -lt $end) { $ok = (Test-Path "$bd\b\zeros\zeros.bin") -or (Test-Path "$bd\b\zeros.bin"); if (-not $ok) { Start-Sleep -Milliseconds 300 } }
         Check $ok "bomb check: continuing extracts the archive"
-        Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 700
+        Stop-AndWait $p; Start-Sleep -Milliseconds 700
         # 3. an ordinary archive does not ask
         $p = Start-Raw @("--extract-here", (Q "$bd\d\plain.zip")); $w = Get-Win $p
         Check ($null -eq (Wait-Find $w "此壓縮檔展開後非常大" 4)) "bomb check: an ordinary archive does not ask"
-        Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 700
+        Stop-AndWait $p; Start-Sleep -Milliseconds 700
         # 4. 'do not check again' + continue turns the check off (saved), and it does not ask any more
         $p = Start-Raw @("--extract-here", (Q "$bd\c\zeros.zip")); $w = Get-Win $p
         Wait-Find $w "此壓縮檔展開後非常大" 15 | Out-Null
         Click (Find $w "不再檢查（可在設定中重新開啟）"); Start-Sleep -Milliseconds 300
         Click (Find $w "繼續解壓縮"); Start-Sleep -Milliseconds 2500
         Check ((Get-Content $settingsFile -Raw -Encoding UTF8) -match "bomb_check=false") "bomb check: 'do not check again' is saved (bomb_check=false)"
-        Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 700
+        Stop-AndWait $p; Start-Sleep -Milliseconds 700
         $p = Start-Raw @("--extract-here", (Q "$bd\d\zeros.zip")); $w = Get-Win $p
         Check ($null -eq (Wait-Find $w "此壓縮檔展開後非常大" 4)) "bomb check: with the check off it does not ask"
-        Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+        Stop-AndWait $p
         Remove-Item Env:LYCAN_TEST_LARGE_BYTES -ErrorAction SilentlyContinue
     }
 
@@ -619,7 +684,7 @@ try {
     }
     Click (Find $w2 "取消")
     Wait-Exit $p 10 | Out-Null
-    if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+    if (-not $p.HasExited) { Stop-AndWait $p }
     Remove-Item (Join-Path $exeDir "presets.ini") -Force -ErrorAction SilentlyContinue
 
     # The password is shown in plain text by default (Chinese can be typed) + custom split size
@@ -650,7 +715,7 @@ try {
         Check (Wait-Exit $p 40) "volume: window closes after the split compression"
         Check ((Test-Path "$cm\bigdata.7z.001") -and (Test-Path "$cm\bigdata.7z.002")) "volume: custom 1 MB size produced multiple parts"
     }
-    if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+    if (-not $p.HasExited) { Stop-AndWait $p }
     }
 
     if (Want "instance") {
@@ -661,7 +726,8 @@ try {
     $second = Start-Raw @("--extract-here", (Q "$qy\fwd.zip"))
     Check (Wait-Exit $second 12) "single instance: second process forwards its request and exits quickly"
     # a right-click action has a window of its own (a compact one): the window that is open is not used for its progress
-    function Count-Windows($pid2) { @($AE::RootElement.FindAll($TS::Children, (New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $pid2)))).Count }
+    # (real windows only: on the hidden desktop of -Background Windows adds small input indicator windows to the process)
+    function Count-Windows($pid2) { @($AE::RootElement.FindAll($TS::Children, (New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $pid2))) | Where-Object { $_.GetCurrentPropertyValue($AE::IsWindowPatternAvailableProperty) }).Count }
     $most = 1; $end = (Get-Date).AddSeconds(15)
     while ((Get-Date) -lt $end -and $most -lt 2) { $most = [Math]::Max($most, (Count-Windows $first.Id)); Start-Sleep -Milliseconds 50 }   # the compact window is there for a moment only
     while ((Get-Date) -lt $end -and -not (Test-Path "$qy\fwd\readme.txt")) { Start-Sleep -Milliseconds 100 }
@@ -671,7 +737,7 @@ try {
     Start-Sleep -Milliseconds 2500
     Check ((Count-Windows $first.Id) -eq 1) "single instance: the compact window closed when it was done"
     Check (-not $first.HasExited) "single instance: main window stays open (not compact)"
-    Stop-Process -Id $first.Id -Force; $first.WaitForExit(5000) | Out-Null   # wait until it has really ended: while the mutex of the single instance is still held, the next process would think it is a secondary process, hand its request over and leave
+    Stop-AndWait $first   # wait until it has really ended: while the mutex of the single instance is still held, the next process would think it is a secondary process, hand its request over and leave
 
     # Encrypted archive + compact window: password dialog, retry on a wrong password, closes by itself when done
     $qz = Join-Path $t "qz"; New-Item -ItemType Directory $qz | Out-Null; Copy-Item "$t\enc.zip" "$qz\locked.zip"
@@ -681,12 +747,12 @@ try {
     Check ($null -ne $pwd) "compact + encrypted: password dialog appears"
     if ($pwd) {
         Type-Into (Find $w3 "密碼") "WRONG"; Click (Find $w3 "確定")
-        Check ($null -ne (Wait-Find $w3 "密碼不正確，請再試一次。" 8)) "compact + encrypted: wrong password asks again"
+        Check ($null -ne (Wait-Find $w3 "密碼不正確，請再試一次" 8)) "compact + encrypted: wrong password asks again"
         Type-Into (Find $w3 "密碼") "Secret123"; Click (Find $w3 "確定")
         Check (Wait-Exit $p 25) "compact + encrypted: closes after a correct password and success"
         Check (Test-Path "$qz\locked\readme.txt") "compact + encrypted: extracted content present"
     }
-    if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+    if (-not $p.HasExited) { Stop-AndWait $p }
 
     # A damaged archive: the error dialog must stay for the user to read (it must not close by itself before it is shown), and closes only after OK
     $bad = Join-Path $t "bad.zip"; [IO.File]::WriteAllBytes($bad, [byte[]](1..200))
@@ -699,14 +765,14 @@ try {
         Click (Find $w4 "確定")
         Check (Wait-Exit $p 8) "compact + corrupt archive: window closes after the error is dismissed"
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     }
 
     if (Want "view") {
         Reset-State
     # ===== 7. Archive view: folder navigation, list everything, search, ticking, extract only the selection (and strip the upper path) =====
-    Get-Process LycanZip -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep -Milliseconds 500
-    $p = Start-App "$vw\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    Stop-AndWait (Get-Tested LycanZip); Start-Sleep -Milliseconds 500
+    $p = Start-App "$vw\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
 
     # The default is one level browsing: the root shows only the "folder" and readme.txt, deeper files are not seen
     Check (($null -ne (Find-Row $win "資料夾")) -and ($null -ne (Find-Row $win "readme.txt")) -and ($null -eq (Find-Row $win "a.txt"))) "view: default is single-level (root shows folder + readme only)"
@@ -735,7 +801,7 @@ try {
     # Ctrl+F moves the focus to the search box (handled in KeyDown now, no longer with the XAML shortcut)
     $box = Find $win "搜尋"
     try { (Find-Row $win "readme.txt").SetFocus() } catch { }; Start-Sleep -Milliseconds 300   # the focus is on a list item (the list handles keys first, which is the real situation)
-    [System.Windows.Forms.SendKeys]::SendWait("^f"); Start-Sleep -Milliseconds 600
+    [SafeInput]::SendWait("^f"); Start-Sleep -Milliseconds 600
     Check ([bool]$box.Current.HasKeyboardFocus) "Ctrl+F focuses the search box"
     # After a click on an empty part of the list (focus leaves all items) Ctrl+F must still work
     $rowEl = Find-Row $win "readme.txt"
@@ -743,8 +809,8 @@ try {
     $allRows = @($win.FindAll($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::ListItem))))
     $rr = $allRows[$allRows.Count - 1].Current.BoundingRectangle   # below the last row is the empty part of the list
     [Mouse.M]::SetCursorPos([int]($rr.X + $rr.Width / 2), [int]($rr.Y + $rr.Height + 150)) | Out-Null; Start-Sleep -Milliseconds 200
-    [Mouse.M]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [Mouse.M]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 500
-    [System.Windows.Forms.SendKeys]::SendWait("^f"); Start-Sleep -Milliseconds 600
+    [SafeInput]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [SafeInput]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 500
+    [SafeInput]::SendWait("^f"); Start-Sleep -Milliseconds 600
     Check ([bool]$box.Current.HasKeyboardFocus) "Ctrl+F still works after clicking empty list space"
     Type-Into $box "b.b"
     $end = (Get-Date).AddSeconds(6); do { Start-Sleep -Milliseconds 300 } while (-not (Find-Row $win "b.bin") -and (Get-Date) -lt $end)   # the search has an input pause of 250 ms
@@ -755,18 +821,18 @@ try {
 
     # Tick sub (with the UIA selection mode, same as ticking the checkbox) -> selection bar -> extract only the selected item, and strip the upper "folder\"
     $row = Find-Row $win "sub"; $pat = $row.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern); $pat.AddToSelection(); Start-Sleep -Milliseconds 500
-    Check ($null -ne (Find $win "解壓選取項目到此處")) "view: selecting an item shows the selection bar"
-    Click (Find $win "解壓選取項目到此處")
+    Check ($null -ne (Find $win "將選取的項目解壓縮到此處")) "view: selecting an item shows the selection bar"
+    Click (Find $win "將選取的項目解壓縮到此處")
     $r = Wait-Task $win "^完成　" 15
     Check ($null -ne $r) "view: selected-only extraction completes ($r)"
     Check ((Test-Path "$vw\sub\b.bin") -and -not (Test-Path "$vw\資料夾") -and -not (Test-Path "$vw\readme.txt")) "view: only the selected folder was extracted, without the parent path"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     }
 
     if (Want "viewmodes") {
         Reset-State
     # ===== 7b. Switching the view (list / icons) and the selection model: click a row = select only it, checkbox = add, double click does not change the selection =====
-    $p = Start-App "$vw\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$vw\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     Click (Find $win "檢視"); Start-Sleep -Milliseconds 500; Click (Find $win "大圖示"); Start-Sleep -Milliseconds 800
     Check (($null -ne (Find-Row $win "資料夾")) -and ($null -ne (Find-Row $win "readme.txt"))) "view: icon view lists the same items"
     Click (Find $win "檢視"); Start-Sleep -Milliseconds 500; Click (Find $win "清單"); Start-Sleep -Milliseconds 800
@@ -782,24 +848,24 @@ try {
     # Checkbox adds: click the checkbox of the row with the mouse (it appears only after moving over)
     $cr = $r1.Current.BoundingRectangle
     [Mouse.M]::SetCursorPos([int]($cr.X + $cr.Width / 2), [int]($cr.Y + $cr.Height / 2)) | Out-Null; Start-Sleep -Milliseconds 100
-    [Mouse.M]::mouse_event(1, 3, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 400
+    [SafeInput]::mouse_event(1, 3, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 400
     $chk = $r1.FindFirst($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::NameProperty, "選取")))
     if ($chk) {
         $br = $chk.Current.BoundingRectangle
         [Mouse.M]::SetCursorPos([int]($br.X + $br.Width / 2), [int]($br.Y + $br.Height / 2)) | Out-Null; Start-Sleep -Milliseconds 200
-        [Mouse.M]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); [Mouse.M]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 600
+        [SafeInput]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); [SafeInput]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 600
     }
     $r1 = Find-Row $win "資料夾"; $r2 = Find-Row $win "readme.txt"
     Check ($r1.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected -and $r2.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) "select: the row checkbox adds to the selection"
-    Check ($null -ne (Find $win "解壓選取項目到此處")) "select: selection bar appears for a multi-selection"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Check ($null -ne (Find $win "將選取的項目解壓縮到此處")) "select: selection bar appears for a multi-selection"
+    Stop-AndWait $p
     }
 
     if (Want "accent") {
         Reset-State
     # ===== 7c. Accent themes and coloured category icons =====
-    Get-Process LycanZip -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep -Milliseconds 500
-    $p = Start-App "$vw\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    Stop-AndWait (Get-Tested LycanZip); Start-Sleep -Milliseconds 500
+    $p = Start-App "$vw\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     Click (Find $win "設定"); Start-Sleep -Milliseconds 700
     $swatch = Find $win "血月"
     Check ($null -ne $swatch) "theme: the accent picker lists the themes"
@@ -808,8 +874,8 @@ try {
         Check ((Get-Content $settingsFile -Raw) -match "accent=blood_moon") "theme: choosing an accent persists accent=blood_moon"
         Shot $p "accent-blood-moon"
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 500
-    $p = Start-App "$vw\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 600
+    Stop-AndWait $p; Start-Sleep -Milliseconds 500
+    $p = Start-App "$vw\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 600
     Click (Find $win "設定"); Start-Sleep -Milliseconds 700
     $sw2 = Find $win "血月"
     Check ($sw2 -and $sw2.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) "theme: the chosen accent survives a restart"
@@ -821,12 +887,12 @@ try {
     # Restore the default settings: first change the accent to Blood moon and the background to off, then restore -> both go back to the default
     $sw = Find $win "血月"; if ($sw) { $sw.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 400 }
     Select-Combo $win "背景" "關閉"
-    Click (Find $win "還原預設設定")
-    Check ($null -ne (Wait-Find $win "還原預設設定？" 5)) "reset: asks for confirmation"
+    Click (Find $win "還原預設值")
+    Check ($null -ne (Wait-Find $win "要還原預設值嗎？" 5)) "reset: asks for confirmation"
     Click (Find $win "還原"); Start-Sleep -Milliseconds 800
     $iniNow = Get-Content $settingsFile -Raw
     Check (($iniNow -match "accent=moonlight") -and ($iniNow -match "background=full")) "reset: settings return to the defaults"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     }
 
     if (Want "open") {
@@ -835,7 +901,7 @@ try {
     $tmpOpen = Join-Path ([IO.Path]::GetTempPath()) "LycanZip\open"
     if (Test-Path $tmpOpen) { Get-ChildItem $tmpOpen -Directory | ForEach-Object { [IO.Directory]::Delete($_.FullName, $true) } }
     $before = @(Get-Process -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
-    $p = Start-App "$vw\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$vw\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     Double-Click (Row-Text $win "資料夾")
     Double-Click (Row-Text $win "a.txt")
     $hit = $null; $end = (Get-Date).AddSeconds(12)
@@ -848,16 +914,16 @@ try {
     Start-Sleep -Seconds 2
     # The default program (Notepad etc.) may have been started: close only the processes that are new during this test and whose window title has a.txt
     Get-Process -ErrorAction SilentlyContinue | Where-Object { $before -notcontains $_.Id -and $_.MainWindowTitle -like "*a.txt*" } | Stop-Process -Force -ErrorAction SilentlyContinue
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     }
 
     if (Want "listui") {
         Reset-State
     # ===== 9. Minimum window size, dragging items out to Explorer =====
-    Get-Process LycanZip -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep -Milliseconds 500
+    Stop-AndWait (Get-Tested LycanZip); Start-Sleep -Milliseconds 500
     $dg = Join-Path $t "dragtest"; $dn = "lzdest" + (Get-Date -Format HHmmss); New-Item -ItemType Directory "$dg\$dn" | Out-Null; Copy-Item "$t\sample.zip" "$dg\sample.zip"
     Set-Content -LiteralPath "$dg\sample.zip" -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"   # downloaded: what is dragged out must keep the mark
-    $p = Start-App "$dg\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$dg\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     $scale = [Win.D]::GetDpiForWindow($p.MainWindowHandle) / 96.0
     [Win.D]::MoveWindow($p.MainWindowHandle, 50, 50, 300, 300, $true) | Out-Null; Start-Sleep -Milliseconds 600
     $rect = New-Object Win.D+RECT; [Win.D]::GetWindowRect($p.MainWindowHandle, [ref]$rect) | Out-Null
@@ -865,7 +931,7 @@ try {
 
     # Band selection with the mouse: press on an empty part of the list and drag up over all rows -> all are selected
     $scr0 = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-    function MoveAbs0($x, $y) { [Win.D]::mouse_event(0x8001, [uint32]($x * 65535 / $scr0.Width), [uint32]($y * 65535 / $scr0.Height), 0, [UIntPtr]::Zero) }
+    function MoveAbs0($x, $y) { [SafeInput]::mouse_event(0x8001, [uint32]($x * 65535 / $scr0.Width), [uint32]($y * 65535 / $scr0.Height), 0, [UIntPtr]::Zero) }
     [Win.D]::MoveWindow($p.MainWindowHandle, 20, 20, 1400, 1100, $true) | Out-Null; Start-Sleep -Milliseconds 1200
     $listRows = @($win.FindAll($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::ListItem))))
     Check ($listRows.Count -ge 2) "band select: the archive root lists at least two rows"
@@ -873,15 +939,15 @@ try {
         $first = $listRows[0].Current.BoundingRectangle; $last = $listRows[$listRows.Count - 1].Current.BoundingRectangle
         $bx = [int]($last.X + $last.Width * 0.6); $by0 = [int]($last.Y + $last.Height + 160); $by1 = [int]($first.Y - 4)
         [Win.D]::SetCursorPos($bx, $by0) | Out-Null; Start-Sleep -Milliseconds 400
-        [Win.D]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 200
+        [SafeInput]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 200
         for ($i = 1; $i -le 30; $i++) { MoveAbs0 ($bx + $i) ([int]($by0 + ($by1 - $by0) * $i / 30)); Start-Sleep -Milliseconds 30 }
         Start-Sleep -Milliseconds 300
-        [Win.D]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 600
+        [SafeInput]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 600
         $selCount = 0; foreach ($r in $listRows) { if ($r.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) { $selCount++ } }
         Check ($selCount -eq $listRows.Count) "band select: dragging a box from empty space selects every row it touches ($selCount of $($listRows.Count))"
         # Esc clears the selection
         try { $listRows[0].SetFocus() } catch { }
-        [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 500
+        [SafeInput]::SendWait("{ESC}"); Start-Sleep -Milliseconds 500
         $selCount = 0; foreach ($r in $listRows) { if ($r.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) { $selCount++ } }
         Check ($selCount -eq 0) "shortcut: Esc clears the selection"
     }
@@ -891,26 +957,26 @@ try {
         Click (Find $win "檢視"); Start-Sleep -Milliseconds 500
         $st = "missing"
         foreach ($e in $win.FindAll($TS::Descendants, (ByName $name))) { $pt = $null; if ($e.TryGetCurrentPattern([Windows.Automation.TogglePattern]::Pattern, [ref]$pt)) { $st = $pt.Current.ToggleState; break } }
-        [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 400
+        [SafeInput]::SendWait("{ESC}"); Start-Sleep -Milliseconds 400
         return $st
     }
     try { (Find $win "檢視").SetFocus() } catch { }; Start-Sleep -Milliseconds 300
-    $flat0 = Toggle-State "全部列出"; [System.Windows.Forms.SendKeys]::SendWait("^+f"); Start-Sleep -Milliseconds 700
+    $flat0 = Toggle-State "全部列出"; [SafeInput]::SendWait("^+f"); Start-Sleep -Milliseconds 700
     Check ((Toggle-State "全部列出") -ne $flat0) "shortcut: Ctrl+Shift+F toggles 'list all'"
-    [System.Windows.Forms.SendKeys]::SendWait("^+f"); Start-Sleep -Milliseconds 500
-    $tree0 = Toggle-State "資料夾樹開關"; [System.Windows.Forms.SendKeys]::SendWait("^b"); Start-Sleep -Milliseconds 600
+    [SafeInput]::SendWait("^+f"); Start-Sleep -Milliseconds 500
+    $tree0 = Toggle-State "資料夾樹開關"; [SafeInput]::SendWait("^b"); Start-Sleep -Milliseconds 600
     Check ((Toggle-State "資料夾樹開關") -ne $tree0) "shortcut: Ctrl+B toggles the folder tree"
-    [System.Windows.Forms.SendKeys]::SendWait("^b"); Start-Sleep -Milliseconds 400
-    [System.Windows.Forms.SendKeys]::SendWait("^t")
+    [SafeInput]::SendWait("^b"); Start-Sleep -Milliseconds 400
+    [SafeInput]::SendWait("^t")
     $r = Wait-Task $win "完整性測試通過" 15
     Check ($null -ne $r) "shortcut: Ctrl+T runs the integrity test ($r)"
-    [System.Windows.Forms.SendKeys]::SendWait("^,")
+    [SafeInput]::SendWait("^,")
     Check ($null -ne (Wait-Find $win "同時執行的工作數" 8)) "shortcut: Ctrl+, opens the settings page"
-    Open-SettingsTab $win "快速鍵"
-    $sc = Wait-Find $win "快速鍵" 5
+    Open-SettingsTab $win "鍵盤快速鍵"
+    $sc = Wait-Find $win "鍵盤快速鍵" 5
     Check ($null -ne $sc) "settings: a shortcuts reference section exists"
     Check ($null -ne (Find $win "Ctrl + E")) "settings: the shortcuts table lists Ctrl + E"
-    [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 800
+    [SafeInput]::SendWait("{ESC}"); Start-Sleep -Milliseconds 800
     Check ($null -ne (Wait-Find $win "檢視" 5)) "shortcut: Esc leaves the settings page"
 
     # Drag: LycanZip on the left, Explorer on the right (opened on the empty folder dest); drag "readme.txt" and the "folder" over
@@ -925,20 +991,20 @@ try {
         $half = [int]($scr.Width / 2); $hgt = [int]($scr.Height - 120)
         [Win.D]::ShowWindow([IntPtr]$ex.Current.NativeWindowHandle, 9) | Out-Null; [Win.D]::MoveWindow([IntPtr]$ex.Current.NativeWindowHandle, $half, 0, $half, $hgt, $true) | Out-Null
         [Win.D]::MoveWindow($p.MainWindowHandle, 0, 0, $half, $hgt, $true) | Out-Null; Start-Sleep -Milliseconds 1200
-        function MoveAbs($x, $y) { [Win.D]::mouse_event(0x8001, [uint32]($x * 65535 / $scr.Width), [uint32]($y * 65535 / $scr.Height), 0, [UIntPtr]::Zero) }
+        function MoveAbs($x, $y) { [SafeInput]::mouse_event(0x8001, [uint32]($x * 65535 / $scr.Width), [uint32]($y * 65535 / $scr.Height), 0, [UIntPtr]::Zero) }
         function Drag-Row($name) {
             $row = $null; foreach ($i in $win.FindAll($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::ListItem)))) { if ($i.FindFirst($TS::Descendants, (ByName $name))) { $row = $i; break } }
             if (-not $row) { return }
             $r = $row.Current.BoundingRectangle; $sx = [int]($r.X + $r.Width / 2); $sy = [int]($r.Y + $r.Height / 2)
             $er = $ex.Current.BoundingRectangle; $tx = [int]($er.X + $er.Width / 2); $ty = [int]($er.Y + $er.Height * 0.6)
             [Win.D]::SetCursorPos($sx, $sy) | Out-Null; Start-Sleep -Milliseconds 500
-            [Win.D]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [Win.D]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 700   # select first
-            [Win.D]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 300
+            [SafeInput]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [SafeInput]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 700   # select first
+            [SafeInput]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 300
             for ($i = 1; $i -le 25; $i++) { MoveAbs ($sx + 4 * $i) ($sy + 2 * $i); Start-Sleep -Milliseconds 25 }   # move in small steps first, so that the drag recognizer sees "press and move"
             $sx += 100; $sy += 50
             for ($i = 1; $i -le 25; $i++) { MoveAbs ([int]($sx + ($tx - $sx) * $i / 25)) ([int]($sy + ($ty - $sy) * $i / 25)); Start-Sleep -Milliseconds 40 }
             Start-Sleep -Milliseconds 600
-            [Win.D]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
+            [SafeInput]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
             Start-Sleep -Seconds 2
         }
         $tmpRoot = Join-Path $env:TEMP "LycanZip\open"
@@ -961,15 +1027,15 @@ try {
     }
     # Ctrl+W closes the archive and goes back to the start page
     try { (Find $win "檢視").SetFocus() } catch { }
-    [System.Windows.Forms.SendKeys]::SendWait("^w")
+    [SafeInput]::SendWait("^w")
     Check ($null -ne (Wait-Find $win "開啟壓縮檔" 6)) "shortcut: Ctrl+W closes the archive and returns home"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     }
 
     if (Want "preview") {
         Reset-State
     # ===== 10. Picture preview (separate window, read only when clicked) =====
-    Get-Process LycanZip -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep -Milliseconds 500
+    Stop-AndWait (Get-Tested LycanZip); Start-Sleep -Milliseconds 500
     $pv = Join-Path $t "preview"; New-Item -ItemType Directory "$pv\src" | Out-Null
     foreach ($i in 1, 2) {
         $bmp = New-Object System.Drawing.Bitmap (64 * $i), 48; $g = [System.Drawing.Graphics]::FromImage($bmp); $g.Clear([System.Drawing.Color]::CornflowerBlue); $g.Dispose()
@@ -977,27 +1043,27 @@ try {
     }
     Set-Content "$pv\src\note.txt" "x"
     Push-Location "$pv\src"; 7z a -tzip "$pv\img.zip" ".\*" | Out-Null; Pop-Location
-    $p = Start-App "$pv\img.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$pv\img.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     $imgRow = Find-Row $win "pic1.png"
     Check ($null -ne $imgRow) "preview: the archive lists the image"
     if ($imgRow) {
         $imgRow.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 500
-        [System.Windows.Forms.SendKeys]::SendWait("%p")
+        [SafeInput]::SendWait("%p")
         $pw = $null; $end = (Get-Date).AddSeconds(12); do { $pw = Preview-Window; if (-not $pw) { Start-Sleep -Milliseconds 300 } } while (-not $pw -and (Get-Date) -lt $end)
         Check ($null -ne $pw) "preview: Alt+P opens a separate preview window named after the file"
         if ($pw) {
             Check ($null -ne (Wait-Find $pw "1 / 2" 8)) "preview: the counter shows 1 / 2 (only images of the folder are paged)"
             $dim = $null; $end = (Get-Date).AddSeconds(10); do { $dim = (All-Elements $pw) | Where-Object { $_.Current.Name -like "64 × 48*" } | Select-Object -First 1; if (-not $dim) { Start-Sleep -Milliseconds 300 } } while (-not $dim -and (Get-Date) -lt $end)
             Check ($null -ne $dim) "preview: the image is read from the archive and decoded (64 x 48)"
-            [System.Windows.Forms.SendKeys]::SendWait("{RIGHT}"); Start-Sleep -Milliseconds 800
+            [SafeInput]::SendWait("{RIGHT}"); Start-Sleep -Milliseconds 800
             $dim2 = $null; $end = (Get-Date).AddSeconds(10); do { $dim2 = (All-Elements $pw) | Where-Object { $_.Current.Name -like "128 × 48*" } | Select-Object -First 1; if (-not $dim2) { Start-Sleep -Milliseconds 300 } } while (-not $dim2 -and (Get-Date) -lt $end)
             Check ($null -ne $dim2) "preview: Right arrow shows the next image (128 x 48)"
-            [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 800
+            [SafeInput]::SendWait("{ESC}"); Start-Sleep -Milliseconds 800
             Check ($null -eq (Preview-Window)) "preview: Esc closes the preview window"
         }
     }
     # Thumbnail strip: the pictures of the same folder are listed on the left
-    [System.Windows.Forms.SendKeys]::SendWait("%p")
+    [SafeInput]::SendWait("%p")
     $pw = $null; $end = (Get-Date).AddSeconds(12); do { $pw = Preview-Window; if (-not $pw) { Start-Sleep -Milliseconds 300 } } while (-not $pw -and (Get-Date) -lt $end)
     if ($pw) {
         Check ($null -ne (Wait-Find $pw "縮圖列" 8)) "preview: the thumbnail strip is shown"
@@ -1006,32 +1072,32 @@ try {
         # Mouse wheel switches to the previous / next picture (down = next)
         $pr = $pw.Current.BoundingRectangle
         [Win.D]::SetCursorPos([int]($pr.X + $pr.Width * 0.6), [int]($pr.Y + $pr.Height * 0.5)) | Out-Null; Start-Sleep -Milliseconds 400
-        [Win.D]::mouse_event(0x0800, 0, 0, [uint32]4294967176, [UIntPtr]::Zero)   # WHEEL, -120
+        [SafeInput]::mouse_event(0x0800, 0, 0, [uint32]4294967176, [UIntPtr]::Zero)   # WHEEL, -120
         Check ($null -ne (Wait-Find $pw "2 / 2" 6)) "preview: mouse wheel down shows the next image"
-        [Win.D]::mouse_event(0x0800, 0, 0, [uint32]120, [UIntPtr]::Zero)          # WHEEL, +120
+        [SafeInput]::mouse_event(0x0800, 0, 0, [uint32]120, [UIntPtr]::Zero)          # WHEEL, +120
         Check ($null -ne (Wait-Find $pw "1 / 2" 6)) "preview: mouse wheel up shows the previous image"
         # Pressing "next" quickly must not count as a double click on the title bar (it would maximize / restore the window)
         $nb = Find $pw "下一張（→）"; $nr = $nb.Current.BoundingRectangle
         [Win.D]::SetCursorPos([int]($nr.X + $nr.Width / 2), [int]($nr.Y + $nr.Height / 2)) | Out-Null; Start-Sleep -Milliseconds 400
-        1..2 | ForEach-Object { [Win.D]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); [Win.D]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 40 }
+        1..2 | ForEach-Object { [SafeInput]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); [SafeInput]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 40 }
         Start-Sleep -Milliseconds 900
         $vs = $pw.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Current.WindowVisualState
         Check ($vs -eq "Normal") "preview: clicking 'next' twice quickly does not maximize the window ($vs)"
         # Shortcuts for zoom, paging, rotate, thumbnail strip, full screen, clipboard etc.
-        [System.Windows.Forms.SendKeys]::SendWait("{ADD}")
+        [SafeInput]::SendWait("{ADD}")
         Check (Has-Text $pw "*125%") "preview: '+' zooms in by 25% (125%)"
-        [System.Windows.Forms.SendKeys]::SendWait("^1")
+        [SafeInput]::SendWait("^1")
         Check (Has-Text $pw "*100%") "preview: Ctrl+1 shows the actual size (100%)"
-        [System.Windows.Forms.SendKeys]::SendWait("{SUBTRACT}")
+        [SafeInput]::SendWait("{SUBTRACT}")
         Check (Has-Text $pw "*80%") "preview: '-' zooms out (80%)"
-        [System.Windows.Forms.SendKeys]::SendWait("^0")
+        [SafeInput]::SendWait("^0")
         Check (Has-Text $pw "符合視窗（100%）") "preview fit modes: Ctrl+0 fits the window, a small image is not enlarged by default (100%)"
-        [System.Windows.Forms.SendKeys]::SendWait("^2")
+        [SafeInput]::SendWait("^2")
         Check (Has-Text $pw "符合寬度（100%）") "preview fit modes: Ctrl+2 fits the width (small image stays 100%)"
-        [System.Windows.Forms.SendKeys]::SendWait("^3")
+        [SafeInput]::SendWait("^3")
         Check (Has-Text $pw "符合高度（100%）") "preview fit modes: Ctrl+3 fits the height (small image stays 100%)"
-        [System.Windows.Forms.SendKeys]::SendWait("^0")
-        [System.Windows.Forms.SendKeys]::SendWait("r"); Start-Sleep -Milliseconds 300; [System.Windows.Forms.SendKeys]::SendWait("+r"); Start-Sleep -Milliseconds 300
+        [SafeInput]::SendWait("^0")
+        [SafeInput]::SendWait("r"); Start-Sleep -Milliseconds 300; [SafeInput]::SendWait("+r"); Start-Sleep -Milliseconds 300
         Check ($null -ne (Preview-Window)) "preview: R / Shift+R rotate without closing the window"
         # a rotation of 90 degrees shows the whole picture with the sides swapped (64 x 48 -> 48 x 64): it was squeezed into the unrotated box once
         Add-Type -Namespace PvRot -Name W -MemberDefinition '[DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f); [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r); [DllImport("user32.dll")] public static extern bool SetProcessDPIAware(); public struct RECT { public int L, T, R, B; }' -ErrorAction SilentlyContinue
@@ -1050,29 +1116,29 @@ try {
         $pwin = Preview-Window
         if ($pwin) {
             $ratio0 = Picture-Box $pwin
-            [System.Windows.Forms.SendKeys]::SendWait("r"); Start-Sleep -Milliseconds 700
+            [SafeInput]::SendWait("r"); Start-Sleep -Milliseconds 700
             $ratio90 = Picture-Box $pwin
             Check (($ratio0 -gt 0.65 -and $ratio0 -lt 0.85) -and ($ratio90 -gt 1.2 -and $ratio90 -lt 1.5)) ("preview: rotating by 90 degrees shows the whole picture with its sides swapped (height / width {0:N2} -> {1:N2})" -f $ratio0, $ratio90)
-            [System.Windows.Forms.SendKeys]::SendWait("r"); Start-Sleep -Milliseconds 300; [System.Windows.Forms.SendKeys]::SendWait("r"); Start-Sleep -Milliseconds 700
+            [SafeInput]::SendWait("r"); Start-Sleep -Milliseconds 300; [SafeInput]::SendWait("r"); Start-Sleep -Milliseconds 700
             $ratio270 = Picture-Box $pwin
             Check ($ratio270 -gt 1.2 -and $ratio270 -lt 1.5) ("preview: rotating by 270 degrees does the same ({0:N2})" -f $ratio270)
-            [System.Windows.Forms.SendKeys]::SendWait("r"); Start-Sleep -Milliseconds 500
+            [SafeInput]::SendWait("r"); Start-Sleep -Milliseconds 500
         }
-        [System.Windows.Forms.SendKeys]::SendWait(" ")
+        [SafeInput]::SendWait(" ")
         Check (Has-Text $pw "2 / 2") "preview: Space moves to the next image"
-        [System.Windows.Forms.SendKeys]::SendWait("{BACKSPACE}"); Start-Sleep -Milliseconds 600
-        [System.Windows.Forms.SendKeys]::SendWait("t"); Start-Sleep -Milliseconds 600
+        [SafeInput]::SendWait("{BACKSPACE}"); Start-Sleep -Milliseconds 600
+        [SafeInput]::SendWait("t"); Start-Sleep -Milliseconds 600
         Check ($null -eq (Find $pw "縮圖列")) "preview: T hides the thumbnail strip"
-        [System.Windows.Forms.SendKeys]::SendWait("t"); Start-Sleep -Milliseconds 600
+        [SafeInput]::SendWait("t"); Start-Sleep -Milliseconds 600
         Check ($null -ne (Find $pw "縮圖列")) "preview: T shows the thumbnail strip again"
-        [System.Windows.Forms.SendKeys]::SendWait("{F11}"); Start-Sleep -Milliseconds 1200
+        [SafeInput]::SendWait("{F11}"); Start-Sleep -Milliseconds 1200
         Check ($null -eq (Find $pw "下一張（→）")) "preview: F11 goes full screen and hides the toolbar"
-        [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 1200
+        [SafeInput]::SendWait("{ESC}"); Start-Sleep -Milliseconds 1200
         Check (($null -ne (Preview-Window)) -and ($null -ne (Find $pw "下一張（→）"))) "preview: Esc leaves full screen first (the window stays open)"
-        [System.Windows.Forms.SendKeys]::SendWait("^+c"); Start-Sleep -Milliseconds 500
+        [SafeInput]::SendWait("^+c"); Start-Sleep -Milliseconds 500
         $clipText = & powershell -STA -NoProfile -Command "Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.Clipboard]::GetText()"
         Check ($clipText -match "pic\d\.png") "preview: Ctrl+Shift+C copies the path inside the archive ($clipText)"
-        [System.Windows.Forms.SendKeys]::SendWait("^c"); Start-Sleep -Milliseconds 1200
+        [SafeInput]::SendWait("^c"); Start-Sleep -Milliseconds 1200
         $clipImg = & powershell -STA -NoProfile -Command "Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.Clipboard]::ContainsImage()"
         Check ($clipImg -eq "True") "preview: Ctrl+C copies the image to the clipboard"
         # The menu at the top right and the picture information
@@ -1085,17 +1151,17 @@ try {
                 $menuItem = $null
                 foreach ($w in $AE::RootElement.FindAll($TS::Children, $c)) { $m = $w.FindFirst($TS::Descendants, (ByName "圖片資訊")); if ($m) { $menuItem = $m } }
                 Check ($null -ne $menuItem) "preview: the menu lists 'image info' (and the other actions)"
-                [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 600
+                [SafeInput]::SendWait("{ESC}"); Start-Sleep -Milliseconds 600
             } catch { Check $false "preview: the menu opens ($_)" }
         }
         Check ($null -ne (Preview-Window)) "preview: closing the menu with Esc keeps the window"
-        [System.Windows.Forms.SendKeys]::SendWait("i")
+        [SafeInput]::SendWait("i")
         Check (Has-Text $pw "壓縮檔內路徑" 8) "preview: I opens the image info panel"
         Check (Has-Text $pw "*像素*" 8) "preview: the info panel shows the pixel size from the decoder"
         Check (Has-Text $pw "PNG" 8) "preview: the info panel shows the image format"
-        [System.Windows.Forms.SendKeys]::SendWait("i"); Start-Sleep -Milliseconds 600
+        [SafeInput]::SendWait("i"); Start-Sleep -Milliseconds 600
         Check ($null -eq ((All-Elements $pw) | Where-Object { $_.Current.Name -eq "壓縮檔內路徑" } | Select-Object -First 1)) "preview: I closes the image info panel"
-        [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 800
+        [SafeInput]::SendWait("{ESC}"); Start-Sleep -Milliseconds 800
     }
 
     # Double click a picture file: the default is to open it in the picture preview
@@ -1105,27 +1171,27 @@ try {
     if ($pw) {
     Start-Sleep -Milliseconds 700
     Check ([Win.F]::GetForegroundWindow() -eq [IntPtr]$pw.Current.NativeWindowHandle) "preview: a preview opened by double-click is in front of the main window"
-        [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 800
+        [SafeInput]::SendWait("{ESC}"); Start-Sleep -Milliseconds 800
     }
 
     # New options and default values of the settings page
     try { (Find $win "檢視").SetFocus() } catch { }
-    [System.Windows.Forms.SendKeys]::SendWait("^,")
+    [SafeInput]::SendWait("^,")
     Wait-Find $win "設定分頁" 8 | Out-Null; Open-SettingsTab $win "檢視"
     Check ($null -ne (Wait-Find $win "預讀" 8)) "settings: the image preview section exists"
     $c1 = Find-Combo $win "按兩下圖片檔時"; $c2 = Find-Combo $win "預讀"
-    Check (($null -ne $c1) -and ((Combo-Selected $c1) -eq "在圖形預覽開啟")) "settings: double-clicking an image opens the preview by default"
+    Check (($null -ne $c1) -and ((Combo-Selected $c1) -eq "在圖片預覽開啟")) "settings: double-clicking an image opens the preview by default"
     Check (($null -ne $c2) -and ((Combo-Selected $c2) -like "256 MB*")) "settings: prefetch defaults to 256 MB"
-    [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 500
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    [SafeInput]::SendWait("{ESC}"); Start-Sleep -Milliseconds 500
+    Stop-AndWait $p
 
     # .cb7 (7z for comics) must be opened as an archive, not become "add to archive"
     # (with the reading mode setting off: on, a comic book archive opens in the picture preview, see the section 'reading')
     Push-Location "$pv\src"; 7z a -t7z "$pv\comic.cb7" ".\*" | Out-Null; Pop-Location
     Set-Content $settingsFile "welcome_done=true`ncomic_reading_mode=false" -Encoding UTF8
     $p = Start-App "$pv\comic.cb7"; $win = Get-Win $p
-    Check ($null -ne (Wait-Find $win "解壓縮到此" 10)) "a .cb7 file opens as an archive (not the compress page)"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Check ($null -ne (Wait-Find $win "解壓縮到此處" 10)) "a .cb7 file opens as an archive (not the compress page)"
+    Stop-AndWait $p
 
     # Self-extracting archive (.exe): every time ask "open the content" or "add to archive"; an ordinary program .exe is simply a file to compress
     $sx = Join-Path $t "sfxtest"; New-Item -ItemType Directory "$sx\src" | Out-Null; Set-Content "$sx\src\a.txt" "hello"
@@ -1137,7 +1203,7 @@ try {
     Check ($null -ne (Wait-Find $win "這是自解壓縮檔嗎？" 12)) "sfx: an .exe containing a 7z archive asks what to do"
     if (Find $win "開啟內容") {
         Click (Find $win "開啟內容")
-        Check ($null -ne (Wait-Find $win "解壓縮到此" 10)) "sfx: 'open contents' lists the archive without running the program"
+        Check ($null -ne (Wait-Find $win "解壓縮到此處" 10)) "sfx: 'open contents' lists the archive without running the program"
     }
     $p = Start-App "$sx\plain.exe"; $win = Get-Win $p
     Check ($null -ne (Wait-Find $win "新增壓縮檔" 12)) "sfx: an ordinary program .exe goes straight to the compress page"
@@ -1154,12 +1220,12 @@ try {
         $bmp.Save("$fl\src\$($cc[0]).png", [System.Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
     }
     Push-Location "$fl\src"; 7z a -tzip "$fl\img.zip" ".\*" | Out-Null; Pop-Location
-    $p = Start-App "$fl\img.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$fl\img.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     $r0 = Find-Row $win "a_red.png"
     if ($r0) {
         $r0.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 300
         try { $r0.SetFocus() } catch { }; Start-Sleep -Milliseconds 500
-        [System.Windows.Forms.SendKeys]::SendWait("%p")
+        [SafeInput]::SendWait("%p")
         function Find-Preview { $c = New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $p.Id); foreach ($w in $AE::RootElement.FindAll($TS::Children, $c)) { if ($w.Current.Name -like "*.png*") { return $w } }; return $null }
         $fp = $null; $end = (Get-Date).AddSeconds(12); do { $fp = Find-Preview; if (-not $fp) { Start-Sleep -Milliseconds 300 } } while (-not $fp -and (Get-Date) -lt $end)
         if ($fp) {
@@ -1172,7 +1238,7 @@ try {
             $bmp1 = New-Object System.Drawing.Bitmap $w, $ht; $g1 = [System.Drawing.Graphics]::FromImage($bmp1)
             $bad = 0; $n = 0
             for ($k = 0; $k -lt 8; $k++) {
-                [System.Windows.Forms.SendKeys]::SendWait("{RIGHT}")
+                [SafeInput]::SendWait("{RIGHT}")
                 $t0 = Get-Date
                 while (((Get-Date) - $t0).TotalMilliseconds -lt 350) {
                     $dc = $g1.GetHdc(); [Native.W]::PrintWindow($h, $dc, 2) | Out-Null; $g1.ReleaseHdc($dc)
@@ -1182,7 +1248,10 @@ try {
                 }
             }
             $g1.Dispose(); $bmp1.Dispose()
-            Check ($n -gt 100) "preview flicker test: enough screen samples were taken ($n)"
+            # a capture waits for the next frame of the desktop, so there cannot be more samples than frames (a remote or virtual display: about 30 a second)
+            Add-Type -Namespace Dwm -Name F -MemberDefinition '[DllImport("dwmapi.dll")] public static extern int DwmFlush();'
+            $sw = [Diagnostics.Stopwatch]::StartNew(); 1..15 | ForEach-Object { [Dwm.F]::DwmFlush() | Out-Null }; $need = [int][Math]::Min(100, 0.6 * 8 * 350 / ($sw.ElapsedMilliseconds / 15))
+            Check ($n -ge $need) "preview flicker test: enough screen samples were taken ($n, needed $need)"
             Check ($bad -eq 0) "preview: switching images never shows a blank or half-faded frame ($bad bad of $n samples)"
         } else { Check $false "preview flicker test: the preview window opened" }
     }
@@ -1206,11 +1275,11 @@ Image.new('RGB', (64, 64), (128, 0, 128)).save(d + '/c_comfy.png', pnginfo=m2)
 '@
     $py | python - "$ex\src"
     Push-Location "$ex\src"; 7z a -tzip "$ex\img.zip" ".\*" | Out-Null; Pop-Location
-    $p = Start-App "$ex\img.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$ex\img.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     $rx = Find-Row $win "a_orient6.jpg"
     if ($rx) {
         $rx.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 500
-        [System.Windows.Forms.SendKeys]::SendWait("%p")
+        [SafeInput]::SendWait("%p")
         function Find-Prev2 { $c = New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $p.Id); foreach ($w in $AE::RootElement.FindAll($TS::Children, $c)) { if ($w.Current.Name -match "\.(png|jpg)( |$)") { return $w } }; return $null }
         $pw2 = $null; $end = (Get-Date).AddSeconds(12); do { $pw2 = Find-Prev2; if (-not $pw2) { Start-Sleep -Milliseconds 300 } } while (-not $pw2 -and (Get-Date) -lt $end)
         if ($pw2) {
@@ -1223,19 +1292,19 @@ Image.new('RGB', (64, 64), (128, 0, 128)).save(d + '/c_comfy.png', pnginfo=m2)
             # Regression: the status line (and the layout) must use the displayed size of the upright image, not the stored one
             Check (Has-Text $pw2 "*400 × 800*" 5) "preview: EXIF orientation 6 reports the upright size (400 × 800, not the stored 800 × 400)"
             # AI prompt information
-            [System.Windows.Forms.SendKeys]::SendWait("{RIGHT}"); Start-Sleep -Milliseconds 1200
-            [System.Windows.Forms.SendKeys]::SendWait("i")
+            [SafeInput]::SendWait("{RIGHT}"); Start-Sleep -Milliseconds 1200
+            [SafeInput]::SendWait("i")
             Check (Has-Text $pw2 "*a red fox, forest*" 10) "preview AI info: the positive prompt of a Stable Diffusion WebUI PNG is shown"
             Check (Has-Text $pw2 "blurry, lowres" 4) "preview AI info: the negative prompt is shown"
             Check (Has-Text $pw2 "12345" 4) "preview AI info: the generation parameters (seed) are shown"
-            [System.Windows.Forms.SendKeys]::SendWait("{RIGHT}"); Start-Sleep -Milliseconds 1500
+            [SafeInput]::SendWait("{RIGHT}"); Start-Sleep -Milliseconds 1500
             Check (Has-Text $pw2 "a blue cat" 10) "preview AI info: a ComfyUI workflow's positive prompt is found"
             Check (Has-Text $pw2 "ComfyUI" 4) "preview AI info: the source is recognized as ComfyUI"
-            [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 600
-            if (Find-Prev2) { [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 600 }
+            [SafeInput]::SendWait("{ESC}"); Start-Sleep -Milliseconds 600
+            if (Find-Prev2) { [SafeInput]::SendWait("{ESC}"); Start-Sleep -Milliseconds 600 }
         } else { Check $false "preview EXIF test: the preview window opened" }
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
 
     # Large picture to small picture: the old picture must not be squeezed to the small size first (an old problem: the frame shrank first). Sample the center (A) and a point to the right (B, inside the large picture, outside the small one):
     # the normal order is "A red / B red" -> "A green / B background"; if "A red / B background" appears, the old picture was squeezed small
@@ -1245,11 +1314,11 @@ Image.new('RGB', (64, 64), (128, 0, 128)).save(d + '/c_comfy.png', pnginfo=m2)
         $bmp.Save("$sq\src\$($cc[0]).png", [System.Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
     }
     Push-Location "$sq\src"; 7z a -tzip "$sq\img.zip" ".\*" | Out-Null; Pop-Location
-    $p = Start-App "$sq\img.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$sq\img.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     $rs = Find-Row $win "a_big.png"
     if ($rs) {
         $rs.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 500
-        [System.Windows.Forms.SendKeys]::SendWait("%p")
+        [SafeInput]::SendWait("%p")
         $pw3 = $null; $end = (Get-Date).AddSeconds(12); do { $pw3 = Find-Prev2; if (-not $pw3) { Start-Sleep -Milliseconds 300 } } while (-not $pw3 -and (Get-Date) -lt $end)
         if ($pw3) {
             Start-Sleep -Milliseconds 3000
@@ -1261,7 +1330,7 @@ Image.new('RGB', (64, 64), (128, 0, 128)).save(d + '/c_comfy.png', pnginfo=m2)
             $bm3 = New-Object System.Drawing.Bitmap $w3, $ht3; $g3 = [System.Drawing.Graphics]::FromImage($bm3)
             $squeezed = 0; $n3 = 0
             for ($k = 0; $k -lt 6; $k++) {
-                [System.Windows.Forms.SendKeys]::SendWait($(if ($k % 2 -eq 0) { "{RIGHT}" } else { "{LEFT}" }))
+                [SafeInput]::SendWait($(if ($k % 2 -eq 0) { "{RIGHT}" } else { "{LEFT}" }))
                 $t0 = Get-Date
                 while (((Get-Date) - $t0).TotalMilliseconds -lt 400) {
                     $dc3 = $g3.GetHdc(); [Native.W]::PrintWindow($h3, $dc3, 2) | Out-Null; $g3.ReleaseHdc($dc3)
@@ -1295,7 +1364,7 @@ fr[0].save(d + '/c.webp', save_all=True, append_images=fr[1:], duration=300, loo
 '@
     $py | python - "$an\src"
     Push-Location "$an\src"; 7z a -tzip "$an\anim.zip" ".\*" | Out-Null; Pop-Location
-    $p = Start-App "$an\anim.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$an\anim.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     function Distinct-Colors($w, $ms) {
         $set = @{}
         $t0 = Get-Date
@@ -1305,26 +1374,26 @@ fr[0].save(d + '/c.webp', save_all=True, append_images=fr[1:], duration=300, loo
     $ra = Find-Row $win "a.gif"
     if ($ra) {
         $ra.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 500
-        [System.Windows.Forms.SendKeys]::SendWait("%p")
+        [SafeInput]::SendWait("%p")
         function Find-Anim { param($pat) $c = New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $p.Id); foreach ($w in $AE::RootElement.FindAll($TS::Children, $c)) { if ($w.Current.Name -like $pat) { return $w } }; return $null }
         $fp = $null; $end = (Get-Date).AddSeconds(12); do { $fp = Find-Anim "*.gif*"; if (-not $fp) { Start-Sleep -Milliseconds 300 } } while (-not $fp -and (Get-Date) -lt $end)
         if ($fp) {
             Start-Sleep -Milliseconds 1500
             Check ((Distinct-Colors $fp 1800) -ge 2) "animated GIF: plays by default (frame colors change)"
-            [System.Windows.Forms.SendKeys]::SendWait("p"); Start-Sleep -Milliseconds 400
+            [SafeInput]::SendWait("p"); Start-Sleep -Milliseconds 400
             Check ((Distinct-Colors $fp 1500) -eq 1) "animated GIF: P pauses (picture stays still)"
-            [System.Windows.Forms.SendKeys]::SendWait("p"); Start-Sleep -Milliseconds 300
+            [SafeInput]::SendWait("p"); Start-Sleep -Milliseconds 300
             Check ((Distinct-Colors $fp 1800) -ge 2) "animated GIF: P again resumes playing"
-            [System.Windows.Forms.SendKeys]::SendWait("{RIGHT}"); Start-Sleep -Milliseconds 1500
+            [SafeInput]::SendWait("{RIGHT}"); Start-Sleep -Milliseconds 1500
             $fq = Find-Anim "*png*"
             if ($fq) { Write-Host "  INFO: APNG (not supported, only first frame expected) distinct colors over 1.8 s: $(Distinct-Colors $fq 1800)" }
-            [System.Windows.Forms.SendKeys]::SendWait("{RIGHT}"); Start-Sleep -Milliseconds 2500
+            [SafeInput]::SendWait("{RIGHT}"); Start-Sleep -Milliseconds 2500
             $fq = Find-Anim "*webp*"
             if ($fq) {
                 Check ((Distinct-Colors $fq 1800) -ge 2) "animated WebP: plays (frame colors change)"
-                [System.Windows.Forms.SendKeys]::SendWait("p"); Start-Sleep -Milliseconds 400
+                [SafeInput]::SendWait("p"); Start-Sleep -Milliseconds 400
                 Check ((Distinct-Colors $fq 1500) -eq 1) "animated WebP: P pauses"
-                [System.Windows.Forms.SendKeys]::SendWait("p"); Start-Sleep -Milliseconds 300
+                [SafeInput]::SendWait("p"); Start-Sleep -Milliseconds 300
                 Check ((Distinct-Colors $fq 1800) -ge 2) "animated WebP: P again resumes"
             } else { Check $false "animated WebP: the preview shows c.webp" }
         } else { Check $false "animated GIF: the preview window opened" }
@@ -1339,25 +1408,25 @@ fr[0].save(d + '/c.webp', save_all=True, append_images=fr[1:], duration=300, loo
     $bmp = New-Object System.Drawing.Bitmap 400, 100; $g = [System.Drawing.Graphics]::FromImage($bmp); $g.Clear([System.Drawing.Color]::Orange); $g.Dispose()
     $bmp.Save("$fm\src\pic1.png", [System.Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
     Push-Location "$fm\src"; 7z a -tzip "$fm\img.zip" ".\*" | Out-Null; Pop-Location
-    $p = Start-App "$fm\img.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$fm\img.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     $rf = Find-Row $win "pic1.png"
     if ($rf) {
         $rf.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 500
-        [System.Windows.Forms.SendKeys]::SendWait("%p")
+        [SafeInput]::SendWait("%p")
         $pw = $null; $end = (Get-Date).AddSeconds(12); do { $pw = Preview-Window; if (-not $pw) { Start-Sleep -Milliseconds 300 } } while (-not $pw -and (Get-Date) -lt $end)
         if ($pw) {
             function Fit-Pct($pat) { $e = (All-Elements $pw) | Where-Object { $_.Current.Name -like $pat } | Select-Object -First 1; if ($e -and $e.Current.Name -match "（(\d+)%）") { return [int]$Matches[1] }; return 0 }
             Start-Sleep -Milliseconds 1200
             $w0 = Fit-Pct "符合視窗（*%）"
             Check ($w0 -gt 100) "fit modes (enlarge on): fit window enlarges a small image ($w0%)"
-            [System.Windows.Forms.SendKeys]::SendWait("^2"); Start-Sleep -Milliseconds 600
+            [SafeInput]::SendWait("^2"); Start-Sleep -Milliseconds 600
             $w1 = Fit-Pct "符合寬度（*%）"
             Check ($w1 -gt 100) "fit modes (enlarge on): fit width enlarges a small image ($w1%)"
-            [System.Windows.Forms.SendKeys]::SendWait("^3"); Start-Sleep -Milliseconds 600
+            [SafeInput]::SendWait("^3"); Start-Sleep -Milliseconds 600
             $w2 = Fit-Pct "符合高度（*%）"
             Check (($w2 -gt 100) -and ($w2 -ge $w0)) "fit modes (enlarge on): fit height is at least as large as fit window ($w2% vs $w0%)"
             Check ($w1 -le $w2 + 1 -or $w1 -ge $w0) "fit modes: wide image - fit width ($w1%) vs fit height ($w2%) are different modes"
-            [System.Windows.Forms.SendKeys]::SendWait("^1"); Start-Sleep -Milliseconds 500
+            [SafeInput]::SendWait("^1"); Start-Sleep -Milliseconds 500
             Check (Has-Text $pw "原圖尺寸（100%）") "fit modes: Ctrl+1 shows the original size (100%)"
             # The preview menu has the same switch ("enlarge small images"): turning it off stops the enlargement and is saved
             $menuBtn = Find $pw "選單"
@@ -1370,7 +1439,7 @@ fr[0].save(d + '/c.webp', save_all=True, append_images=fr[1:], duration=300, loo
                 if ($mi) {
                     try { $mi.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle() } catch { try { $mi.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() } catch { } }
                     Start-Sleep -Milliseconds 900
-                    [System.Windows.Forms.SendKeys]::SendWait("^0"); Start-Sleep -Milliseconds 700
+                    [SafeInput]::SendWait("^0"); Start-Sleep -Milliseconds 700
                     $w3 = Fit-Pct "符合視窗（*%）"
                     Check ($w3 -gt 0 -and $w3 -le 100) "fit modes: the menu switch turns the enlargement off at once (fit window now $w3%)"
                     Check ((Get-Content $settingsFile -Raw) -match "preview_enlarge_small=false") "fit modes: the menu switch is saved to the settings file"
@@ -1393,49 +1462,50 @@ fr[0].save(d + '/c.webp', save_all=True, append_images=fr[1:], duration=300, loo
     function Count-Images($w) { @($w.FindAll($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::Image)))).Count }
     # Baseline: thumbnails off
     Set-Content -Path $settingsFile -Value "view_mode=icons`nicon_thumbnails=false`nshell_icons=false" -Encoding ascii
-    $p = Start-App "$th\plain.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 1500
+    $p = Start-App "$th\plain.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 1500
     $n0 = Count-Images $win
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 500
+    Stop-AndWait $p; Start-Sleep -Milliseconds 500
     # Non-solid: thumbnails on
     Set-Content -Path $settingsFile -Value "view_mode=icons`nicon_thumbnails=true`nshell_icons=false" -Encoding ascii
-    $p = Start-App "$th\plain.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 3000
+    $p = Start-App "$th\plain.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 3000
     $n1 = Count-Images $win
     Check ($n1 -ge $n0 + 3) "thumbnails: a non-solid zip shows a thumbnail per image in icon view ($n0 -> $n1 images)"
-    Check (-not (Has-Text $win "*不產生縮圖*" 2)) "thumbnails: no 'not generated' message for a non-solid archive"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 500
+    Check (-not (Has-Text $win "*不顯示縮圖*" 2)) "thumbnails: no 'not generated' message for a non-solid archive"
+    Stop-AndWait $p; Start-Sleep -Milliseconds 500
     # Solid 7z: not made, and it says so
-    $p = Start-App "$th\solid.7z"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 2500
-    Check (Has-Text $win "*固實壓縮檔，不產生縮圖*") "thumbnails: a solid archive explains why no thumbnails are generated (status area)"
+    $p = Start-App "$th\solid.7z"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 2500
+    Check (Has-Text $win "固實壓縮檔不顯示縮圖，因為*") "thumbnails: a solid archive explains why no thumbnails are shown (note)"
+    Check (Has-Text $win "*固實壓縮*｜*不顯示縮圖" 3) "thumbnails: the status bar says it in two words, without the reason"
     Check ((Count-Images $win) -le $n0) "thumbnails: a solid archive shows no thumbnails"
     # The options in the View menu must say so too
     $vb = Find $win "檢視"
     if ($vb) {
         $vb.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); Start-Sleep -Milliseconds 600
         Check (Has-Text $win "圖示檢視顯示圖片縮圖（此壓縮檔不支援：固實壓縮）" 4) "thumbnails: the View menu item says this archive is not supported (solid)"
-        [System.Windows.Forms.SendKeys]::SendWait("{ESC}")
+        [SafeInput]::SendWait("{ESC}")
     } else { Check $false "thumbnails: view button found" }
     }
 
     if (Want "layout") {
         Reset-State
     # ===== 15d. Layout of the main screen: the title bar shows the file name, the archive information is in the status bar at the lower left, the view chosen last is remembered =====
-    $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 1000
+    $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 1000
     Check ($win.Current.Name -eq "LycanZip - sample.zip") "layout: the window title shows the archive name ($($win.Current.Name))"
     Check (Has-Text $win "*共 * 個項目*｜*") "layout: the status bar shows the archive info (format, items, size) and the folder item count"
     # The buttons of the first row and the path / search of the second row are all there
-    $rb = (Find $win "解壓縮到此").Current.BoundingRectangle; $rs = (Find $win "搜尋").Current.BoundingRectangle; $ru = (Find $win "上一層").Current.BoundingRectangle
+    $rb = (Find $win "解壓縮到此處").Current.BoundingRectangle; $rs = (Find $win "搜尋").Current.BoundingRectangle; $ru = (Find $win "上一層").Current.BoundingRectangle
     $rv = (Find $win "檢視").Current.BoundingRectangle
     Check (($rv.Y -lt $ru.Y) -and ($rb.Y -lt $rs.Y) -and ([math]::Abs($ru.Y - $rs.Y) -lt 20)) "layout: buttons are on the first row; 'up' and the search box share the second row"
     Check ($rs.X -gt $ru.X + 400) "layout: the search box is at the right end of the path row"
     # After selecting items: the selection bar appears, the archive information is still there
     $rr = Find-Row $win "readme.txt"
     if ($rr) { $rr.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 500 }
-    Check (($null -ne (Find $win "解壓選取項目到此處")) -and (Has-Text $win "*共 * 個項目*" 2)) "layout: selecting keeps the archive info visible next to the selection bar"
+    Check (($null -ne (Find $win "將選取的項目解壓縮到此處")) -and (Has-Text $win "*共 * 個項目*" 2)) "layout: selecting keeps the archive info visible next to the selection bar"
     # Remember the view chosen last: choosing an icon size in the menu writes the view and the size into the settings
     Click (Find $win "檢視"); Start-Sleep -Milliseconds 500; Click (Find $win "大圖示"); Start-Sleep -Milliseconds 800
     Check (((Get-Content $settingsFile -Raw) -match "view_mode=icons") -and ((Get-Content $settingsFile -Raw) -match "thumb_size=2")) "layout: choosing Large icons in the menu is remembered (view_mode=icons, thumb_size=2)"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 500
-    $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 1000
+    Stop-AndWait $p; Start-Sleep -Milliseconds 500
+    $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 1000
     Check ($null -ne (Find $win "壓縮檔內容（清單 / 圖示）")) "layout: the next archive opens in the remembered view (icons grid)"
     # The settings page has the matching option
     Click (Find $win "設定"); Start-Sleep -Milliseconds 800
@@ -1446,28 +1516,28 @@ fr[0].save(d + '/c.webp', save_all=True, append_images=fr[1:], duration=300, loo
     if (Want "ctxmenu") {
         Reset-State
     # ===== 15e. Context menu of an empty part of the file list: view, sort by, select all, list everything =====
-    $p = Start-App "$vw\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$vw\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     function Find-Any($n) { $c = New-Object Windows.Automation.AndCondition((New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $p.Id)), (ByName $n), (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::MenuItem))); return $AE::RootElement.FindFirst($TS::Descendants, $c) }   # a pop-up menu is not always under the main window
     $lst = Find $win "壓縮檔內容"
     if ($lst) {
         try { $lst.SetFocus() } catch { }; Start-Sleep -Milliseconds 300
         $lr = $lst.Current.BoundingRectangle   # right click on the empty part in the lower half of the list
         [Win.D]::SetCursorPos([int]($lr.X + $lr.Width * 0.6), [int]($lr.Y + $lr.Height * 0.85)) | Out-Null; Start-Sleep -Milliseconds 400
-        [Win.D]::mouse_event(8, 0, 0, 0, [UIntPtr]::Zero); [Win.D]::mouse_event(16, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 800
+        [SafeInput]::mouse_event(8, 0, 0, 0, [UIntPtr]::Zero); [SafeInput]::mouse_event(16, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 800
         Check (($null -ne (Find-Any "排序方式")) -and ($null -ne (Find-Any "全選"))) "blank-space menu: has 'sort by' and 'select all'"
         $sv = Find-Any "排序方式"
         if ($sv) {
             try { $sv.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand() } catch { Click $sv }; Start-Sleep -Milliseconds 600
             Check ($null -ne (Find-Any "類型")) "blank-space menu: the sort submenu offers 'type'"
         }
-        [System.Windows.Forms.SendKeys]::SendWait("{ESC}{ESC}"); Start-Sleep -Milliseconds 300
+        [SafeInput]::SendWait("{ESC}{ESC}"); Start-Sleep -Milliseconds 300
     } else { Check $false "blank-space menu: the file list was found" }
     }
 
     if (Want "columns") {
         Reset-State
     # ===== 15f. Columns of the details view: short type names, column choice (right click on the header), narrow window hides them in order, the splitter of the folder tree can be dragged =====
-    $p = Start-App "$vw\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 1000
+    $p = Start-App "$vw\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 1000
     function Find-AnyItem($n) { $c = New-Object Windows.Automation.AndCondition((New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $p.Id)), (ByName $n), (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::MenuItem))); return $AE::RootElement.FindFirst($TS::Descendants, $c) }
     Check (Has-Text $win "TXT" 3) "columns: the type column shows just the extension (TXT)"
     Check (($null -ne (Find $win "依類型排序")) -and ($null -ne (Find $win "依大小排序")) -and ($null -ne (Find $win "依修改時間排序"))) "columns: type, size and modified are shown by default"
@@ -1475,7 +1545,7 @@ fr[0].save(d + '/c.webp', save_all=True, append_images=fr[1:], duration=300, loo
     # Right click on a column header -> tick "packed"
     $hd = Find $win "依名稱排序"; $hr = $hd.Current.BoundingRectangle
     [Win.D]::SetCursorPos([int]($hr.X + $hr.Width + 300), [int]($hr.Y + $hr.Height / 2)) | Out-Null; Start-Sleep -Milliseconds 400
-    [Win.D]::mouse_event(8, 0, 0, 0, [UIntPtr]::Zero); [Win.D]::mouse_event(16, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 800
+    [SafeInput]::mouse_event(8, 0, 0, 0, [UIntPtr]::Zero); [SafeInput]::mouse_event(16, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 800
     $mi = Find-AnyItem "壓縮後"
     Check ($null -ne $mi) "columns: right-clicking the header offers a column chooser"
     if ($mi) {
@@ -1490,11 +1560,11 @@ fr[0].save(d + '/c.webp', save_all=True, append_images=fr[1:], duration=300, loo
     if ($sp) {
         $sr = $sp.Current.BoundingRectangle; $sx = [int]($sr.X + $sr.Width / 2); $sy = [int]($sr.Y + $sr.Height / 2)
         $scrC = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-        function MoveAbsC($x, $y) { [Win.D]::mouse_event(0x8001, [uint32]($x * 65535 / $scrC.Width), [uint32]($y * 65535 / $scrC.Height), 0, [UIntPtr]::Zero) }
+        function MoveAbsC($x, $y) { [SafeInput]::mouse_event(0x8001, [uint32]($x * 65535 / $scrC.Width), [uint32]($y * 65535 / $scrC.Height), 0, [UIntPtr]::Zero) }
         MoveAbsC $sx $sy; Start-Sleep -Milliseconds 300
-        [Win.D]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 200
+        [SafeInput]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 200
         foreach ($dx in 20, 50, 80, 110) { MoveAbsC ($sx + $dx) $sy; Start-Sleep -Milliseconds 80 }
-        [Win.D]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 600
+        [SafeInput]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 600
         $tr1 = (Find $win "資料夾樹").Current.BoundingRectangle
         Check ($tr1.Width -gt $tr0.Width + 60) "columns: dragging the splitter widens the folder tree ($([int]$tr0.Width) -> $([int]$tr1.Width))"
         Check ((Get-Content $settingsFile -Raw) -match "tree_width=\d+") "columns: the tree width is saved"
@@ -1508,7 +1578,7 @@ fr[0].save(d + '/c.webp', save_all=True, append_images=fr[1:], duration=300, loo
     foreach ($n in '!$Gate1.png_', '!$GamePara_0.5_0.png_', 'a very long file name with spaces that wraps around.txt', 'short.txt', 'readme.md', 'data.json') { Set-Content -LiteralPath "$ic\src\$n" "x" }
     Push-Location "$ic\src"; 7z a -tzip "$ic\icons.zip" ".\*" | Out-Null; Pop-Location
     Set-Content -Path $settingsFile -Value "view_mode=icons" -Encoding ascii
-    $p = Start-App "$ic\icons.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 1200
+    $p = Start-App "$ic\icons.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 1200
     $items = @($win.FindAll($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::ListItem))))
     Check ($items.Count -eq 6) "icon view: all items are listed ($($items.Count))"
     # All items have the same size (fixed height, names are not cut off), and there are gaps between them
@@ -1519,13 +1589,13 @@ fr[0].save(d + '/c.webp', save_all=True, append_images=fr[1:], duration=300, loo
     Check ($gap -ge 4) "icon view: there is a gap between neighbouring items ($([int]$gap) px)"
     # Press in a gap and drag to the lower right over a few items = band selection
     $scrI = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-    function MoveAbsI($x, $y) { [Win.D]::mouse_event(0x8001, [uint32]($x * 65535 / $scrI.Width), [uint32]($y * 65535 / $scrI.Height), 0, [UIntPtr]::Zero) }
+    function MoveAbsI($x, $y) { [SafeInput]::mouse_event(0x8001, [uint32]($x * 65535 / $scrI.Width), [uint32]($y * 65535 / $scrI.Height), 0, [UIntPtr]::Zero) }
     $sx = [int]($r0.X + $r0.Width + $gap / 2); $sy = [int]($r0.Y + $r0.Height / 2)
     $r3 = $items[3].Current.BoundingRectangle
     MoveAbsI $sx $sy; Start-Sleep -Milliseconds 300
-    [Win.D]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 200
+    [SafeInput]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 200
     foreach ($f in 0.25, 0.5, 0.75, 1.0) { MoveAbsI ([int]($sx + ($r3.X + $r3.Width / 2 - $sx) * $f)) ([int]($sy + 20 * $f)); Start-Sleep -Milliseconds 120 }
-    [Win.D]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 700
+    [SafeInput]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 700
     Check (Has-Text $win "已選 *" 3) "icon view: dragging from the gap between items selects the items it touches"
     }
 
@@ -1536,11 +1606,11 @@ fr[0].save(d + '/c.webp', save_all=True, append_images=fr[1:], duration=300, loo
     $env:LYCAN_TEST_NO_DECODER = ".jxl"; $env:LYCAN_TEST_NO_OPEN = "1"
     $jx = Join-Path $t "jxl"; New-Item -ItemType Directory "$jx\src" | Out-Null; [IO.File]::WriteAllBytes("$jx\src\x.jxl", [byte[]](1..200))
     Push-Location "$jx\src"; 7z a -tzip "$jx\img.zip" ".\x.jxl" | Out-Null; Pop-Location
-    $p = Start-App "$jx\img.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$jx\img.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     $rj = Find-Row $win "x.jxl"
     if ($rj) {
         $rj.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 500
-        [System.Windows.Forms.SendKeys]::SendWait("%p")
+        [SafeInput]::SendWait("%p")
         Check (Has-Text $win "*JPEG XL 影像擴充功能*" 8) "no decoder: Alt+P explains which Windows extension is needed"
         Check ($null -eq (Preview-Window)) "no decoder: no preview window is opened for an unsupported format"
         $rj.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 400
@@ -1559,12 +1629,400 @@ fr[0].save(d + '/c.webp', save_all=True, append_images=fr[1:], duration=300, loo
     $dd = Join-Path $t "descend"; New-Item -ItemType Directory "$dd\a\b\c", "$dd\w\x\y\z" | Out-Null
     Set-Content "$dd\a\b\c\x.txt" "x"; Set-Content "$dd\a\b\c\y.txt" "y"; Set-Content "$dd\w\x\y\z\f.txt" "f"
     Push-Location $dd; 7z a -tzip "$dd\three.zip" ".\a" | Out-Null; 7z a -tzip "$dd\four.zip" ".\w" | Out-Null; Pop-Location
-    $p = Start-App "$dd\three.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 1200
+    $p = Start-App "$dd\three.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 1200
     Check ($null -ne (Find-Row $win "x.txt")) "auto-descend: a single-folder chain of three levels opens at the innermost folder (files visible)"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
-    $p = Start-App "$dd\four.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 1200
+    Stop-AndWait $p
+    $p = Start-App "$dd\four.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 1200
     Check (($null -ne (Find-Row $win "z")) -and ($null -eq (Find-Row $win "f.txt"))) "auto-descend: stops after three levels (shows folder 'z', not the file inside it)"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
+    }
+
+    if (Want "browse") {
+        Reset-State
+    # ===== Browsing the folders of this PC: home button, navigation, previews, into an archive and back, extract a selected archive =====
+    $bd = Join-Path $t "browse"; New-Item -ItemType Directory "$bd\子資料夾\deep", "$bd\src" | Out-Null
+    Set-Content "$bd\note.txt" "hello from a folder"; Set-Content "$bd\子資料夾\inner.txt" "inner"; Set-Content "$bd\src\packed.txt" "packed"
+    Set-Content "$bd\hidden.txt" "h"; (Get-Item "$bd\hidden.txt").Attributes = "Hidden"
+    $bmp = New-Object System.Drawing.Bitmap 40, 30; $bmp.SetPixel(1, 1, [System.Drawing.Color]::Red); $bmp.Save("$bd\pic.png"); $bmp.Dispose()
+    Push-Location "$bd\src"; 7z a -tzip "$bd\pack.zip" "packed.txt" | Out-Null; Pop-Location
+    function Select-Row($w, $name) { (Find-Row $w $name).GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 700 }
+    function Wait-Row($w, $name, [int]$sec = 8) { $end = (Get-Date).AddSeconds($sec); do { $r = Find-Row $w $name; if ($r) { return $r }; Start-Sleep -Milliseconds 150 } while ((Get-Date) -lt $end); return $null }
+    function Row-Selected($w, $name) { $r = Wait-Row $w $name; $r -and $r.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected }
+    function Shown($w, $name) { $e = Find $w $name; $e -and -not $e.Current.IsOffscreen }
+    function Tree-Selected($w, $name) {   # the selected node of the tree has this name and is on the screen
+        foreach ($i in $w.FindAll($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::TreeItem)))) {
+            if ($i.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) { return (-not $i.Current.IsOffscreen) -and ($null -ne $i.FindFirst($TS::Descendants, (ByName $name))) }
+        }
+        return $false
+    }
+    Add-Content $settingsFile "browse_folder=$bd" -Encoding UTF8
+    $env:LYCAN_TEST_NO_OPEN = "1"
+    $p = Start-Raw @(); $win = Get-Win $p
+    Click (Wait-Find $win "瀏覽資料夾")
+    Check ($null -ne (Wait-Row $win "note.txt")) "browse: the home button shows the folder of the last time"
+    Check (($null -ne (Find-Row $win "子資料夾")) -and ($null -ne (Find-Row $win "pack.zip"))) "browse: folders and archives are listed"
+    $explorerHidden = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced').Hidden -eq 1
+    Check (($null -ne (Find-Row $win "hidden.txt")) -eq $explorerHidden) "browse: hidden files follow the setting of Explorer (shown=$explorerHidden)"
+    Check (-not (Find $win "返回上一個資料夾").Current.IsEnabled) "browse: nothing to go back to yet"
+    Check (-not (Find $win "解壓縮到此處").Current.IsEnabled) "browse: extract is off while no archive is selected"
+    Check ($win.Current.Name -like "*browse*") "browse: the window title has the name of the folder ($($win.Current.Name))"
+
+    # the preview pane reads the file of the folder
+    Select-Row $win "note.txt"
+    $end = (Get-Date).AddSeconds(8)
+    do { $txt = (All-Elements $win) | Where-Object { $_.Current.Name -like "*hello from a folder*" } | Select-Object -First 1; if (-not $txt) { Start-Sleep -Milliseconds 250 } } while (-not $txt -and (Get-Date) -lt $end)
+    Check ($null -ne $txt) "browse: the preview pane shows the text of a file"
+    Click (Find $win "開啟"); Start-Sleep -Milliseconds 600
+    Check (($null -ne (Find-Row $win "note.txt")) -and -not (Test-Path "$env:TEMP\LycanZip\open\note.txt")) "browse: a file is opened from where it is"
+
+    # into a folder, back, up
+    Select-Row $win "子資料夾"; Click (Find $win "開啟")
+    Check ($null -ne (Wait-Row $win "inner.txt")) "browse: opening a folder shows what is in it"
+    $end = (Get-Date).AddSeconds(10); do { $sel = Tree-Selected $win "子資料夾"; if (-not $sel) { Start-Sleep -Milliseconds 250 } } while (-not $sel -and (Get-Date) -lt $end)
+    Check $sel "browse: the tree follows to the folder and scrolls to it"
+    Click (Find $win "返回上一個資料夾")
+    Check (Row-Selected $win "子資料夾") "browse: back returns to the folder before, with the one we came from selected"
+    Select-Row $win "子資料夾"; Click (Find $win "開啟"); Wait-Row $win "inner.txt" | Out-Null
+    Click (Find $win "上一層")
+    Check (Row-Selected $win "子資料夾") "browse: up goes to the folder above and selects the one we came from"
+
+    # into an archive and back
+    Select-Row $win "pack.zip"
+    Check ((Find $win "解壓縮到此處").Current.IsEnabled) "browse: extract is on when an archive is selected"
+    Click (Find $win "開啟")
+    Check ($null -ne (Wait-Row $win "packed.txt")) "browse: an archive opens in the same window"
+    Check (@(Get-Tested LycanZip).Count -eq 1) "browse: no second program was started"
+    Check ((Shown $win "加入到壓縮檔") -and -not (Shown $win "新增壓縮檔")) "browse: the toolbar is the one of an archive again"
+    Click (Find $win "返回上一個資料夾")
+    Check (Row-Selected $win "pack.zip") "browse: back from the archive returns to its folder with the archive selected"
+    Click (Find $win "開啟"); Wait-Row $win "packed.txt" | Out-Null
+    Click (Find $win "上一層")
+    Check (Row-Selected $win "pack.zip") "browse: up at the top of the archive returns to the folder too"
+
+    # extract the selected archive: next to it, and the list shows the result by itself
+    Click (Find $win "解壓縮到此處")
+    $end = (Get-Date).AddSeconds(15); do { $hit = Get-ChildItem $bd -Recurse -Filter packed.txt | Where-Object { $_.DirectoryName -ne "$bd\src" }; if (-not $hit) { Start-Sleep -Milliseconds 200 } } while (-not $hit -and (Get-Date) -lt $end)
+    Check ($null -ne $hit) "browse: 'extract here' extracts the selected archive next to it"
+    if ($hit) { $new = if ($hit.DirectoryName -eq $bd) { "packed.txt" } else { "pack" }; Check ($null -ne (Wait-Row $win $new)) "browse: what a task wrote shows up in the list ($new)" }
+
+    # the picture preview reads from the folder
+    Select-Row $win "pic.png"; Click (Find $win "開啟")
+    $end = (Get-Date).AddSeconds(12); $pv = $null
+    do { $pv = $AE::RootElement.FindAll($TS::Children, (New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $p.Id))) | Where-Object { $_.Current.Name -like "*pic.png*" } | Select-Object -First 1; if (-not $pv) { Start-Sleep -Milliseconds 300 } } while (-not $pv -and (Get-Date) -lt $end)
+    Check ($null -ne $pv) "browse: a picture opens in the preview window"
+    if ($pv) { Check ($null -eq ((All-Elements $pv) | Where-Object { $_.Current.Name -match "無法" } | Select-Object -First 1)) "browse: the preview shows no error"; $pv.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close(); Start-Sleep -Milliseconds 500 }
+
+    # new archive from the selection, then home: the folder is remembered
+    Select-Row $win "note.txt"; Click (Find $win "新增壓縮檔")
+    Check ($null -ne (Wait-Find $win "開始壓縮")) "browse: 'new archive' takes the selected file to the page of a new archive"
+    Click (Find $win "返回")
+    Check ($null -ne (Wait-Row $win "note.txt")) "browse: leaving that page returns to the folder"
+    Select-Row $win "子資料夾"; Click (Find $win "開啟"); Wait-Row $win "inner.txt" | Out-Null
+    Click (Find $win "首頁"); Start-Sleep -Milliseconds 700
+    Check ((Get-Content $settingsFile -Raw -Encoding UTF8) -match "browse_folder=.*子資料夾") "browse: the folder is remembered for the next time"
+    Stop-AndWait $p
+
+    # an archive opened directly has no way "back", and a folder that is gone falls back to Downloads
+    $p = Start-App "$bd\pack.zip"; $win = Get-Win $p; Wait-Row $win "packed.txt" | Out-Null
+    Check (-not (Shown $win "返回上一個資料夾")) "browse: an archive opened directly has no 'back to the folder'"
+    Stop-AndWait $p
+    Reset-State; Add-Content $settingsFile "browse_folder=$bd\gone" -Encoding UTF8
+    $p = Start-Raw @(); $win = Get-Win $p; Click (Wait-Find $win "瀏覽資料夾")
+    Check ($null -ne (Wait-Find $win "返回上一個資料夾")) "browse: a folder that no longer exists: Downloads is shown instead"
+    Stop-AndWait $p
+    Remove-Item Env:\LYCAN_TEST_NO_OPEN -ErrorAction SilentlyContinue
+    }
+
+    if (Want "browseops") {
+        Reset-State
+    # ===== Changing the files of a folder: rename, new folder, delete, from the keyboard and the menus of the list and the tree =====
+    # The keys are posted to the window as messages: that works on the hidden desktop, and nothing gets into another window
+    Add-Type -Namespace OpKeys -Name W -MemberDefinition @"
+public delegate bool P(IntPtr h, IntPtr l);
+[DllImport("user32.dll")] public static extern bool EnumChildWindows(IntPtr h, P p, IntPtr l);
+[DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetClassNameW(IntPtr h, System.Text.StringBuilder s, int n);
+[DllImport("user32.dll")] public static extern bool PostMessageW(IntPtr h, uint m, IntPtr w, IntPtr l);
+[DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, IntPtr pid);
+[DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
+[DllImport("user32.dll")] static extern bool AttachThreadInput(uint a, uint b, bool on);
+[DllImport("user32.dll")] static extern bool SetKeyboardState(byte[] k);
+[DllImport("user32.dll")] static extern short GetKeyState(int k);
+public static IntPtr Input(IntPtr top) {
+    IntPtr found = IntPtr.Zero;
+    EnumChildWindows(top, (h, l) => { var s = new System.Text.StringBuilder(200); GetClassNameW(h, s, 200); if (s.ToString() == "InputSiteWindowClass") { found = h; return false; } return true; }, IntPtr.Zero);
+    return found;
+}
+public static void Shift(IntPtr h, bool down) {   // what GetKeyState says in the thread of the window
+    uint me = GetCurrentThreadId(), it = GetWindowThreadProcessId(h, IntPtr.Zero);   // (stays attached while the key is down)
+    if (down) { GetKeyState(0); AttachThreadInput(me, it, true); }
+    var k = new byte[256]; if (down) k[0x10] = k[0xA0] = 0x80; SetKeyboardState(k);
+    if (!down) AttachThreadInput(me, it, false);
+}
+"@
+    function Post-Key($w, [int]$vk) {
+        $h = [OpKeys.W]::Input([IntPtr]$w.Current.NativeWindowHandle)
+        [OpKeys.W]::PostMessageW($h, 0x100, [IntPtr]$vk, [IntPtr]1) | Out-Null; [OpKeys.W]::PostMessageW($h, 0x101, [IntPtr]$vk, [IntPtr]0xC0000001L) | Out-Null; Start-Sleep -Milliseconds 900
+    }
+    function Menu-Items { $c = New-Object Windows.Automation.AndCondition((New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $p.Id)), (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::MenuItem))); @($AE::RootElement.FindAll($TS::Descendants, $c)) }
+    function Pick($name) { $m = Menu-Items | Where-Object { $_.Current.Name -eq $name } | Select-Object -First 1; if ($m) { $m.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() }; Start-Sleep -Milliseconds 900; return $null -ne $m }
+    function Answer-Name($w, $name) {   # the box of the question for a name
+        $box = $w.FindAll($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::Edit))) | Where-Object { $_.Current.Name -eq "名稱" } | Select-Object -First 1
+        if (-not $box) { return $null }
+        $old = $box.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value
+        $box.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue($name); Click (Find $w "確定"); Start-Sleep -Milliseconds 900
+        return $old
+    }
+    function Tree-Node($w, $name) {
+        foreach ($i in $w.FindAll($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::TreeItem)))) { if ($i.FindFirst($TS::Descendants, (ByName $name))) { return $i } }
+        return $null
+    }
+    function Select-Row($w, $name) { $r = Find-Row $w $name; $r.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); $r.SetFocus(); Start-Sleep -Milliseconds 700 }
+    function Wait-Row($w, $name, [int]$sec = 8) { $end = (Get-Date).AddSeconds($sec); do { $r = Find-Row $w $name; if ($r) { return $r }; Start-Sleep -Milliseconds 150 } while ((Get-Date) -lt $end); return $null }
+    function Row-Selected($w, $name) { $end = (Get-Date).AddSeconds(6); do { $r = Find-Row $w $name; if ($r -and $r.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) { return $true }; Start-Sleep -Milliseconds 150 } while ((Get-Date) -lt $end); return $false }
+    function Wait-Until([scriptblock]$what, [int]$sec = 8) { $end = (Get-Date).AddSeconds($sec); do { if (& $what) { return $true }; Start-Sleep -Milliseconds 150 } while ((Get-Date) -lt $end); return $false }
+    $bo = Join-Path $t "browseops"; New-Item -ItemType Directory "$bo\work\dir\inner", "$bo\work\other" | Out-Null
+    Set-Content "$bo\work\note.txt" "note"; Set-Content "$bo\work\second.txt" "second"; Set-Content "$bo\work\third.txt" "third"; Set-Content "$bo\work\dir\inner\x.txt" "x"
+    $explorerHidden = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced').Hidden -eq 1
+    Add-Content $settingsFile "browse_folder=$bo\work" -Encoding UTF8
+    $p = Start-Raw @(); $win = Get-Win $p
+    Click (Wait-Find $win "瀏覽資料夾"); Wait-Row $win "note.txt" | Out-Null
+
+    # the path bar: its menu, and the path as text
+    function Path-Box($w) { $w.FindFirst($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::AutomationIdProperty, "PathEdit"))) }
+    function Path-Menu($w, $part) { $w.FindFirst($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::AutomationIdProperty, "Crumbs"))).FindAll($TS::Children, [Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.FindFirst($TS::Descendants, (ByName $part)) } | Select-Object -First 1 | ForEach-Object { $_.SetFocus(); Start-Sleep -Milliseconds 200; $_.SetFocus() }; Post-Key $w 0x5D }   # (twice: the bar gives the focus to its first part when it comes from outside)
+    function Type-Path($w, $text) { Path-Menu $w (Split-Path (($w.Current.Name -split " - ", 2)[1]) -Leaf); Pick "編輯路徑" | Out-Null; $b = Path-Box $w; $old = $b.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value; $b.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue($text); return $old }
+    Path-Menu $win "browseops"; $names = (Menu-Items | ForEach-Object { $_.Current.Name })
+    Check ((@("開啟資料夾", "編輯路徑", "複製路徑" | Where-Object { $names -notcontains $_ }).Count -eq 0) -and ($names -notcontains "刪除")) "path bar: the menu of a folder above ($($names -join ', '))"
+    Pick "開啟資料夾" | Out-Null
+    Check ($null -ne (Wait-Row $win "work")) "path bar: 'open folder' goes to the folder that was clicked"
+    $old = Type-Path $win "work\dir"
+    Check ($old -eq $bo) "path bar: the box starts with the full path ($old)"
+    Post-Key $win 0x0D
+    Check (($null -ne (Wait-Row $win "inner")) -and -not (Path-Box $win)) "path bar: Enter goes to the folder (a path relative to the one shown), and the parts are back"
+    $old = Type-Path $win "$bo"; Post-Key $win 0x1B
+    Check (($old -eq "$bo\work\dir") -and -not (Path-Box $win) -and ($null -ne (Find-Row $win "inner"))) "path bar: Esc leaves everything as it is"
+    Type-Path $win "$bo\no such folder" | Out-Null; Post-Key $win 0x0D
+    Check ($null -ne (Wait-Find $win "確定")) "path bar: a folder that does not exist: a message"
+    Click (Find $win "確定"); Start-Sleep -Milliseconds 600
+    Check ($null -ne (Find-Row $win "inner")) "path bar: ... and the folder stays"
+    Type-Path $win "`"$bo\work\second.txt`"" | Out-Null; Post-Key $win 0x0D
+    Check (Row-Selected $win "second.txt") "path bar: the path of a file, in quotes: its folder, with the file selected"
+
+    # rename (F2)
+    Select-Row $win "note.txt"; Post-Key $win 0x71
+    Check ((Answer-Name $win "重新 命名.txt") -eq "note.txt") "browse ops: F2 asks for the new name, starting from the old one"
+    Check ((Wait-Until { Test-Path "$bo\work\重新 命名.txt" }) -and -not (Test-Path "$bo\work\note.txt")) "browse ops: the file is renamed on the disk"
+    Check (Row-Selected $win "重新 命名.txt") "browse ops: the list shows the new name, selected"
+    Post-Key $win 0x71; Answer-Name $win "second.txt" | Out-Null
+    Check (($null -ne (Wait-Find $win "名稱已存在")) -and ((Get-Content "$bo\work\second.txt") -eq "second") -and (Test-Path "$bo\work\重新 命名.txt")) "browse ops: a name that exists is refused, nothing is replaced"
+    Click (Find $win "確定"); Start-Sleep -Milliseconds 600
+
+    # the menu of an item
+    Select-Row $win "dir"; Post-Key $win 0x5D
+    $names = (Menu-Items | ForEach-Object { $_.Current.Name })
+    Check (@("剪下", "複製", "重新命名", "刪除" | Where-Object { $names -notcontains $_ }).Count -eq 0) "browse ops: the menu of an item can cut, copy, rename and delete ($($names -join ', '))"
+    Check (Pick "重新命名") "browse ops: rename from the menu"
+    Answer-Name $win "dir2" | Out-Null
+    Check ((Wait-Until { Test-Path "$bo\work\dir2\inner\x.txt" }) -and (Row-Selected $win "dir2")) "browse ops: a folder is renamed with what is in it"
+
+    # delete: into the Recycle Bin without a question, Shift: permanently, with one
+    Select-Row $win "second.txt"; Post-Key $win 0x2E
+    Check ((Wait-Until { -not (Test-Path "$bo\work\second.txt") }) -and (Wait-Until { -not (Find-Row $win "second.txt") })) "browse ops: Delete removes the file, and the list follows"
+    Select-Row $win "third.txt"; $h = [OpKeys.W]::Input([IntPtr]$win.Current.NativeWindowHandle)
+    [OpKeys.W]::Shift($h, $true); Post-Key $win 0x2E; [OpKeys.W]::Shift($h, $false)
+    Check (($null -ne (Wait-Find $win "要永久刪除嗎？")) -and (Test-Path "$bo\work\third.txt")) "browse ops: Shift + Delete asks first"
+    Click (Find $win "取消"); Start-Sleep -Milliseconds 900
+    Check (Test-Path "$bo\work\third.txt") "browse ops: cancel keeps the file"
+    Select-Row $win "third.txt"
+    [OpKeys.W]::Shift($h, $true); Post-Key $win 0x2E; [OpKeys.W]::Shift($h, $false)
+    Click (Wait-Find $win "永久刪除")
+    Check (Wait-Until { -not (Test-Path "$bo\work\third.txt") }) "browse ops: ... and deletes after the answer"
+
+    # new folder: the menu of the empty space
+    $sel = Find $win "取消選取"; if ($sel) { Click $sel; Start-Sleep -Milliseconds 400 }
+    $row = Find-Row $win "other"; $row.SetFocus(); $row.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).RemoveFromSelection(); Start-Sleep -Milliseconds 400
+    (Tree-Node $win "work").SetFocus(); Post-Key $win 0x5D
+    $names = (Menu-Items | ForEach-Object { $_.Current.Name })
+    Check (($names -contains "新增資料夾…") -and ($names -contains "刪除") -and ($names -contains "複製路徑")) "browse ops: the tree has a menu ($($names -join ', '))"
+    Pick "新增資料夾…" | Out-Null
+    $old = Answer-Name $win "新的"
+    Check ((Wait-Until { Test-Path "$bo\work\新的" -PathType Container }) -and (Row-Selected $win "新的")) "browse ops: a new folder is made and selected (proposed: $old)"
+    function Tree-Scroll($w, $percent) {   # the nodes that are not on the screen are not in the automation tree
+        foreach ($e in (Find $w "資料夾樹").FindAll($TS::Subtree, [Windows.Automation.Condition]::TrueCondition)) {
+            $sp = $null
+            if ($e.TryGetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern, [ref]$sp) -and $sp.Current.VerticallyScrollable) { $sp.SetScrollPercent(-1, $percent); Start-Sleep -Milliseconds 400; return }
+        }
+    }
+    function Open-Node($w, $name) { (Tree-Node $w $name).GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand(); Start-Sleep -Milliseconds 900 }
+    Open-Node $win "work"
+    Check ($null -ne (Tree-Node $win "新的")) "browse ops: the tree shows the new folder"
+    (Tree-Node $win "work").SetFocus(); Post-Key $win 0x5D; Pick "新增資料夾…" | Out-Null; Answer-Name $win "第二個" | Out-Null
+    Check (Wait-Until { $null -ne (Tree-Node $win "第二個") }) "browse ops: ... also when it is open already"
+
+    # the folder that is shown gets another name in the tree: the view follows
+    (Tree-Node $win "work").SetFocus(); Post-Key $win 0x5D; Pick "重新命名" | Out-Null; Answer-Name $win "work2" | Out-Null
+    Check ((Wait-Until { Test-Path "$bo\work2\dir2" }) -and (Wait-Until { $win.Current.Name -like "*work2*" }) -and ($null -ne (Wait-Row $win "dir2"))) "browse ops: the folder that is shown is renamed in the tree and stays on the screen ($($win.Current.Name))"
+    Check (Wait-Until { $null -ne (Tree-Node $win "work2") }) "browse ops: the tree has its new name"
+    # a folder that is not empty, from the tree; then the folder that is shown
+    Open-Node $win "work2"
+    Check (Wait-Until { $null -ne (Tree-Node $win "dir2") }) "browse ops: the folders inside are in the tree"
+    (Tree-Node $win "dir2").SetFocus(); Post-Key $win 0x5D; Pick "刪除" | Out-Null
+    Check ((Wait-Until { -not (Test-Path "$bo\work2\dir2") }) -and (Wait-Until { -not (Find-Row $win "dir2") })) "browse ops: a folder is deleted from the tree"
+    (Tree-Node $win "work2").SetFocus(); Post-Key $win 0x5D; Pick "刪除" | Out-Null
+    Check ((Wait-Until { -not (Test-Path "$bo\work2") }) -and (Wait-Until { $win.Current.Name -like "*browseops*" })) "browse ops: the folder that is shown is deleted: the one above is shown ($($win.Current.Name))"
+    # a drive: nothing that changes it
+    Tree-Scroll $win 0
+    $drive = $win.FindAll($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::TreeItem))) | Where-Object { $_.FindAll($TS::Descendants, [Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.Name -match "\(C:\)" } } | Select-Object -First 1
+    if ($drive) {
+        $drive.SetFocus(); Post-Key $win 0x5D; $names = (Menu-Items | ForEach-Object { $_.Current.Name })
+        Check (($names -contains "複製") -and ($names -notcontains "刪除") -and ($names -notcontains "重新命名") -and ($names -notcontains "剪下")) "browse ops: a drive cannot be renamed, cut or deleted ($($names -join ', '))"
+        Post-Key $win 0x1B
+    } else { Check $false "browse ops: the tree has drive C" }
+    Check (-not $p.HasExited) "browse ops: still running"
+    Stop-AndWait $p
+    }
+
+    if (Want "browsedrag") {
+        Reset-State
+    # ===== Clipboard and drag and drop in a folder: both are shared with the user, so not on the hidden desktop =====
+    Add-Type -Namespace DragKeys -Name W -MemberDefinition @"
+[DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint d, UIntPtr e);
+[DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);
+[DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+[DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int c, bool r);
+[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
+[DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int c, uint f);
+[DllImport("user32.dll")] static extern IntPtr WindowFromPoint(long pt);
+[DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr h, uint f);
+public static void Topmost(IntPtr h) { SetWindowPos(h, new IntPtr(-1), 0, 0, 0, 0, 0x13); }
+[DllImport("user32.dll")] static extern bool GetCursorPos(out long pt);
+public static IntPtr UnderCursor() { long pt; GetCursorPos(out pt); return GetAncestor(WindowFromPoint(pt), 2); }
+public static bool IsAt(IntPtr top, int x, int y) { return GetAncestor(WindowFromPoint(((long)y << 32) | (uint)x), 2) == top; }
+"@
+    function Select-Row($w, $name) { $r = Find-Row $w $name; $r.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); $r.SetFocus(); Start-Sleep -Milliseconds 700 }
+    function Wait-Row($w, $name, [int]$sec = 8) { $end = (Get-Date).AddSeconds($sec); do { $r = Find-Row $w $name; if ($r) { return $r }; Start-Sleep -Milliseconds 150 } while ((Get-Date) -lt $end); return $null }
+    function Row-Selected($w, $name) { $end = (Get-Date).AddSeconds(6); do { $r = Find-Row $w $name; if ($r -and $r.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) { return $true }; Start-Sleep -Milliseconds 150 } while ((Get-Date) -lt $end); return $false }
+    function Wait-Until([scriptblock]$what, [int]$sec = 8) { $end = (Get-Date).AddSeconds($sec); do { if (& $what) { return $true }; Start-Sleep -Milliseconds 150 } while ((Get-Date) -lt $end); return $false }
+    function Ctrl($key) { [DragKeys.W]::SetForegroundWindow($p.MainWindowHandle) | Out-Null; Start-Sleep -Milliseconds 300; [SafeInput]::SendWait("^$key"); Start-Sleep -Milliseconds 900 }
+    function Drop-Effect { $s = [System.Windows.Forms.Clipboard]::GetDataObject().GetData("Preferred DropEffect"); if ($s) { $s.ReadByte() } else { -1 } }
+    $scr = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+    function MoveAbs($x, $y) { [SafeInput]::mouse_event(0x8001, [uint32]($x * 65535 / $scr.Width), [uint32]($y * 65535 / $scr.Height), 0, [UIntPtr]::Zero) }
+    function Drag-To($from, [int]$tx, [int]$ty, [int]$mod = 0, [switch]$noClick) {   # mod: a key that is held at the end (0x11 Ctrl, 0x10 Shift)
+        $r = $from.Current.BoundingRectangle; $sx = [int]($r.X + [Math]::Min($r.Width / 2, 120)); $sy = [int]($r.Y + $r.Height / 2)
+        # nothing is pressed over a window that is not ours (somebody uses the PC, another window came to the front)
+        foreach ($pt in @(@($sx, $sy), @($tx, $ty))) {
+            if (-not ($ours | Where-Object { [DragKeys.W]::IsAt($_, $pt[0], $pt[1]) })) { Check $false "browse drag: another window covers $($pt -join ','), not dragged"; return }
+        }
+        MoveAbs $sx $sy; Start-Sleep -Milliseconds 400
+        if ($ours -notcontains [DragKeys.W]::UnderCursor()) { Check $false "browse drag: the cursor is not over our window, not dragged"; return }
+        if (-not $noClick) { [SafeInput]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); [SafeInput]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 700 }
+        else { $from.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 300 }   # Explorer: a click on a selected file renames it; a press beside the name of one that is not selected draws a selection frame instead of dragging
+        [SafeInput]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 300
+        for ($i = 1; $i -le 15; $i++) { MoveAbs ($sx + 3 * $i) ($sy + $i); Start-Sleep -Milliseconds 25 }
+        if ($mod) { [DragKeys.W]::keybd_event([byte]$mod, 0, 0, [UIntPtr]::Zero) }
+        for ($i = 1; $i -le 25; $i++) { MoveAbs ([int]($sx + 45 + ($tx - $sx - 45) * $i / 25)) ([int]($sy + 15 + ($ty - $sy - 15) * $i / 25)); Start-Sleep -Milliseconds 40 }
+        Start-Sleep -Milliseconds 700; [SafeInput]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 300
+        if ($mod) { [DragKeys.W]::keybd_event([byte]$mod, 0, 2, [UIntPtr]::Zero) }
+        Start-Sleep -Milliseconds 1500
+    }
+    function Drag-On($from, $to, [int]$mod = 0) { $r = $to.Current.BoundingRectangle; Drag-To $from ([int]($r.X + [Math]::Min($r.Width / 2, 120))) ([int]($r.Y + $r.Height / 2)) $mod }
+    $bg = Join-Path $t "browsedrag"; New-Item -ItemType Directory "$bg\src", "$bg\dst", "$bg\from_explorer" | Out-Null
+    foreach ($n in "a", "b", "c", "d", "e", "g", "h") { Set-Content "$bg\src\$n.txt" $n }
+    New-Item -ItemType Directory "$bg\src\into" | Out-Null; Set-Content "$bg\from_explorer\ex.txt" "ex"
+    Push-Location "$bg\dst"; Set-Content "packed.txt" "p"; 7z a -tzip "$bg\src\pack.zip" "packed.txt" | Out-Null; 7z a -ttar "$bg\dst\x.tar" "packed.txt" | Out-Null; 7z a -tgzip "$bg\src\fixed.tar.gz" "$bg\dst\x.tar" | Out-Null; Remove-Item "x.tar", "packed.txt"; Pop-Location
+    Add-Content $settingsFile "browse_folder=$bg\src`nview_mode=details" -Encoding UTF8
+    $p = Start-Raw @(); $win = Get-Win $p; $half = [int]($scr.Width / 2); $hgt = [int]($scr.Height - 120)
+    [DragKeys.W]::MoveWindow($p.MainWindowHandle, 0, 0, $half, $hgt, $true) | Out-Null
+    $ours = @($p.MainWindowHandle); [DragKeys.W]::Topmost($p.MainWindowHandle)
+    Click (Wait-Find $win "瀏覽資料夾"); Wait-Row $win "a.txt" | Out-Null
+
+    # the clipboard
+    Select-Row $win "a.txt"; Ctrl "c"
+    Check (((@([System.Windows.Forms.Clipboard]::GetFileDropList()) -join "|") -eq "$bg\src\a.txt") -and ((Drop-Effect) -eq 5)) "browse clipboard: Ctrl+C puts the file there as Explorer does (effect $(Drop-Effect))"
+    Ctrl "v"
+    $copies = @(Get-ChildItem "$bg\src" -Filter "a*.txt"); Check (($copies.Count -eq 2) -and (Test-Path "$bg\src\a.txt")) "browse clipboard: pasted next to the original it gets another name ($($copies.Name -join ', '))"
+    $copies | Where-Object { $_.Name -ne "a.txt" } | Remove-Item
+    Select-Row $win "b.txt"; Ctrl "x"; Check ((Drop-Effect) -eq 2) "browse clipboard: Ctrl+X marks the file as cut"
+    Ctrl "v"; Check (Test-Path "$bg\src\b.txt") "browse clipboard: cut and pasted into the same folder: nothing happens"
+    Select-Row $win "into"; Click (Find $win "開啟"); Start-Sleep -Seconds 1; Ctrl "v"
+    Check ((Wait-Until { Test-Path "$bg\src\into\b.txt" }) -and -not (Test-Path "$bg\src\b.txt") -and (Row-Selected $win "b.txt")) "browse clipboard: cut and pasted into another folder: moved, and selected there"
+    Check (Wait-Until { -not [System.Windows.Forms.Clipboard]::ContainsFileDropList() }) "browse clipboard: what was cut can be pasted once"
+    $fl = New-Object System.Collections.Specialized.StringCollection; $fl.Add("$bg\from_explorer\ex.txt") | Out-Null; [System.Windows.Forms.Clipboard]::SetFileDropList($fl); Ctrl "v"
+    Check ((Wait-Until { Test-Path "$bg\src\into\ex.txt" }) -and (Test-Path "$bg\from_explorer\ex.txt")) "browse clipboard: files copied by another program are copied"
+    [System.Windows.Forms.Clipboard]::Clear()
+    Click (Find $win "返回上一個資料夾"); Wait-Row $win "c.txt" | Out-Null
+
+    # the path bar with the mouse, and "copy path" of the path bar and the tree
+    function Mouse($el, [int]$button, $dx = $null) { $r = $el.Current.BoundingRectangle; MoveAbs ([int]$(if ($null -ne $dx) { $r.X + $dx } else { $r.X + $r.Width / 2 })) ([int]($r.Y + $r.Height / 2)); Start-Sleep -Milliseconds 300; [SafeInput]::mouse_event($button, 0, 0, 0, [UIntPtr]::Zero); [SafeInput]::mouse_event($button * 2, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 900 }
+    function By-Id($id) { $win.FindFirst($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::AutomationIdProperty, $id))) }
+    function Pick-Copy { $m = $AE::RootElement.FindAll($TS::Descendants, (New-Object Windows.Automation.AndCondition((New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $p.Id)), (ByName "複製路徑")))) | Select-Object -First 1; if ($m) { Click $m }; Start-Sleep -Milliseconds 500; return [System.Windows.Forms.Clipboard]::GetText() }
+    function Crumb($name) { (By-Id "Crumbs").FindFirst($TS::Descendants, (ByName $name)) }
+    Mouse (Crumb "browsedrag") 8; $got = Pick-Copy
+    Check ($got -eq $bg) "path bar: right click on a folder above, copy path ($got)"
+    Mouse (By-Id "SearchBox") 8 -16; $got = Pick-Copy
+    Check ($got -eq "$bg\src") "path bar: right click on the empty space: the folder that is shown ($got)"
+    Mouse (By-Id "SearchBox") 2 -16; $box = By-Id "PathEdit"
+    Check (($null -ne $box) -and $box.Current.HasKeyboardFocus -and ($box.GetCurrentPattern([Windows.Automation.TextPattern]::Pattern).GetSelection()[0].GetText(-1) -eq "$bg\src")) "path bar: a click on the empty space shows the full path, all of it selected"
+    if ($box) {
+        Set-Content "$bg\dst\seen.txt" "s"; [SafeInput]::SendWait("$bg\dst{ENTER}")
+        Check ($null -ne (Wait-Row $win "seen.txt")) "path bar: a typed path"
+        Mouse (Crumb "dst") 2
+        Check ($null -ne (By-Id "PathEdit")) "path bar: a click on the last part"
+        Mouse (Find-Row $win "seen.txt") 2
+        Check ($null -eq (By-Id "PathEdit")) "path bar: a click somewhere else ends it"
+    }
+    Mouse (Crumb "browsedrag") 2
+    Check ($null -ne (Wait-Row $win "from_explorer")) "path bar: a click on a folder above still goes there"
+    $tn = $null; foreach ($i in $win.FindAll($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::TreeItem)))) { if ($i.FindFirst($TS::Descendants, (ByName "browsedrag"))) { $tn = $i } }
+    if ($tn) { $tn.GetCurrentPattern([Windows.Automation.ScrollItemPattern]::Pattern).ScrollIntoView(); Start-Sleep -Milliseconds 700; Mouse $tn.FindFirst($TS::Descendants, (ByName "browsedrag")) 8; $got = Pick-Copy }
+    Check ($tn -and ($got -eq $bg)) "tree: right click, copy path ($got)"
+    [System.Windows.Forms.Clipboard]::Clear()
+    Click (Find $win "返回上一個資料夾"); Wait-Row $win "seen.txt" | Out-Null; Click (Find $win "返回上一個資料夾"); Wait-Row $win "c.txt" | Out-Null
+    Remove-Item "$bg\dst\seen.txt"
+
+    # dragging inside the window
+    function Below-Rows { $r = (Find-Row $win "pack.zip").Current.BoundingRectangle; return [int]($r.Bottom + 40) }   # the empty part of the list
+    Drag-On (Find-Row $win "c.txt") (Find-Row $win "into")
+    Check ((Wait-Until { Test-Path "$bg\src\into\c.txt" }) -and -not (Test-Path "$bg\src\c.txt")) "browse drag: onto a folder of the list: moved"
+    Drag-On (Find-Row $win "d.txt") (Find-Row $win "into") 0x11
+    Check ((Wait-Until { Test-Path "$bg\src\into\d.txt" }) -and (Test-Path "$bg\src\d.txt")) "browse drag: with Ctrl: copied (into: $((Get-ChildItem "$bg\src\into").Name -join ','); src: $((Get-ChildItem "$bg\src").Name -join ','))"
+    Drag-On (Find-Row $win "e.txt") (Find-Row $win "pack.zip")
+    Check ((Wait-Until { (7z l "$bg\src\pack.zip" | Out-String) -match "e\.txt" } 15) -and (Test-Path "$bg\src\e.txt")) "browse drag: onto an archive: added, and the original stays"
+    $before = (Get-FileHash "$bg\src\fixed.tar.gz").Hash
+    Drag-On (Find-Row $win "e.txt") (Find-Row $win "fixed.tar.gz"); Start-Sleep -Seconds 1
+    Check (($null -ne (Find $win "確定")) -and ((Get-FileHash "$bg\src\fixed.tar.gz").Hash -eq $before) -and (Test-Path "$bg\src\e.txt")) "browse drag: onto an archive that cannot be changed: refused"
+    $ok = Find $win "確定"; if ($ok) { Click $ok; Start-Sleep -Milliseconds 600 }
+    $n = @(Get-ChildItem "$bg\src").Count; Drag-To (Find-Row $win "e.txt") ([int]($half * 0.7)) (Below-Rows)
+    Check (@(Get-ChildItem "$bg\src").Count -eq $n) "browse drag: dropped where it is: nothing happens"
+    $node = $null; foreach ($i in $win.FindAll($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::TreeItem)))) { if ($i.FindFirst($TS::Descendants, (ByName "into"))) { $node = $i } }
+    Check ($null -ne $node) "browse drag: the tree has the folder"
+    if ($node) { $node.GetCurrentPattern([Windows.Automation.ScrollItemPattern]::Pattern).ScrollIntoView(); Start-Sleep -Milliseconds 700; Drag-On (Find-Row $win "a.txt") $node; Check ((Wait-Until { Test-Path "$bg\src\into\a.txt" }) -and -not (Test-Path "$bg\src\a.txt")) "browse drag: onto a folder of the tree: moved" }
+
+    # to Explorer and back
+    $shell = New-Object -ComObject Shell.Application; explorer.exe "$bg\dst"
+    $ew = $null; Wait-Until { $script:ew = @($shell.Windows()) | Where-Object { try { $_.Document.Folder.Self.Path -eq "$bg\dst" } catch { $false } } | Select-Object -First 1; $null -ne $script:ew } 12 | Out-Null; $ew = $script:ew
+    Check ($null -ne $ew) "browse drag: an Explorer window is open"
+    if ($ew) {
+        $eh = [IntPtr][int64]$ew.HWND; [DragKeys.W]::ShowWindow($eh, 9) | Out-Null; [DragKeys.W]::MoveWindow($eh, $half, 0, $half, $hgt, $true) | Out-Null; $ours += $eh; [DragKeys.W]::Topmost($eh); [DragKeys.W]::SetForegroundWindow($p.MainWindowHandle) | Out-Null; Start-Sleep -Milliseconds 1200
+        Drag-To (Find-Row $win "h.txt") ([int]($half * 1.6)) ([int]($hgt * 0.6)) 0x11
+        Check ((Wait-Until { Test-Path "$bg\dst\h.txt" }) -and (Test-Path "$bg\src\h.txt")) "browse drag: to Explorer with Ctrl: copied (still here: $(Test-Path "$bg\src\h.txt"))"
+        Drag-To (Find-Row $win "g.txt") ([int]($half * 1.6)) ([int]($hgt * 0.6))
+        Check ((Wait-Until { Test-Path "$bg\dst\g.txt" }) -and -not (Test-Path "$bg\src\g.txt")) "browse drag: to Explorer: moved"
+        $erow = $AE::FromHandle($eh).FindAll($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::ListItem))) | Where-Object { $_.Current.Name -like "g*" } | Select-Object -First 1
+        Check ($null -ne $erow) "browse drag: Explorer shows the file"
+        if ($erow) {
+            Drag-To $erow ([int]($half * 0.7)) (Below-Rows) -noClick; Start-Sleep -Seconds 2
+            Check ((Wait-Until { Test-Path "$bg\src\g.txt" }) -and ((Get-Content "$bg\src\g.txt") -eq "g") -and -not (Test-Path "$bg\dst\g.txt")) "browse drag: from Explorer: moved, the content is whole"
+            $hrow = $AE::FromHandle($eh).FindAll($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::ListItem))) | Where-Object { $_.Current.Name -like "h*" } | Select-Object -First 1
+            if ($hrow -and $node) {
+                $r = $node.Current.BoundingRectangle; Drag-To $hrow ([int]($r.X + $r.Width / 2)) ([int]($r.Y + $r.Height / 2)) -noClick
+                Check ((Wait-Until { Test-Path "$bg\src\into\h.txt" }) -and -not (Test-Path "$bg\dst\h.txt")) "browse drag: from Explorer onto a folder of the tree: moved"
+            } else { Check $false "browse drag: from Explorer onto the tree (Explorer row: $($null -ne $hrow), tree row: $($null -ne $node))" }
+        }
+        $ew.Quit()
+    }
+    Check (-not $p.HasExited) "browse drag: still running"
+    Stop-AndWait $p
     }
 
     if (Want "encoding") {
@@ -1586,17 +2044,17 @@ for name in ["docs/sub/測試.txt", "docs/sub/二.txt", "其他.txt"]:
 z.close()
 '@
     python $py "$ed\big5.zip"
-    $p = Start-App "$ed\big5.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 1000
+    $p = Start-App "$ed\big5.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 1000
     Check ($null -ne (Find-Row $win "docs")) "encoding: the archive root lists the 'docs' folder"
     Double-Click (Row-Text $win "docs"); Start-Sleep -Milliseconds 600
     Double-Click (Row-Text $win "sub"); Start-Sleep -Milliseconds 600
     Check (($null -eq (Find-Row $win "docs")) -and ($null -eq (Find-Row $win "sub"))) "encoding: navigated into docs/sub"
     Select-Combo $win "檔名編碼" "GBK (簡體中文)"
-    Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 1500
+    Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 1500
     $rows = $win.FindAll($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::ListItem)))
     Check ($rows.Count -ge 2) "encoding: after switching encoding the list still shows the two files ($($rows.Count) rows)"
     Check (($null -eq (Find-Row $win "docs")) -and ($null -eq (Find-Row $win "sub"))) "encoding: switching the encoding keeps the current folder (still inside docs/sub)"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     }
 
     if (Want "i18n") {
@@ -1614,36 +2072,36 @@ z.close()
         Check ($null -ne (Find $win "More options")) "i18n en-US: another toolbar button is in English"
         Check ($null -ne (Find-Row $win "設定")) "i18n en-US: a folder named like a UI string keeps its real name"
         Check ($null -eq (Find-Row $win "Settings")) "i18n en-US: the data was not translated (no 'Settings' row)"
-        Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+        Stop-AndWait $p
 
         $env:LYCAN_LANG = "zh-CN"
         $p = Start-App "$il/l.zip"; $win = Get-Win $p
         Check ($null -ne (Wait-Find $win "解压到此")) "i18n zh-CN: the toolbar is in Simplified Chinese"
         Check ($null -ne (Find-Row $win "設定")) "i18n zh-CN: the folder keeps its real (Traditional) name"
-        Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+        Stop-AndWait $p
 
         # the languages added in 1.1 and 1.4.0: one text each is enough here (all texts are checked by tools\i18n.py --check)
         foreach ($case in @(@("ja-JP", "ここに展開"), @("ko-KR", "여기에 압축 풀기"), @("de-DE", "Hier extrahieren"), @("es-ES", "Extraer aquí"), @("fr-FR", "Extraire ici"), @("pt-BR", "Extrair aqui"), @("ru-RU", "Извлечь сюда"))) {
             $env:LYCAN_LANG = $case[0]
             $p = Start-App "$il/l.zip"; $win = Get-Win $p
             Check ($null -ne (Wait-Find $win $case[1])) ("i18n {0}: the toolbar is in that language ('{1}')" -f $case[0], $case[1])
-            Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+            Stop-AndWait $p
         }
     } finally { $env:LYCAN_LANG = "zh-TW" }
 
     # Choose the language on the settings page -> written to the settings file, a restart notice; takes effect after the restart (the first start always uses zh-TW; at the restart the environment variable is not set, so the settings file decides)
     Reset-State
-    $p = Start-App "$il/l.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null
+    $p = Start-App "$il/l.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null
     Click (Find $win "設定"); Start-Sleep -Milliseconds 800
     Select-Combo $win "語言" "English"
-    Check ($null -ne (Wait-Find $win "已儲存，重新啟動後生效。" 3)) "i18n: choosing a language shows the 'restart to apply' note"
+    Check ($null -ne (Wait-Find $win "已儲存，重新啟動後生效" 3)) "i18n: choosing a language shows the 'restart to apply' note"
     Check ((Get-Content $settingsFile -Raw) -match "language=en-US") "i18n: the language choice is saved (language=en-US)"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Remove-Item Env:LYCAN_LANG -ErrorAction SilentlyContinue
     try {
         $p = Start-App "$il/l.zip"; $win = Get-Win $p
         Check ($null -ne (Wait-Find $win "Extract here")) "i18n: after a restart the saved language is used"
-        Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+        Stop-AndWait $p
     } finally { $env:LYCAN_LANG = "zh-TW" }
     }
 
@@ -1665,7 +2123,7 @@ z.close()
     $p = Start-Process $exe -ArgumentList (Q "$mw/a1.zip") -PassThru; Check (MW-Wait-Count $p.Id 1) "multiwin: the first archive opens a window"
     foreach ($i in 2..3) { Start-Process $exe -ArgumentList (Q "$mw/a$i.zip"); Start-Sleep -Milliseconds 1500 }
     Check (MW-Wait-Count $p.Id 3) "multiwin: opening more archives opens more windows (3)"
-    Check (@(Get-Process LycanZip -ErrorAction SilentlyContinue).Count -eq 1) "multiwin: still a single process"
+    Check (@(Get-Tested LycanZip).Count -eq 1) "multiwin: still a single process"
     Check ((MW-Wins $p.Id | Where-Object { $_.Current.Name -like "*a2.zip*" }).Count -eq 1) "multiwin: each archive has its own window (a2.zip)"
 
     # Open the same archive again (here with a path written in different case on purpose): no second window, the one that is open comes to the front
@@ -1722,7 +2180,7 @@ z.close()
     MW-Activate $w2; Start-Sleep -Seconds 1
     Click (Find $w2 "設定"); Start-Sleep -Milliseconds 1500
     $c2 = Find-Combo $w2 "主題"
-    Check (($null -ne $c2) -and ((Combo-Selected $c2) -eq "跟隨系統")) "multiwin: window 2 shows the settings page (theme = follow system)"
+    Check (($null -ne $c2) -and ((Combo-Selected $c2) -eq "使用系統設定")) "multiwin: window 2 shows the settings page (theme = follow system)"
     Set-Content $settingsFile "theme=dark`n" -Encoding ASCII
     MW-Activate $w1; Start-Sleep -Seconds 1
     MW-Activate $w2; Start-Sleep -Milliseconds 1500
@@ -1772,15 +2230,15 @@ z.close()
     # 1. default = automatic: a multi-item archive gets a folder named after the archive; button text is plain
     $d1 = EM-Dir "d1" "$t\sample.zip"
     $win = EM-Run "d1" "sample.zip" $d1
-    Check ($null -ne (Wait-Find $win "解壓縮到此")) "extract modes: the default button is 'Extract here'"
-    $mi = EM-Menu $win "解壓縮到此" "解壓縮到此（不建資料夾）"
+    Check ($null -ne (Wait-Find $win "解壓縮到此處")) "extract modes: the default button is 'Extract here'"
+    $mi = EM-Menu $win "解壓縮到此處" "解壓縮到此處（不建立資料夾）"
     Check ($null -ne $mi) "extract modes: the drop-down offers 'no folder' (automatic is the main button)"
     $mf = $null
     if ($mi) { $pidCond = New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $p.Id); $mf = $AE::RootElement.FindFirst($TS::Descendants, (New-Object Windows.Automation.AndCondition($pidCond, (ByName "解壓縮到「sample」資料夾")))) }
     Check ($null -ne $mf) "extract modes: the drop-down offers 'folder' with the real folder name (sample)"
     # close the menu, run the main button
-    [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 400
-    Click (Find $win "解壓縮到此")
+    [SafeInput]::SendWait("{ESC}"); Start-Sleep -Milliseconds 400
+    Click (Find $win "解壓縮到此處")
     $r = Wait-Task $win "^完成　"; Check ($null -ne $r) "extract modes: automatic extraction completes"
     Check (Test-Path "$d1\sample\readme.txt") "extract modes: automatic wraps a multi-item archive in sample\"
 
@@ -1788,8 +2246,8 @@ z.close()
     Reset-State
     $d2 = EM-Dir "d2" "$t\sample.zip"
     $win = EM-Run "d2" "sample.zip" $d2
-    Wait-Find $win "解壓縮到此" | Out-Null
-    $mi = EM-Menu $win "解壓縮到此" "解壓縮到此（不建資料夾）"
+    Wait-Find $win "解壓縮到此處" | Out-Null
+    $mi = EM-Menu $win "解壓縮到此處" "解壓縮到此處（不建立資料夾）"
     if ($mi) { try { $mi.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() } catch { } }
     $r = Wait-Task $win "^完成　"; Check ($null -ne $r) "extract modes: 'no folder' extraction completes"
     Check ((Test-Path "$d2\readme.txt") -and -not (Test-Path "$d2\sample")) "extract modes: 'no folder' puts the items next to the archive"
@@ -1798,8 +2256,8 @@ z.close()
     Reset-State
     $d3 = Join-Path $em "d3"; New-Item -ItemType Directory $d3 | Out-Null; Copy-Item "$em\single.zip" "$d3\sample.zip"
     $win = EM-Run "d3" "sample.zip" $d3
-    Wait-Find $win "解壓縮到此" | Out-Null
-    $mi = EM-Menu $win "解壓縮到此" "解壓縮到「sample」資料夾"
+    Wait-Find $win "解壓縮到此處" | Out-Null
+    $mi = EM-Menu $win "解壓縮到此處" "解壓縮到「sample」資料夾"
     if ($mi) { try { $mi.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() } catch { } }
     $r = Wait-Task $win "^完成　"; Check ($null -ne $r) "extract modes: 'folder' extraction completes"
     Check (Test-Path "$d3\sample\root\x.txt") "extract modes: 'folder' wraps even a single-root archive (sample\root\x.txt)"
@@ -1807,7 +2265,7 @@ z.close()
     Reset-State
     $d3b = Join-Path $em "d3b"; New-Item -ItemType Directory $d3b | Out-Null; Copy-Item "$em\single.zip" "$d3b\sample.zip"
     $win = EM-Run "d3b" "sample.zip" $d3b
-    Wait-Find $win "解壓縮到此" | Out-Null; Click (Find $win "解壓縮到此")
+    Wait-Find $win "解壓縮到此處" | Out-Null; Click (Find $win "解壓縮到此處")
     $r = Wait-Task $win "^完成　"
     Check ((Test-Path "$d3b\root\x.txt") -and -not (Test-Path "$d3b\sample")) "extract modes: automatic does not wrap a single-root archive (root\x.txt)"
 
@@ -1816,11 +2274,11 @@ z.close()
     Set-Content -Path $settingsFile -Value "extract_mode=no_folder" -Encoding ascii
     $d4 = EM-Dir "d4" "$t\sample.zip"
     $win = EM-Run "d4" "sample.zip" $d4
-    Check ($null -ne (Wait-Find $win "解壓縮到此（不建資料夾）")) "extract modes: with the setting 'no folder' the main button says so"
-    $mi = EM-Menu $win "解壓縮到此（不建資料夾）" "解壓縮到此（自動判斷）"
+    Check ($null -ne (Wait-Find $win "解壓縮到此處（不建立資料夾）")) "extract modes: with the setting 'no folder' the main button says so"
+    $mi = EM-Menu $win "解壓縮到此處（不建立資料夾）" "解壓縮到此處（自動判斷）"
     Check ($null -ne $mi) "extract modes: the drop-down then offers 'automatic'"
-    [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 400
-    Click (Find $win "解壓縮到此（不建資料夾）")
+    [SafeInput]::SendWait("{ESC}"); Start-Sleep -Milliseconds 400
+    Click (Find $win "解壓縮到此處（不建立資料夾）")
     $r = Wait-Task $win "^完成　"
     Check ((Test-Path "$d4\readme.txt") -and -not (Test-Path "$d4\sample")) "extract modes: the main button follows the 'no folder' setting"
 
@@ -1870,7 +2328,7 @@ z.close()
     $win = Get-Win $p; $bOpen = CO-Box $win "完成後開啟資料夾"
     if ($bOpen) { CO-Toggle $bOpen }
     Check ((Get-Content $settingsFile -Raw) -match "open_folder_after_extract=true") "compact options: 'open folder' is saved to the settings"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
 
     # compression: its own options, no 'delete the archive'
     Reset-State
@@ -1886,7 +2344,7 @@ z.close()
     $win = Get-Win $p; $bTest = CO-Box $win "完成後測試完整性"
     if ($bTest) { CO-Toggle $bTest }
     Check ((Get-Content $settingsFile -Raw) -match "test_after_compress=true") "compact options: 'test the integrity' is saved to the settings"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Reset-State
     }
 
@@ -1913,12 +2371,12 @@ z.close()
         $del = AB-Button $win "刪除原壓縮檔"
         AB-Press $del
         Wait-Find $win "刪除原壓縮檔？" 6 | Out-Null
-        Click (Find $win "移到資源回收筒")
+        Click (Find $win "移至資源回收筒")
         $e = (Get-Date).AddSeconds(10); while ((Test-Path "$ab\x.zip") -and (Get-Date) -lt $e) { Start-Sleep -Milliseconds 300 }
         Check (-not (Test-Path "$ab\x.zip")) "after buttons: confirming moves the archive to the Recycle Bin"
         Check (Has-Text $win "*資源回收筒*" 6) "after buttons: the card says what happened"
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
 
     # --- compression: test + delete the originals
     Reset-State
@@ -1944,13 +2402,13 @@ z.close()
         $del = AB-Button $win "刪除原始檔案"
         AB-Press $del
         Wait-Find $win "刪除原始檔案？" 6 | Out-Null
-        Check (Has-Text $win "*已經通過完整性測試*" 4) "after buttons: after a passed test the question says so"
-        Click (Find $win "移到資源回收筒")
+        Check (Has-Text $win "*已通過完整性測試*" 4) "after buttons: after a passed test the question says so"
+        Click (Find $win "移至資源回收筒")
         $e = (Get-Date).AddSeconds(10); while ((Test-Path "$ab\orig1.txt") -and (Get-Date) -lt $e) { Start-Sleep -Milliseconds 300 }
         Check (-not (Test-Path "$ab\orig1.txt")) "after buttons: confirming moves the originals to the Recycle Bin"
         Check (Test-Path "$ab\orig1.zip") "after buttons: the new archive stays"
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
 
     # --- test after compressing (the check box): runs by itself, result on the card
     Reset-State
@@ -1958,7 +2416,7 @@ z.close()
     Set-Content "$ab\orig2.txt" ("data" * 200)
     $p = Start-Raw @("--compress", "zip", (Q "$ab\orig2.txt")); $win = Get-Win $p
     Check (Has-Text $win "*完整性測試通過*" 20) "after buttons: 'test the integrity' runs by itself after compressing"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Reset-State
     }
 
@@ -1974,11 +2432,11 @@ z.close()
     Check (Has-Text $win "*修復資料 (PAR2)*" 30) "par2: the finished compression says recovery data was added"
     Check ((Test-Path "$pr\資料.zip.par2") -and @(Get-ChildItem $pr -Filter "資料.zip*.par2").Count -eq 1) "par2: one file name.zip.par2 next to the archive"
     Check (@(Get-ChildItem $pr -Force -Directory).Count -eq 0) "par2: no scratch folder is left"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     # damage the archive inside the compressed data, then test it
     $fs = [IO.File]::Open("$pr\資料.zip", "Open", "ReadWrite"); $fs.Position = 100000; $fs.Write((New-Object byte[] 3000), 0, 3000); $fs.Close()
     $p = Start-Raw @("--test", (Q "$pr\資料.zip")); $win = Get-Win $p
-    $rep = P2-Button $win "用修復資料 (PAR2) 修復" 30
+    $rep = P2-Button $win "使用修復資料 (PAR2) 修復" 30
     Check ($null -ne $rep) "par2: a failed test with recovery data next to the archive offers 'repair'"
     Check (Has-Text $win "*找到修復資料*" 4) "par2: the card says recovery data was found"
     if ($rep) {
@@ -1988,7 +2446,7 @@ z.close()
         7z t "$pr\資料.zip" | Out-Null
         Check ($LASTEXITCODE -eq 0) "par2: the repaired archive passes 7z t"
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     # an archive that cannot be opened (7z header damaged): the message offers the repair
     Reset-State
     Set-Content -Path $settingsFile -Value "compact_close_when_done=false" -Encoding ascii
@@ -1999,7 +2457,7 @@ z.close()
     Check (Test-Path "$po\x.7z.par2") "par2: CLI made recovery data for the open test"
     $fs = [IO.File]::Open("$po\x.7z", "Open", "ReadWrite"); $fs.Position = $fs.Length - 150; $fs.Write((New-Object byte[] 150), 0, 150); $fs.Close()
     $p = Start-App "$po\x.7z"; $win = Get-Win $p
-    $rep = P2-Button $win "用修復資料 (PAR2) 修復" 15
+    $rep = P2-Button $win "使用修復資料 (PAR2) 修復" 15
     Check ($null -ne $rep) "par2: 'cannot open' offers the repair when recovery data is next to the archive"
     if ($rep) {
         $rep.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
@@ -2007,7 +2465,7 @@ z.close()
         7z t "$po\x.7z" | Out-Null
         Check ($LASTEXITCODE -eq 0) "par2: the archive that could not be opened passes 7z t after the repair"
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     # a failed extraction: the card offers the repair
     Reset-State
     Set-Content -Path $settingsFile -Value "compact_close_when_done=false" -Encoding ascii
@@ -2015,15 +2473,15 @@ z.close()
     Remove-Item "$pr\資料.bin"   # the source, else the extraction stops at the overwrite question
     $fs = [IO.File]::Open("$pr\資料.zip", "Open", "ReadWrite"); $fs.Position = 100000; $fs.Write((New-Object byte[] 3000), 0, 3000); $fs.Close()
     $p = Start-Raw @("--extract-here", (Q "$pr\資料.zip")); $win = Get-Win $p
-    Check ($null -ne (P2-Button $win "用修復資料 (PAR2) 修復" 30)) "par2: a failed extraction offers the repair"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Check ($null -ne (P2-Button $win "使用修復資料 (PAR2) 修復" 30)) "par2: a failed extraction offers the repair"
+    Stop-AndWait $p
     # right-click "Verify the recovery data" (--verify) on a volume file of the set (as other PAR2 tools make them; LycanZip makes
     # one file): a verify task of the whole set, then the repair
     Reset-State
     Set-Content -Path $settingsFile -Value "compact_close_when_done=false" -Encoding ascii
     $vol = "$pr\資料.zip.vol000+20.par2"; Copy-Item "$pr\資料.zip.par2" $vol
     $p = Start-Raw @("--verify", (Q $vol)); $win = Get-Win $p
-    $rep = P2-Button $win "用修復資料 (PAR2) 修復" 30
+    $rep = P2-Button $win "使用修復資料 (PAR2) 修復" 30
     Check ($null -ne $rep) "par2: --verify of a .par2 volume finds the damage and offers the repair"
     if ($rep) {
         $rep.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
@@ -2032,11 +2490,11 @@ z.close()
         7z t "$pr\資料.zip" | Out-Null
         Check ($LASTEXITCODE -eq 0) "par2: the archive passes 7z t after the repair from --verify"
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Remove-Item $vol -ErrorAction SilentlyContinue
     $p = Start-Raw @("--verify", (Q "$pr\資料.zip.par2")); $win = Get-Win $p
     Check (Has-Text $win "*所有檔案都正確*" 30) "par2: --verify of an intact set says every file is correct"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     # split volumes: one set for all of them; a damaged volume and then a missing one are repaired from the failed test
     Reset-State
     Set-Content -Path $settingsFile -Value "compact_close_when_done=false" -Encoding ascii
@@ -2053,7 +2511,7 @@ z.close()
     foreach ($case in @("damaged", "missing")) {
         if ($case -eq "missing") { Remove-Item "$pv\分卷.7z.002"; Remove-Item "$pv\*.1" -ErrorAction SilentlyContinue }
         $p = Start-Raw @("--test", (Q "$pv\分卷.7z.001")); $win = Get-Win $p
-        $rep = P2-Button $win "用修復資料 (PAR2) 修復" 30
+        $rep = P2-Button $win "使用修復資料 (PAR2) 修復" 30
         Check ($null -ne $rep) "par2: a $case volume: the failed test offers the repair"
         if ($rep) {
             $rep.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
@@ -2061,7 +2519,7 @@ z.close()
             7z t "$pv\分卷.7z.001" | Out-Null
             Check ($LASTEXITCODE -eq 0) "par2: the volumes pass 7z t after the $case volume was repaired"
         }
-        Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+        Stop-AndWait $p
     }
     # par2.exe missing (an antivirus took it): the compression still succeeds, the card says no recovery data was made
     Reset-State
@@ -2070,9 +2528,9 @@ z.close()
     [IO.File]::WriteAllBytes("$pm\m.bin", $vb)
     $env:LYCAN_PAR2_EXE = "$pm\no-such-par2.exe"
     $p = Start-Raw @("--compress", "zip", (Q "$pm\m.bin")); $win = Get-Win $p
-    Check (Has-Text $win "*沒有產生修復資料*" 30) "par2: without par2.exe the card says no recovery data was made"
+    Check (Has-Text $win "*未產生修復資料*" 30) "par2: without par2.exe the card says no recovery data was made"
     Check ((Test-Path "$pm\m.zip") -and -not (Test-Path "$pm\m.zip.par2")) "par2: without par2.exe the archive is still made"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Remove-Item Env:\LYCAN_PAR2_EXE
     Remove-Item Env:\LYCAN_TEST_PAR2_KEEP_BACKUP
     Reset-State
@@ -2085,15 +2543,15 @@ z.close()
     $bmp = New-Object System.Drawing.Bitmap 120, 80; $g = [System.Drawing.Graphics]::FromImage($bmp); $g.Clear([System.Drawing.Color]::SteelBlue); $g.Dispose()
     $bmp.Save("$sv\src\pic.png", [System.Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
     Push-Location "$sv\src"; 7z a -tzip "$sv\img.zip" ".\pic.png" | Out-Null; Pop-Location
-    $p = Start-App "$sv\img.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$sv\img.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     $rs = Find-Row $win "pic.png"
     if ($rs) {
         $rs.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 500
-        [System.Windows.Forms.SendKeys]::SendWait("%p")
+        [SafeInput]::SendWait("%p")
         $pw = $null; $end = (Get-Date).AddSeconds(12); do { $pw = Preview-Window; if (-not $pw) { Start-Sleep -Milliseconds 300 } } while (-not $pw -and (Get-Date) -lt $end)
         if ($pw) {
             Start-Sleep -Milliseconds 1500
-            [System.Windows.Forms.SendKeys]::SendWait("^s")
+            [SafeInput]::SendWait("^s")
             $pidCond = New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $p.Id)
             $dlg = $null; $end = (Get-Date).AddSeconds(10)
             do { $dlg = $AE::RootElement.FindFirst($TS::Descendants, (New-Object Windows.Automation.AndCondition($pidCond, (ByName "另存圖片")))); if (-not $dlg) { Start-Sleep -Milliseconds 300 } } while (-not $dlg -and (Get-Date) -lt $end)
@@ -2108,17 +2566,17 @@ z.close()
                 }
                 $vp = $null
                 if ($ed -and $ed.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern, [ref]$vp)) { $vp.SetValue($sv + "\out\renamed.png") }
-                else { [System.Windows.Forms.SendKeys]::SendWait("^a"); [System.Windows.Forms.SendKeys]::SendWait(($sv + "\out\renamed.png").Replace("{", "{{}").Replace("}", "{}}")) }
+                else { [SafeInput]::SendWait("^a"); [SafeInput]::SendWait(($sv + "\out\renamed.png").Replace("{", "{{}").Replace("}", "{}}")) }
                 Start-Sleep -Milliseconds 400
-                [System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
+                [SafeInput]::SendWait("{ENTER}")
                 $e = (Get-Date).AddSeconds(10); while (-not (Test-Path "$sv\out\renamed.png") -and (Get-Date) -lt $e) { Start-Sleep -Milliseconds 300 }
                 Check (Test-Path "$sv\out\renamed.png") "save image: the image is saved under the new name"
                 Check ((Test-Path "$sv\out\renamed.png") -and ((Get-FileHash "$sv\out\renamed.png").Hash -eq (Get-FileHash "$sv\src\pic.png").Hash)) "save image: the saved file is identical to the image in the archive"
                 Check (-not (Test-Path "$sv\out\renamed.png.lycantmp")) "save image: no temporary file is left"
                 # a second time: accepting the suggested name saves the image under its own name (in the remembered folder)
                 Start-Sleep -Milliseconds 800
-                [System.Windows.Forms.SendKeys]::SendWait("^s"); Start-Sleep -Milliseconds 2500
-                [System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
+                [SafeInput]::SendWait("^s"); Start-Sleep -Milliseconds 2500
+                [SafeInput]::SendWait("{ENTER}")
                 $e = (Get-Date).AddSeconds(10); while (-not ((Test-Path "$sv\out\pic.png") -or (Test-Path "$sv\pic.png")) -and (Get-Date) -lt $e) { Start-Sleep -Milliseconds 300 }
                 Check ((Test-Path "$sv\out\pic.png") -or (Test-Path "$sv\pic.png")) "save image: the dialog suggests the image's own name"
             }
@@ -2131,14 +2589,15 @@ z.close()
         Reset-State
     # ===== 25. Tasks run in worker processes (lycanzip-cli.exe --worker), with the priority from the settings =====
     $wp = Join-Path $t "workerproc"; New-Item -ItemType Directory $wp | Out-Null
-    $buf = New-Object byte[] (64MB); (New-Object Random 11).NextBytes($buf)
+    $buf = New-Object byte[] (48MB); (New-Object Random 11).NextBytes($buf)
+    $buf = [Text.Encoding]::ASCII.GetBytes([Convert]::ToBase64String($buf))   # (plain random bytes are only stored: done in 0.3 s, before the worker is seen)
     $fs = [IO.File]::Create("$wp\big.bin"); 1..5 | ForEach-Object { $fs.Write($buf, 0, $buf.Length) }; $fs.Close()   # 320 MB: a few seconds of deflate
     Check (Test-Path (Join-Path $exeDir "lycanzip-cli.exe")) "worker: lycanzip-cli.exe sits next to the app"
 
     Set-Content -Path $settingsFile -Value "task_priority=below_normal`ncompact_close_when_done=true" -Encoding ascii
     $p = Start-Raw @("--compress", "zip", (Q "$wp\big.bin"))
     $worker = $null; $end = (Get-Date).AddSeconds(15)
-    do { $worker = Get-Process lycanzip-cli -ErrorAction SilentlyContinue | Select-Object -First 1; if (-not $worker) { Start-Sleep -Milliseconds 200 } } while (-not $worker -and (Get-Date) -lt $end)
+    do { $worker = Get-Tested lycanzip-cli | Select-Object -First 1; if (-not $worker) { Start-Sleep -Milliseconds 200 } } while (-not $worker -and (Get-Date) -lt $end)
     Check ($null -ne $worker) "worker: a compression runs in a separate lycanzip-cli process"
     if ($worker) {
         Check ($worker.PriorityClass -eq "BelowNormal") "worker: the priority setting (below normal) is applied to the worker ($($worker.PriorityClass))"
@@ -2147,7 +2606,7 @@ z.close()
     Check (Wait-Exit $p 90) "worker: the compact window closes after the compression"
     Check (Test-Path "$wp\big.zip") "worker: the archive was created by the worker"
     Start-Sleep -Milliseconds 800
-    Check ($null -eq (Get-Process lycanzip-cli -ErrorAction SilentlyContinue)) "worker: no worker process is left behind"
+    Check ($null -eq (Get-Tested lycanzip-cli)) "worker: no worker process is left behind"
 
     # closing the app kills a running worker (they are tied together)
     Reset-State
@@ -2155,22 +2614,20 @@ z.close()
     Set-Content -Path $settingsFile -Value "compact_close_when_done=false" -Encoding ascii
     $p = Start-Raw @("--compress", "zip", (Q "$wp\big.bin"))
     $worker = $null; $end = (Get-Date).AddSeconds(15)
-    do { $worker = Get-Process lycanzip-cli -ErrorAction SilentlyContinue | Select-Object -First 1; if (-not $worker) { Start-Sleep -Milliseconds 200 } } while (-not $worker -and (Get-Date) -lt $end)
-    Stop-Process -Id $p.Id -Force
+    do { $worker = Get-Tested lycanzip-cli | Select-Object -First 1; if (-not $worker) { Start-Sleep -Milliseconds 200 } } while (-not $worker -and (Get-Date) -lt $end)
+    Stop-AndWait $p
     Start-Sleep -Seconds 2
-    Check ($null -eq (Get-Process lycanzip-cli -ErrorAction SilentlyContinue)) "worker: killing the app also ends its worker process"
+    Check ($null -eq (Get-Tested lycanzip-cli)) "worker: killing the app also ends its worker process"
     Reset-State
     }
 
     if (Want "closeguard") {
         Reset-State
     # ===== 18. Closing the window while tasks are still running: confirm first =====
-    $cg = Join-Path $t "closeguard"; New-Item -ItemType Directory "$cg/src" | Out-Null
-    $buf = New-Object byte[] (64MB); (New-Object Random 7).NextBytes($buf)
-    foreach ($i in 1..12) { [IO.File]::WriteAllBytes("$cg/src/f$i.bin", $buf) }   # about 770 MB of incompressible data: packed with "store only", extracting it takes a few seconds
-    Push-Location "$cg/src"; 7z a -tzip -mx=0 "$cg/big.zip" "./*" | Out-Null; Pop-Location
-    $p = Start-App "$cg/big.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null
-    Click (Find $win "解壓縮到此")
+    $cg = Join-Path $t "closeguard"; New-Item -ItemType Directory $cg | Out-Null
+    New-SlowZip "$cg/big.zip" 20
+    $p = Start-App "$cg/big.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null
+    Click (Find $win "解壓縮到此處")
     $pauseBtn = Wait-Find $win "暫停" 8
     Check ($null -ne $pauseBtn) "closeguard: a long extraction is running (pause button visible)"
     if ($pauseBtn) { Click $pauseBtn }   # a pause counts as "not finished" too: the task stays unfinished, so the test does not depend on the extraction speed
@@ -2194,11 +2651,8 @@ z.close()
     if (Want "background") {
         Reset-State
     # ===== 26. Background work: a button hides the windows, the tasks keep running, the process exits when they are done =====
-    $bg = Join-Path $t "background"; New-Item -ItemType Directory "$bg/src" | Out-Null
-    $buf = New-Object byte[] (64MB); (New-Object Random 9).NextBytes($buf)
-    foreach ($i in 1..20) { [IO.File]::WriteAllBytes("$bg/src/f$i.bin", $buf) }   # 1.3 GB stored: the extraction takes a while
-    Push-Location "$bg/src"; 7z a -tzip -mx=0 "$bg/big.zip" "./*" | Out-Null; Pop-Location
-    Remove-Item "$bg/src" -Recurse -Force
+    $bg = Join-Path $t "background"; New-Item -ItemType Directory $bg | Out-Null
+    New-SlowZip "$bg/big.zip" 20
     Add-Type -Namespace N4 -Name W -MemberDefinition @'
 public delegate bool EnumProc(IntPtr h, IntPtr l);
 [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc p, IntPtr l);
@@ -2211,6 +2665,7 @@ public static int Count(uint procId, bool host, bool visibleOnly) {
         uint p; GetWindowThreadProcessId(h, out p);
         if (p != procId) return true;
         var sb = new System.Text.StringBuilder(256); GetClassName(h, sb, 256);
+        if (sb.ToString().StartsWith("UAC")) return true;   // the input indicator windows Windows adds on the hidden desktop (-Background)
         bool isHost = sb.ToString() == "LycanZipBackgroundHost";
         if (isHost == host && (!visibleOnly || IsWindowVisible(h))) n++;
         return true;
@@ -2218,9 +2673,9 @@ public static int Count(uint procId, bool host, bool visibleOnly) {
     return n;
 }
 '@
-    $p = Start-App "$bg/big.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null
+    $p = Start-App "$bg/big.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null
     Check ($null -eq (Find $win "背景執行")) "background: no button while nothing runs"
-    Click (Find $win "解壓縮到此")
+    Click (Find $win "解壓縮到此處")
     $btn = Wait-Find $win "背景執行" 8
     Check ($null -ne $btn) "background: the 'run in the background' button appears while a task runs"
     Check ([N4.W]::Count([uint32]$p.Id, $true, $false) -eq 0) "background: no tray host window before"
@@ -2231,7 +2686,7 @@ public static int Count(uint procId, bool host, bool visibleOnly) {
     Check (-not $p.HasExited) "background: the process keeps running after the window is hidden"
     Check ([N4.W]::Count([uint32]$p.Id, $false, $true) -eq 0) "background: no visible window while in the background"
     Check ([N4.W]::Count([uint32]$p.Id, $true, $false) -eq 1) "background: the tray host exists while in the background"
-    Check ($null -ne (Get-Process lycanzip-cli -ErrorAction SilentlyContinue)) "background: the worker keeps running"
+    Check ($null -ne (Get-Tested lycanzip-cli)) "background: the worker keeps running"
 
     # a second launch (the single-instance forwarding) brings the windows back
     $p2 = Start-Raw @()
@@ -2241,18 +2696,18 @@ public static int Count(uint procId, bool host, bool visibleOnly) {
     Check ([N4.W]::Count([uint32]$p.Id, $true, $false) -eq 0) "background: the tray host is gone after the window is back"
     $win = Get-Win $p
     Check ($null -ne (Wait-Find $win "繼續" 3)) "background: the (paused) task is still there after coming back"
-    Stop-Process -Id $p.Id -Force; Start-Sleep -Milliseconds 800
+    Stop-AndWait $p; Start-Sleep -Milliseconds 800
 
     # second run: send it to the background right away and let it finish; the process quits by itself
     Remove-Item "$bg/big" -Recurse -Force -ErrorAction SilentlyContinue
-    $p = Start-App "$bg/big.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null
-    Click (Find $win "解壓縮到此")
+    $p = Start-App "$bg/big.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null
+    Click (Find $win "解壓縮到此處")
     $btn = Wait-Find $win "背景執行" 8
     if ($btn) { Click $btn }
     Check ($p.WaitForExit(120000)) "background: the process exits by itself when all tasks are done"
     Check (@(Get-ChildItem "$bg/big" -Filter "f*.bin" -ErrorAction SilentlyContinue).Count -eq 20) "background: the extraction completed in the background (20 files)"
     Start-Sleep -Milliseconds 500
-    Check ($null -eq (Get-Process lycanzip-cli -ErrorAction SilentlyContinue)) "background: no worker process is left behind"
+    Check ($null -eq (Get-Tested lycanzip-cli)) "background: no worker process is left behind"
     Reset-State
     }
 
@@ -2277,11 +2732,11 @@ public static int Count(uint procId, bool host, bool visibleOnly) {
     }
 
     # 1. the warning: cancel does nothing
-    $p = Start-App "$eo\prog.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$eo\prog.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     Open-Prog $win
-    Check ($null -ne (Wait-Find $win "要執行這個程式嗎？" 8)) "execopen: opening a .cmd from the archive asks first"
+    Check ($null -ne (Wait-Find $win "要執行此程式嗎？" 8)) "execopen: opening a .cmd from the archive asks first"
     Check ($null -ne (Find $win "同資料夾的檔案（建議）")) "execopen: the question offers 'files in the same folder'"
-    Check ($null -ne (Find $win "只解壓這個檔案")) "execopen: the question offers 'only this file'"
+    Check ($null -ne (Find $win "只解壓縮此檔案")) "execopen: the question offers 'only this file'"
     Check ($null -ne (Find $win "不再警告（可在設定中重新開啟）")) "execopen: the question has a 'do not warn again' box"
     $c = Find $win "取消"; if ($c) { Click $c }
     Start-Sleep -Milliseconds 1500
@@ -2290,7 +2745,7 @@ public static int Count(uint procId, bool host, bool visibleOnly) {
 
     # 2. run: the folder is extracted with it, the program runs in that folder and finds its data file
     Open-Prog $win
-    Wait-Find $win "要執行這個程式嗎？" 8 | Out-Null
+    Wait-Find $win "要執行此程式嗎？" 8 | Out-Null
     $go = Find $win "解壓縮並執行"; if ($go) { Click $go }
     $end = (Get-Date).AddSeconds(20); while (-not (Test-Path "$eo\out\cwd.txt") -and (Get-Date) -lt $end) { Start-Sleep -Milliseconds 300 }
     Start-Sleep -Milliseconds 500
@@ -2301,7 +2756,7 @@ public static int Count(uint procId, bool host, bool visibleOnly) {
     # 3. 'do not warn again' is saved, and the next open runs without asking
     Remove-Item "$eo\out\*" -Force
     Open-Prog $win
-    Wait-Find $win "要執行這個程式嗎？" 8 | Out-Null
+    Wait-Find $win "要執行此程式嗎？" 8 | Out-Null
     $nv = Find $win "不再警告（可在設定中重新開啟）"; if ($nv) { Click $nv }
     $go = Find $win "解壓縮並執行"; if ($go) { Click $go }
     $end = (Get-Date).AddSeconds(20); while (-not (Test-Path "$eo\out\cwd.txt") -and (Get-Date) -lt $end) { Start-Sleep -Milliseconds 300 }
@@ -2309,7 +2764,7 @@ public static int Count(uint procId, bool host, bool visibleOnly) {
     Remove-Item "$eo\out\*" -Force
     Open-Prog $win
     $end = (Get-Date).AddSeconds(20); while (-not (Test-Path "$eo\out\cwd.txt") -and (Get-Date) -lt $end) { Start-Sleep -Milliseconds 300 }
-    Check ((Test-Path "$eo\out\cwd.txt") -and ($null -eq (Find $win "要執行這個程式嗎？"))) "execopen: with the warning off it runs without asking"
+    Check ((Test-Path "$eo\out\cwd.txt") -and ($null -eq (Find $win "要執行此程式嗎？"))) "execopen: with the warning off it runs without asking"
 
     # 4. closing the app deletes its temp folders of programs that have finished
     Start-Sleep -Seconds 1
@@ -2321,32 +2776,32 @@ public static int Count(uint procId, bool host, bool visibleOnly) {
     # 5. scope 'only this file': the program does not find data.txt
     Remove-Item "$eo\out\*" -Force
     Set-Content -Path $settingsFile -Value "warn_executable=false`nexecutable_scope=file_only" -Encoding ascii
-    $p = Start-App "$eo\prog.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$eo\prog.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     Open-Prog $win
     $end = (Get-Date).AddSeconds(20); while (-not (Test-Path "$eo\out\cwd.txt") -and (Get-Date) -lt $end) { Start-Sleep -Milliseconds 300 }
     Start-Sleep -Milliseconds 500
     Check ((Test-Path "$eo\out\cwd.txt") -and (-not ((Get-Content "$eo\out\ran.txt" -Raw -ErrorAction SilentlyContinue) -match "payload"))) "execopen: 'only this file' does not bring data.txt along"
-    Stop-Process -Id $p.Id -Force; Start-Sleep -Milliseconds 800
+    Stop-AndWait $p; Start-Sleep -Milliseconds 800
 
     # 6. start-up removes the folders of dead processes, but only old ones
     New-Item -ItemType Directory "$tmpOpen\999999-1-1", "$tmpOpen\999998-1-1" -Force | Out-Null
     [IO.File]::WriteAllText("$tmpOpen\999999-1-1\x.txt", "x"); [IO.File]::WriteAllText("$tmpOpen\999998-1-1\x.txt", "x")
     (Get-Item "$tmpOpen\999999-1-1").LastWriteTime = (Get-Date).AddDays(-3)
-    $p = Start-App "$eo\prog.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Seconds 3
+    $p = Start-App "$eo\prog.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Seconds 3
     Check (-not (Test-Path "$tmpOpen\999999-1-1")) "execopen: start-up deletes an old folder of a dead process"
     Check (Test-Path "$tmpOpen\999998-1-1") "execopen: a recent folder of a dead process is kept (the program may still use it)"
     Remove-Item "$tmpOpen\999998-1-1" -Recurse -Force -ErrorAction SilentlyContinue
-    Stop-Process -Id $p.Id -Force; Start-Sleep -Milliseconds 800
+    Stop-AndWait $p; Start-Sleep -Milliseconds 800
 
     # 7. a program that is alone in its folder: still warned, but there is no scope to choose
     New-Item -ItemType Directory "$eo/solo" | Out-Null
     [IO.File]::WriteAllText("$eo\solo\solo.cmd", "@echo off`r`n", [Text.Encoding]::ASCII)
     Push-Location "$eo/solo"; 7z a -tzip "$eo/solo.zip" "./solo.cmd" | Out-Null; Pop-Location
     Set-Content -Path $settingsFile -Value "warn_executable=true" -Encoding ascii
-    $p = Start-App "$eo\solo.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$eo\solo.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     $end = (Get-Date).AddSeconds(8); while (-not (Find-Row $win "solo.cmd") -and (Get-Date) -lt $end) { Start-Sleep -Milliseconds 250 }
     Double-Click (Row-Text $win "solo.cmd")
-    Check ($null -ne (Wait-Find $win "要執行這個程式嗎？" 8)) "execopen: a lone program is still warned about"
+    Check ($null -ne (Wait-Find $win "要執行此程式嗎？" 8)) "execopen: a lone program is still warned about"
     Check ($null -eq (Find $win "同資料夾的檔案（建議）")) "execopen: no scope question when the program is alone in its folder"
     $c = Find $win "取消"; if ($c) { Click $c }
     Reset-State
@@ -2391,19 +2846,19 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
     }
 
     # the toolbar
-    $p = Start-App "$ap\music.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$ap\music.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     Check (($null -ne (Find $win "預覽")) -and ($null -ne (Find $win "檢視")) -and ($null -ne (Find $win "其他選項"))) "toolbar: Preview, View and More options drop-downs exist"
     Check (($null -eq (Find $win "全部列出")) -and ($null -eq (Find $win "資料夾樹開關")) -and ($null -eq (Find $win "測試完整性"))) "toolbar: 'list all', 'folder tree' and 'test integrity' are no longer buttons"
     Click (Find $win "檢視"); Start-Sleep -Milliseconds 500
     Check (($null -ne (Find $win "全部列出")) -and ($null -ne (Find $win "資料夾樹開關"))) "toolbar: the View menu holds 'list all' and 'folder tree'"
-    [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 400
+    [SafeInput]::SendWait("{ESC}"); Start-Sleep -Milliseconds 400
     Click (Find $win "其他選項"); Start-Sleep -Milliseconds 500
     Check ($null -ne (Find $win "測試完整性")) "toolbar: 'test integrity' is in the More options menu"
-    [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 400
+    [SafeInput]::SendWait("{ESC}"); Start-Sleep -Milliseconds 400
     Click (Find $win "預覽"); Start-Sleep -Milliseconds 500
     Shot $p "toolbar-preview-menu"
-    Check (($null -ne (Find $win "圖形預覽")) -and ($null -ne (Find $win "音訊預覽"))) "toolbar: the Preview menu offers image and audio preview"
-    [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 400
+    Check (($null -ne (Find $win "圖片預覽")) -and ($null -ne (Find $win "音訊預覽"))) "toolbar: the Preview menu offers image and audio preview"
+    [SafeInput]::SendWait("{ESC}"); Start-Sleep -Milliseconds 400
 
     # audio preview: starts at the selected file, shows its tags, plays, goes on to the next
     Open-Songs $win
@@ -2429,16 +2884,16 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
         Check (-not $p.HasExited) "audio: the main window is still there"
     }
     # the image preview in an archive without images: told after asking
-    Click (Find $win "預覽"); Start-Sleep -Milliseconds 500; Click (Find $win "圖形預覽")
-    Check ($null -ne (Wait-Find $win "沒有可以預覽的圖片" 6)) "preview: asking for an image preview where there are no images gives a message"
+    Click (Find $win "預覽"); Start-Sleep -Milliseconds 500; Click (Find $win "圖片預覽")
+    Check ($null -ne (Wait-Find $win "沒有可預覽的圖片" 6)) "preview: asking for an image preview where there are no images gives a message"
     $ok = Find $win "確定"; if ($ok) { Click $ok }
     Start-Sleep -Milliseconds 500
-    Stop-Process -Id $p.Id -Force; Start-Sleep -Milliseconds 800
+    Stop-AndWait $p; Start-Sleep -Milliseconds 800
 
     # no audio at all
-    $p = Start-App "$ap\text.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$ap\text.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     Click (Find $win "預覽"); Start-Sleep -Milliseconds 500; Click (Find $win "音訊預覽")
-    Check ($null -ne (Wait-Find $win "沒有可以預覽的音訊" 6)) "audio: asking for an audio preview where there is no audio gives a message"
+    Check ($null -ne (Wait-Find $win "沒有可預覽的音訊" 6)) "audio: asking for an audio preview where there is no audio gives a message"
     Check ($null -eq (Audio-Win $p)) "audio: no player window is opened then"
     Remove-Item Env:\LYCAN_TEST_MUTE
     Reset-State
@@ -2472,22 +2927,22 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
 
     # a quick open: neither the home page nor the spinner is shown on the way
     $p = Start-Raw @((Q "$lv\quick.zip"))
-    $r = Watch-Start $p 8000 "解壓縮到此"
+    $r = Watch-Start $p 8000 "解壓縮到此處"
     Check $r.Reached "loadview: the archive view appears"
     Check (-not $r.Home) "loadview: the home page was never shown while opening"
     Check (-not $r.Loading) "loadview: a quick open does not flash the spinner"
-    Stop-Process -Id $p.Id -Force; Start-Sleep -Milliseconds 800
+    Stop-AndWait $p; Start-Sleep -Milliseconds 800
 
     # a slow open: blank first, then the spinner with the file name, never the home page
     $env:LYCAN_TEST_OPEN_DELAY = "3000"
     $p = Start-Raw @((Q "$lv\quick.zip"))
     Start-Sleep -Milliseconds 1200; Shot $p "loading-view"
-    $r = Watch-Start $p 10000 "解壓縮到此"
+    $r = Watch-Start $p 10000 "解壓縮到此處"
     Remove-Item Env:\LYCAN_TEST_OPEN_DELAY
     Check $r.Reached "loadview: the slow archive opens in the end"
     Check $r.Loading "loadview: a slow open shows the spinner with the file name"
     Check (-not $r.Home) "loadview: the home page was never shown during the slow open"
-    Stop-Process -Id $p.Id -Force; Start-Sleep -Milliseconds 800
+    Stop-AndWait $p; Start-Sleep -Milliseconds 800
 
     # an encrypted header: the password question comes over the loading view, cancelling goes back to the home page
     $p = Start-Raw @((Q "$lv\enc.7z"))
@@ -2498,12 +2953,12 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
     Check (-not $r.Home) "loadview: the home page is not behind the password question"
     $dlg = Find $win "取消"; if ($dlg) { Click $dlg }
     Check ($null -ne (Wait-Find $win "將檔案拖曳到此處" 8)) "loadview: cancelling the password question returns to the home page"
-    Stop-Process -Id $p.Id -Force; Start-Sleep -Milliseconds 800
+    Stop-AndWait $p; Start-Sleep -Milliseconds 800
 
     # the settings header does not scroll away
-    $p = Start-App "$lv\quick.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 500
-    [System.Windows.Forms.SendKeys]::SendWait("^,"); Start-Sleep -Milliseconds 900   # the page fades in; its controls exist (collapsed) before
-    $reset = Wait-Find $win "還原預設設定" 8
+    $p = Start-App "$lv\quick.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 500
+    [SafeInput]::SendWait("^,"); Start-Sleep -Milliseconds 900   # the page fades in; its controls exist (collapsed) before
+    $reset = Wait-Find $win "還原預設值" 8
     Check ($null -ne $reset) "settings header: the settings page opens"
     Shot $p "settings-top"
     $scrolled = $false
@@ -2514,12 +2969,12 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
     Start-Sleep -Milliseconds 600
     Shot $p "settings-scrolled"
     Check $scrolled "settings header: the settings page can be scrolled down"
-    $reset = Find $win "還原預設設定"
+    $reset = Find $win "還原預設值"
     $ry = if ($reset) { $reset.Current.BoundingRectangle.Y } else { -1 }
     $wy = $win.Current.BoundingRectangle.Y
     Check (($null -ne $reset) -and (-not $reset.Current.IsOffscreen) -and ($ry - $wy -lt 220)) "settings header: after scrolling down the header (reset button) is still at the top"
-    [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 800
-    Check ($null -ne (Wait-Find $win "解壓縮到此" 5)) "settings header: Esc still leaves the settings page"
+    [SafeInput]::SendWait("{ESC}"); Start-Sleep -Milliseconds 800
+    Check ($null -ne (Wait-Find $win "解壓縮到此處" 5)) "settings header: Esc still leaves the settings page"
     Reset-State
     }
 
@@ -2530,10 +2985,10 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
     1..120 | ForEach-Object { Set-Content ("$bf/src/file{0:000}.txt" -f $_) -Value "x" -Encoding ascii }
     Push-Location "$bf/src"; 7z a -tzip "$bf/many.zip" "./*" | Out-Null; Pop-Location
     $scrB = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-    function MoveB($x, $y) { [Win.D]::mouse_event(0x8001, [uint32]($x * 65535 / $scrB.Width), [uint32]($y * 65535 / $scrB.Height), 0, [UIntPtr]::Zero) }
+    function MoveB($x, $y) { [SafeInput]::mouse_event(0x8001, [uint32]($x * 65535 / $scrB.Width), [uint32]($y * 65535 / $scrB.Height), 0, [UIntPtr]::Zero) }
     function Rows-B($w) { @($w.FindAll($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::ListItem))) | Where-Object { -not $_.Current.IsOffscreen }) }
     function SelCount-B($rows) { $n = 0; foreach ($r in $rows) { if ($r.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) { $n++ } }; return $n }
-    $p = Start-App "$bf\many.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$bf\many.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     [Win.D]::MoveWindow($p.MainWindowHandle, 20, 20, 1300, 800, $true) | Out-Null; Start-Sleep -Milliseconds 1200
     $rows = Rows-B $win
     Check ($rows.Count -ge 6) "band select (full list): the list is longer than the window ($($rows.Count) rows visible)"
@@ -2541,14 +2996,14 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
         $r2 = $rows[2].Current.BoundingRectangle; $r6 = $rows[6].Current.BoundingRectangle
         $bx = [int]($r2.X + $r2.Width * 0.45); $y0 = [int]($r2.Y + $r2.Height / 2); $y1 = [int]($r6.Y + $r6.Height / 2)
         [Win.D]::SetCursorPos($bx, $y0) | Out-Null; Start-Sleep -Milliseconds 400
-        [Win.D]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 200
+        [SafeInput]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 200
         for ($i = 1; $i -le 30; $i++) { MoveB ($bx + [int](6 * $i / 30)) ([int]($y0 + ($y1 - $y0) * $i / 30)); Start-Sleep -Milliseconds 30 }
         Start-Sleep -Milliseconds 300
-        [Win.D]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 700
+        [SafeInput]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 700
         $n = SelCount-B (Rows-B $win)
         Check ($n -eq 5) "band select (full list): dragging from the blank part of a row over 5 rows selects them ($n)"
     }
-    Stop-Process -Id $p.Id -Force
+    Stop-AndWait $p
     Reset-State
     }
 
@@ -2560,24 +3015,24 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
     Push-Location "$td/src"; 7z a -tzip "$td/z.zip" "./a.txt" | Out-Null; 7z a -ttar "$td/t.tar" "./a.txt" | Out-Null; 7z a -tgzip "$td/t.tar.gz" "$td/t.tar" | Out-Null; Pop-Location
 
     # the settings card, default location
-    $p = Start-App "$td\z.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 600
-    [System.Windows.Forms.SendKeys]::SendWait("^,"); Start-Sleep -Milliseconds 900
+    $p = Start-App "$td\z.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 600
+    [SafeInput]::SendWait("^,"); Start-Sleep -Milliseconds 900
     Check ($null -ne (Wait-Find $win "清除暫存" 6)) "tempdir: the settings page has the temporary folder card"
     Check (Has-Text $win "系統的暫存資料夾" 3) "tempdir: it says the system temporary folder is used by default"
     Check (Has-Text $win "目前使用：*" 5) "tempdir: it shows how much the temporary files use"
-    Stop-Process -Id $p.Id -Force; Start-Sleep -Milliseconds 800
+    Stop-AndWait $p; Start-Sleep -Milliseconds 800
 
     # a chosen folder: files opened from an archive go there; clearing removes what nothing uses
     Set-Content -Path $settingsFile -Value "temp_dir=$td\scratch" -Encoding ascii
     $openRoot = "$td\scratch\LycanZip\open"
     New-Item -ItemType Directory "$openRoot\999999-1-1" -Force | Out-Null; Set-Content "$openRoot\999999-1-1\old.txt" -Value "x" -Encoding ascii
     $env:LYCAN_TEST_NO_OPEN = "1"
-    $p = Start-App "$td\z.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$td\z.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     Double-Click (Row-Text $win "a.txt")
     $hit = $null; $end = (Get-Date).AddSeconds(12)
     while (-not $hit -and (Get-Date) -lt $end) { $hit = Get-ChildItem $openRoot -Recurse -Filter a.txt -ErrorAction SilentlyContinue | Select-Object -First 1; Start-Sleep -Milliseconds 300 }
     Check ($null -ne $hit) "tempdir: a file opened from an archive is extracted into the chosen temporary folder"
-    [System.Windows.Forms.SendKeys]::SendWait("^,"); Start-Sleep -Milliseconds 900
+    [SafeInput]::SendWait("^,"); Start-Sleep -Milliseconds 900
     Check (Has-Text $win "$td\scratch" 5) "tempdir: the card shows the chosen folder"
     $clr = Wait-Find $win "清除暫存" 6
     if ($clr) { Click $clr }
@@ -2597,13 +3052,13 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
     $p = Start-Raw @((Q "$td\t.tar.gz"))
     $win = Get-Win $p
     Check ($null -ne (Wait-Find $win "暫存空間不足" 15)) "tempdir: a full scratch folder asks where else to put it"
-    Check ($null -ne (Find $win "以後都用這個暫存位置")) "tempdir: the question has 'always use this location'"
+    Check ($null -ne (Find $win "一律使用此暫存位置")) "tempdir: the question has 'always use this location'"
     Check ($null -ne (Find $win "選擇其他資料夾…")) "tempdir: the question offers to choose another folder"
     Shot $p "tempspace-question"
     $c = Find $win "取消"; if ($c) { Click $c }
     Check ($null -ne (Wait-Find $win "將檔案拖曳到此處" 8)) "tempdir: cancelling the question goes back to the home page"
     Remove-Item Env:\LYCAN_TEST_FAIL_WRITE_AFTER
-    Stop-Process -Id $p.Id -Force
+    Stop-AndWait $p
     Reset-State
     }
 
@@ -2625,7 +3080,7 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
     $pdf += "xref`n0 4`n0000000000 65535 f `n" + (($offs | ForEach-Object { "{0:D10} 00000 n `n" -f $_ }) -join "") + "trailer<</Size 4/Root 1 0 R>>`nstartxref`n$xref`n%%EOF`n"
     [IO.File]::WriteAllText("$pp\src\page.pdf", $pdf, [Text.Encoding]::ASCII)
     Push-Location "$pp\src"; 7z a -tzip "$pp\pane.zip" ".\*" | Out-Null; Pop-Location
-    $p = Start-App "$pp\pane.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 1200
+    $p = Start-App "$pp\pane.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 1200
     function Pick($name) { $r = Find-Row $win $name; if ($r) { $r.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select() }; return $r }
     function QuickLook-Open { $b = Find $win "上一張（←）"; return ($null -ne $b -and -not $b.Current.IsOffscreen) }
     # nothing selected: the archive itself
@@ -2645,7 +3100,7 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
     Check (Has-Text $win "page.pdf, 第 1 頁，共 1 頁" 8) "preview pane: a PDF shows its first page"
     # a program is never unpacked for the pane
     Pick "setup.exe" | Out-Null
-    Check (Has-Text $win "程式與安裝程式不提供預覽。" 6) "preview pane: a program is not previewed"
+    Check (Has-Text $win "程式與安裝程式不提供預覽" 6) "preview pane: a program is not previewed"
     Check (Has-Text $win "CRC" 4) "preview pane: what cannot be previewed keeps its name and details"
     Check ($null -eq (Find $win "開啟較大的預覽")) "preview pane: a program has no 'larger preview' button"
     # a folder: its files
@@ -2654,11 +3109,11 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
     # selection moving fast (arrow key held): the pane ends on the last item
     Pick "t1.txt" | Out-Null; Start-Sleep -Milliseconds 300
     try { (Find-Row $win "t1.txt").SetFocus() } catch { }
-    [System.Windows.Forms.SendKeys]::SendWait("{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}");
+    [SafeInput]::SendWait("{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}");
     Check (Has-Text $win "content-6*" 6) "preview pane: after five quick Down arrows it shows the item the selection stopped on (t6.txt)"
     Check (-not (Has-Text $win "content-3*" 1)) "preview pane: the items passed on the way are not left on the screen"
     # the enlarge button opens the Quick Look overlay, stepping moves to the next item, and Esc closes it
-    if (-not (Pick "pic1.png")) { try { [System.Windows.Forms.SendKeys]::SendWait("{HOME}"); Start-Sleep -Milliseconds 400 } catch { }; Pick "pic1.png" | Out-Null }
+    if (-not (Pick "pic1.png")) { try { [SafeInput]::SendWait("{HOME}"); Start-Sleep -Milliseconds 400 } catch { }; Pick "pic1.png" | Out-Null }
     Has-Text $win "pic1.png, 64 × 48 px" 6 | Out-Null
     Start-Sleep -Milliseconds 400
     $enl = Wait-Find $win "開啟較大的預覽" 6
@@ -2672,7 +3127,7 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
         $qlBtnAfter = Find $win "在圖片檢視器中開啟"
         Check ($null -eq $qlBtnAfter -or $qlBtnAfter.Current.IsOffscreen) "quick look: stepping to a text file hides the image viewer button"
         Check (Has-Text $win "hello pane*" 6) "quick look: stepping shows the next item (readme.txt)"
-        [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 800
+        [SafeInput]::SendWait("{ESC}"); Start-Sleep -Milliseconds 800
         Check (-not (QuickLook-Open)) "quick look: Esc closes it"
     }
     # the folder tree rows: 24 high, 26 apart (in DIP)
@@ -2685,19 +3140,19 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
     } else { Check $false "folder tree: at least two rows to measure (found $($tr.Count))" }
     # the switch: Ctrl+Shift+P hides the pane (and is remembered), again shows it
     try { (Find-Row $win "readme.txt").SetFocus() } catch { }; Start-Sleep -Milliseconds 300
-    [System.Windows.Forms.SendKeys]::SendWait("^+p"); Start-Sleep -Milliseconds 900
+    [SafeInput]::SendWait("^+p"); Start-Sleep -Milliseconds 900
     Check (-not (Has-Text $win "hello pane*" 1)) "preview pane: Ctrl+Shift+P hides it"
     Check ((Get-Content $settingsFile -Raw) -match "preview_pane=false") "preview pane: hiding it is saved (preview_pane=false)"
-    [System.Windows.Forms.SendKeys]::SendWait("^+p"); Start-Sleep -Milliseconds 900
+    [SafeInput]::SendWait("^+p"); Start-Sleep -Milliseconds 900
     Check (Has-Text $win "hello pane*" 6) "preview pane: Ctrl+Shift+P shows it again with the selected item"
     Shot $p "preview-pane"
-    Stop-Process -Id $p.Id -Force
+    Stop-AndWait $p
     }
 
     if (Want "settingssearch") {
         Reset-State
     # ===== Settings search: the box in the header finds cards on every tab (also by the English words), Enter goes to the first one =====
-    $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 600
+    $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 600
     Click (Find $win "設定"); Start-Sleep -Milliseconds 900
     # the suggestion list is a popup: search all windows of the process
     function Suggestion($pattern, $sec = 5) {
@@ -2719,49 +3174,49 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
     if ($sbox -and $sbox.Current.ControlType -ne [Windows.Automation.ControlType]::Edit) { $inner = $sbox.FindFirst($TS::Descendants, $editCond); if ($inner) { $sbox = $inner } }   # the text box inside the AutoSuggestBox
     Open-SettingsTab $win "關於"
     try { (Find $win "開啟設定檔位置").SetFocus() } catch { }; Start-Sleep -Milliseconds 300
-    [System.Windows.Forms.SendKeys]::SendWait("^f"); Start-Sleep -Milliseconds 600
+    [SafeInput]::SendWait("^f"); Start-Sleep -Milliseconds 600
     $focused = $AE::FocusedElement
     Check ($focused -and ($focused.Current.Name -eq "搜尋設定" -or $focused.Current.ControlType -eq [Windows.Automation.ControlType]::Edit)) "settings search: Ctrl+F on the settings page focuses the search box"
     # a setting of another tab, by its Chinese title
     Type-Into $sbox "同時執行"; Start-Sleep -Milliseconds 700
     Check ($null -ne (Suggestion "同時執行的工作數*基本*")) "settings search: the suggestions list the card with its tab ('同時執行的工作數 · 基本')"
-    [System.Windows.Forms.SendKeys]::SendWait("{ENTER}"); Start-Sleep -Milliseconds 1200
+    [SafeInput]::SendWait("{ENTER}"); Start-Sleep -Milliseconds 1200
     $end = (Get-Date).AddSeconds(3); while (-not (Visible-Setting "同時執行的工作數") -and (Get-Date) -lt $end) { Start-Sleep -Milliseconds 250 }   # the tab change and the scroll can take a moment
     Check (Visible-Setting "同時執行的工作數") "settings search: Enter goes to the first card (the General tab is shown)"
     Check (-not (Visible-Setting "開啟設定檔位置")) "settings search: the About tab is not shown any more"
     # the English words find the translated card
     Type-Into $sbox "add context menu"; Start-Sleep -Milliseconds 700
     Check ($null -ne (Suggestion "在右鍵選單加入 LycanZip*檔案總管*")) "settings search: English words find a card of the Chinese interface ('add context menu' -> the Explorer tab)"
-    [System.Windows.Forms.SendKeys]::SendWait("{ENTER}"); Start-Sleep -Milliseconds 1200
+    [SafeInput]::SendWait("{ENTER}"); Start-Sleep -Milliseconds 1200
     Check (Visible-Setting "在右鍵選單加入 LycanZip") "settings search: Enter shows the Explorer tab"
     Start-Sleep -Milliseconds 100; Shot $p "settings-search"   # the card is outlined for a moment
     # nothing found
     Type-Into $sbox "zzqqxxyy"; Start-Sleep -Milliseconds 700
     Check ($null -ne (Suggestion "沒有符合的設定")) "settings search: no match says so"
-    [System.Windows.Forms.SendKeys]::SendWait("{ENTER}"); Start-Sleep -Milliseconds 700
+    [SafeInput]::SendWait("{ENTER}"); Start-Sleep -Milliseconds 700
     Check (Visible-Setting "在右鍵選單加入 LycanZip") "settings search: Enter with no match stays where it was"
     # Esc: first clears the search, then leaves the settings
     $sbox.SetFocus(); Start-Sleep -Milliseconds 300
     $sl = $null; $sp = $sbox; while ($sp -and -not $sp.TryGetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern, [ref]$sl)) { $sp = [Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($sp) }
-    if ($sl -and $sl.Current.ExpandCollapseState -eq [Windows.Automation.ExpandCollapseState]::Expanded) { [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 400 }   # the first Esc only closes an open suggestion list
-    [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 600
+    if ($sl -and $sl.Current.ExpandCollapseState -eq [Windows.Automation.ExpandCollapseState]::Expanded) { [SafeInput]::SendWait("{ESC}"); Start-Sleep -Milliseconds 400 }   # the first Esc only closes an open suggestion list
+    [SafeInput]::SendWait("{ESC}"); Start-Sleep -Milliseconds 600
     $vp = $null; $txt = if ($sbox.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern, [ref]$vp)) { $vp.Current.Value } else { "?" }
     Check ($txt -eq "" -and $null -ne (Find $win "設定分頁")) "settings search: Esc clears the search and stays on the settings page (text '$txt')"
-    [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 900
-    Check ($null -ne (Find $win "解壓縮到此")) "settings search: Esc in the empty search box leaves the settings (back to the archive)"
-    Stop-Process -Id $p.Id -Force
+    [SafeInput]::SendWait("{ESC}"); Start-Sleep -Milliseconds 900
+    Check ($null -ne (Find $win "解壓縮到此處")) "settings search: Esc in the empty search box leaves the settings (back to the archive)"
+    Stop-AndWait $p
     }
 
     if (Want "settingstabs") {
         Reset-State
     # ===== 32. Settings tabs: one group at a time, the header and the tab strip stay on top =====
     $aboutUrls = Join-Path $t "about_urls.txt"; Remove-Item $aboutUrls -ErrorAction SilentlyContinue; $env:LYCAN_TEST_URL_FILE = $aboutUrls   # the links of the About page write their address here instead of opening a browser
-    $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 600
+    $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 600
     Click (Find $win "設定"); Start-Sleep -Milliseconds 900
     $bar = Wait-Find $win "設定分頁" 8
     Check ($null -ne $bar) "settings tabs: the tab strip exists"
     $names = foreach ($e in $bar.FindAll($TS::Descendants, [Windows.Automation.Condition]::TrueCondition)) { $e.Current.Name }
-    foreach ($n in "基本", "壓縮", "檢視", "檔案總管", "快速鍵", "關於") { Check ($names -contains $n) "settings tabs: the tab '$n' exists" }
+    foreach ($n in "基本", "壓縮", "檢視", "檔案總管", "鍵盤快速鍵", "關於") { Check ($names -contains $n) "settings tabs: the tab '$n' exists" }
     function Visible-Settings($name) { $e = Find $win $name; return ($null -ne $e) -and (-not $e.Current.IsOffscreen) }
     # the sound sets (Synth is the default, Wave the first set): the combo box is on the first tab; nothing is switched (that would play a sound)
     $soundSet = Find $win "音效組"
@@ -2773,7 +3228,7 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
         @("檢視", "記住上次選擇的檢視", "檔案衝突處理"),
         @("檢視", "使用 Windows 的檔案圖示", "檔案衝突處理"),
         @("檔案總管", "在右鍵選單加入 LycanZip", "記住上次選擇的檢視"),
-        @("快速鍵", "Ctrl + N", "在右鍵選單加入 LycanZip"),
+        @("鍵盤快速鍵", "Ctrl + N", "在右鍵選單加入 LycanZip"),
         @("關於", "開啟設定檔位置", "Ctrl + N"),
         @("關於", "網站", "Ctrl + N"),
         @("關於", "GitHub 上的原始碼", "Ctrl + N"))
@@ -2782,7 +3237,7 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
         Check (Visible-Settings $c[1]) "settings tabs: '$($c[0])' shows '$($c[1])'"
         Check (-not (Visible-Settings $c[2])) "settings tabs: '$($c[0])' does not show '$($c[2])' (another tab)"
     }
-    Check (Visible-Settings "還原預設設定") "settings tabs: the reset button stays on every tab"
+    Check (Visible-Settings "還原預設值") "settings tabs: the reset button stays on every tab"
     # "Restart File Explorer" (Explorer tab): the button asks first; the test only cancels (it must never restart the Explorer of this machine)
     Open-SettingsTab $win "檔案總管"
     $rb = Find $win "重新啟動"
@@ -2803,11 +3258,11 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
     Remove-Item Env:\LYCAN_TEST_URL_FILE -ErrorAction SilentlyContinue
     Open-SettingsTab $win "基本"
     Shot $p "settings-tabs"
-    Stop-Process -Id $p.Id -Force
+    Stop-AndWait $p
     # the Microsoft Store version (LYCAN_TEST_STORE_UI=1 pretends to be one): the Windows 11 menu and the file types are built in, the classic menu is not offered
     Reset-State
     $env:LYCAN_TEST_STORE_UI = "1"
-    $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 600
+    $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 600
     Click (Find $win "設定"); Start-Sleep -Milliseconds 900
     Open-SettingsTab $win "檔案總管"; Start-Sleep -Milliseconds 1500
     Check (Has-Text $win "*這是 Microsoft Store 版*" 6) "store version: the Explorer tab says that the menu and the file types are built in"
@@ -2822,29 +3277,29 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
         Check ((Test-Path $settingsFile) -and (Get-Content $settingsFile -Raw -Encoding UTF8) -match "(?m)^shell_menu=false") "store version: switching the menu off writes shell_menu=false (the menu DLL then shows nothing)"
     }
     Remove-Item Env:\LYCAN_TEST_STORE_UI -ErrorAction SilentlyContinue
-    Stop-Process -Id $p.Id -Force
+    Stop-AndWait $p
     # another copy while the Store version is installed (LYCAN_TEST_STORE_INSTALLED=1): the Store version has the menu and the file types, the switches stay off here
     Reset-State
     $env:LYCAN_TEST_STORE_INSTALLED = "1"
-    $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 600
+    $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 600
     Click (Find $win "設定"); Start-Sleep -Milliseconds 900
     Open-SettingsTab $win "檔案總管"; Start-Sleep -Milliseconds 1500
-    Check (Has-Text $win "*安裝了 Microsoft Store 版的 LycanZip*" 6) "two copies: the Explorer tab says that the Store version provides the menu and the file types"
+    Check (Has-Text $win "*已安裝 Microsoft Store 版的 LycanZip*" 6) "two copies: the Explorer tab says that the Store version provides the menu and the file types"
     $sm = $null
     foreach ($e in $win.FindAll($TS::Descendants, (ByName "在右鍵選單加入 LycanZip"))) { $tp = $null; if ($e.TryGetCurrentPattern([Windows.Automation.TogglePattern]::Pattern, [ref]$tp)) { $sm = $e } }
     Check ($null -ne $sm -and -not $sm.Current.IsEnabled) "two copies: the classic menu switch cannot be switched on"
     $env:LYCAN_TEST_STORE_INSTALLED = "0"
-    Stop-Process -Id $p.Id -Force
+    Stop-AndWait $p
     Reset-State
     }
 
     if (Want "titlebar") {
         Reset-State
     # ===== 32b. Title strip: the settings button is plain client area (quick clicks never maximize); the empty strip still drags / maximizes =====
-    $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     $h = [IntPtr]$win.Current.NativeWindowHandle
     function Win-Rect { $r = New-Object Win.D+RECT; [Win.D]::GetWindowRect($h, [ref]$r) | Out-Null; return "$($r.L),$($r.T),$($r.R),$($r.B)" }
-    function Real-Click($x, $y) { [Win.D]::SetCursorPos([int]$x, [int]$y) | Out-Null; Start-Sleep -Milliseconds 80; [Win.D]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [Win.D]::mouse_event(4,0,0,0,[UIntPtr]::Zero) }
+    function Real-Click($x, $y) { [Win.D]::SetCursorPos([int]$x, [int]$y) | Out-Null; Start-Sleep -Milliseconds 80; [SafeInput]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [SafeInput]::mouse_event(4,0,0,0,[UIntPtr]::Zero) }
     $before = Win-Rect
     $sb = (Find $win "設定").Current.BoundingRectangle
     $cx = $sb.X + $sb.Width / 2; $cy = $sb.Y + $sb.Height / 2
@@ -2861,7 +3316,7 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
     $wr = $win.Current.BoundingRectangle
     Real-Click ($wr.X + $wr.Width / 2) ($wr.Y + 14); Real-Click ($wr.X + $wr.Width / 2) ($wr.Y + 14); Start-Sleep -Milliseconds 900
     Check ((Win-Rect) -ne $before) "titlebar: double-clicking the empty strip still maximizes the window"
-    Stop-Process -Id $p.Id -Force
+    Stop-AndWait $p
     Reset-State
     }
 
@@ -2877,9 +3332,9 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
     Start-Sleep -Milliseconds 1000
     Check (Has-Text $win "*Ctrl+V 貼上檔案*" 4) "paste: the page tells that files can be pasted with Ctrl+V"
     Set-Clipboard -Path "$ps\src\one.txt", "$ps\src\sub"
-    [System.Windows.Forms.SendKeys]::SendWait("^v"); Start-Sleep -Milliseconds 1500
+    [SafeInput]::SendWait("^v"); Start-Sleep -Milliseconds 1500
     Check (Has-Text $win "來源（3 項）" 6) "paste: a file and a folder were added to the sources (3 in all)"
-    [System.Windows.Forms.SendKeys]::SendWait("^v"); Start-Sleep -Milliseconds 1000
+    [SafeInput]::SendWait("^v"); Start-Sleep -Milliseconds 1000
     Check (Has-Text $win "來源（3 項）" 3) "paste: pasting the same things again adds nothing twice"
     # with the cursor in the name box and text on the clipboard (besides a file) the paste is the box's own: no sources are added.
     # Files alone are still added from the name box (the focus is there when the page opens).
@@ -2888,19 +3343,19 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
     $do.SetFileDropList($fl); $do.SetText("pasted")
     [System.Windows.Forms.Clipboard]::SetDataObject($do, $true)
     $nb = Find $win "檔名"; if ($nb) { $nb.SetFocus() }; Start-Sleep -Milliseconds 300
-    [System.Windows.Forms.SendKeys]::SendWait("^v"); Start-Sleep -Milliseconds 1200
+    [SafeInput]::SendWait("^v"); Start-Sleep -Milliseconds 1200
     Check (Has-Text $win "來源（3 項）" 3) "paste: with the cursor in the name box and text on the clipboard nothing is added to the sources"
     Check ($nb -and ($nb.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -like "*pasted*")) "paste: ... the text goes into the name box"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     # 2. an archive that can be changed: the paste goes into the folder that is shown
     Push-Location "$ps\src"; 7z a -tzip "$ps\arc\work.zip" ".\two.txt" | Out-Null; Pop-Location
-    $p = Start-App "$ps\arc\work.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 1200
+    $p = Start-App "$ps\arc\work.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 1200
     Set-Clipboard -Path "$ps\src\one.txt", "$ps\src\sub"
-    [System.Windows.Forms.SendKeys]::SendWait("^v"); Start-Sleep -Milliseconds 2500
+    [SafeInput]::SendWait("^v"); Start-Sleep -Milliseconds 2500
     $end = (Get-Date).AddSeconds(20); $l = ""
     do { $l = (& $cliExe l "$ps\arc\work.zip" 2>&1 | Out-String); if (-not ($l.Contains("one.txt") -and $l.Contains("inner.txt"))) { Start-Sleep -Milliseconds 500 } } while (-not ($l.Contains("one.txt") -and $l.Contains("inner.txt")) -and (Get-Date) -lt $end)
     Check ($l.Contains("one.txt") -and $l.Contains("inner.txt")) "paste: the file and the folder (with its content) are in the archive"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Reset-State
     }
 
@@ -2910,7 +3365,7 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
     $presetsFile = Join-Path $exeDir "presets.ini"
     Set-Content $presetsFile "[我的範本]`nformat=zip`n" -Encoding UTF8
     function Box-On($box) { $box.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Current.ToggleState -eq "On" }
-    $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     Click (Find $win "設定"); Check ($null -ne (Wait-Find $win "同時執行的工作數")) "tplmenu: the settings page opens"
     Open-SettingsTab $win "檔案總管"; Start-Sleep -Milliseconds 500
     $names = "一般 ZIP", "一般 7z", "最小體積", "快速", "寄信 / 分享", "備份", "僅儲存不壓縮", "我的範本"
@@ -2924,21 +3379,21 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
     $e = Find $win "我的範本"; if ($e) { Click $e }; Start-Sleep -Milliseconds 700
     Check ((Get-Content $settingsFile -Raw -Encoding UTF8) -match "shell_presets=zip,smallest,backup,store") "tplmenu: settings.ini lists zip, smallest, backup, store"
     Check ((Get-Content $presetsFile -Raw -Encoding UTF8) -match "in_menu=false") "tplmenu: presets.ini says the user's template is hidden"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     # the compress page: the template menu has the switch, and it shows the same state
     $src = Join-Path $t "tplsrc.txt"; Set-Content $src ("x" * 200)
     $p = Start-Raw @("--add", (Q $src)); $win = Get-Win $p
     Check ($null -ne (Wait-Find $win "新增壓縮檔" 10)) "tplmenu: the compress page opens"
     Start-Sleep -Milliseconds 1000
     Click (Find $win "範本選項"); Start-Sleep -Milliseconds 500
-    $sw = Wait-Find $win "顯示在右鍵選單的「用範本壓縮」" 5
+    $sw = Wait-Find $win "顯示在右鍵選單的「使用範本壓縮」" 5
     Check ($null -ne $sw) "tplmenu: the template menu has the 'show in the right-click menu' switch"
     if ($sw) {
         Check (Box-On $sw) "tplmenu: the default template (general ZIP, switched on above) shows the switch as on"
         Click $sw; Start-Sleep -Milliseconds 700
         Check ((Get-Content $settingsFile -Raw -Encoding UTF8) -notmatch "shell_presets=zip,") "tplmenu: switching it changes settings.ini"
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Remove-Item $presetsFile -Force -ErrorAction SilentlyContinue
     Reset-State
     }
@@ -2988,24 +3443,62 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
     # the archive file itself, from the menu of an open archive
     Push-Location $hs; 7z a -tzip "$hs\a.zip" ".\abc.txt" | Out-Null; Pop-Location
     $zipSha = (Get-FileHash "$hs\a.zip" -Algorithm SHA256).Hash.ToLower()
-    $p = Start-App "$hs\a.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$hs\a.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     Click (Find $win "其他選項"); Start-Sleep -Milliseconds 500
     Click (Wait-Find $win "計算壓縮檔的雜湊值…" 5)
     Check (Has-Text $win "*$zipSha*" 12) "hash: the menu of an open archive hashes the archive file"
     Click (Find $win "關閉"); Start-Sleep -Milliseconds 600
-    Check ($null -ne (Find $win "解壓縮到此")) "hash: the archive is still open after the dialog (the window stays)"
+    Check ($null -ne (Find $win "解壓縮到此處")) "hash: the archive is still open after the dialog (the window stays)"
     # archive information: what the archive is (the menu item), and from there the hash values of the archive
     Click (Find $win "其他選項"); Start-Sleep -Milliseconds 500
     Click (Wait-Find $win "壓縮檔資訊…" 5)
     Check (Has-Text $win "1 個檔案、0 個資料夾" 8) "info: the archive information tells how many files and folders there are"
     Check (Has-Text $win "*ZIP*" 3) "info: it tells the format"
     Check ((Has-Text $win "*Deflate*" 3) -or (Has-Text $win "*Store*" 3)) "info: it tells the compression method"
-    Check (Has-Text $win "是（可以加入、刪除、重新命名）" 3) "info: it tells that the archive can be changed"
+    Check (Has-Text $win "是（可加入、刪除、重新命名）" 3) "info: it tells that the archive can be changed"
     Check ($null -ne (Find $win "在檔案總管顯示")) "info: it offers to show the archive in Explorer"
     Click (Find $win "計算雜湊值…"); Start-Sleep -Milliseconds 800
     Check (Has-Text $win "*$zipSha*" 12) "info: 'hash values' opens the hash dialog of the archive"
     Click (Find $win "關閉"); Start-Sleep -Milliseconds 500
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    # the comment of a zip: added from the information dialog while the archive is open, read back, removed; a .7z has no button
+    $zipTail = { param($f) $b = [IO.File]::ReadAllBytes($f); $n = $b.Length; for ($i = $n - 22; $i -ge 0; $i--) { if ($b[$i] -eq 0x50 -and $b[$i+1] -eq 0x4B -and $b[$i+2] -eq 5 -and $b[$i+3] -eq 6) { $len = $b[$i+20] + 256 * $b[$i+21]; if ($i + 22 + $len -eq $n) { return [Text.Encoding]::UTF8.GetString($b, $i + 22, $len) } } }; return $null }
+    $commentBox = { param($w) $c = New-Object Windows.Automation.AndCondition((ByName "壓縮檔註解"), (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::Edit))); $end = (Get-Date).AddSeconds(8); do { $e = $w.FindFirst($TS::Descendants, $c); if (-not $e) { Start-Sleep -Milliseconds 150 } } while (-not $e -and (Get-Date) -lt $end); return $e }
+    Click (Find $win "其他選項"); Start-Sleep -Milliseconds 500
+    Click (Wait-Find $win "壓縮檔資訊…" 5)
+    Check (Has-Text $win "沒有註解" 8) "comment: the information of a zip without a comment says so"
+    $add = Wait-Find $win "新增註解…" 3
+    Check ($null -ne $add) "comment: the information offers to add a comment"
+    if ($add) {
+        Click $add
+        $cbox = & $commentBox $win
+        Check ($null -ne $cbox) "comment: the comment editor opens"
+        if ($cbox) {
+            Type-Into $cbox "Smoke comment"
+            Check (Has-Text $win "13 / 65*" 3) "comment: the editor counts the bytes"
+            Click (Find $win "儲存")
+            Check (Has-Text $win "Smoke comment" 10) "comment: the information shows the new comment after saving"
+            Check ((& $zipTail "$hs\a.zip") -eq "Smoke comment") "comment: the file ends with the comment as UTF-8 (written while the archive is open)"
+            7z t "$hs\a.zip" | Out-Null
+            Check ($LASTEXITCODE -eq 0) "comment: 7-Zip still tests the archive as good"
+            Click (Wait-Find $win "編輯註解…" 5)
+            if (& $commentBox $win) {
+                Click (Wait-Find $win "移除註解" 3)
+                Check (Has-Text $win "沒有註解" 10) "comment: removing it shows no comment again"
+                Check ((& $zipTail "$hs\a.zip") -eq "") "comment: the comment is gone from the file"
+            }
+        }
+    }
+    Click (Find $win "關閉"); Start-Sleep -Milliseconds 500
+    Check ($null -ne (Find $win "解壓縮到此處")) "comment: the archive is still open after the comment was changed"
+    Stop-AndWait $p
+    Push-Location $hs; 7z a "$hs\a.7z" ".\abc.txt" | Out-Null; Pop-Location
+    $p = Start-App "$hs\a.7z"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
+    Click (Find $win "其他選項"); Start-Sleep -Milliseconds 500
+    Click (Wait-Find $win "壓縮檔資訊…" 5)
+    Check (Has-Text $win "*7z*" 8) "comment: the information of the .7z opens"
+    Check (($null -eq (Find $win "新增註解…")) -and ($null -eq (Find $win "編輯註解…"))) "comment: a .7z has no comment button"
+    Click (Find $win "關閉"); Start-Sleep -Milliseconds 500
+    Stop-AndWait $p
     Reset-State
     }
 
@@ -3030,7 +3523,7 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
     Remove-Item Env:LYCAN_TEST_HASH_SAVE
     # verify: everything matches
     $p = Start-Raw @("--verify", (Q "$cs\tree.sha256")); $win = Get-Win $p
-    Check (Has-Text $win "✓ 全部 2 個檔案都相符。" 15) "checksums: --verify says that all the files match"
+    Check (Has-Text $win "✓ 全部 2 個檔案都相符" 15) "checksums: --verify says that all the files match"
     Check ($null -eq (Find $win "不相符")) "checksums: nothing is listed when everything matches"
     Click (Find $win "關閉")
     Check (Wait-Exit $p 10) "checksums: the verify window ends with its dialog"
@@ -3052,7 +3545,7 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
     Check (Wait-Exit $p 10) "checksums: the window of several checksum files ends"
     # a lone checksum file given to the program is checked, not compressed
     $p = Start-Raw @((Q "$cs\other.sha256")); $win = Get-Win $p
-    Check (Has-Text $win "✓ 全部 1 個檔案都相符。" 15) "checksums: a checksum file given to the program is verified"
+    Check (Has-Text $win "✓ 全部 1 個檔案都相符" 15) "checksums: a checksum file given to the program is verified"
     Click (Find $win "關閉")
     Check (Wait-Exit $p 10) "checksums: that window ends too"
 
@@ -3062,29 +3555,29 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
     $zipSha = (Get-FileHash "$cs\pk.zip" -Algorithm SHA256).Hash.ToLower()
     [IO.File]::WriteAllText("$cs\pk.zip.sha256", "$zipSha *pk.zip`n")
     [IO.File]::WriteAllText("$cs\pk.sha256", "$shaA *tree/a.txt`n$shaB *tree/sub/b.txt`n")
-    $p = Start-App "$cs\pk.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null
-    Check (Has-Text $win "這個壓縮檔旁邊有校驗檔" 8) "checksums: opening an archive with checksum files next to it shows the bar"
-    $linkA = Wait-Find $win "驗證壓縮檔" 5; $linkB = Find $win "驗證裡面的檔案"
+    $p = Start-App "$cs\pk.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null
+    Check (Has-Text $win "此壓縮檔的資料夾中有校驗檔" 8) "checksums: opening an archive with checksum files next to it shows the bar"
+    $linkA = Wait-Find $win "驗證壓縮檔" 5; $linkB = Find $win "驗證其中的檔案"
     Check (($null -ne $linkA) -and ($null -ne $linkB)) "checksums: the bar offers both checksum files"
     Click $linkA
-    Check (Has-Text $win "✓ 與同資料夾的 pk.zip.sha256 驗證相符。" 15) "checksums: the hash dialog says the archive matches the checksum file next to it"
+    Check (Has-Text $win "✓ 與同資料夾的 pk.zip.sha256 驗證相符" 15) "checksums: the hash dialog says the archive matches the checksum file next to it"
     Click (Find $win "關閉"); Start-Sleep -Milliseconds 600
-    Click (Find $win "驗證裡面的檔案")
-    Check (Has-Text $win "✓ 全部 2 個檔案都相符。" 15) "checksums: the files inside the archive match the other checksum file"
+    Click (Find $win "驗證其中的檔案")
+    Check (Has-Text $win "✓ 全部 2 個檔案都相符" 15) "checksums: the files inside the archive match the other checksum file"
     Click (Find $win "關閉"); Start-Sleep -Milliseconds 600
     # a wrong value
     [IO.File]::WriteAllText("$cs\pk.zip.sha256", ("0" * 64) + " *pk.zip`n")
-    Stop-Process -Id $p.Id -Force; Start-Sleep -Milliseconds 500
-    $p = Start-App "$cs\pk.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null
+    Stop-AndWait $p; Start-Sleep -Milliseconds 500
+    $p = Start-App "$cs\pk.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null
     Click (Wait-Find $win "驗證壓縮檔" 8)
     Check (Has-Text $win "✗ 與同資料夾的 pk.zip.sha256 不相符*" 15) "checksums: a wrong value in the checksum file is reported"
     Click (Find $win "關閉"); Start-Sleep -Milliseconds 500
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     # no checksum file next to an archive: no bar
     Remove-Item "$cs\pk.zip.sha256", "$cs\pk.sha256"
-    $p = Start-App "$cs\pk.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
-    Check ($null -eq (Find $win "這個壓縮檔旁邊有校驗檔")) "checksums: no bar when there is no checksum file next to the archive"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    $p = Start-App "$cs\pk.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
+    Check ($null -eq (Find $win "此壓縮檔的資料夾中有校驗檔")) "checksums: no bar when there is no checksum file next to the archive"
+    Stop-AndWait $p
 
     # the option: checksum files are written next to a new archive (the settings say so)
     Reset-State
@@ -3102,7 +3595,7 @@ wav(os.path.join(d, 'a2.wav'), 40, 'Second Song', 'Second Artist')
         Check ($inner -match "$one \*src2/one.txt") "checksums: name.sha256 lists the files under the names they have in the archive"
     }
     Check (Wait-Exit $p 20) "checksums: the compact window closes after the checksum files are written"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Reset-State
     }
 
@@ -3137,11 +3630,11 @@ public static class FirstFrame {
 }
 "@
     function First-Width($argList) {
-        Get-Process LycanZip -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep -Milliseconds 400
+        Stop-AndWait (Get-Tested LycanZip); Start-Sleep -Milliseconds 400
         $pr = Start-Raw $argList
         $w = 0; $end = (Get-Date).AddSeconds(8)
         while ($w -eq 0 -and (Get-Date) -lt $end) { $w = [FirstFrame]::VisibleWidth([uint32]$pr.Id); if ($w -eq 0) { Start-Sleep -Milliseconds 8 } }
-        Stop-Process -Id $pr.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 300
+        Stop-AndWait $pr; Start-Sleep -Milliseconds 300
         return $w
     }
     $ff = Join-Path $t "firstframe"; New-Item -ItemType Directory $ff -Force | Out-Null
@@ -3187,7 +3680,7 @@ public static class SilentProbe {
         $seen = $false; $end = (Get-Date).AddSeconds($sec)
         while (-not $pr.HasExited -and (Get-Date) -lt $end) { if ([SilentProbe]::AnyVisible([uint32]$pr.Id)) { $seen = $true }; Start-Sleep -Milliseconds 25 }
         $exited = $pr.HasExited
-        if (-not $exited) { Stop-Process -Id $pr.Id -Force -ErrorAction SilentlyContinue }
+        if (-not $exited) { Stop-AndWait $pr }
         return [pscustomobject]@{ Seen = $seen; Exited = $exited }
     }
     $hsv = Join-Path $t "hashsave"; Remove-Item $hsv -Recurse -Force -ErrorAction SilentlyContinue
@@ -3216,22 +3709,22 @@ public static class SilentProbe {
     $before = [IO.File]::ReadAllText("$hsv\tree.sha256")
     [IO.File]::WriteAllText("$hsv\tree.sha256", "old content`n")
     $p = Start-Raw @("--hash-save", (Q "$hsv\tree")); $win = Get-Win $p
-    Check (Has-Text $win "*已經存在*" 15) "hashsave: a file that is there already is asked about"
-    Click (Find $win "兩個都保留")
+    Check (Has-Text $win "*已存在*" 15) "hashsave: a file that is there already is asked about"
+    Click (Find $win "保留兩者")
     Check (Wait-Exit $p 20) "hashsave: the program ends after the answer"
     Check (([IO.File]::ReadAllText("$hsv\tree.sha256")) -eq "old content`n") "hashsave: keep both leaves the old file alone"
     $others = @(Get-ChildItem $hsv -Filter "tree*.sha256" | Where-Object { $_.Name -ne "tree.sha256" })
     Check (($others.Count -eq 1) -and ([IO.File]::ReadAllText($others[0].FullName) -eq $before)) "hashsave: ... and the new one has another name ($($others[0].Name))"
     # replace
     $p = Start-Raw @("--hash-save", (Q "$hsv\tree")); $win = Get-Win $p
-    Check (Has-Text $win "*已經存在*" 15) "hashsave: asked again"
+    Check (Has-Text $win "*已存在*" 15) "hashsave: asked again"
     Click (Find $win "取代")
     Check (Wait-Exit $p 20) "hashsave: the program ends after 'replace'"
     Check (([IO.File]::ReadAllText("$hsv\tree.sha256")) -eq $before) "hashsave: replace writes the new content over the old file"
     # cancel in the question
     [IO.File]::WriteAllText("$hsv\tree.sha256", "keep me`n")
     $p = Start-Raw @("--hash-save", (Q "$hsv\tree")); $win = Get-Win $p
-    Check (Has-Text $win "*已經存在*" 15) "hashsave: asked a third time"
+    Check (Has-Text $win "*已存在*" 15) "hashsave: asked a third time"
     Click (Find $win "取消")
     Check ((Wait-Exit $p 20) -and (([IO.File]::ReadAllText("$hsv\tree.sha256")) -eq "keep me`n")) "hashsave: cancelling the question changes nothing"
 
@@ -3288,7 +3781,7 @@ public static class SilentProbe {
         foreach ($e in $AE::RootElement.FindAll($TS::Descendants, $c)) { try { if ($e.Current.Name -like $like) { return $e } } catch { } }
         return $null
     }
-    function Click-Center($w) { $r = $w.Current.BoundingRectangle; [Mouse.M]::SetCursorPos([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2)) | Out-Null; Start-Sleep -Milliseconds 150; [Mouse.M]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [Mouse.M]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 300 }
+    function Click-Center($w) { $r = $w.Current.BoundingRectangle; [Mouse.M]::SetCursorPos([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2)) | Out-Null; Start-Sleep -Milliseconds 150; [SafeInput]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [SafeInput]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 300 }
 
     # the pictures go round: the note says where we are; the menu of a preview that has no main window cannot open with the associated program
     $p = Start-Raw @("--preview-images", (Q "$fa\pics.zip"))
@@ -3297,60 +3790,60 @@ public static class SilentProbe {
     if ($pw) {
         Wait-Find $pw "1 / 2" 8 | Out-Null
         Click-Center $pw   # the focus on the picture (in the list of thumbnails the arrow keys belong to the list)
-        [System.Windows.Forms.SendKeys]::SendWait("{RIGHT}"); Start-Sleep -Milliseconds 700
-        [System.Windows.Forms.SendKeys]::SendWait("{RIGHT}")
+        [SafeInput]::SendWait("{RIGHT}"); Start-Sleep -Milliseconds 700
+        [SafeInput]::SendWait("{RIGHT}")
         Check (Has-Text $pw "這是第一張圖片" 5) "feedback A: going on after the last picture says that this is the first one"
         Start-Sleep -Milliseconds 1800
         Check (-not (Has-Text $pw "這是第一張圖片" 1)) "feedback A: the note goes away by itself"
-        [System.Windows.Forms.SendKeys]::SendWait("{LEFT}")
+        [SafeInput]::SendWait("{LEFT}")
         Check (Has-Text $pw "這是最後一張圖片" 5) "feedback A: going back before the first picture says that this is the last one"
         Click (Find $pw "選單"); Start-Sleep -Milliseconds 600
         $mi = Find-Menu $p "以關聯程式開啟"
         Check (($null -ne $mi) -and (-not $mi.Current.IsEnabled)) "feedback A: 'open with the associated program' is greyed out when the preview was started from a file"
         $mi2 = Find-Menu $p "複製圖片"
         Check (($null -ne $mi2) -and $mi2.Current.IsEnabled) "feedback A: the other entries of the menu are on"
-        [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 300
-        [System.Windows.Forms.SendKeys]::SendWait("{ESC}")
+        [SafeInput]::SendWait("{ESC}"); Start-Sleep -Milliseconds 300
+        [SafeInput]::SendWait("{ESC}")
         Wait-Exit $p 8 | Out-Null
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
 
     # the same menu from an archive that is open in the main window: the entry is on
-    $p = Start-App "$fa\pics.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
-    [System.Windows.Forms.SendKeys]::SendWait("%p")
+    $p = Start-App "$fa\pics.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
+    [SafeInput]::SendWait("%p")
     $pw = Wait-Win $p "*.png*"
     if ($pw) {
         Click (Find $pw "選單"); Start-Sleep -Milliseconds 600
         $mi = Find-Menu $p "以關聯程式開啟"
         Check (($null -ne $mi) -and $mi.Current.IsEnabled) "feedback A: from the main window the entry 'open with the associated program' is on"
-        [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 300
+        [SafeInput]::SendWait("{ESC}"); Start-Sleep -Milliseconds 300
     } else { Check $false "feedback A: the preview opens from the main window (Alt+P)" }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
 
     # the Home button sits left of "up", the first row starts with the extract button; "extract to" has a drop-down with the folders that were used
     Reset-State
-    $p = Start-App "$fa\pics.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$fa\pics.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     $home1 = Find $win "首頁"; $up1 = Find $win "上一層"
     Check (($null -ne $home1) -and ($null -ne $up1) -and ($home1.Current.BoundingRectangle.X -lt $up1.Current.BoundingRectangle.X)) "feedback A: the Home button is left of the Up button"
     Check ($null -eq (Find $win "返回")) "feedback A: the old back arrow is gone from the archive view"
-    $ext1 = Find $win "解壓縮到此"
+    $ext1 = Find $win "解壓縮到此處"
     Check (($null -ne $ext1) -and ($ext1.Current.BoundingRectangle.X -lt $up1.Current.BoundingRectangle.X + 200)) "feedback A: the first row starts with the extract button"
     Click $home1
     Check ($null -ne (Wait-Find $win "開啟壓縮檔" 6)) "feedback A: the Home button goes back to the home page"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
 
     # the drop-down of "extract to": recent folders (from settings.ini) and the folders of Windows
     Reset-State
     $recent = Join-Path $fa "recent folder"; New-Item -ItemType Directory $recent -Force | Out-Null
     Set-Content -Path $settingsFile -Value "compact_close_when_done=true`nview_mode=details`nrecent_extract_dirs=$recent" -Encoding UTF8
-    $p = Start-App "$fa\pics.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$fa\pics.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     $sb = $null
     foreach ($e in $win.FindAll($TS::Descendants, (New-Object Windows.Automation.AndCondition((ByName "解壓縮到…"), (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::SplitButton))))) ) { $sb = $e; break }
     if ($sb) {
         $r = $sb.Current.BoundingRectangle
         # the arrow part of the split button is on the right
         [Mouse.M]::SetCursorPos([int]($r.X + $r.Width - 10), [int]($r.Y + $r.Height / 2)) | Out-Null; Start-Sleep -Milliseconds 200
-        [Mouse.M]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [Mouse.M]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 700
+        [SafeInput]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [SafeInput]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 700
         $it = Find-MenuLike $p "*recent folder"
         Check ($null -ne $it) "feedback A: the drop-down of 'extract to' lists the folder that was used before"
         Check (($null -ne (Find-Menu $p "桌面")) -and ($null -ne (Find-Menu $p "下載"))) "feedback A: ... and the folders of Windows (Desktop, Downloads)"
@@ -3360,7 +3853,7 @@ public static class SilentProbe {
             Check $ok "feedback A: choosing a folder in the drop-down extracts there at once"
         }
     } else { Check $false "feedback A: the extract-to button is there" }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
 
     # a template carries the two checksum settings
     Reset-State
@@ -3379,7 +3872,7 @@ public static class SilentProbe {
     Check (((Toggle-On $w2 "產生新壓縮檔的校驗檔") -eq $true) -and ((Toggle-On $w2 "產生放入檔案的校驗檔") -eq $true)) "feedback A: the template 'backup' asks for both checksum files"
     Select-Combo $w2 "範本" "寄信 / 分享"; Start-Sleep -Milliseconds 500
     Check (((Toggle-On $w2 "產生新壓縮檔的校驗檔") -eq $true) -and ((Toggle-On $w2 "產生放入檔案的校驗檔") -eq $false)) "feedback A: the template 'e-mail / share' asks for the one of the archive (every volume)"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
 
     # the right-click compress with a template follows the template (the backup template makes both files); without a template the settings say
     Reset-State
@@ -3387,23 +3880,23 @@ public static class SilentProbe {
     $p = Start-Raw @("--compress", "zip", "--template", (Q "備份"), (Q "$fa\tplsrc"))
     $ok = $false; for ($i = 0; $i -lt 60 -and -not $ok; $i++) { Start-Sleep -Milliseconds 500; $ok = (Test-Path "$fa\tplsrc.7z.sha256") -and (Test-Path "$fa\tplsrc.sha256") }
     Check $ok "feedback A: the right-click 'compress with a template' (backup) writes both checksum files"
-    Wait-Exit $p 20 | Out-Null; Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Wait-Exit $p 20 | Out-Null; Stop-AndWait $p
     Remove-Item "$fa\tplsrc.*" -Force -ErrorAction SilentlyContinue
     $p = Start-Raw @("--compress", "zip", (Q "$fa\tplsrc"))
     Wait-Exit $p 30 | Out-Null; Start-Sleep -Milliseconds 500
     Check ((Test-Path "$fa\tplsrc.zip") -and (-not (Test-Path "$fa\tplsrc.zip.sha256"))) "feedback A: without a template and with the settings off no checksum file is written"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
 
     # the title shows the percentage while a task runs, and the Night accent
     Reset-State
     $env:LYCAN_TEST_HASH_DELAY = ""
     Remove-Item Env:LYCAN_TEST_HASH_DELAY -ErrorAction SilentlyContinue
     Set-Content -Path $settingsFile -Value "compact_close_when_done=true`nview_mode=details`naccent=night" -Encoding ascii
-    $p = Start-App "$fa\pics.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$fa\pics.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     Check ($null -ne $win) "feedback A: the Night accent starts without trouble"
     Click (Find $win "設定"); Start-Sleep -Milliseconds 900
     Check ($null -ne (Wait-Find $win "黑夜" 5)) "feedback A: the accent 'Night' is in the settings"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
 
     # the audio window: the playback mode button cycles and the setting is saved
     Reset-State
@@ -3419,17 +3912,17 @@ public static class SilentProbe {
     if ($aw) {
         $lb = Find $aw "播放模式：依序播放，播完停止（L）"
         Check ($null -ne $lb) "feedback A: the player has a playback mode button (in order, then stop)"
-        [System.Windows.Forms.SendKeys]::SendWait("l"); Start-Sleep -Milliseconds 500
+        [SafeInput]::SendWait("l"); Start-Sleep -Milliseconds 500
         Check ($null -ne (Find $aw "播放模式：全部循環（L）")) "feedback A: the key L goes to 'repeat all'"
-        [System.Windows.Forms.SendKeys]::SendWait("l"); Start-Sleep -Milliseconds 400
+        [SafeInput]::SendWait("l"); Start-Sleep -Milliseconds 400
         Check ($null -ne (Find $aw "播放模式：單首循環（L）")) "feedback A: ... then 'repeat this track'"
-        [System.Windows.Forms.SendKeys]::SendWait("l"); Start-Sleep -Milliseconds 400
+        [SafeInput]::SendWait("l"); Start-Sleep -Milliseconds 400
         Check ($null -ne (Find $aw "播放模式：隨機播放（L）")) "feedback A: ... then 'shuffle'"
         Check ((Get-Content $settingsFile -Raw) -match "audio_loop=shuffle") "feedback A: the mode is saved in the settings"
-        [System.Windows.Forms.SendKeys]::SendWait("{ESC}")
+        [SafeInput]::SendWait("{ESC}")
         Wait-Exit $p 8 | Out-Null
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
 
     # a task that runs a while: the percentage is in the title of the window (the compact window of a right-click action too)
     Reset-State
@@ -3440,7 +3933,7 @@ public static class SilentProbe {
     $sawPct = $false; $end = (Get-Date).AddSeconds(60)
     while (-not $p.HasExited -and (Get-Date) -lt $end -and -not $sawPct) { $p.Refresh(); if ($p.MainWindowTitle -match "^\d+% - ") { $sawPct = $true }; Start-Sleep -Milliseconds 60 }
     Check $sawPct "feedback A: while a compression runs the title of the (compact) window starts with the percentage"
-    Wait-Exit $p 60 | Out-Null; Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Wait-Exit $p 60 | Out-Null; Stop-AndWait $p
     Remove-Item "$fa\big*" -Recurse -Force -ErrorAction SilentlyContinue
     Reset-State
     }
@@ -3453,8 +3946,8 @@ public static class SilentProbe {
     function Toggle-Is($el) { $el.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Current.ToggleState -eq "On" }
     # the detailed log forced by the environment: what was opened is in the file
     $env:LYCAN_LOG = "debug"
-    $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
+    Stop-AndWait $p
     Remove-Item Env:LYCAN_LOG
     Start-Sleep -Milliseconds 300
     $logFile = Join-Path $lg "lycanzip.log"
@@ -3465,7 +3958,7 @@ public static class SilentProbe {
     Check ($logText -notmatch [regex]::Escape($t)) "diag log: no path of the test folder (names only)"
     # the switches in the settings (the About tab)
     Remove-Item $lg -Recurse -Force -ErrorAction SilentlyContinue
-    $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     Click (Find $win "設定"); Check ($null -ne (Wait-Find $win "同時執行的工作數" 8)) "diag log: the settings page opens"
     Open-SettingsTab $win "關於"; Start-Sleep -Milliseconds 500
     function Find-Switch($name) { $win.FindFirst($TS::Descendants, (New-Object Windows.Automation.AndCondition((ByName $name), (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::Button))))) }
@@ -3486,7 +3979,7 @@ public static class SilentProbe {
     Check (($clip -match "^LycanZip \d") -and ($clip -match "Windows \d+\.\d+\.\d+") -and ($clip -match "7z.dll:") -and ($clip -match "Log folder: ") -and ($clip -match "Detailed log: on")) "diag log: 'copy diagnostic information' has the version, Windows, the engine, the switches and the folder"
     Check ($clip -match "the detailed log was switched on") "diag log: and the last lines of the log"
     Check (Has-Text $win "已複製到剪貼簿" 3) "diag log: it says it was copied"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Remove-Item Env:LYCAN_LOG_DIR
     Reset-State
     }
@@ -3500,35 +3993,35 @@ public static class SilentProbe {
     $devMode = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" -ErrorAction SilentlyContinue).AllowDevelopmentWithoutDevLicense -eq 1
     function Toggle-Is2($el) { $el.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Current.ToggleState -eq "On" }
     Get-AppxPackage -Name LycanZip.ShellExtension | Remove-AppxPackage   # (a package registered by hand for looking at the menu would make the first checks wrong)
-    $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     Click (Find $win "設定"); Wait-Find $win "同時執行的工作數" 8 | Out-Null
     Open-SettingsTab $win "檔案總管"; Start-Sleep -Milliseconds 800
     function Find-W11Switch { $win.FindFirst($TS::Descendants, (New-Object Windows.Automation.AndCondition((ByName "在 Windows 11 新式右鍵選單加入 LycanZip"), (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::Button)))) ) }
     $sw = Find-W11Switch
     Check ($null -ne (Find $win "在右鍵選單加入 LycanZip")) "win11 menu: the classic switch is there"
     Check ($null -eq $sw -or $sw.Current.IsOffscreen) "win11 menu: without a menu package (and without the test hook) its card is not shown (it could never be switched on)"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     if ($devMode -and (Test-Path $w11Manifest)) {
         Get-AppxPackage -Name LycanZip.ShellExtension | Remove-AppxPackage
         $env:LYCAN_WIN11_MENU_MANIFEST = (Resolve-Path $w11Manifest).Path
-        $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+        $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
         Click (Find $win "設定"); Wait-Find $win "同時執行的工作數" 8 | Out-Null
         Open-SettingsTab $win "檔案總管"; Start-Sleep -Milliseconds 800
         $sw = Find-W11Switch
         Check ($null -ne $sw) "win11 menu: with a package available the settings page has its own switch (next to the classic one, not merged)"
-        Check (Has-Text $win "未啟用。" 4) "win11 menu: with a package available the status says it is off"
+        Check (Has-Text $win "未啟用" 4) "win11 menu: with a package available the status says it is off"
         Check ($sw.Current.IsEnabled -and -not (Toggle-Is2 $sw)) "win11 menu: and the switch can be switched on"
         Click $sw; Start-Sleep -Seconds 4
         Check ($null -ne (Wait-Find $win "已加入" 8)) "win11 menu: switching it on says it was added"
         $ok = Find $win "確定"; if ($ok) { Click $ok }
         Start-Sleep -Milliseconds 1200
         Check ($null -ne (Get-AppxPackage -Name LycanZip.ShellExtension)) "win11 menu: the package LycanZip.ShellExtension is registered for the user"
-        Check (Has-Text $win "已啟用。" 6) "win11 menu: the status says it is on"
+        Check (Has-Text $win "已啟用" 6) "win11 menu: the status says it is on"
         $sw = Find-W11Switch; Check (Toggle-Is2 $sw) "win11 menu: the switch is on"
         Click $sw; Start-Sleep -Seconds 4
         Check ($null -eq (Get-AppxPackage -Name LycanZip.ShellExtension)) "win11 menu: switching it off removes the package"
-        Check (Has-Text $win "未啟用。" 6) "win11 menu: the status says it is off again"
-        Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+        Check (Has-Text $win "未啟用" 6) "win11 menu: the status says it is off again"
+        Stop-AndWait $p
         Remove-Item Env:LYCAN_WIN11_MENU_MANIFEST
         Get-AppxPackage -Name LycanZip.ShellExtension | Remove-AppxPackage
     } else { Write-Host "skip: win11 menu registration (needs Developer Mode and build\shellext-pkg\stage\AppxManifest.xml, made by the release flow)" }
@@ -3558,7 +4051,7 @@ public static class SilentProbe {
     Remove-Item "HKCU:\$sroot" -Recurse -Force -ErrorAction SilentlyContinue
     $p = Start-App $null; $win = Get-Win $p; Start-Sleep -Seconds 4
     Check ($null -eq (Find $win $title)) "stale path: with nothing registered there is no prompt"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     # 2) registered for another folder: the prompt names the menus and the file associations; 'later' changes nothing
     Seed-Stale
     $p = Start-App $null; $win = Get-Win $p
@@ -3567,7 +4060,7 @@ public static class SilentProbe {
     Check (Has-Text $win "*目前使用：C:\OldPlace*" 3) "stale path: it says where they point now"
     Click (Find $win "稍後"); Start-Sleep -Milliseconds 600
     Check ((Reg-Default "$sroot\Classes\CLSID\$clsid\InprocServer32") -eq "C:\OldPlace\LycanZipShell.dll") "stale path: 'later' registers nothing"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     # 3) 'use the current folder' points both to this program
     $p = Start-App $null; $win = Get-Win $p
     Wait-Find $win $title 12 | Out-Null; Click (Find $win "改用這一份")
@@ -3575,20 +4068,20 @@ public static class SilentProbe {
     Click (Find $win "確定"); Start-Sleep -Milliseconds 600
     Check ((Reg-Default "$sroot\Classes\CLSID\$clsid\InprocServer32") -eq $dllNow) "stale path: the menu now points to the DLL next to this exe"
     Check ((Reg-Default "$sroot\Classes\LycanZip.zip\shell\open\command") -eq "`"$exe`" `"%1`"") "stale path: the file associations point to this exe"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     $p = Start-App $null; $win = Get-Win $p; Start-Sleep -Seconds 4
     Check ($null -eq (Find $win $title)) "stale path: once they point here the prompt is gone"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     # 4) 'do not remind me again' is remembered for this exe
     Seed-Stale
     $p = Start-App $null; $win = Get-Win $p
     Wait-Find $win $title 12 | Out-Null; Click (Find $win "不再提醒"); Start-Sleep -Milliseconds 800
     Check ((Get-Content $settingsFile -Raw -Encoding UTF8) -match "stale_menu_ignored=") "stale path: 'do not remind me again' is saved (stale_menu_ignored)"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     $p = Start-App $null; $win = Get-Win $p; Start-Sleep -Seconds 4
     Check ($null -eq (Find $win $title)) "stale path: and the prompt does not come back"
     Check ((Reg-Default "$sroot\Classes\CLSID\$clsid\InprocServer32") -eq "C:\OldPlace\LycanZipShell.dll") "stale path: nothing was registered behind the user's back"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     # 5) an update in the same folder (the menu DLL of the older version is registered): no question, it is pointed to the new DLL, the old DLLs are removed,
     #    and a notice offers to restart Explorer (the test only looks at it and does not click it)
     $exeDir = Split-Path $exe -Parent
@@ -3605,7 +4098,7 @@ public static class SilentProbe {
     Start-Sleep -Milliseconds 500
     Check (-not (Test-Path (Join-Path $exeDir "LycanZipShell-0.0.1.dll"))) "stale path: the menu DLL of the other version was removed"
     Check (Test-Path $dllNow) "stale path: the DLL of this version is still there"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Remove-Item "HKCU:\$sroot" -Recurse -Force -ErrorAction SilentlyContinue
     Remove-Item Env:LYCAN_TEST_REG_ROOT; $env:LYCAN_NO_STALE_CHECK = "1"
     Reset-State
@@ -3634,7 +4127,7 @@ public static class SilentProbe {
     Remove-Item "$t\cd1\sample" -Recurse -Force
     $p = Start-Raw @("--extract-here", (Q "$t\cd1\sample.zip")); $win = Get-Win $p
     Wait-Find $win "完成" 20 | Out-Null; Start-Sleep -Milliseconds 500
-    [System.Windows.Forms.SendKeys]::SendWait("{ESC}")
+    [SafeInput]::SendWait("{ESC}")
     Check (Wait-Exit $p 10) "compact done: Esc closes the finished window"
     # the option 'close the window' (off by default) still closes it by itself
     Remove-Item "$t\cd1\sample" -Recurse -Force
@@ -3665,7 +4158,7 @@ open(sys.argv[1], "wb").write(z)
     Check (Test-Path "$da\font.ttf") "data after end: the file is extracted, not deleted"
     Check ((Get-Item "$da\font.ttf").Length -eq 900) "data after end: with its whole content (900 bytes)"
     Check (Has-Text $win "*結尾有多餘資料*" 3) "data after end: the finished card says that the archive has data after the end (a note, not an error)"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Reset-State
     }
 
@@ -3696,7 +4189,7 @@ open(sys.argv[1] + "/big.txt", "w").write("".join("line %d of the big file\n" % 
         } else {
             Check (-not (Test-Path "$kd\discard\cut\big.txt")) "keep damaged (off): the cut file is deleted, as before"
         }
-        Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+        Stop-AndWait $p
     }
     Reset-State
     }
@@ -3706,7 +4199,7 @@ open(sys.argv[1] + "/big.txt", "w").write("".join("line %d of the big file\n" % 
     # ===== 32l. Dragging out of an archive: the picture next to the cursor (the icon, the name and what it is) =====
     # While the button is held over Explorer the screen is looked at: the dark card of the drag image is near the cursor (the card is (36,38,44); nothing else in the test is).
     $di = Join-Path $t "di"; New-Item -ItemType Directory "$di\target" | Out-Null; Copy-Item "$t\sample.zip" "$di\sample.zip"
-    $p = Start-App "$di\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800; $p.Refresh()
+    $p = Start-App "$di\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800; $p.Refresh()
     $scr = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
     Start-Process explorer.exe "`"$di\target`""
     $ex = $null; $end = (Get-Date).AddSeconds(15)
@@ -3718,15 +4211,15 @@ open(sys.argv[1] + "/big.txt", "w").write("".join("line %d of the big file\n" % 
         $half = [int]($scr.Width / 2); $hgt = [int]($scr.Height - 120)
         [Win.D]::ShowWindow([IntPtr]$ex.Current.NativeWindowHandle, 9) | Out-Null; [Win.D]::MoveWindow([IntPtr]$ex.Current.NativeWindowHandle, $half, 0, $half, $hgt, $true) | Out-Null
         [Win.D]::MoveWindow($p.MainWindowHandle, 0, 0, $half, $hgt, $true) | Out-Null; Start-Sleep -Milliseconds 1200
-        function MoveAbs($x, $y) { [Win.D]::mouse_event(0x8001, [uint32]($x * 65535 / $scr.Width), [uint32]($y * 65535 / $scr.Height), 0, [UIntPtr]::Zero) }
+        function MoveAbs($x, $y) { [SafeInput]::mouse_event(0x8001, [uint32]($x * 65535 / $scr.Width), [uint32]($y * 65535 / $scr.Height), 0, [UIntPtr]::Zero) }
         $row = $null; foreach ($i in $win.FindAll($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::ListItem)))) { if ($i.FindFirst($TS::Descendants, (ByName "readme.txt"))) { $row = $i; break } }
         Check ($null -ne $row) "drag image: the row to drag is there"
         if ($row) {
             $r = $row.Current.BoundingRectangle; $sx = [int]($r.X + $r.Width / 2); $sy = [int]($r.Y + $r.Height / 2)
             $er = $ex.Current.BoundingRectangle; $tx = [int]($er.X + $er.Width / 2); $ty = [int]($er.Y + $er.Height * 0.6)
             [Win.D]::SetCursorPos($sx, $sy) | Out-Null; Start-Sleep -Milliseconds 500
-            [Win.D]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [Win.D]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 700
-            [Win.D]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 300
+            [SafeInput]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [SafeInput]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 700
+            [SafeInput]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 300
             for ($i = 1; $i -le 25; $i++) { MoveAbs ($sx + 4 * $i) ($sy + 2 * $i); Start-Sleep -Milliseconds 25 }
             $sx += 100; $sy += 50
             for ($i = 1; $i -le 25; $i++) { MoveAbs ([int]($sx + ($tx - $sx) * $i / 25)) ([int]($sy + ($ty - $sy) * $i / 25)); Start-Sleep -Milliseconds 40 }
@@ -3741,13 +4234,13 @@ open(sys.argv[1] + "/big.txt", "w").write("".join("line %d of the big file\n" % 
             for ($y = 0; $y -lt 260; $y += 2) { for ($x = 0; $x -lt 520; $x += 2) { $c = $bmp.GetPixel($x, $y); if ([math]::Abs($c.R - 36) -lt 14 -and [math]::Abs($c.G - 38) -lt 14 -and [math]::Abs($c.B - 44) -lt 14) { $dark++ } } }
             $bmp.Save((Join-Path $env:TEMP "lycan_dragimage.png")); $bmp.Dispose()
             Check ($dark -gt 400) "drag image: the card with the icon and the name is next to the cursor ($dark dark pixels)"
-            [Win.D]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
+            [SafeInput]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
             Start-Sleep -Seconds 2
             Check (Test-Path "$di\target\readme.txt") "drag image: and the drag still drops the file"
         }
         try { $ex.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close() } catch { }
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Reset-State
     }
 
@@ -3786,17 +4279,17 @@ public delegate bool EnumProc(IntPtr h, IntPtr l);
         $script:plFound
     }
     function PL-Cycle($procId) {
-        [System.Windows.Forms.SendKeys]::SendWait("%p")
+        [SafeInput]::SendWait("%p")
         $h = [IntPtr]::Zero; $end = (Get-Date).AddSeconds(10)
         do { $h = PL-Hwnd $procId; if ($h -eq [IntPtr]::Zero) { Start-Sleep -Milliseconds 200 } } while ($h -eq [IntPtr]::Zero -and (Get-Date) -lt $end)
         if ($h -eq [IntPtr]::Zero) { return $false }
         Start-Sleep -Milliseconds 1500
         [N3.W]::PostMessage($h, 0x10, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null   # WM_CLOSE
         Start-Sleep -Milliseconds 700
-        [System.Windows.Forms.SendKeys]::SendWait("{DOWN}"); Start-Sleep -Milliseconds 300
+        [SafeInput]::SendWait("{DOWN}"); Start-Sleep -Milliseconds 300
         return $true
     }
-    $p = Start-App "$pl/imgs.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Seconds 2
+    $p = Start-App "$pl/imgs.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Seconds 2
     $row = Find-Row $win "img01.png"
     $row.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 400
     $allOk = $true
@@ -3808,7 +4301,7 @@ public delegate bool EnumProc(IntPtr h, IntPtr l);
     Check ((PL-Hwnd $p.Id) -eq [IntPtr]::Zero) "previewleak: no preview window is left after closing"
     $growth = $m1 - $m0
     Check ($growth -lt 100) "previewleak: private memory grew by $growth MB over 10 open/close cycles (limit 100 MB; the first leak was ~200 MB per cycle, the second ~6 MB per cycle, now ~1.5 MB per cycle)"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     }
 
     if (Want "multipreview") {
@@ -3836,7 +4329,7 @@ for d, color in (("a", (200, 40, 40)), ("b", (40, 80, 200))):
         $m = MP-Main $procId $zip; MP-Activate $m
         $row = Find-Row $m $img
         $row.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 400
-        [System.Windows.Forms.SendKeys]::SendWait("%p")
+        [SafeInput]::SendWait("%p")
     }
 
     $p = Start-Process $exe -ArgumentList (Q "$mp/A.zip") -PassThru
@@ -3862,7 +4355,7 @@ for d, color in (("a", (200, 40, 40)), ("b", (40, 80, 200))):
     Check (MP-Wait $p.Id { (MP-Previews $p.Id | Where-Object { $_.Current.Name -like "*A.zip*" }).Count -eq 0 }) "multipreview: closing main window A closes A's preview"
     Check ((MP-Previews $p.Id | Where-Object { $_.Current.Name -like "b_1.png*B.zip*" }).Count -eq 1) "multipreview: B's preview is still open"
     Check ($null -ne (MP-Main $p.Id "B.zip")) "multipreview: main window B is still open"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     }
 
     if (Want "crash") {
@@ -3909,19 +4402,19 @@ for d, color in (("a", (200, 40, 40)), ("b", (40, 80, 200))):
         Check (@(Get-ChildItem $crashDir -Filter "*.seen.txt").Count -ge 2) "crash: the reports are marked as seen (kept for bug reports)"
 
         # 3. Start once more: no notice any more
-        $p = Start-App; $win = Get-Win $p; Wait-Find $win "解壓縮到此" 6 | Out-Null
+        $p = Start-App; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" 6 | Out-Null
         Start-Sleep -Seconds 2
         Check ($null -eq (Find $win "LycanZip 上次意外結束")) "crash: the question is not asked again"
-        Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+        Stop-AndWait $p
 
         # 4. No crash report (the process ended by hand) is not mistaken for a crash
         $p = Start-App "$cr/CrashTest.zip"; $win = Get-Win $p; Start-Sleep -Seconds 2
-        Stop-Process -Id $p.Id -Force
+        Stop-AndWait $p
         $p = Start-App; $win = Get-Win $p; Start-Sleep -Seconds 3
         Check ($null -eq (Find $win "LycanZip 上次意外結束")) "crash: killing the process by hand is not mistaken for a crash"
-        Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+        Stop-AndWait $p
     } finally {
-        Get-Process LycanZip -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+        Stop-AndWait (Get-Tested LycanZip)
         if (Test-Path $crashDir) { Remove-Item $crashDir -Recurse -Force -ErrorAction SilentlyContinue }
     }
     }
@@ -3958,10 +4451,10 @@ for d, color in (("a", (200, 40, 40)), ("b", (40, 80, 200))):
         Check ($null -ne (Wait-Find $pw "1 / 2" 8)) "preview-only images: every level of the archive is listed (1 / 2)"
         $mainShown = @(Top-Windows $p | Where-Object { $_.Current.Name -notlike "pic*.png*" -and $_.Current.BoundingRectangle.Width -gt 100 -and -not $_.Current.IsOffscreen })
         Check ($mainShown.Count -eq 0) "preview-only images: no main window is on screen ($($mainShown.Count))"
-        [System.Windows.Forms.SendKeys]::SendWait("{ESC}")
+        [SafeInput]::SendWait("{ESC}")
         Check (Wait-Exit $p 12) "preview-only images: closing the preview ends the process"
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
 
     # audio
     $p = Start-Raw @("--preview-audio", (Q "$po\media.zip"))
@@ -3971,13 +4464,13 @@ for d, color in (("a", (200, 40, 40)), ("b", (40, 80, 200))):
         $aw.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close()
         Check (Wait-Exit $p 12) "preview-only audio: closing the player ends the process"
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
 
     # nothing to preview: the normal window opens with a note
     $p = Start-Raw @("--preview-images", (Q "$po\text.zip"))
     $w4 = Get-Win $p
     Check ($null -ne (Wait-Find $w4 "此壓縮檔中沒有可預覽的圖片" 12)) "preview-only images: an archive without images opens normally and says so"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Remove-Item Env:LYCAN_TEST_MUTE -ErrorAction SilentlyContinue
     Reset-State
     }
@@ -4008,28 +4501,28 @@ for d, color in (("a", (200, 40, 40)), ("b", (40, 80, 200))):
     Check ($null -ne $pw) "shift open: with Shift held the picture preview opens by itself"
     $mainShown = @(Top-Windows2 $p | Where-Object { $_.Current.Name -notlike "shot*.png*" -and $_.Current.BoundingRectangle.Width -gt 100 -and -not $_.Current.IsOffscreen })
     Check ($mainShown.Count -eq 0) "shift open: no main window is on screen ($($mainShown.Count))"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     # no key: the normal window
     $p = Start-Raw @((Q "$so\pics.zip")); $w = Get-Win $p
     Check ($null -ne (Wait-Find $w "shot1.png" 12)) "shift open: without a key the archive opens in the normal window"
     Check ($null -eq (Wait-Window2 $p "shot*.png*" 2)) "shift open: and no preview window"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     # Shift, but no pictures inside: the normal window with the note
     $p = Start-Held "shift" "$so\text.zip"; $w = Get-Win $p
     Check ($null -ne (Wait-Find $w "此壓縮檔中沒有可預覽的圖片" 12)) "shift open: an archive without pictures opens normally and says so"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     # the setting: Ctrl instead of Shift
     Set-Content $settingsFile "welcome_done=true`nopen_preview_key=ctrl" -Encoding UTF8
     $p = Start-Held "shift" "$so\pics.zip"; $w = Get-Win $p
     Check ($null -eq (Wait-Window2 $p "shot*.png*" 3)) "shift open: with the key set to Ctrl, Shift does nothing"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     $p = Start-Held "ctrl" "$so\pics.zip"
     Check ($null -ne (Wait-Window2 $p "shot*.png*")) "shift open: with the key set to Ctrl, Ctrl opens the preview"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Set-Content $settingsFile "welcome_done=true`nopen_preview_key=off" -Encoding UTF8
     $p = Start-Held "shift" "$so\pics.zip"; $w = Get-Win $p
     Check ($null -eq (Wait-Window2 $p "shot*.png*" 3)) "shift open: switched off, Shift does nothing"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Reset-State
     }
 
@@ -4040,10 +4533,10 @@ for d, color in (("a", (200, 40, 40)), ("b", (40, 80, 200))):
     function Toggle-On($el) { $tp = $null; return ($el -and $el.TryGetCurrentPattern([Windows.Automation.TogglePattern]::Pattern, [ref]$tp) -and $tp.Current.ToggleState -eq [Windows.Automation.ToggleState]::On) }
     Remove-Item "$t\enc" -Recurse -Force -ErrorAction SilentlyContinue   # (the section 'password' extracts there too)
     $p = Start-App "$t\enc.zip"; $win = Get-Win $p
-    Wait-Find $win "解壓縮到此" | Out-Null
-    Click (Find $win "解壓縮到此")
+    Wait-Find $win "解壓縮到此處" | Out-Null
+    Click (Find $win "解壓縮到此處")
     $pw = Wait-Find $win "密碼" 8
-    $remember = Wait-Find $win "記住這個密碼" 4
+    $remember = Wait-Find $win "記住此密碼" 4
     Check ($null -ne $remember -and -not (Toggle-On $remember)) "passwords: the dialog has 'Remember this password', not ticked by default"
     if ($pw -and $remember) {
         $remember.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle(); Start-Sleep -Milliseconds 300
@@ -4055,10 +4548,10 @@ for d, color in (("a", (200, 40, 40)), ("b", (40, 80, 200))):
         $ascii = [Text.Encoding]::ASCII.GetString($raw); $wide = [Text.Encoding]::Unicode.GetString($raw)
         Check ($raw.Length -gt 0 -and $ascii -notmatch "Secret123" -and $wide -notmatch "Secret123" -and $ascii.StartsWith("LZPW")) "passwords: the file is encrypted (the password does not appear in it)"
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 500
+    Stop-AndWait $p; Start-Sleep -Milliseconds 500
     # another process, an archive with encrypted names and the same password: opened with the saved one, no question
     $p = Start-App "$t\hdr.7z"; $win = Get-Win $p
-    Check ($null -ne (Wait-Find $win "解壓縮到此" 15)) "passwords: an archive with encrypted names opens with the saved password"
+    Check ($null -ne (Wait-Find $win "解壓縮到此處" 15)) "passwords: an archive with encrypted names opens with the saved password"
     Check ($null -eq (Find $win "需要密碼")) "passwords: without asking"
     Check (Has-Text $win "已使用儲存的密碼" 6) "passwords: and says that a saved password was used"
     # the settings tab: the saved password is listed hidden, the eye shows it
@@ -4069,12 +4562,12 @@ for d, color in (("a", (200, 40, 40)), ("b", (40, 80, 200))):
     if ($eye) { $eye.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); Start-Sleep -Milliseconds 400 }
     Check ($null -ne (Wait-Find $win "Secret123" 3)) "passwords: the eye button shows it"
     Check ($null -ne (Find $win "自動嘗試已儲存的密碼")) "passwords: the tab has the switch 'Try saved passwords automatically'"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 500
+    Stop-AndWait $p; Start-Sleep -Milliseconds 500
     # trying switched off: the question comes again
     Set-Content $settingsFile "welcome_done=true`nauto_try_passwords=false" -Encoding UTF8
     $p = Start-App "$t\hdr.7z"; $win = Get-Win $p
     Check ($null -ne (Wait-Find $win "需要密碼" 10)) "passwords: with 'Try saved passwords' off the archive asks again"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Reset-State
     }
 
@@ -4095,10 +4588,10 @@ for d, color in (("a", (200, 40, 40)), ("b", (40, 80, 200))):
     Remove-Item "$t\enc" -Recurse -Force -ErrorAction SilentlyContinue
     # a saved password first ("Remember this password")
     $p = Start-App "$t\enc.zip"; $win = Get-Win $p
-    Wait-Find $win "解壓縮到此" | Out-Null
-    Click (Find $win "解壓縮到此")
-    if (Wait-Find $win "記住這個密碼" 8) {
-        Click (Find $win "記住這個密碼"); Start-Sleep -Milliseconds 300
+    Wait-Find $win "解壓縮到此處" | Out-Null
+    Click (Find $win "解壓縮到此處")
+    if (Wait-Find $win "記住此密碼" 8) {
+        Click (Find $win "記住此密碼"); Start-Sleep -Milliseconds 300
         Type-Into (Find-Edit $win "密碼") "Secret123"; Click (Find $win "確定")
         Wait-Task $win "^完成　" 20 | Out-Null
     }
@@ -4106,7 +4599,7 @@ for d, color in (("a", (200, 40, 40)), ("b", (40, 80, 200))):
     # set the master password: OK only when it is long enough and typed twice the same
     Click (Find $win "設定"); Start-Sleep -Milliseconds 900
     Open-SettingsTab $win "密碼"; Start-Sleep -Milliseconds 600
-    Check (Has-Text $win "關閉。已儲存的密碼只受*" 4) "master password: the card says it is off"
+    Check (Has-Text $win "關閉。已儲存的密碼僅受*" 4) "master password: the card says it is off"
     # (the dialog that adds a password: its button says Save, not the "Save to: {0}" of the new archive page)
     Click (Find $win "新增密碼")
     if (Wait-Find $win "儲存" 4) { Check (-not (Has-Text $win "儲存到*" 1)) "passwords: the add dialog's button is 'Save'"; Click (Find $win "取消") }
@@ -4123,43 +4616,43 @@ for d, color in (("a", (200, 40, 40)), ("b", (40, 80, 200))):
         Check ($before.Width -eq $after.Width -and $before.Y -eq $after.Y) "master password: the dialog keeps its size when the mismatch note appears"
         Check (-not (Enabled (Find $win "確定"))) "master password: two different entries (OK disabled)"
         Check (Has-Text $win "兩次輸入的密碼不一致*" 2) "master password: and it says they don't match"
-        (Find-Edit $win "再次輸入密碼").SetFocus(); [System.Windows.Forms.SendKeys]::SendWait("{BACKSPACE}1"); Start-Sleep -Milliseconds 300
+        (Find-Edit $win "再次輸入密碼").SetFocus(); [SafeInput]::SendWait("{BACKSPACE}1"); Start-Sleep -Milliseconds 300
         Check (Enabled (Find $win "確定")) "master password: the same 5 characters twice (OK enabled)"
         Click (Find $win "確定")
     } else { Check $false "master password: the dialog to set it opens" }
-    Check (Has-Text $win "開啟。已儲存的密碼已解鎖*" 6) "master password: set, the card says the list is unlocked until LycanZip closes"
+    Check (Has-Text $win "開啟。已儲存的密碼已解除鎖定*" 6) "master password: set, the card says the list is unlocked until LycanZip closes"
     Check ((Scheme) -eq 2) "master password: passwords.dat is saved under the master password (scheme 2)"
     $raw = if (Test-Path $store) { [IO.File]::ReadAllBytes($store) } else { @() }
     Check ($raw.Length -gt 0 -and [Text.Encoding]::Unicode.GetString($raw) -notmatch "Secret123" -and [Text.Encoding]::ASCII.GetString($raw) -notmatch "Secret123") "master password: the password does not appear in the file"
     # lock now: the list is hidden; unlock: a wrong master password is refused, the right one shows it again
     Click (Find $win "立即鎖定"); Start-Sleep -Milliseconds 500
-    Check (Has-Text $win "已儲存的密碼已鎖定。用主密碼解鎖*" 4) "master password: locked, the list says so instead of the passwords"
+    Check (Has-Text $win "已儲存的密碼已鎖定。請使用主密碼解除鎖定*" 4) "master password: locked, the list says so instead of the passwords"
     Check ($null -eq (Find $win "已隱藏的密碼")) "master password: and no saved password is listed"
-    Click (Find $win "解鎖")
+    Click (Find $win "解除鎖定")
     $mb = Wait-Edit $win "主密碼"
     if ($mb) {
-        Type-Into $mb "wrong"; Click (Find $win "解鎖")
-        Check (Has-Text $win "主密碼錯誤。" 8) "master password: a wrong master password is refused"
-        Type-Into (Find-Edit $win "主密碼") "abcd1"; Click (Find $win "解鎖")
+        Type-Into $mb "wrong"; Click (Find $win "解除鎖定")
+        Check (Has-Text $win "主密碼不正確" 8) "master password: a wrong master password is refused"
+        Type-Into (Find-Edit $win "主密碼") "abcd1"; Click (Find $win "解除鎖定")
     }
     Check ($null -ne (Wait-Find $win "已隱藏的密碼" 8)) "master password: unlocked, the saved password is listed again"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 500
+    Stop-AndWait $p; Start-Sleep -Milliseconds 500
 
     # another run: locked; the password dialog of an archive can unlock the list, and then the saved password is used
     $p = Start-App "$t\hdr.7z"; $win = Get-Win $p
     Check ($null -ne (Wait-Find $win "需要密碼" 12)) "master password: locked, an archive with encrypted names asks"
     $mb = Wait-Edit $win "主密碼" 4
-    Check ($null -ne $mb -and $null -ne (Find $win "解鎖並嘗試")) "master password: the dialog has the master password field and 'Unlock and try'"
+    Check ($null -ne $mb -and $null -ne (Find $win "解除鎖定並嘗試")) "master password: the dialog has the master password field and 'Unlock and try'"
     if ($mb) {
-        Type-Into $mb "wrong"; Click (Find $win "解鎖並嘗試")
-        Check (Has-Text $win "主密碼錯誤。" 8) "master password: in the dialog a wrong master password is refused"
-        Type-Into (Find-Edit $win "主密碼") "abcd1"; Click (Find $win "解鎖並嘗試")
-        Check ($null -ne (Wait-Find $win "解壓縮到此" 15)) "master password: unlocked in the dialog, the archive opens with the saved password"
+        Type-Into $mb "wrong"; Click (Find $win "解除鎖定並嘗試")
+        Check (Has-Text $win "主密碼不正確" 8) "master password: in the dialog a wrong master password is refused"
+        Type-Into (Find-Edit $win "主密碼") "abcd1"; Click (Find $win "解除鎖定並嘗試")
+        Check ($null -ne (Wait-Find $win "解壓縮到此處" 15)) "master password: unlocked in the dialog, the archive opens with the saved password"
         Check (Has-Text $win "已使用儲存的密碼" 6) "master password: and says that a saved password was used"
     }
     # a new archive: "Use a saved password" fills the password (the list is unlocked in this run)
     $cm = Join-Path $t "masterpw_add"; New-Item -ItemType Directory $cm -Force | Out-Null; Set-Content "$cm\a.txt" "hello"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 500
+    Stop-AndWait $p; Start-Sleep -Milliseconds 500
     $p = Start-Raw @("--add", (Q "$cm\a.txt")); $w2 = Get-Win $p
     Wait-Find $w2 "新增壓縮檔" 10 | Out-Null; Start-Sleep -Milliseconds 1000
     $pick = Wait-Find $w2 "使用已儲存的密碼" 6
@@ -4168,7 +4661,7 @@ for d, color in (("a", (200, 40, 40)), ("b", (40, 80, 200))):
         Click $pick
         $mb = Wait-Edit $w2 "主密碼"
         Check ($null -ne $mb) "master password: locked (a new run), picking asks for the master password first"
-        if ($mb) { Type-Into $mb "abcd1"; Click (Find $w2 "解鎖") }
+        if ($mb) { Type-Into $mb "abcd1"; Click (Find $w2 "解除鎖定") }
         $item = Find-InProc $p "已隱藏的密碼" 8
         Check ($null -ne $item -and $null -ne (Find-InProc $p "S••••3" 2)) "master password: the list shows the saved one as its first and last character"
         if ($item) { Click $item; Start-Sleep -Milliseconds 500 }
@@ -4176,33 +4669,33 @@ for d, color in (("a", (200, 40, 40)), ("b", (40, 80, 200))):
         $vp = $null
         Check ($pwBox -and $pwBox.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern, [ref]$vp) -and $vp.Current.Value -eq "Secret123") "master password: choosing it fills the password of the new archive"
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 500
+    Stop-AndWait $p; Start-Sleep -Milliseconds 500
 
     # turn it off (needs the master password): DPAPI only again, the saved password stays
     $p = Start-App; $win = Get-Win $p
     Click (Find $win "設定"); Start-Sleep -Milliseconds 900
     Open-SettingsTab $win "密碼"; Start-Sleep -Milliseconds 600
-    Click (Find $win "解鎖")
-    if ($mb = Wait-Edit $win "主密碼") { Type-Into $mb "abcd1"; Click (Find $win "解鎖") }
+    Click (Find $win "解除鎖定")
+    if ($mb = Wait-Edit $win "主密碼") { Type-Into $mb "abcd1"; Click (Find $win "解除鎖定") }
     Wait-Find $win "關閉主密碼" 8 | Out-Null
     Click (Find $win "關閉主密碼")
     if ($cur = Wait-Edit $win "目前的主密碼") { Type-Into $cur "abcd1"; Click (Find $win "確定") }
-    Check (Has-Text $win "關閉。已儲存的密碼只受*" 8) "master password: turned off with the master password"
+    Check (Has-Text $win "關閉。已儲存的密碼僅受*" 8) "master password: turned off with the master password"
     Check ((Scheme) -eq 1 -and $null -ne (Find $win "已隱藏的密碼")) "master password: the file is DPAPI only again and the saved password stays"
     # set again, then forgotten: in a new run the list is locked; "Forgot" deletes everything
     Click (Find $win "設定主密碼")
     if ($new = Wait-Edit $win "新的主密碼") { Type-Into $new "zzzz"; Type-Into (Find-Edit $win "再次輸入密碼") "zzzz"; Click (Find $win "確定") }
     Wait-Find $win "立即鎖定" 8 | Out-Null
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 500
+    Stop-AndWait $p; Start-Sleep -Milliseconds 500
     $p = Start-App; $win = Get-Win $p
     Click (Find $win "設定"); Start-Sleep -Milliseconds 900
     Open-SettingsTab $win "密碼"; Start-Sleep -Milliseconds 600
     Check (Has-Text $win "開啟。已儲存的密碼已鎖定。" 4) "master password: a new run starts locked"
     Click (Find $win "忘記主密碼？")
     if ($del = Wait-Find $win "全部刪除" 6) { Click $del }
-    Check (Has-Text $win "關閉。已儲存的密碼只受*" 6) "master password: forgotten, the master password is gone"
+    Check (Has-Text $win "關閉。已儲存的密碼僅受*" 6) "master password: forgotten, the master password is gone"
     Check (-not (Test-Path $store)) "master password: and with it every saved password (passwords.dat deleted)"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Remove-Item $store -ErrorAction SilentlyContinue
     Reset-State
     }
@@ -4221,7 +4714,7 @@ for d, color in (("a", (200, 40, 40)), ("b", (40, 80, 200))):
         Click (Find $win "其他選項"); Start-Sleep -Milliseconds 600
         $i = Find-InProc $proc $name 2
         if ($i -and -not $i.Current.IsOffscreen) { return $i }
-        [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 300
+        [SafeInput]::SendWait("{ESC}"); Start-Sleep -Milliseconds 300
         return $null
     }
     function Seven-Ok($file, $pw) { cmd /c "7z t -p$pw `"$file`" >nul 2>&1"; return $LASTEXITCODE -eq 0 }   # (through cmd: the error output of 7z would stop the script)
@@ -4231,12 +4724,12 @@ for d, color in (("a", (200, 40, 40)), ("b", (40, 80, 200))):
 
     # convert from the main window: the menu items of an encrypted zip
     $p = Start-App "$rp\conv.zip"; $win = Get-Win $p
-    Wait-Find $win "解壓縮到此" 15 | Out-Null
+    Wait-Find $win "解壓縮到此處" 15 | Out-Null
     $item = More-Item $p $win "轉換壓縮檔格式…"
     Check ($null -ne $item) "repack: More options has 'Convert archive format...'"
-    if ($item) { [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 300 }
+    if ($item) { [SafeInput]::SendWait("{ESC}"); Start-Sleep -Milliseconds 300 }
     Check ($null -ne (More-Item $p $win "移除壓縮檔的密碼")) "repack: an encrypted zip offers 'Remove archive password'"
-    [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 300
+    [SafeInput]::SendWait("{ESC}"); Start-Sleep -Milliseconds 300
     Check ($null -eq (More-Item $p $win "升級壓縮檔")) "repack: a zip with UTF-8 names offers no upgrade"
     $item = More-Item $p $win "轉換壓縮檔格式…"
     if ($item) {
@@ -4247,25 +4740,30 @@ for d, color in (("a", (200, 40, 40)), ("b", (40, 80, 200))):
         Check ($null -ne (Wait-Find $win "新壓縮檔的密碼" 4)) "repack: the page asks what the new archive's password is"
         Check ($null -eq (Find $win "加入檔案")) "repack: no 'add files' in the convert mode"
         Select-Combo $win "範本" "一般 7z"; Start-Sleep -Milliseconds 400
+        Check (-not (Find $win "壓縮完成後測試完整性").Current.IsEnabled -and -not (Find $win "產生放入檔案的校驗檔").Current.IsEnabled) "repack: options that mean nothing for a conversion are off"
+        Click (Find $win "附加修復資料 (PAR2)"); Click (Find $win "產生新壓縮檔的校驗檔")
         Click (Find $win "開始轉換")
         $r = Wait-Task $win "^完成　" 30
         Check ($null -ne $r) "repack: the conversion completes ($r)"
         Check ((Test-Path "$rp\conv.7z") -and (Seven-Ok "$rp\conv.7z" "Secret123") -and -not (Seven-Ok "$rp\conv.7z" "")) "repack: conv.7z is made, with the original password"
         Check (Test-Path "$rp\conv.zip") "repack: the original stays"
+        Check ((Test-Path "$rp\conv.7z.par2") -and ($r -like "*(PAR2)*")) "repack: with 'Add recovery data' the conversion makes conv.7z.par2 and says so"
+        $end = (Get-Date).AddSeconds(8); while (-not (Test-Path "$rp\conv.7z.sha256") -and (Get-Date) -lt $end) { Start-Sleep -Milliseconds 200 }
+        Check (Test-Path "$rp\conv.7z.sha256") "repack: and the checksum file that was asked for"
         $del = Wait-Find $win "刪除原壓縮檔" 4
         Check ($null -ne $del) "repack: the card offers 'Delete the original archive'"
         if ($del) {
             Click $del
             Check (Has-Text $win "刪除原壓縮檔？" 4) "repack: deleting asks first"
-            Check (Has-Text $win "新的壓縮檔已經通過完整性測試*" 2) "repack: and says the new archive passed the test"
+            Check (Has-Text $win "新的壓縮檔已通過完整性測試*" 2) "repack: and says the new archive passed the test"
             Click (Find $win "取消"); Start-Sleep -Milliseconds 400
         }
     } else { Check $false "repack: the convert item can be clicked" }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 500
+    Stop-AndWait $p; Start-Sleep -Milliseconds 500
 
     # remove the password: no question, replaced after the test, opened again without a password
     $p = Start-App "$rp\nopw.zip"; $win = Get-Win $p
-    Wait-Find $win "解壓縮到此" 15 | Out-Null
+    Wait-Find $win "解壓縮到此處" 15 | Out-Null
     $item = More-Item $p $win "移除壓縮檔的密碼"
     if ($item) {
         Click $item
@@ -4273,9 +4771,9 @@ for d, color in (("a", (200, 40, 40)), ("b", (40, 80, 200))):
         Check (Has-Text $win "已移除密碼*" 30) "repack: removing the password says it was done (tested)"
         Check ((Seven-Ok "$rp\nopw.zip" "") -and -not (Test-Path "$rp\nopw.zip.lycantmp")) "repack: the archive opens without a password now, no scratch file left"
         Check ($null -eq (More-Item $p $win "移除壓縮檔的密碼")) "repack: and no longer offers to remove a password"
-        [System.Windows.Forms.SendKeys]::SendWait("{ESC}")
+        [SafeInput]::SendWait("{ESC}")
     } else { Check $false "repack: 'Remove archive password' can be clicked" }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 500
+    Stop-AndWait $p; Start-Sleep -Milliseconds 500
 
     # upgrade: an old zip whose names are Shift-JIS without the UTF-8 mark
     $sj = Join-Path $rp "sjis"; New-Item -ItemType Directory "$sj\テスト" -Force | Out-Null
@@ -4283,14 +4781,14 @@ for d, color in (("a", (200, 40, 40)), ("b", (40, 80, 200))):
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     [System.IO.Compression.ZipFile]::CreateFromDirectory($sj, "$rp\old.zip", [System.IO.Compression.CompressionLevel]::Optimal, $false, [Text.Encoding]::GetEncoding(932))
     $p = Start-App "$rp\old.zip"; $win = Get-Win $p
-    Wait-Find $win "解壓縮到此" 15 | Out-Null
+    Wait-Find $win "解壓縮到此處" 15 | Out-Null
     Check (Has-Text $win "*可透過升級壓縮檔來避免此問題。" 6) "repack: the encoding notice says that upgrading avoids the problem"
     $link = Wait-Find $win "升級壓縮檔" 4
     Check ($null -ne $link) "repack: and has an 'Upgrade archive' link"
     if ($link) {
         Click $link
         # first a dialog: the names as they will be stored, with the encoding to choose (it cannot be undone)
-        Check (Has-Text $win "升級後檔名會照下面的樣子*" 6) "repack: upgrading asks first, showing how the names will be stored"
+        Check (Has-Text $win "升級後，檔名會依下方顯示的內容*" 6) "repack: upgrading asks first, showing how the names will be stored"
         Check ($null -ne (Wait-Find $win "日本語のファイル.txt" 3)) "repack: the dialog lists the names decoded as detected (Shift-JIS)"
         $dlgCombo = $null
         foreach ($c in $win.FindAll($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::ComboBox)))) { if ($c.Current.Name -eq "檔名編碼" -and -not $c.Current.IsOffscreen) { $dlgCombo = $c } }
@@ -4311,18 +4809,18 @@ for d, color in (("a", (200, 40, 40)), ("b", (40, 80, 200))):
         $names = @($z.Entries | ForEach-Object { $_.FullName }); $z.Dispose()
         Check ($names -contains "日本語のファイル.txt") "repack: the names are UTF-8 now (read without a code page)"
         Check ($null -eq (More-Item $p $win "升級壓縮檔")) "repack: nothing to upgrade any more"
-        [System.Windows.Forms.SendKeys]::SendWait("{ESC}")
+        [SafeInput]::SendWait("{ESC}")
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 500
+    Stop-AndWait $p; Start-Sleep -Milliseconds 500
 
     # converting an old zip from the window: the page says the names are written as they are shown now
     [System.IO.Compression.ZipFile]::CreateFromDirectory($sj, "$rp\old2.zip", [System.IO.Compression.CompressionLevel]::Optimal, $false, [Text.Encoding]::GetEncoding(932))
     $p = Start-App "$rp\old2.zip"; $win = Get-Win $p
-    Wait-Find $win "解壓縮到此" 15 | Out-Null
+    Wait-Find $win "解壓縮到此處" 15 | Out-Null
     $item = More-Item $p $win "轉換壓縮檔格式…"
     if ($item) { Click $item }
-    Check (Has-Text $win "*檔名會照目前顯示的樣子*" 8) "repack: converting an old zip warns that the names are written as shown now"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 500
+    Check (Has-Text $win "*檔名會依目前顯示的內容*" 8) "repack: converting an old zip warns that the names are written as shown now"
+    Stop-AndWait $p; Start-Sleep -Milliseconds 500
 
     # changing an old archive: a Shift-JIS zip keeps its names without asking; a Shift-JIS tar asks before writing every name in UTF-8
     function New-Folder($win, $name) {
@@ -4332,13 +4830,13 @@ for d, color in (("a", (200, 40, 40)), ("b", (40, 80, 200))):
     }
     [System.IO.Compression.ZipFile]::CreateFromDirectory($sj, "$rp\old3.zip", [System.IO.Compression.CompressionLevel]::Optimal, $false, [Text.Encoding]::GetEncoding(932))
     $p = Start-App "$rp\old3.zip"; $win = Get-Win $p
-    Wait-Find $win "解壓縮到此" 15 | Out-Null; Start-Sleep -Milliseconds 800
+    Wait-Find $win "解壓縮到此處" 15 | Out-Null; Start-Sleep -Milliseconds 800
     New-Folder $win "new"
-    Check ((Has-Text $win "已修改壓縮檔*" 15) -and $null -eq (Find $win "以 UTF-8 儲存檔名？")) "repack: changing an old zip asks nothing"
+    Check ((Has-Text $win "已修改壓縮檔*" 15) -and $null -eq (Find $win "要以 UTF-8 儲存檔名嗎？")) "repack: changing an old zip asks nothing"
     $z = [System.IO.Compression.ZipFile]::Open("$rp\old3.zip", "Read", [Text.Encoding]::GetEncoding(932))
     $names = @($z.Entries | ForEach-Object { $_.FullName }); $z.Dispose()
     Check ($names -contains "日本語のファイル.txt") "repack: and its old names stay Shift-JIS (read as Shift-JIS)"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 500
+    Stop-AndWait $p; Start-Sleep -Milliseconds 500
     $tarPy = Join-Path $rp "mktar.py"
     Set-Content $tarPy -Encoding UTF8 -Value @'
 import sys, tarfile, io
@@ -4349,29 +4847,29 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
 '@
     python $tarPy "$rp\old.tar"
     $p = Start-App "$rp\old.tar"; $win = Get-Win $p
-    Wait-Find $win "解壓縮到此" 15 | Out-Null; Start-Sleep -Milliseconds 800
+    Wait-Find $win "解壓縮到此處" 15 | Out-Null; Start-Sleep -Milliseconds 800
     New-Folder $win "new"
-    Check (Has-Text $win "以 UTF-8 儲存檔名？" 6) "repack: changing an old tar asks first (all names become UTF-8)"
+    Check (Has-Text $win "要以 UTF-8 儲存檔名嗎？" 6) "repack: changing an old tar asks first (all names become UTF-8)"
     Check ($null -ne (Wait-Find $win "日本語のファイル.txt" 2)) "repack: the question shows the names as they will be stored"
     Click (Find $win "取消"); Start-Sleep -Milliseconds 800
     Check (-not (Has-Text $win "已修改壓縮檔*" 2)) "repack: cancelling changes nothing"
     New-Folder $win "new"
-    if (Wait-Find $win "以 UTF-8 儲存檔名？" 6) { Click (Find $win "繼續") }
+    if (Wait-Find $win "要以 UTF-8 儲存檔名嗎？" 6) { Click (Find $win "繼續") }
     Check (Has-Text $win "已修改壓縮檔*" 15) "repack: continuing changes the tar"
     New-Folder $win "new2"
-    Check ((Has-Text $win "已修改壓縮檔*" 15) -and $null -eq (Find $win "以 UTF-8 儲存檔名？")) "repack: the question comes only once"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 500
+    Check ((Has-Text $win "已修改壓縮檔*" 15) -and $null -eq (Find $win "要以 UTF-8 儲存檔名嗎？")) "repack: the question comes only once"
+    Stop-AndWait $p; Start-Sleep -Milliseconds 500
 
     # the context menu: --convert with two archives, each keeps its name
     Push-Location $sj; 7z a -tzip "$rp\a1.zip" . | Out-Null; 7z a -tzip "$rp\a2.zip" . | Out-Null; Pop-Location
     $p = Start-Raw @("--convert", (Q "$rp\a1.zip"), (Q "$rp\a2.zip")); $w2 = Get-Win $p
     Check (Has-Text $w2 "轉換壓縮檔格式" 10) "repack: --convert shows the convert page"
     Select-Combo $w2 "範本" "一般 7z"; Start-Sleep -Milliseconds 400
-    Check (Has-Text $w2 "每個壓縮檔沿用原本的檔名*" 4) "repack: with two archives each keeps its name"
+    Check (Has-Text $w2 "每個壓縮檔保留原本的檔名*" 4) "repack: with two archives each keeps its name"
     Click (Find $w2 "開始轉換")
     $end = (Get-Date).AddSeconds(30); do { Start-Sleep -Milliseconds 400 } while (-not ((Test-Path "$rp\a1.7z") -and (Test-Path "$rp\a2.7z")) -and (Get-Date) -lt $end)
     Check ((Seven-Ok "$rp\a1.7z" "") -and (Seven-Ok "$rp\a2.7z" "")) "repack: both archives are converted (a1.7z, a2.7z)"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 500
+    Stop-AndWait $p; Start-Sleep -Milliseconds 500
 
     # the context menu item is off by default (settings, Explorer tab)
     $p = Start-App; $win = Get-Win $p
@@ -4380,7 +4878,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
     $cb = Wait-Find $win "轉換壓縮檔格式…" 4
     $tp = $null
     Check ($cb -and $cb.TryGetCurrentPattern([Windows.Automation.TogglePattern]::Pattern, [ref]$tp) -and $tp.Current.ToggleState -eq [Windows.Automation.ToggleState]::Off) "repack: the context menu item exists and is off by default"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Reset-State
     }
 
@@ -4406,7 +4904,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
     function Counter-Is($w, $text, $sec = 6) { Has-Text $w $text $sec }
     Add-Type -Namespace U6 -Name W -ErrorAction SilentlyContinue -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte sc, uint fl, UIntPtr ex);'
     function Front($w) { [U6.W]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero); [U6.W]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero); [U6.W]::SetForegroundWindow([IntPtr]$w.Current.NativeWindowHandle) | Out-Null; Start-Sleep -Milliseconds 500 }
-    function Press($w, $keys) { Front $w; [System.Windows.Forms.SendKeys]::SendWait($keys); Start-Sleep -Milliseconds 900 }
+    function Press($w, $keys) { Front $w; [SafeInput]::SendWait($keys); Start-Sleep -Milliseconds 900 }
 
     $p = Start-Raw @((Q "$rd\book.cbz"))
     $rw = Wait-Reader $p
@@ -4442,7 +4940,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
         $store = Join-Path $exeDir "reading.tsv"
         Check ((Test-Path $store) -and ((Get-Content $store -Raw -Encoding UTF8) -match "ch1/p04\.png\t0\t1")) "reading: closing remembers the page, the direction and one page (reading.tsv)"
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 600
+    Stop-AndWait $p; Start-Sleep -Milliseconds 600
     $p = Start-Raw @((Q "$rd\book.cbz"))
     $rw = Wait-Reader $p
     if ($rw) {
@@ -4453,13 +4951,53 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
         $tp = $null; $rb = Find $rw "閱讀模式"
         Check ($rb -and $rb.TryGetCurrentPattern([Windows.Automation.TogglePattern]::Pattern, [ref]$tp) -and $tp.Current.ToggleState -eq [Windows.Automation.ToggleState]::Off) "reading: B switches the reading mode off"
     } else { Check $false "reading: the book opens again" }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 600
+    Stop-AndWait $p; Start-Sleep -Milliseconds 600
+    # a book with a two-page picture in the middle (p04) and a damaged last page: 1, 2-3, 4, 5-6, 7-8, 9 in both directions
+    New-Item -ItemType Directory "$rd/mixed" -Force | Out-Null
+    foreach ($n in 1..8) {
+        $bmp = New-Object System.Drawing.Bitmap $(if ($n -eq 4) { 2400 } else { 700 }), 1000; $g = [System.Drawing.Graphics]::FromImage($bmp); $g.Clear([System.Drawing.Color]::FromArgb(60 + 20 * $n, 90, 200 - 20 * $n)); $g.Dispose()
+        $bmp.Save("$rd\mixed\p0$n.png", [System.Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
+    }
+    Set-Content "$rd\mixed\p09.png" "not a picture"
+    Push-Location "$rd\mixed"; 7z a -tzip "$rd\mixed.cbz" "p*.png" | Out-Null; Pop-Location
+    $p = Start-Raw @((Q "$rd\mixed.cbz"))
+    $rw = Wait-Reader $p
+    if ($rw) {
+        Start-Sleep -Milliseconds 1500
+        Press $rw " "; Press $rw " "
+        Check (Counter-Is $rw "4 / 9") "reading: a two-page picture in the middle is alone (4 / 9)"
+        Press $rw "{LEFT}"
+        Check (Counter-Is $rw "5–6 / 9") "reading: the arrow keys turn the page on a two-page picture too (5–6 / 9)"
+        Press $rw "{END}"
+        Check (Counter-Is $rw "9 / 9") "reading: End goes to the last page, a damaged one is alone (9 / 9)"
+        foreach ($want in "7–8", "5–6", "4", "2–3", "1") { Press $rw "{BACKSPACE}"; Check (Counter-Is $rw "$want / 9") "reading: going back shows the same spreads ($want / 9)" }
+        function Select-Page($w, $page) {   # (the name of a tile is its position)
+            foreach ($i in $w.FindAll($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::ListItem)))) {
+                if ($i.Current.Name -eq "$($page - 1)") { $i.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 900; return }
+            }
+            throw "no tile for page $page"
+        }
+        Select-Page $rw 3
+        Check (Counter-Is $rw "2–3 / 9") "reading: the thumbnail of the second page shows its spread (2–3 / 9)"
+        $bmp = Grab-Window $rw; $bmp.Save((Join-Path $shots "reading-spread.png")); $bmp.Dispose()
+        Select-Page $rw 2
+        Check (Counter-Is $rw "2–3 / 9") "reading: and so does the thumbnail of the first page"
+        Select-Page $rw 6
+        Check (Counter-Is $rw "5–6 / 9") "reading: a thumbnail further on does not move the spreads (5–6 / 9)"
+        Press $rw "{HOME}"; Press $rw "   "
+        Check (Counter-Is $rw "5–6 / 9") "reading: three quick page turns are three spreads (5–6 / 9)"
+        Press $rw "o"
+        Check (Counter-Is $rw "5 / 9") "reading: O takes the two pages apart"
+        Press $rw "o"
+        Check (Counter-Is $rw "5–6 / 9") "reading: and O again puts them together"
+    } else { Check $false "reading: the book with a two-page picture opens" }
+    Stop-AndWait $p; Start-Sleep -Milliseconds 600
     # the setting off: a comic book archive opens the file list
     Set-Content $settingsFile "welcome_done=true`ncomic_reading_mode=false" -Encoding UTF8
     $p = Start-Raw @((Q "$rd\book.cbz")); $w = Get-Win $p
     Check ($null -ne (Wait-Find $w "ch1" 12)) "reading: with the setting off a comic book archive opens in the normal window"
     Check ($null -eq (Wait-Reader $p 2)) "reading: and no preview window"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Remove-Item (Join-Path $exeDir "reading.tsv") -ErrorAction SilentlyContinue
     Reset-State
     }
@@ -4486,7 +5024,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
         $half = [int]($scr.Width / 2); $hgt = [int]($scr.Height - 120)
         [Win.D]::ShowWindow([IntPtr]$ex.Current.NativeWindowHandle, 9) | Out-Null; [Win.D]::MoveWindow([IntPtr]$ex.Current.NativeWindowHandle, $half, 0, $half, $hgt, $true) | Out-Null
         [Win.D]::MoveWindow([IntPtr]$pw.Current.NativeWindowHandle, 0, 0, $half, $hgt, $true) | Out-Null; Start-Sleep -Milliseconds 1500
-        function MoveAbs($x, $y) { [Win.D]::mouse_event(0x8001, [uint32]($x * 65535 / $scr.Width), [uint32]($y * 65535 / $scr.Height), 0, [UIntPtr]::Zero) }
+        function MoveAbs($x, $y) { [SafeInput]::mouse_event(0x8001, [uint32]($x * 65535 / $scr.Width), [uint32]($y * 65535 / $scr.Height), 0, [UIntPtr]::Zero) }
         $tile = $null
         foreach ($i in $pw.FindAll($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::ListItem)))) { if ($i.Current.Name -eq "1") { $tile = $i; break } }
         Check ($null -ne $tile) "strip drag: the tile of the second picture is there"
@@ -4494,12 +5032,12 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
             $r = $tile.Current.BoundingRectangle; $sx = [int]($r.X + $r.Width / 2); $sy = [int]($r.Y + $r.Height / 2)
             $er = $ex.Current.BoundingRectangle; $tx = [int]($er.X + $er.Width / 2); $ty = [int]($er.Y + $er.Height * 0.6)
             [Win.D]::SetCursorPos($sx, $sy) | Out-Null; Start-Sleep -Milliseconds 500
-            [Win.D]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 300
+            [SafeInput]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 300
             for ($i = 1; $i -le 25; $i++) { MoveAbs ($sx + 4 * $i) ($sy + 2 * $i); Start-Sleep -Milliseconds 25 }
             $sx += 100; $sy += 50
             for ($i = 1; $i -le 25; $i++) { MoveAbs ([int]($sx + ($tx - $sx) * $i / 25)) ([int]($sy + ($ty - $sy) * $i / 25)); Start-Sleep -Milliseconds 40 }
             Start-Sleep -Milliseconds 800
-            [Win.D]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
+            [SafeInput]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
             $end = (Get-Date).AddSeconds(8)
             while (-not (Test-Path "$sd\target\strip2.png") -and (Get-Date) -lt $end) { Start-Sleep -Milliseconds 300 }
             Check (Test-Path "$sd\target\strip2.png") "strip drag: the picture of the tile is in the target folder"
@@ -4508,7 +5046,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
         }
         try { $ex.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close() } catch { }
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Reset-State
     }
 
@@ -4519,7 +5057,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
     Copy-Item "$t\sample.zip" "$lo\a.zip"; Copy-Item "$t\sample.zip" "$lo\b.zip"
     function Can-Write($path) { try { $f = [IO.File]::Open($path, "Open", "ReadWrite", "ReadWrite"); $f.Close(); return $true } catch { return $false } }
     function Can-Read($path) { try { $f = [IO.File]::Open($path, "Open", "Read", "ReadWrite"); $f.Close(); return $true } catch { return $false } }
-    $p = Start-App "$lo\a.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$lo\a.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     Check (-not (Can-Write "$lo\a.zip")) "lock open: while the window shows the archive, another program cannot write to it"
     Check (Can-Read "$lo\a.zip") "lock open: but it can be read"
     $moved = $true; try { Rename-Item "$lo\a.zip" "a2.zip" -ErrorAction Stop } catch { $moved = $false }
@@ -4528,14 +5066,14 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
     $new = Join-Path $lo "added.txt"; "x" | Set-Content $new
     $win2 = $win
     Check ($null -ne (Find $win "加入")) "lock open: the Add button is there"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 800
+    Stop-AndWait $p; Start-Sleep -Milliseconds 800
     Check (Can-Write "$lo\a.zip") "lock open: closing the window releases the file"
     # switched off in the settings file: not locked
     Set-Content $settingsFile "welcome_done=true`nlock_open_archive=no" -Encoding UTF8
-    $p = Start-App "$lo\b.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$lo\b.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     $moved2 = $true; try { Rename-Item "$lo\b.zip" "b2.zip" -ErrorAction Stop } catch { $moved2 = $false }
     Check $moved2 "lock open: with the setting off the file can be renamed again (as before: only writing is refused)"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Reset-State
     }
 
@@ -4550,6 +5088,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
     try {
         # off by default: no notice, even though the server answers
         Set-Content $settingsFile "welcome_done=true`nview_mode=details" -Encoding UTF8
+        $urlFile = Join-Path $uc "opened.txt"; Remove-Item $urlFile -ErrorAction SilentlyContinue; $env:LYCAN_TEST_URL_FILE = $urlFile
         $p = Start-App; $win = Get-Win $p; Wait-Find $win "開啟壓縮檔" | Out-Null; Start-Sleep -Seconds 5
         Check ($null -eq (Find $win "有新版本 99.0.0")) "update check: off by default, no notice"
         # the button in the About tab asks anyway and says the result next to it
@@ -4558,8 +5097,13 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
         $btn = Wait-Find $win "立即檢查"
         Check ($null -ne $btn) "update check: the 'Check now' button is in the About tab"
         if ($btn) { Click $btn; Start-Sleep -Seconds 4
-            Check ($null -ne (Find $win "有新版本 99.0.0")) "update check: the button shows that version 99.0.0 is available" }
-        Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 600
+            Check ($null -ne (Find $win "有新版本 99.0.0")) "update check: the button shows that version 99.0.0 is available"
+            # the notice on the start page is out of sight: the About page offers the action itself (a zip copy: the download page)
+            $dl = Find $win "下載頁面"
+            Check ($null -ne $dl) "update check: the About page offers the download page next to the result"
+            if ($dl) { Click $dl; Start-Sleep -Milliseconds 800
+                Check ((Test-Path $urlFile) -and ((Get-Content $urlFile -Raw) -match "aegisulf\.com/lycanzip/download/")) "update check: the link opens the download page" } }
+        Stop-AndWait $p; Start-Sleep -Milliseconds 600
         # switched on: the notice comes by itself; the last check time is remembered
         Set-Content $settingsFile "welcome_done=true`nview_mode=details`ncheck_updates=yes" -Encoding UTF8
         $p = Start-App; $win = Get-Win $p
@@ -4568,18 +5112,18 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
         Start-Sleep -Milliseconds 800
         Check ((Get-Content $settingsFile -Raw) -match "last_update_check=\d{9,}") "update check: the time of the check is remembered"
         # skip this version
-        $skip = Find $win "略過這個版本"
+        $skip = Find $win "略過此版本"
         if ($skip) { Click $skip; Start-Sleep -Milliseconds 800 }
         Check ((Get-Content $settingsFile -Raw) -match "skip_update_version=99\.0\.0") "update check: 'Skip this version' is remembered"
-        Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 600
+        Stop-AndWait $p; Start-Sleep -Milliseconds 600
         # the next check is not due for a week, so force it: an old time, the version is skipped
         $cur = (Get-Content $settingsFile -Raw) -replace "last_update_check=\d+", "last_update_check=1"
         Set-Content $settingsFile $cur -Encoding UTF8
         $p = Start-App; $win = Get-Win $p; Wait-Find $win "開啟壓縮檔" | Out-Null; Start-Sleep -Seconds 5
         Check ($null -eq (Find $win "有新版本 99.0.0")) "update check: a skipped version is not announced again"
     } finally {
-        Remove-Item Env:\LYCAN_UPDATE_URL -ErrorAction SilentlyContinue
-        Stop-Process -Id $srv.Id -Force -ErrorAction SilentlyContinue
+        Remove-Item Env:\LYCAN_UPDATE_URL, Env:\LYCAN_TEST_URL_FILE -ErrorAction SilentlyContinue
+        Stop-AndWait $srv
     }
     Reset-State
     }
@@ -4651,7 +5195,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
                 Check (-not (Test-Path "$inst\echo.txt")) "install update: the update program was not started"
                 Check (-not (Get-ChildItem "$inst\packages" -Filter *.nupkg -ErrorAction SilentlyContinue)) "install update: nothing was downloaded"
             }
-            Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 700
+            Stop-AndWait $p; Start-Sleep -Milliseconds 700
             # the signed feed: the question, the download, the update program is started and the program ends
             $p = Start-Inst "ok"; $win = Get-Win $p
             # the update is downloaded in the background after the automatic check; the notice then offers "Restart and update"
@@ -4672,8 +5216,8 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
             } else { Check $false "install update: the 'Install now' button of the signed feed" }
         } finally {
             foreach ($n in $saved.Keys) { [Environment]::SetEnvironmentVariable($n, $saved[$n]) }
-            Stop-Process -Id $srvI.Id -Force -ErrorAction SilentlyContinue
-            Get-Process LycanZip -ErrorAction SilentlyContinue | Stop-Process -Force
+            Stop-AndWait $srvI
+            Get-Process LycanZip -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($inst, [StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force
             # Velopack's own update program registers what it applied like an installed app (Installed apps, Start menu and desktop
             # shortcuts of the test package): none of that may stay behind on the machine. It does that after the test is done with it, so
             # first wait (up to 30 s) until nothing runs from the test folder any more
@@ -4700,8 +5244,8 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
     $env:LYCAN_TEST_URL_FILE = $urlFile
     function Url-Count { if (Test-Path $urlFile) { @(Get-Content $urlFile).Count } else { 0 } }
     function Wait-Url($want, [int]$sec = 15) { $end = (Get-Date).AddSeconds($sec); do { if ((Test-Path $urlFile) -and (@(Get-Content $urlFile) -contains $want)) { return $true }; Start-Sleep -Milliseconds 300 } while ((Get-Date) -lt $end); return $false }
-    function Right-Click($el) { $r = $el.Current.BoundingRectangle; [Win.D]::SetCursorPos([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2)) | Out-Null; Start-Sleep -Milliseconds 300; [Win.D]::mouse_event(8,0,0,0,[UIntPtr]::Zero); [Win.D]::mouse_event(16,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 700 }
-    $p = Start-App "$vt\a.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    function Right-Click($el) { $r = $el.Current.BoundingRectangle; [Win.D]::SetCursorPos([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2)) | Out-Null; Start-Sleep -Milliseconds 300; [SafeInput]::mouse_event(8,0,0,0,[UIntPtr]::Zero); [SafeInput]::mouse_event(16,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 700 }
+    $p = Start-App "$vt\a.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     # the archive: More options
     Click (Find $win "其他選項"); Start-Sleep -Milliseconds 500
     # (The tooltips of the menu items are texts of the catalog now: "Scan for malware" showed its string id once. A tooltip window cannot be read reliably through UI Automation, so it is not tested here.)
@@ -4732,7 +5276,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
     if ($btn) { Click $btn; Start-Sleep -Milliseconds 800 }
     Check ((Url-Count) -eq ($before + 1)) "virustotal: the button opens the page (once)"
     Click (Find $win "關閉"); Start-Sleep -Milliseconds 400
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Remove-Item Env:LYCAN_TEST_URL_FILE
     Reset-State
     }
@@ -4743,7 +5287,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
     $cs2 = Join-Path $t "colscroll"; New-Item -ItemType Directory $cs2 -Force | Out-Null
     Copy-Item "$t\sample.zip" "$cs2\sample.zip"
     Set-Content $settingsFile "welcome_done=true`nview_mode=details`nlist_columns=15`nlist_col_widths=name=500" -Encoding UTF8
-    $p = Start-App "$cs2\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 1200
+    $p = Start-App "$cs2\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 1200
     $colList = Find $win "壓縮檔內容"
     $sp = $null
     $can = $colList -and $colList.TryGetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern, [ref]$sp) -and $sp.Current.HorizontallyScrollable
@@ -4768,12 +5312,12 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
         $g = $grips[1]; $gr = $g.Current.BoundingRectangle   # name, type, size, ...
         $sizeBefore = (Find $win "依大小排序").Current.BoundingRectangle.X
         $scrC = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-        function MoveAbsCS($x, $y) { [Win.D]::mouse_event(0x8001, [uint32]($x * 65535 / $scrC.Width), [uint32]($y * 65535 / $scrC.Height), 0, [UIntPtr]::Zero) }
+        function MoveAbsCS($x, $y) { [SafeInput]::mouse_event(0x8001, [uint32]($x * 65535 / $scrC.Width), [uint32]($y * 65535 / $scrC.Height), 0, [UIntPtr]::Zero) }
         $gx = [int]($gr.X + $gr.Width / 2); $gy = [int]($gr.Y + $gr.Height / 2)
         MoveAbsCS $gx $gy; Start-Sleep -Milliseconds 300
-        [Win.D]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 200
+        [SafeInput]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 200
         foreach ($dx in 20, 40, 60, 80) { MoveAbsCS ($gx + $dx) $gy; Start-Sleep -Milliseconds 80 }
-        [Win.D]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 800
+        [SafeInput]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 800
         $sizeAfter = (Find $win "依大小排序").Current.BoundingRectangle.X
         Check (($sizeAfter - $sizeBefore) -gt 50) "colscroll: dragging the handle of the type column widens it ($([int]$sizeBefore) -> $([int]$sizeAfter))"
         Check ((Get-Content $settingsFile -Raw) -match "list_col_widths=[^\r\n]*type=\d+") "colscroll: the width is saved (list_col_widths has type=)"
@@ -4781,13 +5325,13 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
         $grips = @($win.FindAll($TS::Descendants, (ByName "調整欄位寬度")) | Sort-Object { $_.Current.BoundingRectangle.X })
         $gr = $grips[1].Current.BoundingRectangle; $gx = [int]($gr.X + $gr.Width / 2); $gy = [int]($gr.Y + $gr.Height / 2)
         MoveAbsCS $gx $gy; Start-Sleep -Milliseconds 300
-        foreach ($i in 1..2) { [Win.D]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); [Win.D]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 60 }
+        foreach ($i in 1..2) { [SafeInput]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); [SafeInput]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 60 }
         Start-Sleep -Milliseconds 800
         $sizeBack = (Find $win "依大小排序").Current.BoundingRectangle.X
         Check ([math]::Abs($sizeBack - $sizeBefore) -lt 6) "colscroll: a double click on the handle restores the default width ($([int]$sizeBack))"
         Check ((Get-Content $settingsFile -Raw) -notmatch "list_col_widths=[^\r\n]*type=") "colscroll: and the saved width of the column is gone"
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Reset-State
     }
 
@@ -4800,12 +5344,12 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
     [IO.File]::WriteAllText("$nc\src\mid.txt", ("0123456789" * 7))
     Push-Location "$nc\src"; 7z a -tzip "$nc\a.zip" abc.txt big.txt mid.txt | Out-Null; Pop-Location
     Set-Content $settingsFile "welcome_done=true`nview_mode=details`nlist_columns=11" -Encoding UTF8
-    $p = Start-App "$nc\a.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 1000
+    $p = Start-App "$nc\a.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 1000
     Check (($null -eq (Find $win "依壓縮率排序")) -and ($null -eq (Find $win "依 CRC 排序")) -and ($null -eq (Find $win "依方式排序")) -and ($null -eq (Find $win "依加密排序"))) "newcols: the new columns are off by default"
     # tick them in the menu of the column headers
     $hd = Find $win "依名稱排序"; $hr = $hd.Current.BoundingRectangle
     [Win.D]::SetCursorPos([int]($hr.X + $hr.Width + 300), [int]($hr.Y + $hr.Height / 2)) | Out-Null; Start-Sleep -Milliseconds 400
-    [Win.D]::mouse_event(8, 0, 0, 0, [UIntPtr]::Zero); [Win.D]::mouse_event(16, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 800
+    [SafeInput]::mouse_event(8, 0, 0, 0, [UIntPtr]::Zero); [SafeInput]::mouse_event(16, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 800
     function Find-Menu($n) { $c = New-Object Windows.Automation.AndCondition((New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $p.Id)), (ByName $n)); return $AE::RootElement.FindFirst($TS::Descendants, $c) }
     foreach ($name in "壓縮率", "方式", "CRC") {
         $mi = Find-Menu $name
@@ -4814,9 +5358,9 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
         Start-Sleep -Milliseconds 700
         # the menu closes after a click: open it again for the next one
         [Win.D]::SetCursorPos([int]($hr.X + $hr.Width + 300), [int]($hr.Y + $hr.Height / 2)) | Out-Null; Start-Sleep -Milliseconds 300
-        [Win.D]::mouse_event(8, 0, 0, 0, [UIntPtr]::Zero); [Win.D]::mouse_event(16, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 700
+        [SafeInput]::mouse_event(8, 0, 0, 0, [UIntPtr]::Zero); [SafeInput]::mouse_event(16, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 700
     }
-    [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 500
+    [SafeInput]::SendWait("{ESC}"); Start-Sleep -Milliseconds 500
     Check ((Get-Content $settingsFile -Raw) -match "list_columns=(\d+)") "newcols: the choice is saved"
     $cols = [int]([regex]::Match((Get-Content $settingsFile -Raw), "list_columns=(\d+)").Groups[1].Value)
     Check ((($cols -band 16) -ne 0) -and (($cols -band 64) -ne 0) -and (($cols -band 128) -ne 0)) "newcols: ratio (16), CRC (64) and method (128) are in list_columns ($cols)"
@@ -4849,7 +5393,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
     $pct = @(Row-Texts | ForEach-Object { $_ | Where-Object { $_ -match '^\d+%$' } } | ForEach-Object { [int]($_ -replace '%', '') })
     Check ($pct.Count -eq 3 -and (($pct -join ",") -eq ((@($pct) | Sort-Object) -join ","))) "newcols: sorting by ratio puts the best packed first ($($pct -join ' '))"
     # the Properties window of a file: the technical information of the archive
-    function Right-ClickNc($el) { $r = $el.Current.BoundingRectangle; [Win.D]::SetCursorPos([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2)) | Out-Null; Start-Sleep -Milliseconds 300; [Win.D]::mouse_event(8,0,0,0,[UIntPtr]::Zero); [Win.D]::mouse_event(16,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 700 }
+    function Right-ClickNc($el) { $r = $el.Current.BoundingRectangle; [Win.D]::SetCursorPos([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2)) | Out-Null; Start-Sleep -Milliseconds 300; [SafeInput]::mouse_event(8,0,0,0,[UIntPtr]::Zero); [SafeInput]::mouse_event(16,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 700 }
     $row = Find-Row $win "abc.txt"
     if ($row) {
         Right-ClickNc $row
@@ -4863,7 +5407,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
             Click (Find $win "確定"); Start-Sleep -Milliseconds 500
         }
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Reset-State
     }
 
@@ -4876,7 +5420,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
     Push-Location "$ss\src"; 7z a -t7z -ms=on "$ss\solid.7z" part1.bin part2.bin part3.bin part4.bin | Out-Null; Pop-Location
     $tmpRoot = Join-Path $env:TEMP "LycanZip\open"
     function Drag-Dirs2 { @(Get-ChildItem $tmpRoot -Filter "drag-*" -ErrorAction SilentlyContinue).Count }
-    $p = Start-App "$ss\solid.7z"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$ss\solid.7z"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     $scr = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
     Start-Process explorer.exe "`"$ss\target`""
     $ex = $null; $end = (Get-Date).AddSeconds(15)
@@ -4888,7 +5432,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
         $half = [int]($scr.Width / 2); $hgt = [int]($scr.Height - 120)
         [Win.D]::ShowWindow([IntPtr]$ex.Current.NativeWindowHandle, 9) | Out-Null; [Win.D]::MoveWindow([IntPtr]$ex.Current.NativeWindowHandle, $half, 0, $half, $hgt, $true) | Out-Null
         [Win.D]::MoveWindow($p.MainWindowHandle, 0, 0, $half, $hgt, $true) | Out-Null; Start-Sleep -Milliseconds 1200
-        function MoveAbs($x, $y) { [Win.D]::mouse_event(0x8001, [uint32]($x * 65535 / $scr.Width), [uint32]($y * 65535 / $scr.Height), 0, [UIntPtr]::Zero) }
+        function MoveAbs($x, $y) { [SafeInput]::mouse_event(0x8001, [uint32]($x * 65535 / $scr.Width), [uint32]($y * 65535 / $scr.Height), 0, [UIntPtr]::Zero) }
         $row = $null
         foreach ($i in $win.FindAll($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::ListItem)))) { if ($i.FindFirst($TS::Descendants, (ByName "part2.bin"))) { $row = $i; break } }
         Check ($null -ne $row) "solid stream: the rows of the archive are there"
@@ -4896,16 +5440,16 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
             $r = $row.Current.BoundingRectangle; $sx = [int]($r.X + $r.Width / 2); $sy = [int]($r.Y + $r.Height / 2)
             $er = $ex.Current.BoundingRectangle; $tx = [int]($er.X + $er.Width / 2); $ty = [int]($er.Y + $er.Height * 0.6)
             [Win.D]::SetCursorPos($sx, $sy) | Out-Null; Start-Sleep -Milliseconds 400
-            [Win.D]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [Win.D]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 500
-            [System.Windows.Forms.SendKeys]::SendWait("^a"); Start-Sleep -Milliseconds 600
+            [SafeInput]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [SafeInput]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 500
+            [SafeInput]::SendWait("^a"); Start-Sleep -Milliseconds 600
             $before = Drag-Dirs2
-            [Win.D]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 300
+            [SafeInput]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 300
             for ($i = 1; $i -le 25; $i++) { MoveAbs ($sx + 4 * $i) ($sy + 2 * $i); Start-Sleep -Milliseconds 25 }
             $sx += 100; $sy += 50
             for ($i = 1; $i -le 25; $i++) { MoveAbs ([int]($sx + ($tx - $sx) * $i / 25)) ([int]($sy + ($ty - $sy) * $i / 25)); Start-Sleep -Milliseconds 40 }
             Start-Sleep -Milliseconds 600
             $t0 = Get-Date
-            [Win.D]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
+            [SafeInput]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
             $end = (Get-Date).AddSeconds(40)
             while ((@(Get-ChildItem "$ss\target" -Filter "part*.bin" -ErrorAction SilentlyContinue | Where-Object { $_.Length -eq (Get-Item "$ss\src\$($_.Name)").Length }).Count -lt 4) -and (Get-Date) -lt $end) { Start-Sleep -Milliseconds 400 }
             $ok = $true; foreach ($n in 1..4) { if (-not (Test-Path "$ss\target\part$n.bin") -or (Get-Item "$ss\target\part$n.bin").Length -ne (Get-Item "$ss\src\part$n.bin").Length) { $ok = $false } }
@@ -4915,7 +5459,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
         }
         try { $ex.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close() } catch { }
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Reset-State
     }
 
@@ -4941,7 +5485,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
         $env:LYCAN_TEST_SAVE_IMAGE = $target
         $p = Start-Raw @("--preview-images", (Q "$cw\conv.zip"))
         $pw = Wait-Window3 $p "conv1.png*"
-        if ($pw) { Start-Sleep -Milliseconds 1200; [System.Windows.Forms.SendKeys]::SendWait("^s") }
+        if ($pw) { Start-Sleep -Milliseconds 1200; [SafeInput]::SendWait("^s") }
         $end = (Get-Date).AddSeconds(10); while (-not (Test-Path $target) -and (Get-Date) -lt $end) { Start-Sleep -Milliseconds 300 }
         Start-Sleep -Milliseconds 400
         Check (Test-Path $target) "convert: saving as .$($case[0]) writes the file"
@@ -4950,7 +5494,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
             try { $img = [System.Drawing.Image]::FromFile($target); $okSize = ($img.Width -eq 120 -and $img.Height -eq 80); $img.Dispose() } catch { $okSize = $false }
             Check $okSize "convert: and it is the same picture (120 x 80)"
         }
-        Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+        Stop-AndWait $p
     }
     Remove-Item Env:LYCAN_TEST_SAVE_IMAGE -ErrorAction SilentlyContinue
     # the desktop picture: the question, then the copy of the picture is kept
@@ -4962,14 +5506,14 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
         # the menu: right click on the picture opens the same one
         $r = $pw.Current.BoundingRectangle
         [Win.D]::SetCursorPos([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2)) | Out-Null; Start-Sleep -Milliseconds 300
-        [Win.D]::mouse_event(8,0,0,0,[UIntPtr]::Zero); [Win.D]::mouse_event(16,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 800
+        [SafeInput]::mouse_event(8,0,0,0,[UIntPtr]::Zero); [SafeInput]::mouse_event(16,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 800
         $item = $null; $end = (Get-Date).AddSeconds(6)
-        do { foreach ($e in $AE::RootElement.FindAll($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $p.Id)))) { try { if ($e.Current.Name -like "設成桌布*") { $item = $e; break } } catch { } }; if (-not $item) { Start-Sleep -Milliseconds 300 } } while (-not $item -and (Get-Date) -lt $end)
+        do { foreach ($e in $AE::RootElement.FindAll($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $p.Id)))) { try { if ($e.Current.Name -like "設定為桌面背景*") { $item = $e; break } } catch { } }; if (-not $item) { Start-Sleep -Milliseconds 300 } } while (-not $item -and (Get-Date) -lt $end)
         Check ($null -ne $item) "wallpaper: the menu has 'set as desktop picture'"
         if ($item) {
             Click $item; Start-Sleep -Milliseconds 1200
             $btn = $null; $end = (Get-Date).AddSeconds(6)
-            do { foreach ($e in $pw.FindAll($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::Button)))) { if ($e.Current.Name -eq "設成桌布") { $btn = $e; break } }; if (-not $btn) { Start-Sleep -Milliseconds 300 } } while (-not $btn -and (Get-Date) -lt $end)
+            do { foreach ($e in $pw.FindAll($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::Button)))) { if ($e.Current.Name -eq "設定為桌面背景") { $btn = $e; break } }; if (-not $btn) { Start-Sleep -Milliseconds 300 } } while (-not $btn -and (Get-Date) -lt $end)
             Check ($null -ne $btn) "wallpaper: the question has the button 'set as desktop picture'"
             if ($btn) {
                 Check ($null -ne (Find $pw "圖片位置")) "wallpaper: and the choice of the position"
@@ -4981,7 +5525,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
             }
         }
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Remove-Item Env:LYCAN_TEST_WALLPAPER_DIR, Env:LYCAN_TEST_MUTE -ErrorAction SilentlyContinue
     Reset-State
     }
@@ -4989,7 +5533,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
     if (Want "shellitems") {
         Reset-State
     # ===== 34. Settings > Explorer: which context-menu entries are shown =====
-    $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 600
+    $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 600
     Click (Find $win "設定"); Start-Sleep -Milliseconds 900
     Open-SettingsTab $win "檔案總管"
     function Shell-Box($name) {
@@ -4998,7 +5542,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
     }
     function Box-On($el) { $el.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Current.ToggleState -eq "On" }
     function Settings-Text { if (Test-Path $settingsFile) { Get-Content $settingsFile -Raw -Encoding UTF8 } else { "" } }
-    $add = Shell-Box "加入壓縮檔…"; $audio = Shell-Box "音訊預覽"; $imgs = Shell-Box "圖形預覽"
+    $add = Shell-Box "加入壓縮檔…"; $audio = Shell-Box "音訊預覽"; $imgs = Shell-Box "圖片預覽"
     Check (($null -ne $add) -and ($null -ne $audio) -and ($null -ne $imgs)) "shell items: the check boxes exist"
     Check ((Box-On $add) -and (Box-On $imgs) -and -not (Box-On $audio)) "shell items: defaults (add and image preview on, audio preview off)"
     # turning the audio preview on and the add entry off is saved as a list
@@ -5018,14 +5562,14 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
     $st = Settings-Text
     Check (($st -match "shell_format_1=tar.gz") -and ($st -match "shell_format_2=zip")) "shell items: the formats are saved"
     Shot $p "settings-shellitems"
-    Stop-Process -Id $p.Id -Force
+    Stop-AndWait $p
     # after a restart the choices are still there
-    $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 600
+    $p = Start-App "$t\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 600
     Click (Find $win "設定"); Start-Sleep -Milliseconds 900
     Open-SettingsTab $win "檔案總管"
     $combo1 = Find-Combo $win "第一個「壓縮成」的格式"
     Check (($null -ne $combo1) -and ((Combo-Selected $combo1) -like "tar.gz*")) "shell items: the format is remembered after a restart"
-    Stop-Process -Id $p.Id -Force
+    Stop-AndWait $p
     Reset-State
     }
 
@@ -5042,7 +5586,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
     Set-Content "$mm\thumbs\a.txt" "a" -Encoding ascii; Set-Content "$mm\thumbs\Thumbs.db" "cache" -Encoding ascii; Set-Content "$mm\thumbs\sub\thumbs.DB" "cache" -Encoding ascii; Set-Content "$mm\thumbs\sub\b.txt" "b" -Encoding ascii
 
     # browsing: the junk is hidden by default, the View menu shows it
-    $p = Start-App "$mm\mac.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 900
+    $p = Start-App "$mm\mac.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 900
     # one real folder left: the view opens it (the single-folder rule), so its files are what is listed
     Check ($null -ne (Find-Row $win "pic1.png")) "macmeta: the real folder is opened and its file is listed"
     Check (($null -eq (Find-Row $win "._pic1.png")) -and ($null -eq (Find-Row $win ".DS_Store"))) "macmeta: ._ files and .DS_Store are hidden by default"
@@ -5059,15 +5603,15 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
     $imgRow = Find-Row $win "pic1.png"
     if ($imgRow) {
         $imgRow.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 500
-        [System.Windows.Forms.SendKeys]::SendWait("%p")
+        [SafeInput]::SendWait("%p")
         $pw = $null; $end = (Get-Date).AddSeconds(12); do { $pw = Preview-Window; if (-not $pw) { Start-Sleep -Milliseconds 300 } } while (-not $pw -and (Get-Date) -lt $end)
         Check ($null -ne $pw) "macmeta: the image preview opens"
         if ($pw) {
             Check ($null -ne (Wait-Find $pw "1 / 1" 8)) "macmeta: the preview has one image (the ._ file is not collected)"
-            [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 600
+            [SafeInput]::SendWait("{ESC}"); Start-Sleep -Milliseconds 600
         }
     }
-    Stop-Process -Id $p.Id -Force
+    Stop-AndWait $p
 
     # extraction leaves the junk out, and the one real folder is placed as it is
     $out = Join-Path $mm "out"; New-Item -ItemType Directory $out | Out-Null
@@ -5080,7 +5624,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
 
     # settings: the switches exist; turning extraction skipping off keeps the junk
     Reset-State
-    $p = Start-App "$mm\mac.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 600
+    $p = Start-App "$mm\mac.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 600
     Click (Find $win "設定"); Start-Sleep -Milliseconds 900
     function Tog($name) { $c = New-Object Windows.Automation.AndCondition((ByName $name), (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::Button))); $win.FindFirst($TS::Descendants, $c) }
     Open-SettingsTab $win "壓縮"
@@ -5091,7 +5635,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
     Open-SettingsTab $win "檢視"
     Check ($null -ne (Tog "隱藏 macOS 中繼資料")) "macmeta: the hide switch is on the View tab"
     Check ((Get-Content $settingsFile -Raw -Encoding UTF8) -match "skip_mac_metadata=false") "macmeta: skip_mac_metadata is saved"
-    Stop-Process -Id $p.Id -Force
+    Stop-AndWait $p
     $out2 = Join-Path $mm "out2"; New-Item -ItemType Directory $out2 | Out-Null
     Copy-Item "$mm\mac.zip" "$out2\mac.zip"
     $p = Start-Raw @("--extract-here", (Q "$out2\mac.zip"))
@@ -5124,13 +5668,13 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
         function Selected-Tile { $tiles = @($pw.FindAll($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::ListItem)))); $r = @(); for ($i = 0; $i -lt $tiles.Count; $i++) { if ($tiles[$i].GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) { $r += $i } }; return $r }
         Check ($null -ne (Wait-Find $pw "1 / 3" 8)) "dupnames: three pictures with the same name are listed (1 / 3)"
         Check ((@(Selected-Tile) -join ",") -eq "0") "dupnames: the first tile is selected ($(@(Selected-Tile) -join ','))"
-        [System.Windows.Forms.SendKeys]::SendWait("{RIGHT}"); Start-Sleep -Milliseconds 900
-        [System.Windows.Forms.SendKeys]::SendWait("{RIGHT}"); Start-Sleep -Milliseconds 900
+        [SafeInput]::SendWait("{RIGHT}"); Start-Sleep -Milliseconds 900
+        [SafeInput]::SendWait("{RIGHT}"); Start-Sleep -Milliseconds 900
         Check ($null -ne (Wait-Find $pw "3 / 3" 8)) "dupnames: Right twice shows 3 / 3"
         Check ((@(Selected-Tile) -join ",") -eq "2") "dupnames: the third tile (not the first with the same name) is selected ($(@(Selected-Tile) -join ','))"
-        [System.Windows.Forms.SendKeys]::SendWait("{ESC}")
+        [SafeInput]::SendWait("{ESC}")
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Reset-State
     }
 
@@ -5145,7 +5689,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
         $en = $za.CreateEntry($n); if (-not $n.EndsWith("/")) { $sw = New-Object IO.StreamWriter($en.Open()); $sw.Write("content of $n"); $sw.Dispose() }
     }
     $za.Dispose(); $zs.Dispose()
-    $p = Start-App "$dg\order.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$dg\order.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     $scr = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
     Start-Process explorer.exe "`"$dg\$dn`""
     $ex = $null; $end = (Get-Date).AddSeconds(15)
@@ -5157,20 +5701,20 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
         $half = [int]($scr.Width / 2); $hgt = [int]($scr.Height - 120)
         [Win.D]::ShowWindow([IntPtr]$ex.Current.NativeWindowHandle, 9) | Out-Null; [Win.D]::MoveWindow([IntPtr]$ex.Current.NativeWindowHandle, $half, 0, $half, $hgt, $true) | Out-Null
         [Win.D]::MoveWindow($p.MainWindowHandle, 0, 0, $half, $hgt, $true) | Out-Null; Start-Sleep -Milliseconds 1200
-        function MoveAbs($x, $y) { [Win.D]::mouse_event(0x8001, [uint32]($x * 65535 / $scr.Width), [uint32]($y * 65535 / $scr.Height), 0, [UIntPtr]::Zero) }
+        function MoveAbs($x, $y) { [SafeInput]::mouse_event(0x8001, [uint32]($x * 65535 / $scr.Width), [uint32]($y * 65535 / $scr.Height), 0, [UIntPtr]::Zero) }
         $row = $null; foreach ($i in $win.FindAll($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::ListItem)))) { if ($i.FindFirst($TS::Descendants, (ByName "top"))) { $row = $i; break } }
         Check ($null -ne $row) "drag order: the folder row is there"
         if ($row) {
             $r = $row.Current.BoundingRectangle; $sx = [int]($r.X + $r.Width / 2); $sy = [int]($r.Y + $r.Height / 2)
             $er = $ex.Current.BoundingRectangle; $tx = [int]($er.X + $er.Width / 2); $ty = [int]($er.Y + $er.Height * 0.6)
             [Win.D]::SetCursorPos($sx, $sy) | Out-Null; Start-Sleep -Milliseconds 500
-            [Win.D]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [Win.D]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 700
-            [Win.D]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 300
+            [SafeInput]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [SafeInput]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 700
+            [SafeInput]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 300
             for ($i = 1; $i -le 25; $i++) { MoveAbs ($sx + 4 * $i) ($sy + 2 * $i); Start-Sleep -Milliseconds 25 }
             $sx += 100; $sy += 50
             for ($i = 1; $i -le 25; $i++) { MoveAbs ([int]($sx + ($tx - $sx) * $i / 25)) ([int]($sy + ($ty - $sy) * $i / 25)); Start-Sleep -Milliseconds 40 }
             Start-Sleep -Milliseconds 600
-            [Win.D]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
+            [SafeInput]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
             Start-Sleep -Seconds 3
         }
         # a question of Explorer's copy engine (a dialog of the explorer process): note it and close it
@@ -5184,7 +5728,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
         Check (& $all) "drag order: the whole tree arrived ($((Get-ChildItem "$dg\$dn" -Recurse -File | ForEach-Object Name) -join ', '))"
         try { $ex.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close() } catch { }
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     }
 
     if (Want "dragtemp") {
@@ -5194,7 +5738,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
     $dg = Join-Path $t "dragtemp"; $dn = "lztemp" + (Get-Date -Format HHmmss); New-Item -ItemType Directory "$dg\$dn" | Out-Null; Copy-Item "$t\sample.zip" "$dg\sample.zip"
     $tmpRoot = Join-Path $env:TEMP "LycanZip\open"
     function Drag-Dirs { @(Get-ChildItem $tmpRoot -Filter "drag-*" -ErrorAction SilentlyContinue).Count }
-    $p = Start-App "$dg\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 800
+    $p = Start-App "$dg\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
     $scr = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
     Start-Process explorer.exe "`"$dg\$dn`""
     $ex = $null; $end = (Get-Date).AddSeconds(15)
@@ -5206,20 +5750,20 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
         $half = [int]($scr.Width / 2); $hgt = [int]($scr.Height - 120)
         [Win.D]::ShowWindow([IntPtr]$ex.Current.NativeWindowHandle, 9) | Out-Null; [Win.D]::MoveWindow([IntPtr]$ex.Current.NativeWindowHandle, $half, 0, $half, $hgt, $true) | Out-Null
         [Win.D]::MoveWindow($p.MainWindowHandle, 0, 0, $half, $hgt, $true) | Out-Null; Start-Sleep -Milliseconds 1200
-        function MoveAbs($x, $y) { [Win.D]::mouse_event(0x8001, [uint32]($x * 65535 / $scr.Width), [uint32]($y * 65535 / $scr.Height), 0, [UIntPtr]::Zero) }
+        function MoveAbs($x, $y) { [SafeInput]::mouse_event(0x8001, [uint32]($x * 65535 / $scr.Width), [uint32]($y * 65535 / $scr.Height), 0, [UIntPtr]::Zero) }
         $row = $null; foreach ($i in $win.FindAll($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::ListItem)))) { if ($i.FindFirst($TS::Descendants, (ByName "readme.txt"))) { $row = $i; break } }
         $before = Drag-Dirs
         if ($row) {
             $r = $row.Current.BoundingRectangle; $sx = [int]($r.X + $r.Width / 2); $sy = [int]($r.Y + $r.Height / 2)
             $er = $ex.Current.BoundingRectangle; $tx = [int]($er.X + $er.Width / 2); $ty = [int]($er.Y + $er.Height * 0.6)
             [Win.D]::SetCursorPos($sx, $sy) | Out-Null; Start-Sleep -Milliseconds 500
-            [Win.D]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [Win.D]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 700
-            [Win.D]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 300
+            [SafeInput]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [SafeInput]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 700
+            [SafeInput]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 300
             for ($i = 1; $i -le 25; $i++) { MoveAbs ($sx + 4 * $i) ($sy + 2 * $i); Start-Sleep -Milliseconds 25 }
             $sx += 100; $sy += 50
             for ($i = 1; $i -le 25; $i++) { MoveAbs ([int]($sx + ($tx - $sx) * $i / 25)) ([int]($sy + ($ty - $sy) * $i / 25)); Start-Sleep -Milliseconds 40 }
             Start-Sleep -Milliseconds 600
-            [Win.D]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
+            [SafeInput]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
             Start-Sleep -Seconds 3
         }
         $end = (Get-Date).AddSeconds(20); while (-not (Test-Path "$dg\$dn\readme.txt") -and (Get-Date) -lt $end) { Start-Sleep -Milliseconds 400 }  # the unpacking happens when Explorer asks: give it time
@@ -5232,19 +5776,19 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
             $r = $rootText.Current.BoundingRectangle; $sx = [int]($r.X + $r.Width / 2); $sy = [int]($r.Y + $r.Height / 2)
             $er = $ex.Current.BoundingRectangle; $tx = [int]($er.X + $er.Width / 2); $ty = [int]($er.Y + $er.Height * 0.6)
             [Win.D]::SetCursorPos($sx, $sy) | Out-Null; Start-Sleep -Milliseconds 500
-            [Win.D]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 300
+            [SafeInput]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 300
             for ($i = 1; $i -le 25; $i++) { MoveAbs ($sx + 4 * $i) ($sy + 2 * $i); Start-Sleep -Milliseconds 25 }
             $sx += 100; $sy += 50
             for ($i = 1; $i -le 25; $i++) { MoveAbs ([int]($sx + ($tx - $sx) * $i / 25)) ([int]($sy + ($ty - $sy) * $i / 25)); Start-Sleep -Milliseconds 40 }
             Start-Sleep -Milliseconds 600
-            [Win.D]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
+            [SafeInput]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
             Start-Sleep -Seconds 3
         }
         $end = (Get-Date).AddSeconds(20); while (-not (Test-Path "$dg\$dn\sample\readme.txt") -and (Get-Date) -lt $end) { Start-Sleep -Milliseconds 400 }
         Check (Test-Path "$dg\$dn\sample\readme.txt") "drag to temp: the root of the tree dropped on Explorer is a folder named after the archive"
         try { $ex.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close() } catch { }
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Reset-State
     }
 
@@ -5253,29 +5797,29 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
     # ===== 38. The folder tree: right-click menus, delete the archive, drag a folder / the archive out =====
     $tm = Join-Path $t "treemenu"; New-Item -ItemType Directory $tm -Force | Out-Null
     Copy-Item "$t\sample.zip" "$tm\sample.zip"
-    $p = Start-App "$tm\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 1200
+    $p = Start-App "$tm\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 1200
     function Tree-Text($name) { $tr = Find $win "資料夾樹"; foreach ($e in $tr.FindAll($TS::Descendants, (ByName $name))) { if ($e.Current.ControlType.ProgrammaticName -eq "ControlType.Text") { return $e } }; return $null }
-    function Right-Click($el) { $r = $el.Current.BoundingRectangle; [Win.D]::SetCursorPos([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2)) | Out-Null; Start-Sleep -Milliseconds 300; [Win.D]::mouse_event(8,0,0,0,[UIntPtr]::Zero); [Win.D]::mouse_event(16,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 700 }
+    function Right-Click($el) { $r = $el.Current.BoundingRectangle; [Win.D]::SetCursorPos([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2)) | Out-Null; Start-Sleep -Milliseconds 300; [SafeInput]::mouse_event(8,0,0,0,[UIntPtr]::Zero); [SafeInput]::mouse_event(16,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 700 }
     $root = Tree-Text "sample.zip"
     Check ($null -ne $root) "tree: the root node shows the archive's name"
     if ($root) {
         Right-Click $root
         Check (($null -ne (Find $win "刪除壓縮檔…")) -and ($null -ne (Find $win "內容")) -and ($null -ne (Find $win "在檔案總管顯示")) -and ($null -ne (Find $win "測試完整性"))) "tree: right-click on the root: the archive's menu (delete, properties, show in Explorer, test)"
-        [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 400
+        [SafeInput]::SendWait("{ESC}"); Start-Sleep -Milliseconds 400
     }
     $folder = Tree-Text "資料夾"
     Check ($null -ne $folder) "tree: the folder node is listed"
     if ($folder) {
         Right-Click $folder
-        Check (($null -ne (Find $win "解壓選取項目到此處")) -and ($null -ne (Find $win "複製路徑")) -and ($null -ne (Find $win "開啟資料夾"))) "tree: right-click on a folder: the same menu as the list's folders"
+        Check (($null -ne (Find $win "將選取的項目解壓縮到此處")) -and ($null -ne (Find $win "複製路徑")) -and ($null -ne (Find $win "開啟資料夾"))) "tree: right-click on a folder: the same menu as the list's folders"
         Check ($null -eq (Find $win "刪除壓縮檔…")) "tree: a folder has no 'delete the archive'"
-        $x = Find $win "解壓選取項目到此處"; if ($x) { Click $x }
+        $x = Find $win "將選取的項目解壓縮到此處"; if ($x) { Click $x }
         $end = (Get-Date).AddSeconds(15); while (-not (Test-Path "$tm\資料夾\a.txt") -and (Get-Date) -lt $end) { Start-Sleep -Milliseconds 300 }
         Check ((Test-Path "$tm\資料夾\a.txt") -and (Test-Path "$tm\資料夾\sub\b.bin")) "tree: 'extract here' on a folder puts the folder (with its name) next to the archive"
     }
 
     # a double click on a row opens and closes it; on the chevron it does not toggle one time too many
-    function Double-Click($el, $dx = $null) { $r = $el.Current.BoundingRectangle; $x = if ($null -ne $dx) { [int]($r.X + $dx) } else { [int]($r.X + $r.Width / 2) }; [Win.D]::SetCursorPos($x, [int]($r.Y + $r.Height / 2)) | Out-Null; Start-Sleep -Milliseconds 300; 1..2 | ForEach-Object { [Win.D]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [Win.D]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 60 }; Start-Sleep -Milliseconds 700 }
+    function Double-Click($el, $dx = $null) { $r = $el.Current.BoundingRectangle; $x = if ($null -ne $dx) { [int]($r.X + $dx) } else { [int]($r.X + $r.Width / 2) }; [Win.D]::SetCursorPos($x, [int]($r.Y + $r.Height / 2)) | Out-Null; Start-Sleep -Milliseconds 300; 1..2 | ForEach-Object { [SafeInput]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [SafeInput]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 60 }; Start-Sleep -Milliseconds 700 }
     $folder = Tree-Text "資料夾"
     if ($folder) {
         $open0 = $null -ne (Tree-Text "sub")
@@ -5297,14 +5841,14 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
         Right-Click $root
         $d = Find $win "刪除壓縮檔…"; if ($d) { Click $d }
         Check ($null -ne (Wait-Find $win "刪除壓縮檔？" 6)) "delete archive: the question appears"
-        Check ($null -ne (Find $win "以後直接刪除，不再詢問")) "delete archive: with a 'do not ask again' check box"
+        Check ($null -ne (Find $win "之後直接刪除，不再詢問")) "delete archive: with a 'do not ask again' check box"
         Click (Find $win "取消"); Start-Sleep -Milliseconds 600
         Check (Test-Path "$tm\sample.zip") "delete archive: cancelling keeps the file"
         Right-Click $root
         $d = Find $win "刪除壓縮檔…"; if ($d) { Click $d }
         Wait-Find $win "刪除壓縮檔？" 6 | Out-Null
-        $cb = Find $win "以後直接刪除，不再詢問"; if ($cb) { Click $cb; Start-Sleep -Milliseconds 300 }
-        Click (Find $win "移到資源回收筒")
+        $cb = Find $win "之後直接刪除，不再詢問"; if ($cb) { Click $cb; Start-Sleep -Milliseconds 300 }
+        Click (Find $win "移至資源回收筒")
         $end = (Get-Date).AddSeconds(10); while ((Test-Path "$tm\sample.zip") -and (Get-Date) -lt $end) { Start-Sleep -Milliseconds 300 }
         Check (-not (Test-Path "$tm\sample.zip")) "delete archive: the archive is gone"
         Check ($null -ne (Wait-Find $win "開啟壓縮檔" 6)) "delete archive: back on the home page"
@@ -5312,8 +5856,8 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
     }
     # asked no more: the next delete goes straight through
     Copy-Item "$t\sample.zip" "$tm\second.zip"
-    Stop-Process -Id $p.Id -Force; Start-Sleep -Milliseconds 500
-    $p = Start-App "$tm\second.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 1200
+    Stop-AndWait $p; Start-Sleep -Milliseconds 500
+    $p = Start-App "$tm\second.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 1200
     $root = Tree-Text "second.zip"
     if ($root) {
         Right-Click $root
@@ -5322,13 +5866,13 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
         Check (-not (Test-Path "$tm\second.zip")) "delete archive: with the question off the archive is deleted at once"
         Check ($null -ne (Wait-Find $win "開啟壓縮檔" 6)) "delete archive: and the home page is shown"
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
 
     # drag out of the tree: the root = a folder named after the archive; a folder = the folder
     Reset-State
     $dn = "lztree" + (Get-Date -Format HHmmss); New-Item -ItemType Directory "$tm\$dn" | Out-Null
     Copy-Item "$t\sample.zip" "$tm\sample.zip"
-    $p = Start-App "$tm\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 1200
+    $p = Start-App "$tm\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 1200
     $scr = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
     Start-Process explorer.exe "`"$tm\$dn`""
     $ex = $null; $end = (Get-Date).AddSeconds(15)
@@ -5342,18 +5886,18 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
         # below 640 px (in logical pixels) the app hides the tree: half of a 1080p screen at 150% is just too narrow
         $appW = [Math]::Max($half, [int](700 * [Win.D]::GetDpiForWindow($p.MainWindowHandle) / 96.0))
         [Win.D]::MoveWindow($p.MainWindowHandle, 0, 0, $appW, $hgt, $true) | Out-Null; Start-Sleep -Milliseconds 1200
-        function MoveAbs($x, $y) { [Win.D]::mouse_event(0x8001, [uint32]($x * 65535 / $scr.Width), [uint32]($y * 65535 / $scr.Height), 0, [UIntPtr]::Zero) }
+        function MoveAbs($x, $y) { [SafeInput]::mouse_event(0x8001, [uint32]($x * 65535 / $scr.Width), [uint32]($y * 65535 / $scr.Height), 0, [UIntPtr]::Zero) }
         function Drag-TreeItem($name) {
             $el = Tree-Text $name; if (-not $el) { return }
             $r = $el.Current.BoundingRectangle; $sx = [int]($r.X + $r.Width / 2); $sy = [int]($r.Y + $r.Height / 2)
             $er = $ex.Current.BoundingRectangle; $tx = [int]($er.X + $er.Width / 2); $ty = [int]($er.Y + $er.Height * 0.6)
             [Win.D]::SetCursorPos($sx, $sy) | Out-Null; Start-Sleep -Milliseconds 500
-            [Win.D]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 300
+            [SafeInput]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 300
             for ($i = 1; $i -le 25; $i++) { MoveAbs ($sx + 4 * $i) ($sy + 2 * $i); Start-Sleep -Milliseconds 25 }
             $sx += 100; $sy += 50
             for ($i = 1; $i -le 25; $i++) { MoveAbs ([int]($sx + ($tx - $sx) * $i / 25)) ([int]($sy + ($ty - $sy) * $i / 25)); Start-Sleep -Milliseconds 40 }
             Start-Sleep -Milliseconds 600
-            [Win.D]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
+            [SafeInput]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
             Start-Sleep -Seconds 3
         }
         Drag-TreeItem "資料夾"
@@ -5362,7 +5906,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
         Check ((Test-Path "$tm\$dn\sample\readme.txt") -and (Test-Path "$tm\$dn\sample\資料夾\a.txt")) "tree drag: the root dropped on Explorer is a folder named after the archive (sample\)"
         try { $ex.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close() } catch { }
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Reset-State
     }
 
@@ -5374,33 +5918,33 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
     $bmp.Save("$pf\src\pic1.png", [System.Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
     Push-Location "$pf\src"; 7z a -tzip "$pf\one.zip" ".\pic1.png" | Out-Null; 7z a -tzip "$pf\two.zip" ".\pic1.png" | Out-Null; Pop-Location
     $env:LYCAN_TEST_NO_OPEN = "1"   # the associated program is not started; the extraction for it still runs
-    $p = Start-App "$pf\one.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 900
+    $p = Start-App "$pf\one.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 900
     $imgRow = Find-Row $win "pic1.png"
     Check ($null -ne $imgRow) "preview fix: the archive lists the picture"
     if ($imgRow) {
         $imgRow.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 500
-        [System.Windows.Forms.SendKeys]::SendWait("%p")
+        [SafeInput]::SendWait("%p")
         $pw = $null; $end = (Get-Date).AddSeconds(12); do { $pw = Preview-Window; if (-not $pw) { Start-Sleep -Milliseconds 300 } } while (-not $pw -and (Get-Date) -lt $end)
         Check ($null -ne $pw) "preview fix: the preview opens"
         if ($pw) {
             Start-Sleep -Milliseconds 1200
             # the first thing that has the focus is a toolbar button: Enter used to press that button instead
-            [System.Windows.Forms.SendKeys]::SendWait("{ENTER}"); Start-Sleep -Milliseconds 2500
+            [SafeInput]::SendWait("{ENTER}"); Start-Sleep -Milliseconds 2500
             $done = (All-Elements $win) | Where-Object { $_.Current.Name -like "完成*" } | Select-Object -First 1
             Check ($null -ne $done) "preview fix: Enter opens the picture with its program (the main window ran the extraction)"
         }
     }
     Remove-Item Env:LYCAN_TEST_NO_OPEN -ErrorAction SilentlyContinue
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
 
     # one window for every archive: the previews of the old archive must not stay
     Reset-State
     Set-Content $settingsFile "open_archive_in=replace`n" -Encoding ascii
-    $p = Start-App "$pf\one.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 900
+    $p = Start-App "$pf\one.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 900
     $imgRow = Find-Row $win "pic1.png"
     if ($imgRow) {
         $imgRow.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 500
-        [System.Windows.Forms.SendKeys]::SendWait("%p")
+        [SafeInput]::SendWait("%p")
         $pw = $null; $end = (Get-Date).AddSeconds(12); do { $pw = Preview-Window; if (-not $pw) { Start-Sleep -Milliseconds 300 } } while (-not $pw -and (Get-Date) -lt $end)
         Check ($null -ne $pw) "preview fix: a preview is open on the first archive"
         $q = Start-Raw @((Q "$pf\two.zip"))   # forwarded to this window, which shows it instead of one.zip
@@ -5408,7 +5952,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
         Check ($null -ne (Find $win "two.zip")) "preview fix: the window now shows the second archive"
         Check ($null -eq (Preview-Window)) "preview fix: the preview of the first archive was closed"
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Reset-State
     }
 
@@ -5442,7 +5986,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
         Remove-Item "$ss\out.zip" -ErrorAction SilentlyContinue
         Click (Find $w2 "開始壓縮")
         Check (Wait-Exit $p 30) "smart store ($round): the window closes after compressing"
-        if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+        if (-not $p.HasExited) { Stop-AndWait $p }
         $outZip = Get-ChildItem $ss -Filter "*.zip" | Select-Object -First 1
         Check ($null -ne $outZip) "smart store ($round): an archive was made"
         if ($outZip) {
@@ -5471,7 +6015,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
     }
     $addPath = Join-Path $md "added file.txt"; Set-Content $addPath ("added " * 100)
     $env:LYCAN_TEST_ADD_PATHS = $addPath
-    $p = Start-App "$md\work.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 1200
+    $p = Start-App "$md\work.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 1200
 
     # the toolbar button and its menu
     $addBtn = Find $win "加入到壓縮檔"
@@ -5479,7 +6023,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
     if ($addBtn) {
         Click $addBtn; Start-Sleep -Milliseconds 500
         Check (($null -ne (Find $win "加入檔案…")) -and ($null -ne (Find $win "加入資料夾…")) -and ($null -ne (Find $win "新增資料夾…"))) "modify: the add menu offers files, folder and new folder"
-        [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 300
+        [SafeInput]::SendWait("{ESC}"); Start-Sleep -Milliseconds 300
     }
 
     # new folder: a bad name keeps the question open, a good one makes the folder and shows it selected
@@ -5502,7 +6046,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
     Check ($null -ne $row) "modify: the list shows readme.txt"
     if ($row) {
         $row.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 400
-        [System.Windows.Forms.SendKeys]::SendWait("{F2}")
+        [SafeInput]::SendWait("{F2}")
         $nameBox = Wait-Find $win "名稱" 6
         Check ($null -ne $nameBox) "modify: F2 asks for the new name"
         if ($nameBox) { Type-Into $nameBox "說明.txt"; Click (Find $win "確定") }
@@ -5515,14 +6059,14 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
     Check ($null -ne $row) "modify: the renamed item is in the list (selected after the change)"
     if ($row) {
         $row.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 400
-        [System.Windows.Forms.SendKeys]::SendWait("{DELETE}")
-        Check ($null -ne (Wait-Find $win "從壓縮檔刪除？" 6)) "modify: Delete asks first"
-        Check ($null -ne (Find $win "以後直接刪除，不再詢問")) "modify: the question has a 'do not ask again' check box"
+        [SafeInput]::SendWait("{DELETE}")
+        Check ($null -ne (Wait-Find $win "要從壓縮檔刪除嗎？" 6)) "modify: Delete asks first"
+        Check ($null -ne (Find $win "之後直接刪除，不再詢問")) "modify: the question has a 'do not ask again' check box"
         Click (Find $win "取消"); Start-Sleep -Milliseconds 600
         Check ((Listing "$md\work.zip").Contains("說明.txt")) "modify: cancelling keeps the item"
-        [System.Windows.Forms.SendKeys]::SendWait("{DELETE}")
-        Wait-Find $win "從壓縮檔刪除？" 6 | Out-Null
-        Click (Find $win "以後直接刪除，不再詢問"); Start-Sleep -Milliseconds 300
+        [SafeInput]::SendWait("{DELETE}")
+        Wait-Find $win "要從壓縮檔刪除嗎？" 6 | Out-Null
+        Click (Find $win "之後直接刪除，不再詢問"); Start-Sleep -Milliseconds 300
         Click (Find $win "刪除")
         Check (Wait-Listing "$md\work.zip" "說明.txt" $false) "modify: confirming removes the item from the archive"
         Check ((Get-Content $settingsFile -Raw -Encoding UTF8) -match "confirm_delete_entries=false") "modify: the check box turned the question off"
@@ -5555,22 +6099,22 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
     if ($row) {
         $row.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 400
         $rr = $row.Current.BoundingRectangle; [Win.D]::SetCursorPos([int]($rr.X + $rr.Width / 2), [int]($rr.Y + $rr.Height / 2)) | Out-Null; Start-Sleep -Milliseconds 300
-        [Win.D]::mouse_event(8,0,0,0,[UIntPtr]::Zero); [Win.D]::mouse_event(16,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 700
+        [SafeInput]::mouse_event(8,0,0,0,[UIntPtr]::Zero); [SafeInput]::mouse_event(16,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 700
         Check (($null -ne (Find $win "重新命名")) -and ($null -ne (Find $win "刪除")) -and ($null -ne (Find $win "加入檔案到此資料夾…"))) "modify: the item menu has add to this folder, rename and delete"
-        [System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Milliseconds 400
+        [SafeInput]::SendWait("{ESC}"); Start-Sleep -Milliseconds 400
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
 
     # a format that cannot be changed: a message, nothing happens (drop and menu)
     Set-Content "$md\keep.txt" "keep"
     Push-Location $md; 7z a -ttar "$md\plain.tar" ".\keep.txt" | Out-Null; 7z a -tgzip "$md\plain.tar.gz" "$md\plain.tar" | Out-Null; Pop-Location
     $before = (Get-Item "$md\plain.tar.gz").Length
-    $p = Start-App "$md\plain.tar.gz"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 1200
+    $p = Start-App "$md\plain.tar.gz"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 1200
     Click (Find $win "加入到壓縮檔"); Start-Sleep -Milliseconds 400
     Click (Wait-Find $win "新增資料夾…" 5)
     Check ($null -ne (Wait-Find $win "無法直接修改此類壓縮檔" 6)) "modify: a tar.gz says it cannot be changed"
     Check ((Get-Item "$md\plain.tar.gz").Length -eq $before) "modify: the tar.gz is untouched"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Remove-Item Env:LYCAN_TEST_ADD_PATHS -ErrorAction SilentlyContinue
     Reset-State
     }
@@ -5592,13 +6136,13 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
         return $hit
     }
     $env:LYCAN_TEST_NO_OPEN = "1"   # the editor is not started: the test saves the file itself
-    $p = Start-App "$ef\work.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 1200
+    $p = Start-App "$ef\work.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 1200
     $row = Find-Row $win "readme.txt"
     Check ($null -ne $row) "edit: the list shows readme.txt"
     if ($row) {
         $row.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 400
         $rr = $row.Current.BoundingRectangle; [Win.D]::SetCursorPos([int]($rr.X + $rr.Width / 2), [int]($rr.Y + $rr.Height / 2)) | Out-Null; Start-Sleep -Milliseconds 300
-        [Win.D]::mouse_event(8,0,0,0,[UIntPtr]::Zero); [Win.D]::mouse_event(16,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 700
+        [SafeInput]::mouse_event(8,0,0,0,[UIntPtr]::Zero); [SafeInput]::mouse_event(16,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 700
         $mi = Find $win "編輯並存回壓縮檔"
         Check ($null -ne $mi) "edit: the item menu offers 'edit and put back into the archive'"
         if ($mi) { Click $mi }
@@ -5614,12 +6158,12 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
         if ($file) {
             # saved, but "not now": asked, nothing changes
             Set-Content $file "edit number one"
-            Check ($null -ne (Wait-Find $win "存回壓縮檔？" 12)) "edit: after saving the window asks whether to put it back"
+            Check ($null -ne (Wait-Find $win "要存回壓縮檔嗎？" 12)) "edit: after saving the window asks whether to put it back"
             Click (Find $win "暫不存回"); Start-Sleep -Milliseconds 1500
             Check (-not (Wait-Entry "$ef\work.zip" "readme.txt" "edit number one*" 2)) "edit: 'not now' leaves the archive as it was"
             # saved again: put back, and "do not ask again"
             Set-Content $file "edit number two"
-            Check ($null -ne (Wait-Find $win "存回壓縮檔？" 12)) "edit: a new save asks again"
+            Check ($null -ne (Wait-Find $win "要存回壓縮檔嗎？" 12)) "edit: a new save asks again"
             Click (Find $win "之後直接存回，不再詢問"); Start-Sleep -Milliseconds 300
             Click (Find $win "存回")
             Check (Wait-Entry "$ef\work.zip" "readme.txt" "edit number two*") "edit: 'put back' changes the file in the archive"
@@ -5628,25 +6172,25 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
             # now it goes back by itself
             Set-Content $file "edit number three"
             Check (Wait-Entry "$ef\work.zip" "readme.txt" "edit number three*" 25) "edit: with the question off a saved file goes back by itself"
-            Check ($null -eq (Find $win "存回壓縮檔？")) "edit: no question was asked the third time"
+            Check ($null -eq (Find $win "要存回壓縮檔嗎？")) "edit: no question was asked the third time"
         }
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
 
     # a format that cannot be changed: a message
     Set-Content "$ef\keep.txt" "keep"
     Push-Location $ef; 7z a -ttar "$ef\plain.tar" ".\keep.txt" | Out-Null; 7z a -tgzip "$ef\plain.tar.gz" "$ef\plain.tar" | Out-Null; Pop-Location
-    $p = Start-App "$ef\plain.tar.gz"; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 1200
+    $p = Start-App "$ef\plain.tar.gz"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 1200
     $row = Find-Row $win "keep.txt"
     if ($row) {
         $row.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 400
         $rr = $row.Current.BoundingRectangle; [Win.D]::SetCursorPos([int]($rr.X + $rr.Width / 2), [int]($rr.Y + $rr.Height / 2)) | Out-Null; Start-Sleep -Milliseconds 300
-        [Win.D]::mouse_event(8,0,0,0,[UIntPtr]::Zero); [Win.D]::mouse_event(16,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 700
+        [SafeInput]::mouse_event(8,0,0,0,[UIntPtr]::Zero); [SafeInput]::mouse_event(16,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 700
         $mi = Find $win "編輯並存回壓縮檔"
         if ($mi) { Click $mi }
         Check ($null -ne (Wait-Find $win "無法直接修改此類壓縮檔" 6)) "edit: a tar.gz says it cannot be edited"
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Remove-Item Env:LYCAN_TEST_NO_OPEN -ErrorAction SilentlyContinue
     Reset-State
     }
@@ -5659,7 +6203,7 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
     Set-Content "$sc\src\bad.txt" "xx LYCAN-TEST-THREAT xx"
     Push-Location "$sc\src"; 7z a -tzip "$sc\clean.zip" ".\clean.txt" | Out-Null; 7z a -tzip "$sc\bad.zip" ".\clean.txt" ".\bad.txt" | Out-Null; Pop-Location
     function Run-Scan($arc) {
-        $p = Start-App $arc; $win = Get-Win $p; Wait-Find $win "解壓縮到此" | Out-Null; Start-Sleep -Milliseconds 1000
+        $p = Start-App $arc; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 1000
         Click (Find $win "其他選項"); Start-Sleep -Milliseconds 500
         $mi = Wait-Find $win "掃描惡意程式" 5
         if ($mi) { Click $mi }
@@ -5669,18 +6213,18 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
     $r = Run-Scan "$sc\clean.zip"; $p = $r[0]; $win = $r[1]
     Check ($null -ne $r[2]) "scan: the 'other options' menu offers 'scan for malware'"
     Check (Has-Text $win "*已掃描 1 個檔案*未發現威脅*" 20) "scan: a clean archive: the card says what was scanned and that nothing was found"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     $r = Run-Scan "$sc\bad.zip"; $p = $r[0]; $win = $r[1]
     Check ($null -ne (Wait-Find $win "發現可疑的檔案" 20)) "scan: a suspicious file: a message says so"
     Check (Has-Text $win "*bad.txt*" 3) "scan: the message names the file"
     Click (Find $win "確定"); Start-Sleep -Milliseconds 500
     Check (Has-Text $win "*發現 1 個可疑的檔案*" 5) "scan: the card of the task says one suspicious file was found"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Remove-Item Env:LYCAN_TEST_SCAN_FAKE
     # the real scanner of this machine: either it runs, or it says why it cannot
     $r = Run-Scan "$sc\clean.zip"; $p = $r[0]; $win = $r[1]
     Check ((Has-Text $win "*已掃描 1 個檔案*" 25) -or (Has-Text $win "*無法掃描*" 2)) "scan: with the real AMSI the scan ends (a result, or the reason why not)"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Reset-State
     }
 
@@ -5694,33 +6238,33 @@ with tarfile.open(sys.argv[1], "w", format=tarfile.GNU_FORMAT, encoding="cp932")
     # 1. open the second volume, choose 'open the first volume'
     $p = Start-Raw @((Q "$vl\split.7z.002")); $win = Get-Win $p
     Check ($null -ne (Wait-Find $win "這是分割壓縮檔的後續分卷" 12)) "volumes: opening volume 2 asks about the first volume"
-    Check ($null -ne (Find $win "仍開啟這一卷")) "volumes: the question also offers to open this volume anyway"
+    Check ($null -ne (Find $win "仍要開啟此分卷")) "volumes: the question also offers to open this volume anyway"
     Click (Find $win "開啟第一卷")
-    Check ($null -ne (Wait-Find $win "解壓縮到此" 15)) "volumes: choosing 'open the first volume' opens an archive"
+    Check ($null -ne (Wait-Find $win "解壓縮到此處" 15)) "volumes: choosing 'open the first volume' opens an archive"
     Check (Has-Text $win "*split.7z.001*" 5) "volumes: the window shows the first volume (split.7z.001)"
     Check ($null -ne (Find-Row $win "data.bin")) "volumes: the whole content is listed (data.bin)"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     # 2. 'open this volume anyway': it is asked again every time, and this time the choice is the other one
     $p = Start-Raw @((Q "$vl\split.7z.002")); $win = Get-Win $p
     Check ($null -ne (Wait-Find $win "這是分割壓縮檔的後續分卷" 12)) "volumes: asked again the next time (never automatic)"
-    Click (Find $win "仍開啟這一卷")
+    Click (Find $win "仍要開啟此分卷")
     Start-Sleep -Seconds 3
     Check ((Has-Text $win "*split.7z.002*" 8) -or ($null -ne (Find $win "開啟壓縮檔"))) "volumes: 'anyway' opens volume 2 itself (or fails the way a lone volume does)"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     # 3. cancel: nothing is opened
     $p = Start-Raw @((Q "$vl\split.7z.003")); $win = Get-Win $p
     if (Test-Path "$vl\split.7z.003") {
         Wait-Find $win "這是分割壓縮檔的後續分卷" 12 | Out-Null
         Click (Find $win "取消"); Start-Sleep -Seconds 2
-        Check ($null -eq (Find $win "解壓縮到此")) "volumes: cancelling opens nothing"
+        Check ($null -eq (Find $win "解壓縮到此處")) "volumes: cancelling opens nothing"
     }
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     # 4. the first volume is not there: no question (nothing to offer); the volume opens with a note
     Copy-Item "$vl\split.7z.002" "$vl\alone\split.7z.002"
     $p = Start-Raw @((Q "$vl\alone\split.7z.002")); $win = Get-Win $p
     Start-Sleep -Seconds 4
     Check ($null -eq (Find $win "這是分割壓縮檔的後續分卷")) "volumes: without the first volume next to it there is no question"
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Stop-AndWait $p
     Reset-State
     }
 
@@ -5730,9 +6274,19 @@ catch {
     $failures++
 }
 finally {
-    Get-Process LycanZip -ErrorAction SilentlyContinue | Stop-Process -Force
+    Stop-AndWait (Get-Tested LycanZip)
+    Get-TestFolders | ForEach-Object { $_.Quit() }   # after a script error a window of Explorer would stay in front of everything
     foreach ($f in @($portable, $settingsFile)) { if (Test-Path $f) { Remove-Item -LiteralPath $f -Force } }
     if (-not $KeepShots) { }  # screenshots are kept in app\shots (excluded by .gitignore)
+}
+# A crash while the window closes changes nothing the sections look at: Windows wrote it down (the "crash" section crashes on purpose)
+if ($script:ran) {
+    Start-Sleep -Seconds 3
+    $crashes = @(Get-WinEvent -FilterHashtable @{ LogName = "Application"; ProviderName = "Application Error"; Id = 1000; StartTime = $script:ran[0].At } -ErrorAction SilentlyContinue |
+        Where-Object { $_.Properties[10].Value -eq $exe } | ForEach-Object {
+            $at = $_.TimeCreated; $in = ($script:ran | Where-Object { $_.At -le $at } | Select-Object -Last 1).Name
+            if ($in -ne "crash") { "$in $($at.ToString('HH:mm:ss')) $($_.Properties[6].Value) in $($_.Properties[3].Value), pid $($_.Properties[8].Value)" } })
+    Check ($crashes.Count -eq 0) "no crash of LycanZip in the Windows event log $($crashes -join '; ')"
 }
 Write-Host "FAILURES: $failures"
 exit $(if ($failures) { 1 } else { 0 })

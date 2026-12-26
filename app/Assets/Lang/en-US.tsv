@@ -79,14 +79,14 @@ main.appearance	Appearance
 main.language	Language	
 main.interface_language_restart	Interface language. Restart LycanZip after changing it.	
 main.saved_takes_effect_after	Saved. Takes effect after a restart.	
-main.follow_system	Follow system	
+main.follow_system	Use system setting	
 main.theme	Theme	
-main.follow_system_fixed_light_dark	Follow system, or use light, dark, or high contrast	
+main.follow_system_fixed_light_dark	Use the system setting, or use light, dark, or high contrast	
 main.light	Light	
 main.dark	Dark	
 main.high_contrast_black	High contrast (black)	
 main.accent_color	Accent color	
-main.accent_color_buttons_selection	The accent color for buttons, selection, progress, and links. "Follow system" uses the Windows accent color.	
+main.accent_color_buttons_selection	The accent color for buttons, selection, progress, and links. "Use system setting" uses the Windows accent color.	
 main.background	Background	
 main.full_gradient_plus_moonlit_scene	Full: gradient and the moonlit scene on the home page. Gradient only: background color only. Off: system material (Mica). The gradient follows the accent color and light or dark mode.	
 main.full	Full	
@@ -243,7 +243,7 @@ main.format_mode	Format and mode
 main.format	Format	
 main.zip_most_compatible_7z_compresses	ZIP is the most compatible; 7z compresses better and can encrypt file names; the TAR family is common on Linux / macOS.	
 main.mode	Mode	
-main.no_need_understand_parameters_just	No need to tweak complex parameters—just pick the mode that fits your needs.	
+main.no_need_understand_parameters_just	You don't need to know the individual parameters. Select the mode that fits your needs.	
 main.volume_label_optional	Volume label (optional)	
 main.file_name_by_default	The file name by default	
 main.volume_label	Volume label	
@@ -261,7 +261,7 @@ main.new_archive_read_once_after	Verify the new archive after creation to make s
 main.advanced_options	Advanced options	
 main.rarely_needed_leave_defaults_if	Rarely needed. Leave the defaults if you're not sure.	
 main.compression_method	Compression method	
-main.auto_picks_by_format_mode_deflate	"Auto" chooses by format and mode (Deflate for ZIP, LZMA2 for 7z).	
+main.auto_picks_by_format_mode_deflate	"Auto" selects by format and mode (Deflate for ZIP, LZMA2 for 7z).	
 main.compression_level	Compression level	
 main.overrides_level_mode_store_only	Overrides the mode's default compression level. "Store only" packs files without compression.	
 main.dictionary_size	Dictionary size	
@@ -346,7 +346,7 @@ main.integrity_test	Integrity test
 main.lycanzip_closed_unexpectedly_at	LycanZip closed unexpectedly at {0}.	
 main.open_at_time	{0} {0:archive was|archives were} open at the time:	
 main.not_finished	{0} {0:task was|tasks were} not finished:	
-main.destination_extraction_may_contain	The extraction folder might contain incomplete files. Please check its contents.	
+main.destination_extraction_may_contain	The extraction folder might contain incomplete files. Check its contents.	
 main.removed_unfinished_compression	Removed {0} incomplete temporary compression {0:file|files}.	
 main.crash_report_including_memory_dump	The crash report (including a memory dump) is in: {0}\nBefore sharing it, note that the dump can contain file paths and program memory contents.	
 main.lycanzip_closed_unexpectedly_last	LycanZip closed unexpectedly last time	
@@ -374,7 +374,7 @@ main.already_lycanzip	  ✓ Already LycanZip
 main.not_registered_yet_turn_on_switch	\n\nNot registered yet. Turn on the option above first.	
 main.cannot_update_file_associations	Can't update file associations	
 main.registered	Registered	
-main.lycanzip_can_now_handle_archives	LycanZip can now handle archives.\n\nWindows doesn't let apps change the default apps themselves. Select "Open default apps settings" and choose LycanZip for the formats you want.	
+main.lycanzip_can_now_handle_archives	LycanZip can now handle archives.\n\nWindows doesn't let apps change the default apps themselves. Select "Open default apps settings", and then select LycanZip for the formats you want.	
 main.cannot_open_settings	Can't open settings	
 main.please_open_settings_apps_default	Open "Settings → Apps → Default apps" manually.	
 main.menu_add_to_archive	Add to archive…	
@@ -402,7 +402,7 @@ main.templates_compress_with_template	Templates in the "Compress with a template
 main.cannot_update_right_click_menu	Can't update the context menu	
 main.pc_not_running_windows_11_there	This PC isn't running Windows 11, so there is no new-style context menu.	
 main.version_has_no_signed_menu_package	This version has no signed menu package yet, so it can't be turned on.	
-main.store_explorer_note	This is the Microsoft Store version. Its right-click menu and its file types are part of the package: Windows adds them when LycanZip is installed and removes them when it is uninstalled, so nothing needs to be registered here.\n• Right-click menu: on Windows 11 in the new menu and under Show more options, on Windows 10 in the normal menu. The switch below shows or hides it; the list further down chooses the entries.\n• File types: LycanZip is listed under Open with for archives. Only you can make it the default app, in the settings of Windows (Open default apps settings).	Note at the top of the Explorer tab, only in the Microsoft Store version
+main.store_explorer_note	This is the Microsoft Store version. Its context menu and its file types are part of the package: Windows adds them when LycanZip is installed and removes them when it is uninstalled, so nothing needs to be registered here.\n• Context menu: on Windows 11 in the new menu and under Show more options, on Windows 10 in the normal menu. The switch below shows or hides it; the list further down chooses the entries.\n• File types: LycanZip is listed under Open with for archives. Only you can make it the default app, in the settings of Windows (Open default apps settings).	Note at the top of the Explorer tab, only in the Microsoft Store version
 main.status_built_in	Built in	Status of the Windows 11 menu in the Microsoft Store version
 main.setup_skipped	Setup skipped	
 main.you_can_change_everything_later	You can change everything later in Settings.\n\nThe context menu and file associations aren't turned on. If you want them, turn them on in the File Explorer tab of Settings.	
@@ -457,9 +457,9 @@ main.filename_encoding_detected	Filename encoding detected automatically
 main.currently_using_if_file_names_look	Currently using {0}. If file names look garbled, switch the encoding at the top right.	
 main.found_matching_including	Found {0} {0:item|items} matching "{1}" (including subfolders)	
 main.list_all_suffix	(list all)	
-main.image_thumbnails_on_but_double	Image thumbnails are on, but {0}. Double-click an image to preview it.	
-main.archive_solid_so_no_thumbnails	this is a solid archive, so thumbnails are disabled (reading a single image requires decompressing all preceding data)	
-main.archive_format_cannot_read_single	this archive format can't read a single image on its own, so no thumbnails are made	
+main.no_thumbnails	No thumbnails	Status bar of an archive in the icon view, after "Solid archive  |  12 items". Keep it short
+main.archive_solid_so_no_thumbnails	Solid archives show no thumbnails, because reading one image means unpacking all the data before it. Double-click an image to preview it.	
+main.archive_format_cannot_read_single	This format can't read a single image on its own, so no thumbnails are shown. Double-click an image to preview it.	
 main.show_image_thumbnails_icon_view_not_supported_by_archive	Show image thumbnails in icon view (not supported by this archive: {0})	
 main.solid_compression	solid compression	
 main.format_limitation	format limitation	
@@ -590,7 +590,7 @@ main.update_existing_only	Update existing only
 main.only_files_archive_newer_on_disk	Only files that are already in the archive and newer on disk are updated. New files aren't added.	
 main.file_already_exists	File already exists	
 main.add_to_this_archive	Add to this archive	
-main.add_these_files_what_not	Add these files to the existing archive without recompressing current contents (choose how to handle conflicting file names below).	
+main.add_these_files_what_not	Add these files to the existing archive without recompressing current contents (select how to handle conflicting file names below).	
 main.save_as_new_file	Save as a new file	
 main.saved_as	Saved as "{0}".	
 main.replace	Replace it	
@@ -614,7 +614,7 @@ main.delete_from_archive	Delete from the archive?
 main.delete_one_from_archive	Delete "{0}" from the archive?	
 main.delete_these_items_from_archive	Delete these {0} items from the archive?	
 main.items_taken_out_archive_itself_not	Selected items will be permanently removed from the archive (not sent to the Recycle Bin). The original archive will be backed up as .bak.	
-main.items_taken_out_archive_itself_not_moved_recycle_bin_cannot_be	Selected items will be permanently removed from the archive (not sent to the Recycle Bin) and cannot be restored.	
+main.items_taken_out_archive_itself_not_moved_recycle_bin_cannot_be	Selected items will be permanently removed from the archive (not sent to the Recycle Bin) and can't be restored.	
 main.editing_after_you_save_you_asked	Editing "{0}". After saving, you'll be asked whether to update it in the archive.	
 main.archive_was_changed	The archive was changed	
 main.while_was_being_edited_another	While "{0}" was open for editing, the archive was modified by another program, so changes can't be saved back. Your edited file is saved at:\n{1}	
@@ -724,7 +724,7 @@ main.delete_template	Delete this template
 main.show_right_click_menu_compress	Show in the context menu under "Compress with a template"	
 main.fixed_format	(fixed for this format)	
 main.two_passwords_do_not_match	The two passwords don't match.	
-main.zip_passwords_can_only_use_letters	ZIP passwords can use only letters, digits, and common symbols. Choose 7z to use other characters.	
+main.zip_passwords_can_only_use_letters	ZIP passwords can use only letters, digits, and common symbols. Select 7z to use other characters.	
 main.zipcrypto_weakly_encrypted	ZipCrypto encryption is weak. For better security, use AES-256 ("Balanced" mode with "AES-256" encryption).	
 main.iso_images_not_compressed_do_not	ISO images aren't compressed and don't support passwords or splitting.	
 main.tar_family_does_not_support	The TAR family doesn't support passwords or splitting.	
@@ -826,7 +826,7 @@ main.no_format_can_only_be_extracted	No (this format can only be extracted)
 main.archive_comment	Archive comment	
 ## welcome
 welcome.welcome_lycanzip	Welcome to LycanZip	
-welcome.free_open_source_ad_free_light	A free, open-source, ad-free, lightweight archiver. Pick the settings you like. You can change them all later.	
+welcome.free_open_source_ad_free_light	A free, open-source, ad-free, lightweight archiver. Select the settings you like. You can change them all later.	
 welcome.language_changes_after_restart	Restart after changing the language.	
 welcome.short_sound_when_task_finishes	A short sound when a task finishes or fails. A sample plays when you turn it on.	
 welcome.when_show_animations_off_windows	If "Show animations" is off in Windows, nothing is animated, no matter what's set here.	
@@ -1113,7 +1113,7 @@ main.desktop	Desktop
 main.documents	Documents	
 main.downloads	Downloads	
 main.paste	Paste	
-scan.affected_item_note	Your antivirus software might list "lycanzip-cli.exe" (or LycanZip) as the "affected item". This is only because LycanZip passed the data stream to the antivirus for scanning—nothing was written to disk, and LycanZip itself is not infected.	
+scan.affected_item_note	Your antivirus software might list "lycanzip-cli.exe" (or LycanZip) as the "affected item". This is only because LycanZip passed the data stream to the antivirus for scanning—nothing was written to disk, and LycanZip itself isn't infected.	
 ## core
 core.cannot_list_folder	{0}: can't list folder	A warning of the compressor. {0} = the path of the folder
 core.skipped_link	{0} (symbolic link / junction)	Skipped while compressing. {0} = the path
@@ -1137,39 +1137,39 @@ core.create_failed	Couldn't create the archive
 core.temp_space_plain	Not enough temporary disk space: fell back to normal compression (already-compressed files weren't bypassed)	
 core.cannot_read_back_temp	Couldn't read back the temporary archive	
 core.zip_password_ascii	ZIP encryption only supports ASCII characters (letters, digits, and common symbols); use 7z for non-ASCII passwords	
-core.zip_aes_password_long	ZIP AES passwords cannot exceed 99 characters; use a shorter password or the 7z format	
+core.zip_aes_password_long	ZIP AES passwords can't exceed 99 characters; use a shorter password or the 7z format	
 core.no_input	There is no input	
-core.iso_no_volumes	ISO does not support volumes	
-core.iso_no_password	ISO does not support passwords	
+core.iso_no_volumes	ISO doesn't support volumes	
+core.iso_no_password	ISO doesn't support passwords	
 core.volume_too_small	A volume must be at least 64 KB	
 core.volumes_zip_7z_only	Split volumes are only supported for ZIP and 7z	
 core.tar_no_password	TAR formats don't support passwords; use ZIP or 7z	
 core.nothing_to_compress	There is nothing to compress	
 core.target_exists	The target file already exists: {0}	
-core.cannot_create_output	The output file could not be created: {0}	
-core.cannot_create_temp	The temporary file could not be created	
-core.cannot_rename_temp_output	The temporary output could not be renamed to: {0}	
+core.cannot_create_output	The output file couldn't be created: {0}	
+core.cannot_create_temp	The temporary file couldn't be created	
+core.cannot_rename_temp_output	The temporary output couldn't be renamed to: {0}	
 core.invalid_name	Invalid name: {0}	
 core.file_not_found	File not found: {0}	
 core.nothing_to_delete	No item was given to delete	
 core.not_in_archive	Not found in the archive: {0}	
 core.nothing_to_rename	No item was given to rename	
-core.cannot_move_into_itself	A folder cannot be moved into itself: {0}	
+core.cannot_move_into_itself	A folder can't be moved into itself: {0}	
 core.name_taken	The archive already has an item with this name: {0}	
-core.is_folder_cannot_replace	This is a folder: its content cannot be replaced: {0}	
-core.replacement_is_folder	The replacement cannot be a folder: {0}	
+core.is_folder_cannot_replace	This is a folder: its content can't be replaced: {0}	
+core.replacement_is_folder	The replacement can't be a folder: {0}	
 core.nothing_to_add	There are no files to add	
 core.folder_name_taken	The archive already has a folder with this name: {0}	
 core.file_name_taken	The archive already has a file with this name: {0}	
-core.nothing_deleted_unreadable	Some files could not be read, so no item was deleted from the archive	
+core.nothing_deleted_unreadable	Some files couldn't be read, so no item was deleted from the archive	
 core.archive_not_found	Archive not found: {0}	
-core.archive_cannot_modify	This kind of archive cannot be changed: {0}	{0} = the name of the format
+core.archive_cannot_modify	This kind of archive can't be changed: {0}	{0} = the name of the format
 core.password_needed_to_modify	The archive has encrypted items: the password is needed to change it	
 core.wrong_password	Wrong password: {0}	
 core.tar_no_password_short	TAR doesn't support passwords	
-core.disk_full_modify	There is not enough disk space: changing the archive needs about {0} MB (free: {1} MB)	
-core.cannot_create_temp_file	The temporary file could not be created: {0}	
-core.cannot_replace_archive	The changed archive could not be put in place (the file may be in use by another program, or there is no permission to write): {0}	
+core.disk_full_modify	There isn't enough disk space: changing the archive needs about {0} MB (free: {1} MB)	
+core.cannot_create_temp_file	The temporary file couldn't be created: {0}	
+core.cannot_replace_archive	The changed archive couldn't be put in place (the file may be in use by another program, or there is no permission to write): {0}	
 core.disk_full_target	Not enough space on target drive: about {0} MB needed, {1} MB free	
 core.op_ok	OK	The result of unpacking one item
 core.op_unsupported_method	Unsupported compression method	The reason an item could not be unpacked
@@ -1183,15 +1183,15 @@ core.op_headers_error	Header error
 core.op_wrong_password	Wrong password	
 core.op_unknown	Unknown error	
 core.path_reason	{0}: {1}	{0} = the path of an item, {1} = why it failed
-core.get_items_failed	The number of items could not be read	
-core.disk_full_extract	There is not enough disk space to write the extracted files	
+core.get_items_failed	The number of items couldn't be read	
+core.disk_full_extract	There isn't enough disk space to write the extracted files	
 core.extract_failed	Extraction failed	
 core.cancelled_no_password	Canceled (no password entered)	
 core.temp_write_failed	Writing the temporary file failed	
-core.cannot_open_file	The file could not be opened: {0}	
+core.cannot_open_file	The file couldn't be opened: {0}	
 core.unknown_format	Unknown archive format or the file is damaged: {0}	
 core.item_index_out_of_range	The item index is out of range	
-core.read_item_failed	The item could not be read: {0}	
+core.read_item_failed	The item couldn't be read: {0}	
 core.is_folder	This is a folder	Shown as the reason a checksum was not made
 core.encrypted_needs_password	Encrypted: a password is needed	
 core.link_no_content	A link has no content	
@@ -1208,15 +1208,15 @@ core.cannot_replace_file	{0}: couldn't replace existing file ({1})
 core.bomb_total	The expanded size is over the limit; stopped (possibly a compression bomb)	
 core.bomb_ratio	The compression ratio is unusually high; stopped (possibly a compression bomb)	
 core.bomb_actual	The real expanded size is over the limit; stopped (possibly a compression bomb)	
-core.cannot_create_target	The destination folder could not be created: {0}	
-core.disk_full	There is not enough disk space	
-core.cannot_write_output	The output file could not be written (is the disk full?)	
+core.cannot_create_target	The destination folder couldn't be created: {0}	
+core.disk_full	There isn't enough disk space	
+core.cannot_write_output	The output file couldn't be written (is the disk full?)	
 core.iso_nothing	There is nothing that can go into an ISO	
-core.iso_file_too_big	A single file in an ISO cannot be larger than 4 GB (this version does not support UDF yet): {0}	
-core.iso_cannot_read	{0} (cannot be read)	
+core.iso_file_too_big	A single file in an ISO can't be larger than 4 GB (this version doesn't support UDF yet): {0}	
+core.iso_cannot_read	{0} (can't be read)	
 core.iso_short_read	{0} (file was truncated while reading, or couldn't be read)	
 core.launch_list_needs_path	--list needs the path of a file	
-core.launch_cannot_read_list	The list file could not be read: {0}	
+core.launch_cannot_read_list	The list file couldn't be read: {0}	
 core.launch_unknown_option	Unknown option: {0}	
 core.launch_no_files	No file was given	
 core.path_empty	Empty path	Why a path inside an archive was refused
@@ -1227,17 +1227,17 @@ core.path_traversal	Path traversal (..)
 core.path_colon	Contains an NTFS alternate data stream or an illegal colon	
 core.path_component_empty	A component is empty after cleaning	
 core.path_no_component	The path has no valid component	
-core.path_renamed	The name contains characters that Windows does not allow, or a reserved name; it was converted automatically	
-core.dll_not_found	7z.dll was not found (set the environment variable LYCAN_7Z_DLL, or put it in the folder of the exe)	
-core.dll_load_failed	7z.dll could not be loaded: {0}	
+core.path_renamed	The name contains characters that Windows doesn't allow, or a reserved name; it was converted automatically	
+core.dll_not_found	7z.dll wasn't found (set the environment variable LYCAN_7Z_DLL, or put it in the folder of the exe)	
+core.dll_load_failed	7z.dll couldn't be loaded: {0}	
 core.dll_missing_exports	7z.dll lacks a function that is needed	
 core.dll_formats_failed	GetNumberOfFormats failed	
-core.task_extract_failed	Some items could not be extracted	
+core.task_extract_failed	Some items couldn't be extracted	
 core.task_test_failed	Some items failed the test	
-core.task_unreadable	Some files could not be read	
-core.task_no_amsi	The malware scan interface of Windows (AMSI) cannot be used	
+core.task_unreadable	Some files couldn't be read	
+core.task_no_amsi	The malware scan interface of Windows (AMSI) can't be used	
 core.task_threat_found	Suspicious files were found	
-core.task_hash_failed	The checksum of some files could not be calculated	
+core.task_hash_failed	The checksum of some files couldn't be calculated	
 core.temp_space_need	Not enough temporary space: about {0} MB needed, but only {1} MB free on "{2}"	Args 3 and 4 are numbers for the program (bytes)
 core.temp_space_full	Not enough temporary space: "{2}" is full ({1} MB free)	Args 3 and 4 are numbers for the program (bytes)
 main.open_preview_key	Open archive directly in image preview	A setting in the picture preview section
@@ -1286,8 +1286,8 @@ shell.preset_fast	Fast
 shell.preset_mail	Email / share	
 shell.preset_backup	Backup	
 shell.preset_store	Store only, no compression	
-preview.set_wallpaper	Set as desktop picture…	Menu item of the picture preview
-preview.wallpaper_title	Set as desktop picture	Title of the question
+preview.set_wallpaper	Set as desktop background…	Menu item of the picture preview
+preview.wallpaper_title	Set as desktop background	Title of the question
 preview.wallpaper_hint	This changes the picture of your desktop. A copy of the picture is saved in the folder "{0}" so that it stays when the archive is closed (you can delete it later).	{0} = a folder
 preview.wallpaper_position	Picture position	
 preview.wallpaper_fill	Fill	
@@ -1299,9 +1299,9 @@ preview.wallpaper_span	Span across all screens
 preview.wallpaper_screen	Screen	
 preview.wallpaper_all_screens	All screens	
 preview.wallpaper_screen_n	Screen {0}	
-preview.wallpaper_set	Set as desktop picture	Button
-preview.wallpaper_done	The desktop picture was changed	
-preview.wallpaper_failed	The desktop picture could not be changed	
+preview.wallpaper_set	Set as desktop background	Button
+preview.wallpaper_done	The desktop background was changed	
+preview.wallpaper_failed	Couldn't change the desktop background	
 preview.save_as_original	Original file ({0})	A file type in the dialog "Save image as"
 preview.save_as_type	{0} picture	{0} = PNG, JPEG ...: the picture is converted to this format
 main.updates	Updates	Heading of the About page section
@@ -1309,7 +1309,7 @@ main.update_check	Check for new versions	Settings toggle
 main.update_check_hint	Once a week LycanZip asks aegisulf.com for the number of the newest version. Nothing else is sent. An installed copy also downloads the update, but installs it only when you choose.	Under the toggle; keep it short
 main.update_check_now	Check now	Button
 main.update_checking	Checking...	Status next to the button
-main.update_check_failed	Could not reach the web site.	Status next to the button
+main.update_check_failed	Couldn't reach the website.	Status next to the button
 main.update_up_to_date	LycanZip {0} is the newest version.	{0} = version number
 main.update_available	Version {0} is available	Title of the notice above the list, and the status next to the button; {0} = version number
 main.update_with_command	Update with: {0}	{0} = a command line such as winget upgrade ...
@@ -1323,15 +1323,15 @@ fmt.bar_gap	  |  	Separator with a bar between the archive information and the r
 fmt.list_sep	, 	Separator between items of a list
 fmt.comma	, 	A comma between two parts of a phrase
 main.restart_explorer	Restart File Explorer	Title of a card on the Explorer settings tab; also a link in the notice after the menu was updated
-main.restart_explorer_hint	Use it when a change of the right-click menu does not show yet: after the menu was switched on or off, or after an update.	Under the title of the card
+main.restart_explorer_hint	Use it when a change of the context menu doesn't show yet: after the menu was switched on or off, or after an update.	Under the title of the card
 main.restart_explorer_do	Restart	Button of the card and of the question
 main.restart_explorer_title	Restart File Explorer?	Title of the question
 main.restart_explorer_question	The open folder windows close and the taskbar disappears for a moment. Finish what you are doing in File Explorer first.	The question before File Explorer is restarted
 main.menu_updated	LycanZip was updated	Title of the notice on the start page after an update of the program
-main.menu_updated_restart_explorer	Restart File Explorer so that the right-click menu uses the new version too.	Message of the notice
+main.menu_updated_restart_explorer	Restart File Explorer so that the context menu uses the new version too.	Message of the notice
 main.off	Off	An option of a drop-down list that switches the feature off (background, read-ahead); not the Close button
 main.virustotal_lookup	Look up on VirusTotal	Menu item, tooltip of the button next to a SHA-256 value, and the title of the small window while the hash is calculated
-main.virustotal_lookup_tip	Calculates the SHA-256 and opens VirusTotal in your browser. Only the hash is sent, not the file. A hash that VirusTotal does not know does not mean that the file is safe.	Tooltip of the menu item
+main.virustotal_lookup_tip	Calculates the SHA-256 and opens VirusTotal in your browser. Only the hash is sent, not the file. A hash that VirusTotal doesn't know doesn't mean that the file is safe.	Tooltip of the menu item
 main.resize_column	Resize column	Accessible name of the handle at the right edge of a column header (drag it; a double click restores the width)
 main.reset_column_widths	Reset column widths	Item in the menu of the column headers
 main.ratio	Ratio	Column of the details view: packed size as a percentage of the original size
@@ -1353,30 +1353,30 @@ main.info_link	Link to: {0}\n	Properties of an item: the target of a symbolic li
 main.info_block	Solid block: {0}\n	Properties of an item in a solid 7z archive
 main.info_offset	Starts at byte {0} of the archive\n	Properties of an item: where its data begins in the archive file
 main.info_comment	Comment: {0}\n	Properties of an item: the comment stored in the archive
-core.dll_not_pinned	7z.dll is not the one that LycanZip came with, so it was not loaded: {0}. Reinstall LycanZip to get the right file	{0} = path of the file
-core.dll_missing_pinned	7z.dll was not found next to LycanZip. Reinstall LycanZip to get it back	
+core.dll_not_pinned	7z.dll isn't the one that LycanZip came with, so it wasn't loaded: {0}. Reinstall LycanZip to get the right file	{0} = path of the file
+core.dll_missing_pinned	7z.dll wasn't found next to LycanZip. Reinstall LycanZip to get it back	
 main.update_install_now	Install now	Button in the update notice of an installed copy; also the button of the question
 main.update_install_title	Install the update	Title of the question and of the messages about the update
 main.update_install_question	Download and install LycanZip {0} ({1})? LycanZip closes and starts again by itself.	{0} = version, {1} = size of the download
 main.update_downloading	Downloading the update... {0}%	Title of the notice while the update is downloaded
 main.update_not_in_feed	There is no newer version to install yet. Try again later.	
-main.update_failed	The update could not be downloaded, or it did not pass the check. Nothing was changed. Try again later.	
+main.update_failed	The update couldn't be downloaded, or it didn't pass the check. Nothing was changed. Try again later.	
 main.update_tasks_running	Tasks are still running. Let them finish, or cancel them, and then install the update.
 main.update_ready	Version {0} is ready to install	Title of the notice when an installed copy has downloaded the update in the background; {0} = version number
 main.update_ready_hint	LycanZip closes and starts again to finish the update.	Under the title above
 main.update_restart_now	Restart and update	Button in the notice above
 main.two_copies_title	LycanZip is installed twice	Title of a one-time message when the Microsoft Store version and another copy are both on the PC
-main.two_copies_store_owns	The Microsoft Store version of LycanZip is also installed. It provides the right-click menu and the file types, so this copy has switched its own off and File Explorer shows LycanZip only once.\n\nKeeping one copy is simpler: you can remove the one you do not use in Installed apps.\n\nThis copy: {0}	Shown once by an installed, zip or portable copy when it finds the Store version. {0} = the folder of this copy
-main.two_copies_other_has_menu	Another copy of LycanZip has its own right-click menu or file types registered, so File Explorer may show LycanZip twice. Start that copy once (it switches them off when it finds this version), or remove it in Installed apps.\n\nThe other copy: {0}	Shown once by the Microsoft Store version when another copy (installer, zip, portable) still has its menu. {0} = where that copy is
+main.two_copies_store_owns	The Microsoft Store version of LycanZip is also installed. It provides the context menu and the file types, so this copy has switched its own off and File Explorer shows LycanZip only once.\n\nKeeping one copy is simpler: you can remove the one you don't use in Installed apps.\n\nThis copy: {0}	Shown once by an installed, zip or portable copy when it finds the Store version. {0} = the folder of this copy
+main.two_copies_other_has_menu	Another copy of LycanZip has its own context menu or file types registered, so File Explorer may show LycanZip twice. Start that copy once (it switches them off when it finds this version), or remove it in Installed apps.\n\nThe other copy: {0}	Shown once by the Microsoft Store version when another copy (installer, zip, portable) still has its menu. {0} = where that copy is
 main.open_installed_apps	Open Installed apps	Button: opens Settings > Apps > Installed apps
-main.store_version_provides_menu	The Microsoft Store version of LycanZip is installed: it provides the right-click menu and the file types, so they are off in this copy.	Note on the Explorer tab and in the welcome window of a copy that is not the Store version
-main.other_copy_note	Another copy of LycanZip also has a right-click menu or file types registered: {0}\nStart it once (it switches them off when it finds this version) or remove it, so that File Explorer shows LycanZip once.	Note on the Explorer tab of the Microsoft Store version. {0} = where the other copy is
-main.store_menu_switch_hint	Shows or hides every LycanZip entry in File Explorer (the right-click menu, and on Windows 11 also the right-drag menu). It applies the next time a menu opens; nothing is registered or removed.	Caption under the context menu switch, only in the Microsoft Store version
+main.store_version_provides_menu	The Microsoft Store version of LycanZip is installed: it provides the context menu and the file types, so they are off in this copy.	Note on the Explorer tab and in the welcome window of a copy that is not the Store version
+main.other_copy_note	Another copy of LycanZip also has a context menu or file types registered: {0}\nStart it once (it switches them off when it finds this version) or remove it, so that File Explorer shows LycanZip once.	Note on the Explorer tab of the Microsoft Store version. {0} = where the other copy is
+main.store_menu_switch_hint	Shows or hides every LycanZip entry in File Explorer (the context menu, and on Windows 11 also the right-drag menu). It applies the next time a menu opens; nothing is registered or removed.	Caption under the context menu switch, only in the Microsoft Store version
 main.welcome_offer_title	First time with LycanZip?	Notice above the list in the first window opened with an archive, until the welcome window was seen
-main.welcome_offer_hint	Take a minute to choose the look, the sounds and the previews.	The rest of the same notice
+main.welcome_offer_hint	Take a minute to select the look, the sounds, and the previews.	The rest of the same notice
 main.welcome_offer_start	Set up	Button in the notice: opens the welcome window
 main.welcome_offer_no	No, thanks	Button in the notice: the notice is not shown again
-welcome.file_explorer_menu	File Explorer right-click menu	Welcome window, step 3, Microsoft Store version: the one switch for the menus of File Explorer
+welcome.file_explorer_menu	File Explorer context menu	Welcome window, step 3, Microsoft Store version: the one switch for the menus of File Explorer
 main.view_small_icons	Small icons	View menu, settings and welcome window: the icon view, small
 main.view_medium_icons	Medium icons	The icon view, medium
 main.view_large_icons	Large icons	The icon view, large
@@ -1438,14 +1438,14 @@ main.remember_run_passwords_desc	Passwords that worked are kept in memory and tr
 main.remember_password_default	"Remember this password" is selected by default	Setting
 main.remember_password_default_desc	In the password dialog. Otherwise a password is saved only when you select it.	Description of the setting
 main.saved_passwords	Saved passwords	Settings, heading and list name
-main.saved_passwords_desc	Saved in passwords.dat next to the settings, encrypted for your Windows account. They can only be read by this account on this PC (a portable copy moved to another PC can't read them). This does not protect against malware running under your account.	Explains where and how the passwords are kept, and the limits
+main.saved_passwords_desc	Saved in passwords.dat next to the settings, encrypted for your Windows account. They can only be read by this account on this PC (a portable copy moved to another PC can't read them). This doesn't protect against malware running under your account.	Explains where and how the passwords are kept, and the limits
 main.add_password	Add password	Button and dialog title
 main.import_passwords	Import…	Button: a text file with one password per line
 main.export_passwords	Export…	Button: a plain text file with one password per line
 main.clear_unreadable_passwords	Delete the saved passwords	Button shown when the saved passwords cannot be read
 main.saved_passwords_unreadable	The saved passwords can't be read. They were saved by another Windows account or on another PC, or the file is damaged.	Settings, passwords tab
 main.clear_unreadable_passwords_question	Delete passwords.dat? The passwords in it are lost. New ones can then be saved.	Confirmation
-main.no_saved_passwords	No saved passwords yet. Select "Remember this password" when you type one, or add it here.	Empty list
+main.no_saved_passwords	No saved passwords. Select "Remember this password" when you type one, or add it here.	Empty list
 main.hidden_password	Hidden password	Accessible name of a masked password in the list
 main.never_used	Never used	Last used column of a saved password
 main.copy_password	Copy password	Button
@@ -1492,8 +1492,8 @@ main.no_saved_password_fits	None of the saved passwords fits.
 main.use_saved_password	Use a saved password	Button under the password of a new archive
 main.show_passwords	Show passwords	Check box in the list of saved passwords
 main.save_button	Save	Button of the dialog that adds or edits a saved password
-core.repack_damaged	{0} {0:item|items} of the archive could not be read (damaged). Nothing was converted.	Converting / removing the password: the source archive has damaged items
-core.repack_test_failed	The new archive did not pass the integrity test. The original archive was not changed.	Removing the password / upgrading: the original is replaced only when the new archive passes the test
+core.repack_damaged	{0} {0:item|items} of the archive couldn't be read (damaged). Nothing was converted.	Converting / removing the password: the source archive has damaged items
+core.repack_test_failed	The new archive didn't pass the integrity test. The original archive wasn't changed.	Removing the password / upgrading: the original is replaced only when the new archive passes the test
 core.repack_count_mismatch	The new archive has {0} {0:file|files}, the original had {1}.	Warning after converting
 main.convert_archive_format	Convert archive format…	Menu item (More options, the context menu setting): opens the new archive page with this archive as the source
 main.convert_archive_title	Convert archive format	Title of the new archive page when it converts archives
@@ -1508,28 +1508,28 @@ main.new_password	New password	Choice of "Password of the new archive"
 main.convert_each_keeps_name	Each archive keeps its name, with the extension {0}	Converting several archives; {0} is the new extension (.7z)
 main.password_removed	Password removed (the new archive passed the integrity test)	Status note
 main.archive_upgraded	Archive upgraded: the file names are stored in UTF-8 now	Status note
-main.items_left_out_original_kept	  (Some items could not be read and were left out, so deleting the original isn't offered)	On the card of a conversion
+main.items_left_out_original_kept	  (Some items couldn't be read and were left out, so deleting the original isn't offered)	On the card of a conversion
 main.conversion	Conversion	Title of a task card (followed by the archive name)
 main.password_removal	Removing the password	Title of a task card (followed by the archive name)
 task.tested	, tested	After "Done  3 files  1.2 MB → 1.0 MB" of a conversion
 task.left_out	, {0} left out	Items that could not be read
 shell.convert	Convert archive format…	Explorer context menu item
 main.start_converting	Start converting	Button of the new archive page when it converts archives
-main.upgrade_confirm_text	The file names are stored in UTF-8 for good, exactly as shown below. If they look garbled, choose another encoding first.	In the dialog before upgrading an archive; below it: an encoding drop-down and some file names
-main.upgrade_encoding_uncertain	The encoding was detected but is not certain: check the names carefully.	
+main.upgrade_confirm_text	The file names are stored in UTF-8 permanently, exactly as shown below. If they look garbled, select another encoding first.	In the dialog before upgrading an archive; below it: an encoding drop-down and some file names
+main.upgrade_encoding_uncertain	The encoding was detected but isn't certain: check the names carefully.	
 main.upgrade_button	Upgrade	Button of the upgrade dialog
-main.convert_names_note	The file names are written as shown now ({0}). If they look garbled, go back and choose another encoding first.	On the convert page, for an archive whose names have no encoding mark; {0} is the encoding (Shift-JIS)
+main.convert_names_note	The file names are written as shown now ({0}). If they look garbled, go back and select another encoding first.	On the convert page, for an archive whose names have no encoding mark; {0} is the encoding (Shift-JIS)
 main.tar_names_title	Store the file names in UTF-8?	Dialog title before the first change of an old tar archive
-main.tar_names_text	The file names of this tar archive have no encoding mark. Changing it stores all of them in UTF-8 for good, exactly as shown below. If they look garbled, cancel and choose another encoding at the top right first.	Below it: some file names as they are shown now
+main.tar_names_text	The file names of this tar archive have no encoding mark. Changing it stores all of them in UTF-8 permanently, exactly as shown below. If they look garbled, cancel and select another encoding at the top right first.	Below it: some file names as they are shown now
 core.protected_move_cancelled	Nothing was put into {0}: the folder needs administrator rights, and they were not given.	{0} = a folder such as C:\Program Files\App. The user said no to the administrator prompt (or closed it) when the result was moved into a protected folder.
-core.protected_move_failed	Could not move the result into {0} ({1}).	{0} = a folder that needs administrator rights; {1} = an error code such as 0x80070005.
+core.protected_move_failed	Couldn't move the result into {0} ({1}).	{0} = a folder that needs administrator rights; {1} = an error code such as 0x80070005.
 main.drag_nothing_written	Nothing was put there. If that folder needs administrator rights, use Extract to…, or turn off "Stream files when dragging them out" in Settings.	Shown in the status bar after a drag to File Explorer that wrote no file (usually access denied). The button (main.extract) and the setting (main.stream_files_when_dragging_them_out) keep the names they have in the program.
 main.safety_title	Check this archive	Bold start of the warning line above an archive whose file names look suspicious.
 main.safety_disguised	{0} {0:file pretends|files pretend} to be another type and may be a program, for example {1}	{0} = a number; {1} = a file name such as invoice.pdf.exe or x[RLO]txt.exe ([RLO] marks a hidden character that reverses the text).
-main.safety_unsafe_paths	{0} {0:item has a path|items have paths} that will not be extracted (not safe), for example {1}	{0} = a number; {1} = a path such as ../../evil.txt.
+main.safety_unsafe_paths	{0} {0:item has a path|items have paths} that won't be extracted (not safe), for example {1}	{0} = a number; {1} = a path such as ../../evil.txt.
 main.safety_both	{0} {0:file pretends|files pretend} to be another type and {1} {1:path is|paths are} not safe, for example {2}	{0}, {1} = numbers; {2} = a file name or path.
 win11.trust_title	Trust the LycanZip certificate?	Title of the question before the Windows 11 context menu is added (installer and zip versions).
-win11.trust_text	The new Windows 11 context menu needs a signed package. LycanZip signs it with its own certificate, which Windows does not know yet. Windows will now ask for administrator rights to add this certificate to Trusted People on this computer.\n\nAfter that, packages signed with this certificate are installed on this computer without a warning; LycanZip signs only its own menu package with it. You can remove the certificate later (certlm.msc, Trusted People). The Microsoft Store version does not need this.	Body of that question. certlm.msc and Trusted People are names of Windows: use the name the Windows of that language shows for the store "Trusted People".
+win11.trust_text	The new Windows 11 context menu needs a signed package. LycanZip signs it with its own certificate, which Windows doesn't know yet. Windows will now ask for administrator rights to add this certificate to Trusted People on this computer.\n\nAfter that, packages signed with this certificate are installed on this computer without a warning; LycanZip signs only its own menu package with it. You can remove the certificate later (certlm.msc, Trusted People). The Microsoft Store version doesn't need this.	Body of that question. certlm.msc and Trusted People are names of Windows: use the name the Windows of that language shows for the store "Trusted People".
 win11.trust_button	Trust and add the menu	Button that trusts the certificate (asks for administrator rights) and adds the menu.
 main.copy_tree	Copy folder tree	Submenu under More options to copy the folder hierarchy
 main.copy_tree_text	Plain text tree	Copy tree as ASCII/Unicode box-drawing lines
@@ -1566,10 +1566,10 @@ main.normalize_do	Normalize	Primary button text in the Normalize / clean archive
 main.normalize_done	Archive normalized and updated	Banner note shown after an in-place archive normalize completes
 main.normalize_nothing_to_do	This archive is already clean — nothing to change.	Normalize dialog note when the archive has no junk, single wrapper folder, legacy encoding, or format conversion to apply
 welcome.store_default_apps_hint	Windows only lets you choose LycanZip as your default archive app in Settings.	Store edition Welcome step 3 hint above the Open default apps settings button
-main.store_removed_title	Restore right-click menu & file associations?	Dialog title when non-Store copy detects previously coexisting Store version was uninstalled
-main.store_removed_text	The Microsoft Store version of LycanZip was removed. This copy had previously disabled its own right-click menu and file types to avoid duplicates. Would you like to restore them for this copy now?	Dialog body when Store copy has been uninstalled
+main.store_removed_title	Restore context menu & file associations?	Dialog title when non-Store copy detects previously coexisting Store version was uninstalled
+main.store_removed_text	The Microsoft Store version of LycanZip was removed. This copy had previously disabled its own context menu and file types to avoid duplicates. Would you like to restore them for this copy now?	Dialog body when Store copy has been uninstalled
 main.store_removed_restore	Restore now	Primary button text in Store-removed restore dialog
-main.store_removed_restored	Right-click menu and file associations restored.	Status note shown after restoring menu and file associations
+main.store_removed_restored	Context menu and file associations restored.	Status note shown after restoring menu and file associations
 core.par2_tool_missing	The PAR2 tool is missing: {0}	An error. PAR2 = recovery data files (.par2), keep the name. {0} = the expected path of par2.exe
 core.par2_cannot_start	Couldn't start the PAR2 tool ({0})	An error. {0} = the Windows error code
 core.par2_bad_file	{0} isn't usable PAR2 recovery data	An error. {0} = the path of the .par2 file (damaged, or not a PAR2 file)
@@ -1596,4 +1596,48 @@ main.font_extra_large	Extra large (20 px)	Font size option 20
 main.font_largest	Largest (24 px)	Font size option 24
 shell.verify_par2	Verify the recovery data with LycanZip	Context menu entry of .par2 files (PAR2 recovery data); a damaged archive can then be repaired from the task card
 core.volume_missing	A volume of the set is missing: {0}	{0} is the full path of the missing volume (name.7z.002); the set cannot be opened or tested without it
-core.volume_damaged	The volumes cannot be opened as one archive (a volume is missing or damaged): {0}	{0} is the path of the first volume (name.7z.001)
+core.volume_damaged	The volumes can't be opened as one archive (a volume is missing or damaged): {0}	{0} is the path of the first volume (name.7z.001)
+main.browse_folders	Browse folders	Button on the home page: shows the folders of this PC in the window of LycanZip
+main.back_previous_folder	Back to the previous folder	Name of the back arrow while folders of this PC are browsed, and its line in the list of shortcuts
+main.back_previous_folder_tip	Back to the previous folder (Alt+←)	Tooltip of the back arrow
+main.refresh_folder	Refresh	Menu item (F5): reads the folder of this PC again
+main.cannot_open_folder	The folder can't be opened	Title of a message; the reason follows below
+main.online_only	Online only (opening it downloads it)	Preview pane, after "Location": a cloud file (OneDrive) whose content is not on this PC
+main.cut	Cut	Menu item: cuts the selected files of a folder of this PC (Ctrl+X)
+main.copy	Copy	Menu item: copies the selected files of a folder of this PC to the clipboard (Ctrl+C)
+main.drop_move_to	Move to {0}	Next to the pointer while files are dragged; {0} = name of the folder
+main.drop_copy_to	Copy to {0}	Next to the pointer while files are dragged; {0} = name of the folder
+main.drop_add_to	Add to {0}	Next to the pointer while files are dragged; {0} = name of the archive
+main.delete_permanently_title	Delete permanently?	Title of a question
+main.delete_permanently_one	Delete "{0}" permanently? This can't be undone.	{0} = name of a file or folder of this PC
+main.delete_permanently_many	Delete these {0} items permanently? This can't be undone.	{0} = number of files and folders of this PC (2 or more)
+main.drive_has_no_recycle_bin	This drive has no Recycle Bin.	Below the question whether to delete permanently
+main.file_operation_failed	The files couldn't be changed	Title of a message; the reason from Windows follows below
+main.file_operation_running	Windows is still copying, moving, or deleting files. Wait until it has finished, or cancel it in its own window.	Message when the window is closed too early
+main.open_archive_to_add	"{0}" is encrypted or has file names in an older encoding. Open it and drop the files there.	{0} = name of an archive that files were dropped on in a folder
+main.delete_files_keys	Delete the selected files: to the Recycle Bin / permanently (Browse folders)	Table of shortcuts: Delete / Shift + Delete
+main.cut_copy_files_keys	Cut / copy the selected files (Browse folders)	Table of shortcuts: Ctrl + X / Ctrl + C
+main.selected_count	{0} selected	Selection bar while a folder of this PC is among the selected items (its size is not known); {0} = number of items
+main.koi8_r_cyrillic	KOI8-R (Cyrillic, Unix)	File name encoding menu: old Unix and Linux archives in Russian
+main.cp857_turkish_dos	CP857 (Turkish, DOS)	File name encoding menu: what zip tools of a Turkish system write
+main.windows_874_thai	Windows-874 (Thai)	File name encoding menu
+core.zip_comment_too_long	The comment is too long: {0} bytes (the limit is {1})	ZIP archive comment; {0} and {1} are numbers of bytes (the text as UTF-8)
+core.zip_comment_cannot_edit	The comment of this archive can't be changed: {0}	ZIP archive comment; {0} is one of the core.zip_comment_reason_* texts
+core.zip_comment_changed	The archive was changed by another program after it was read. Open it again and try again.	ZIP archive comment: nothing was written
+core.zip_comment_write_failed	The comment couldn't be written (the file may be in use by another program, or there is no permission to write): {0}	ZIP archive comment; {0} = the file
+core.zip_comment_reason_not_zip	it isn't a ZIP archive	Reason, shown after core.zip_comment_cannot_edit and in a tooltip; starts in lower case in English
+core.zip_comment_reason_no_end_record	the end of the ZIP archive is missing or damaged	Reason (see core.zip_comment_reason_not_zip)
+core.zip_comment_reason_data_after_end	there is other data after the end of the archive	Reason (see core.zip_comment_reason_not_zip)
+core.zip_comment_reason_split	it is split into volumes	Reason (see core.zip_comment_reason_not_zip)
+core.zip_comment_reason_read_only	the file is read-only	Reason (see core.zip_comment_reason_not_zip)
+core.zip_comment_volume_failed	The archive was created, but its comment couldn't be written to the last volume	Warning after creating a split ZIP archive with a comment
+core.zip_comment_not_kept	The archive was changed, but its comment couldn't be kept	Warning after changing or repacking a ZIP archive that had a comment
+main.add_comment	Add comment…	Button in the archive information dialog of a ZIP archive that has no comment; opens the comment editor
+main.edit_comment	Edit comment…	Button in the archive information dialog of a ZIP archive that has a comment; opens the comment editor
+main.no_comment	No comment	Shown under the heading main.archive_comment when the ZIP archive has no comment
+main.comment_bytes_used	{0} / {1} bytes	Counter under the comment editor; {0} = bytes the comment takes (UTF-8), {1} = the limit (65535)
+main.remove_comment	Remove comment	Button of the comment editor: deletes the comment from the ZIP archive
+main.save_comment	Save	Button of the comment editor: writes the comment into the ZIP archive
+main.add_archive_comment	Add an archive comment…	Link on the create page (ZIP only); shows a text box for the comment of the new archive
+main.edit_path	Edit path	Menu item of the path bar (Alt+D): the path of the folder becomes text that can be typed over
+main.edit_path_browsing	Edit the path (Browse folders)	Table of the keyboard shortcuts

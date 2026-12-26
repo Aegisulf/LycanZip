@@ -291,7 +291,8 @@ uint64_t TaskQueue::EnqueueCompress(fs::path output, std::vector<fs::path> input
     return id;
 }
 
-uint64_t TaskQueue::EnqueueRepack(fs::path archive, fs::path output, CompressOptions target, OpenOptions source, bool inPlace, bool skipDamaged, bool test, bool stripJunk, bool unwrapSingleDir) {
+uint64_t TaskQueue::EnqueueRepack(fs::path archive, fs::path output, CompressOptions target, OpenOptions source, bool inPlace, bool skipDamaged, bool test, bool stripJunk, bool unwrapSingleDir,
+                                  unsigned par2Redundancy) {
     auto t = std::make_shared<Task>();
     t->info.kind = TaskKind::Repack;
     t->info.title = archive.filename().wstring();
@@ -307,6 +308,7 @@ uint64_t TaskQueue::EnqueueRepack(fs::path archive, fs::path output, CompressOpt
     t->spec.repackTest = test;
     t->spec.repackStripJunk = stripJunk;
     t->spec.repackUnwrapSingleDir = unwrapSingleDir;
+    t->spec.par2Redundancy = inPlace ? 0 : par2Redundancy;
     TaskInfo copy;
     uint64_t id;
     {
@@ -645,6 +647,7 @@ void TaskQueue::Run(Task& t) {
         for (auto& o : crep.par2Files) o = moved(o);
         if (!rrep.output.empty()) rrep.output = moved(rrep.output);
         for (auto& o : rrep.outputs) o = moved(o);
+        for (auto& o : rrep.par2Files) o = moved(o);
         std::error_code ec;
         fs::remove_all(stagingRoot, ec);
     }

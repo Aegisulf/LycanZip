@@ -79,14 +79,14 @@ main.appearance	모양	41def7a0
 main.language	언어	89b86ab0
 main.interface_language_restart	인터페이스 언어입니다. 변경한 후 LycanZip을 다시 시작하세요.	522335fd
 main.saved_takes_effect_after	저장했습니다. 다시 시작하면 적용됩니다.	636c48e5
-main.follow_system	시스템 설정 사용	1b16bcb0
+main.follow_system	시스템 설정 사용	3af274f1
 main.theme	테마	a797e309
-main.follow_system_fixed_light_dark	시스템 설정을 따르거나 밝게, 어둡게, 고대비를 사용합니다	595f2484
+main.follow_system_fixed_light_dark	시스템 설정을 따르거나 밝게, 어둡게, 고대비를 사용합니다	6d4c508f
 main.light	밝게	a36ef8ab
 main.dark	어둡게	ae1ef014
 main.high_contrast_black	고대비(검정)	c341a6f4
 main.accent_color	강조 색	e49578ed
-main.accent_color_buttons_selection	단추, 선택 영역, 진행률, 링크의 강조 색입니다. "시스템 설정 사용"은 Windows 강조 색을 사용합니다.	b47a1f66
+main.accent_color_buttons_selection	단추, 선택 영역, 진행률, 링크의 강조 색입니다. "시스템 설정 사용"은 Windows 강조 색을 사용합니다.	31784f11
 main.background	배경	64dd60fe
 main.full_gradient_plus_moonlit_scene	전체: 그라데이션과 홈 화면의 달밤 풍경. 그라데이션만: 배경색만. 끄기: 시스템 재질(Mica). 그라데이션은 강조 색과 밝게/어둡게 모드를 따릅니다.	142c9f0e
 main.full	전체	10b28a8c
@@ -243,7 +243,7 @@ main.format_mode	형식 및 모드	4b4d4074
 main.format	형식	041a5dec
 main.zip_most_compatible_7z_compresses	ZIP은 호환성이 가장 좋고, 7z는 압축률이 높으며 파일 이름도 암호화할 수 있습니다. TAR 계열은 Linux / macOS에서 흔히 쓰입니다.	ca896635
 main.mode	모드	a7b93d21
-main.no_need_understand_parameters_just	복잡한 매개 변수를 조정할 필요 없이 용도에 맞는 모드를 고르기만 하면 됩니다.	be399537
+main.no_need_understand_parameters_just	복잡한 매개 변수를 조정할 필요 없이 용도에 맞는 모드를 고르기만 하면 됩니다.	a68236c8
 main.volume_label_optional	볼륨 레이블(선택 사항)	da788598
 main.file_name_by_default	기본값은 파일 이름	7ce76df4
 main.volume_label	볼륨 레이블	ac51eb2d
@@ -261,7 +261,7 @@ main.new_archive_read_once_after	만든 후 새 압축 파일을 검사하여 �
 main.advanced_options	고급 옵션	63c9e0ba
 main.rarely_needed_leave_defaults_if	거의 필요하지 않습니다. 잘 모르면 기본값을 그대로 두세요.	b7a59502
 main.compression_method	압축 방식	9d0a4081
-main.auto_picks_by_format_mode_deflate	"자동"은 형식과 모드에 따라 선택합니다(ZIP은 Deflate, 7z는 LZMA2).	d621daf6
+main.auto_picks_by_format_mode_deflate	"자동"은 형식과 모드에 따라 선택합니다(ZIP은 Deflate, 7z는 LZMA2).	962ba32f
 main.compression_level	압축 수준	bd95ecae
 main.overrides_level_mode_store_only	모드의 기본 압축 수준을 무시합니다. "저장만"은 압축하지 않고 파일을 묶습니다.	0605216f
 main.dictionary_size	사전 크기	b45d8fe0
@@ -346,7 +346,7 @@ main.integrity_test	무결성 테스트	911e049a
 main.lycanzip_closed_unexpectedly_at	LycanZip이 {0}에 예기치 않게 종료되었습니다.	00a441fb
 main.open_at_time	당시 열려 있던 압축 파일 {0}개:	2d012cbd
 main.not_finished	끝나지 않은 작업 {0}개:	f6add7bc
-main.destination_extraction_may_contain	압축을 푼 폴더에 불완전한 파일이 있을 수 있습니다. 내용을 확인하세요.	3f2bf8f0
+main.destination_extraction_may_contain	압축을 푼 폴더에 불완전한 파일이 있을 수 있습니다. 내용을 확인하세요.	b27a3fd3
 main.removed_unfinished_compression	압축 중이던 불완전한 임시 파일 {0}개를 제거했습니다.	b7eb9a2b
 main.crash_report_including_memory_dump	충돌 보고서(메모리 덤프 포함) 위치: {0}\n공유하기 전에, 덤프에 파일 경로와 프로그램 메모리 내용이 포함될 수 있다는 점에 유의하세요.	7d581963
 main.lycanzip_closed_unexpectedly_last	지난번에 LycanZip이 예기치 않게 종료되었습니다	c3563d24
@@ -374,7 +374,7 @@ main.already_lycanzip	  ✓ 이미 LycanZip	3e869938
 main.not_registered_yet_turn_on_switch	\n\n아직 등록되지 않았습니다. 먼저 위의 옵션을 켜세요.	fd8f8732
 main.cannot_update_file_associations	파일 연결을 업데이트할 수 없습니다	fc71ec5a
 main.registered	등록됨	a844fcf8
-main.lycanzip_can_now_handle_archives	이제 LycanZip에서 압축 파일을 처리할 수 있습니다.\n\nWindows에서는 앱이 기본 앱을 직접 바꿀 수 없습니다. "기본 앱 설정 열기"를 선택하고 원하는 형식에 LycanZip을 지정하세요.	0e2f1128
+main.lycanzip_can_now_handle_archives	이제 LycanZip에서 압축 파일을 처리할 수 있습니다.\n\nWindows에서는 앱이 기본 앱을 직접 바꿀 수 없습니다. "기본 앱 설정 열기"를 선택하고 원하는 형식에 LycanZip을 지정하세요.	d13a4465
 main.cannot_open_settings	설정을 열 수 없습니다	2bf2a15a
 main.please_open_settings_apps_default	"설정 → 앱 → 기본 앱"을 직접 여세요.	9c106eb2
 main.menu_add_to_archive	압축 파일에 추가…	2cdc38ad
@@ -402,7 +402,7 @@ main.templates_compress_with_template	"템플릿으로 압축" 목록의 템플�
 main.cannot_update_right_click_menu	상황에 맞는 메뉴를 업데이트할 수 없습니다	41826d22
 main.pc_not_running_windows_11_there	이 PC는 Windows 11이 아니므로 새 스타일의 상황에 맞는 메뉴가 없습니다.	92fac2bb
 main.version_has_no_signed_menu_package	이 버전에는 아직 서명된 메뉴 패키지가 없어서 켤 수 없습니다.	e2d429cd
-main.store_explorer_note	Microsoft Store 버전입니다. 오른쪽 클릭 메뉴와 파일 형식은 패키지에 포함되어 있습니다. LycanZip을 설치하면 Windows가 추가하고 제거하면 삭제하므로 여기서 등록할 필요가 없습니다.\n• 오른쪽 클릭 메뉴: Windows 11에서는 새 메뉴와 "추가 옵션 표시" 안에, Windows 10에서는 일반 메뉴에 표시됩니다. 아래 스위치로 표시하거나 숨기고, 그 아래 목록에서 항목을 선택합니다.\n• 파일 형식: 압축 파일의 "연결 프로그램"에 LycanZip이 표시됩니다. 기본 앱으로 지정하는 것은 사용자만 할 수 있으며, Windows 설정(기본 앱 설정 열기)에서 합니다.	c2fd0d80
+main.store_explorer_note	Microsoft Store 버전입니다. 오른쪽 클릭 메뉴와 파일 형식은 패키지에 포함되어 있습니다. LycanZip을 설치하면 Windows가 추가하고 제거하면 삭제하므로 여기서 등록할 필요가 없습니다.\n• 오른쪽 클릭 메뉴: Windows 11에서는 새 메뉴와 "추가 옵션 표시" 안에, Windows 10에서는 일반 메뉴에 표시됩니다. 아래 스위치로 표시하거나 숨기고, 그 아래 목록에서 항목을 선택합니다.\n• 파일 형식: 압축 파일의 "연결 프로그램"에 LycanZip이 표시됩니다. 기본 앱으로 지정하는 것은 사용자만 할 수 있으며, Windows 설정(기본 앱 설정 열기)에서 합니다.	cdcd157d
 main.status_built_in	기본 제공	6b0c36de
 main.setup_skipped	설정을 건너뛰었습니다	779afd28
 main.you_can_change_everything_later	모든 항목은 나중에 설정에서 바꿀 수 있습니다.\n\n상황에 맞는 메뉴와 파일 연결은 켜지 않았습니다. 사용하려면 설정의 파일 탐색기 탭에서 켜세요.	754fa5fa
@@ -457,9 +457,9 @@ main.filename_encoding_detected	파일 이름 인코딩을 자동으로 감지�
 main.currently_using_if_file_names_look	현재 {0}을(를) 사용 중입니다. 파일 이름이 깨져 보이면 오른쪽 위에서 인코딩을 바꾸세요.	0e4991b7
 main.found_matching_including	"{1}"과(와) 일치하는 항목 {0}개를 찾았습니다(하위 폴더 포함)	4962ec29
 main.list_all_suffix	(모두 나열)	c0df9304
-main.image_thumbnails_on_but_double	이미지 썸네일이 켜져 있지만 {0}. 이미지를 두 번 클릭하면 미리 볼 수 있습니다.	8f08dad3
-main.archive_solid_so_no_thumbnails	솔리드 압축 파일이라 썸네일을 사용할 수 없습니다(이미지 하나를 읽으려 해도 앞의 데이터를 모두 풀어야 함)	3d10c64f
-main.archive_format_cannot_read_single	이 압축 형식은 이미지 하나만 따로 읽을 수 없어서 썸네일을 만들지 않습니다	dd45aa8f
+main.no_thumbnails	썸네일 없음	c2375994
+main.archive_solid_so_no_thumbnails	솔리드 압축 파일은 이미지 하나를 읽으려 해도 앞의 데이터를 모두 풀어야 하므로 썸네일을 표시하지 않습니다. 이미지를 두 번 클릭하면 미리 볼 수 있습니다.	2334d928
+main.archive_format_cannot_read_single	이 형식은 이미지 하나만 따로 읽을 수 없어 썸네일을 표시하지 않습니다. 이미지를 두 번 클릭하면 미리 볼 수 있습니다.	76424bbd
 main.show_image_thumbnails_icon_view_not_supported_by_archive	아이콘 보기에서 이미지 썸네일 표시(이 압축 파일에서는 지원 안 됨: {0})	7b2d680e
 main.solid_compression	솔리드 압축	d4b061ba
 main.format_limitation	형식 제한	77990b7f
@@ -590,7 +590,7 @@ main.update_existing_only	기존 파일만 업데이트	0500c630
 main.only_files_archive_newer_on_disk	압축 파일에 이미 있고 디스크의 파일이 더 새로운 경우에만 업데이트합니다. 새 파일은 추가하지 않습니다.	35f981f8
 main.file_already_exists	파일이 이미 있습니다	b1b0ec61
 main.add_to_this_archive	이 압축 파일에 추가	5a23e49d
-main.add_these_files_what_not	현재 내용을 다시 압축하지 않고 이 파일들을 기존 압축 파일에 추가합니다(이름이 충돌하는 파일의 처리 방법은 아래에서 선택).	c38aabe2
+main.add_these_files_what_not	현재 내용을 다시 압축하지 않고 이 파일들을 기존 압축 파일에 추가합니다(이름이 충돌하는 파일의 처리 방법은 아래에서 선택).	6e91690e
 main.save_as_new_file	새 파일로 저장	ae076f13
 main.saved_as	"{0}"(으)로 저장했습니다.	cc3ec09c
 main.replace	바꾸기	5e4bd6c5
@@ -614,7 +614,7 @@ main.delete_from_archive	압축 파일에서 삭제하시겠습니까?	83290f91
 main.delete_one_from_archive	"{0}"을(를) 압축 파일에서 삭제하시겠습니까?	5bb9cc9c
 main.delete_these_items_from_archive	이 항목 {0}개를 압축 파일에서 삭제하시겠습니까?	e9d5f1d5
 main.items_taken_out_archive_itself_not	선택한 항목이 압축 파일에서 영구적으로 제거됩니다(휴지통으로 가지 않음). 원래 압축 파일은 .bak으로 백업됩니다.	5e7d72d9
-main.items_taken_out_archive_itself_not_moved_recycle_bin_cannot_be	선택한 항목이 압축 파일에서 영구적으로 제거되며(휴지통으로 가지 않음) 복원할 수 없습니다.	0f5da694
+main.items_taken_out_archive_itself_not_moved_recycle_bin_cannot_be	선택한 항목이 압축 파일에서 영구적으로 제거되며(휴지통으로 가지 않음) 복원할 수 없습니다.	fd387b12
 main.editing_after_you_save_you_asked	"{0}" 편집 중. 저장하면 압축 파일에 반영할지 묻습니다.	586def92
 main.archive_was_changed	압축 파일이 변경되었습니다	366dc893
 main.while_was_being_edited_another	"{0}"을(를) 편집하는 동안 다른 프로그램이 압축 파일을 수정하여 변경 내용을 다시 저장할 수 없습니다. 편집한 파일은 다음 위치에 저장되어 있습니다:\n{1}	24f0efc0
@@ -724,7 +724,7 @@ main.delete_template	이 템플릿 삭제	9414be5d
 main.show_right_click_menu_compress	상황에 맞는 메뉴의 "템플릿으로 압축"에 표시	3bfd9a94
 main.fixed_format	(이 형식에서는 고정)	383cd7ca
 main.two_passwords_do_not_match	두 암호가 일치하지 않습니다.	4edbd2dc
-main.zip_passwords_can_only_use_letters	ZIP 암호에는 영문자, 숫자, 일반 기호만 사용할 수 있습니다. 다른 문자를 사용하려면 7z를 선택하세요.	49150c83
+main.zip_passwords_can_only_use_letters	ZIP 암호에는 영문자, 숫자, 일반 기호만 사용할 수 있습니다. 다른 문자를 사용하려면 7z를 선택하세요.	8f7e9e71
 main.zipcrypto_weakly_encrypted	ZipCrypto 암호화는 보안이 약합니다. 보안을 높이려면 AES-256("균형" 모드와 "AES-256" 암호화)을 사용하세요.	eb3cf368
 main.iso_images_not_compressed_do_not	ISO 이미지는 압축되지 않으며 암호와 분할을 지원하지 않습니다.	ef7b274d
 main.tar_family_does_not_support	TAR 계열은 암호와 분할을 지원하지 않습니다.	971a8929
@@ -826,7 +826,7 @@ main.no_format_can_only_be_extracted	아니요(이 형식은 압축 풀기만 �
 main.archive_comment	압축 파일 주석	7ec7e1af
 ## welcome
 welcome.welcome_lycanzip	LycanZip에 오신 것을 환영합니다	2a1448ba
-welcome.free_open_source_ad_free_light	무료, 오픈 소스, 광고 없는 가벼운 압축 프로그램입니다. 원하는 설정을 고르세요. 모두 나중에 바꿀 수 있습니다.	f8c5f342
+welcome.free_open_source_ad_free_light	무료, 오픈 소스, 광고 없는 가벼운 압축 프로그램입니다. 원하는 설정을 고르세요. 모두 나중에 바꿀 수 있습니다.	0af44ceb
 welcome.language_changes_after_restart	언어를 바꾼 후 다시 시작하세요.	8fd16493
 welcome.short_sound_when_task_finishes	작업이 끝나거나 실패하면 짧은 소리를 냅니다. 켜면 샘플이 재생됩니다.	12bb78d5
 welcome.when_show_animations_off_windows	Windows에서 "애니메이션 표시"가 꺼져 있으면 여기 설정과 관계없이 애니메이션이 없습니다.	87e4ec47
@@ -1113,7 +1113,7 @@ main.desktop	바탕 화면	532c67fe
 main.documents	문서	687c8286
 main.downloads	다운로드	a862c2b2
 main.paste	붙여넣기	db248300
-scan.affected_item_note	바이러스 백신 소프트웨어가 "영향을 받는 항목"으로 "lycanzip-cli.exe"(또는 LycanZip)를 표시할 수 있습니다. 이는 LycanZip이 검사를 위해 데이터 스트림을 바이러스 백신에 넘겼기 때문일 뿐이며, 디스크에는 아무것도 쓰이지 않았고 LycanZip 자체는 감염되지 않았습니다.	6fba3070
+scan.affected_item_note	바이러스 백신 소프트웨어가 "영향을 받는 항목"으로 "lycanzip-cli.exe"(또는 LycanZip)를 표시할 수 있습니다. 이는 LycanZip이 검사를 위해 데이터 스트림을 바이러스 백신에 넘겼기 때문일 뿐이며, 디스크에는 아무것도 쓰이지 않았고 LycanZip 자체는 감염되지 않았습니다.	410f679d
 ## core
 core.cannot_list_folder	{0}: 폴더 내용을 나열할 수 없음	595a3cc5
 core.skipped_link	{0}(기호 링크 / 정션)	7cc5b706
@@ -1137,39 +1137,39 @@ core.create_failed	압축 파일을 만들지 못했습니다	90d456f9
 core.temp_space_plain	임시 디스크 공간이 부족하여 일반 압축으로 전환했습니다(이미 압축된 파일도 그대로 저장하지 않음)	74e430a7
 core.cannot_read_back_temp	임시 압축 파일을 다시 읽지 못했습니다	b0e76526
 core.zip_password_ascii	ZIP 암호화는 ASCII 문자(영문자, 숫자, 일반 기호)만 지원합니다. ASCII가 아닌 암호에는 7z를 사용하세요	eb33d87a
-core.zip_aes_password_long	ZIP AES 암호는 99자를 넘을 수 없습니다. 더 짧은 암호나 7z 형식을 사용하세요	f09d8efc
+core.zip_aes_password_long	ZIP AES 암호는 99자를 넘을 수 없습니다. 더 짧은 암호나 7z 형식을 사용하세요	05192267
 core.no_input	입력이 없습니다	8dc8debc
-core.iso_no_volumes	ISO는 분할을 지원하지 않습니다	32f98325
-core.iso_no_password	ISO는 암호를 지원하지 않습니다	2d083ff0
+core.iso_no_volumes	ISO는 분할을 지원하지 않습니다	149d6cad
+core.iso_no_password	ISO는 암호를 지원하지 않습니다	86b1e5bf
 core.volume_too_small	분할 크기는 64KB 이상이어야 합니다	4d68d5a0
 core.volumes_zip_7z_only	분할은 ZIP과 7z에서만 지원됩니다	8ed1c78f
 core.tar_no_password	TAR 형식은 암호를 지원하지 않습니다. ZIP이나 7z를 사용하세요	e51c78ab
 core.nothing_to_compress	압축할 항목이 없습니다	2672e759
 core.target_exists	대상 파일이 이미 있습니다: {0}	37b33c23
-core.cannot_create_output	출력 파일을 만들 수 없습니다: {0}	861c3cbf
-core.cannot_create_temp	임시 파일을 만들 수 없습니다	71288840
-core.cannot_rename_temp_output	임시 출력의 이름을 바꿀 수 없습니다: {0}	7554dad7
+core.cannot_create_output	출력 파일을 만들 수 없습니다: {0}	8c2b4977
+core.cannot_create_temp	임시 파일을 만들 수 없습니다	8e0446b4
+core.cannot_rename_temp_output	임시 출력의 이름을 바꿀 수 없습니다: {0}	8c009200
 core.invalid_name	잘못된 이름: {0}	64268bd2
 core.file_not_found	파일을 찾을 수 없음: {0}	e28dca49
 core.nothing_to_delete	삭제할 항목이 지정되지 않았습니다	a6fb797b
 core.not_in_archive	압축 파일에서 찾을 수 없음: {0}	d9f85d0b
 core.nothing_to_rename	이름을 바꿀 항목이 지정되지 않았습니다	68c8d63a
-core.cannot_move_into_itself	폴더를 자기 자신 안으로 옮길 수 없습니다: {0}	60172ad7
+core.cannot_move_into_itself	폴더를 자기 자신 안으로 옮길 수 없습니다: {0}	2d257c8d
 core.name_taken	압축 파일에 이 이름의 항목이 이미 있습니다: {0}	e16328f5
-core.is_folder_cannot_replace	폴더이므로 내용을 바꿀 수 없습니다: {0}	a8d67a24
-core.replacement_is_folder	바꿀 대상은 폴더일 수 없습니다: {0}	7e4b64b2
+core.is_folder_cannot_replace	폴더이므로 내용을 바꿀 수 없습니다: {0}	1ea95ab4
+core.replacement_is_folder	바꿀 대상은 폴더일 수 없습니다: {0}	253821a1
 core.nothing_to_add	추가할 파일이 없습니다	5f89bc7f
 core.folder_name_taken	압축 파일에 이 이름의 폴더가 이미 있습니다: {0}	83595597
 core.file_name_taken	압축 파일에 이 이름의 파일이 이미 있습니다: {0}	b08fb67c
-core.nothing_deleted_unreadable	일부 파일을 읽을 수 없어 압축 파일에서 아무것도 삭제하지 않았습니다	5876ea75
+core.nothing_deleted_unreadable	일부 파일을 읽을 수 없어 압축 파일에서 아무것도 삭제하지 않았습니다	b37f2fae
 core.archive_not_found	압축 파일을 찾을 수 없음: {0}	573a9161
-core.archive_cannot_modify	이런 종류의 압축 파일은 변경할 수 없습니다: {0}	f552428f
+core.archive_cannot_modify	이런 종류의 압축 파일은 변경할 수 없습니다: {0}	6a8bc15e
 core.password_needed_to_modify	압축 파일에 암호화된 항목이 있어 변경하려면 암호가 필요합니다	6540948a
 core.wrong_password	암호가 틀렸습니다: {0}	74a0ee51
 core.tar_no_password_short	TAR는 암호를 지원하지 않습니다	68738544
-core.disk_full_modify	디스크 공간이 부족합니다. 압축 파일을 변경하려면 약 {0}MB가 필요합니다(여유 공간: {1}MB)	cf14287c
-core.cannot_create_temp_file	임시 파일을 만들 수 없습니다: {0}	07f9843a
-core.cannot_replace_archive	변경한 압축 파일로 바꿀 수 없습니다(다른 프로그램이 파일을 사용 중이거나 쓰기 권한이 없을 수 있음): {0}	ed4f9793
+core.disk_full_modify	디스크 공간이 부족합니다. 압축 파일을 변경하려면 약 {0}MB가 필요합니다(여유 공간: {1}MB)	caf15efe
+core.cannot_create_temp_file	임시 파일을 만들 수 없습니다: {0}	1a719c7f
+core.cannot_replace_archive	변경한 압축 파일로 바꿀 수 없습니다(다른 프로그램이 파일을 사용 중이거나 쓰기 권한이 없을 수 있음): {0}	fd03fc25
 core.disk_full_target	대상 드라이브의 공간이 부족합니다: 약 {0}MB 필요, {1}MB 사용 가능	ec3d2a79
 core.op_ok	확인	9ce3bd42
 core.op_unsupported_method	지원되지 않는 압축 방식	ef2a9e38
@@ -1183,15 +1183,15 @@ core.op_headers_error	헤더 오류	93d23602
 core.op_wrong_password	암호가 틀림	fc2066fe
 core.op_unknown	알 수 없는 오류	e5fd9aa2
 core.path_reason	{0}: {1}	4d3c418a
-core.get_items_failed	항목 수를 읽을 수 없습니다	79b3b3df
-core.disk_full_extract	압축을 푼 파일을 쓸 디스크 공간이 부족합니다	f303f678
+core.get_items_failed	항목 수를 읽을 수 없습니다	1b93c2b5
+core.disk_full_extract	압축을 푼 파일을 쓸 디스크 공간이 부족합니다	c5e2ee41
 core.extract_failed	압축 풀기 실패	5991eb87
 core.cancelled_no_password	취소됨(암호를 입력하지 않음)	fba45152
 core.temp_write_failed	임시 파일을 쓰지 못했습니다	5ff6a944
-core.cannot_open_file	파일을 열 수 없습니다: {0}	f47ed1c3
+core.cannot_open_file	파일을 열 수 없습니다: {0}	243b865e
 core.unknown_format	알 수 없는 압축 형식이거나 파일이 손상되었습니다: {0}	e81496d0
 core.item_index_out_of_range	항목 인덱스가 범위를 벗어났습니다	58869057
-core.read_item_failed	항목을 읽을 수 없습니다: {0}	13501ab1
+core.read_item_failed	항목을 읽을 수 없습니다: {0}	b39d06d5
 core.is_folder	폴더입니다	e971b3a4
 core.encrypted_needs_password	암호화됨: 암호가 필요합니다	5c440053
 core.link_no_content	링크에는 내용이 없습니다	7f28c297
@@ -1208,15 +1208,15 @@ core.cannot_replace_file	{0}: 기존 파일을 바꿀 수 없음({1})	af34f55c
 core.bomb_total	풀린 크기가 한도를 넘어 중지했습니다(압축 폭탄일 수 있음)	aa7db100
 core.bomb_ratio	압축률이 비정상적으로 높아 중지했습니다(압축 폭탄일 수 있음)	97e64e36
 core.bomb_actual	실제로 풀린 크기가 한도를 넘어 중지했습니다(압축 폭탄일 수 있음)	3826ab3c
-core.cannot_create_target	대상 폴더를 만들 수 없습니다: {0}	75abb342
-core.disk_full	디스크 공간이 부족합니다	a0ec91c6
-core.cannot_write_output	출력 파일을 쓸 수 없습니다(디스크가 가득 찼나요?)	34b6b5b2
+core.cannot_create_target	대상 폴더를 만들 수 없습니다: {0}	8a0fdb38
+core.disk_full	디스크 공간이 부족합니다	dabeb238
+core.cannot_write_output	출력 파일을 쓸 수 없습니다(디스크가 가득 찼나요?)	5cd6aef8
 core.iso_nothing	ISO에 넣을 수 있는 항목이 없습니다	1af43464
-core.iso_file_too_big	ISO 안의 파일 하나는 4GB를 넘을 수 없습니다(이 버전은 아직 UDF를 지원하지 않음): {0}	5c20d6f9
-core.iso_cannot_read	{0}(읽을 수 없음)	c2f1f002
+core.iso_file_too_big	ISO 안의 파일 하나는 4GB를 넘을 수 없습니다(이 버전은 아직 UDF를 지원하지 않음): {0}	4fc48607
+core.iso_cannot_read	{0}(읽을 수 없음)	9f30a47e
 core.iso_short_read	{0}(읽는 중에 파일이 잘렸거나 읽을 수 없음)	cc9ed007
 core.launch_list_needs_path	--list에는 파일 경로가 필요합니다	39e20492
-core.launch_cannot_read_list	목록 파일을 읽을 수 없습니다: {0}	dfab0013
+core.launch_cannot_read_list	목록 파일을 읽을 수 없습니다: {0}	b5e86700
 core.launch_unknown_option	알 수 없는 옵션: {0}	df63ee43
 core.launch_no_files	파일이 지정되지 않았습니다	62b2324d
 core.path_empty	빈 경로	4dd56da4
@@ -1227,17 +1227,17 @@ core.path_traversal	경로 탐색(..)	46858ead
 core.path_colon	NTFS 대체 데이터 스트림이나 잘못된 콜론이 있음	7756e2a5
 core.path_component_empty	정리한 후 비어 있는 구성 요소가 있음	bac592df
 core.path_no_component	경로에 유효한 구성 요소가 없음	ec228d1c
-core.path_renamed	이름에 Windows에서 허용하지 않는 문자나 예약된 이름이 있어 자동으로 변환했습니다	f43897c6
-core.dll_not_found	7z.dll을 찾을 수 없습니다(환경 변수 LYCAN_7Z_DLL을 설정하거나 exe와 같은 폴더에 두세요)	bedf1866
-core.dll_load_failed	7z.dll을 불러올 수 없습니다: {0}	7970328f
+core.path_renamed	이름에 Windows에서 허용하지 않는 문자나 예약된 이름이 있어 자동으로 변환했습니다	b6e05871
+core.dll_not_found	7z.dll을 찾을 수 없습니다(환경 변수 LYCAN_7Z_DLL을 설정하거나 exe와 같은 폴더에 두세요)	bcacee87
+core.dll_load_failed	7z.dll을 불러올 수 없습니다: {0}	66d7555a
 core.dll_missing_exports	7z.dll에 필요한 함수가 없습니다	303fec2b
 core.dll_formats_failed	GetNumberOfFormats 실패	f25e7f29
-core.task_extract_failed	일부 항목의 압축을 풀지 못했습니다	73d74623
+core.task_extract_failed	일부 항목의 압축을 풀지 못했습니다	b465ed34
 core.task_test_failed	일부 항목이 테스트를 통과하지 못했습니다	5d96975e
-core.task_unreadable	일부 파일을 읽지 못했습니다	a0499c76
-core.task_no_amsi	Windows 맬웨어 검사 인터페이스(AMSI)를 사용할 수 없습니다	ce19a6fc
+core.task_unreadable	일부 파일을 읽지 못했습니다	221c4079
+core.task_no_amsi	Windows 맬웨어 검사 인터페이스(AMSI)를 사용할 수 없습니다	c281e1fd
 core.task_threat_found	의심스러운 파일이 발견되었습니다	c358268b
-core.task_hash_failed	일부 파일의 체크섬을 계산하지 못했습니다	cfa8f7b7
+core.task_hash_failed	일부 파일의 체크섬을 계산하지 못했습니다	096f796a
 core.temp_space_need	임시 공간이 부족합니다: 약 {0}MB가 필요하지만 "{2}"의 여유 공간은 {1}MB뿐입니다	08f0bbc5
 core.temp_space_full	임시 공간이 부족합니다: "{2}"이(가) 가득 찼습니다({1}MB 남음)	04139f08
 main.open_preview_key	압축 파일을 이미지 미리 보기로 바로 열기	4ec4fba1
@@ -1286,8 +1286,8 @@ shell.preset_fast	빠르게	8db6a2f1
 shell.preset_mail	전자 메일 / 공유	bd390aae
 shell.preset_backup	백업	dd96994d
 shell.preset_store	저장만, 압축 안 함	05d2dfd8
-preview.set_wallpaper	바탕 화면 배경으로 설정…	a8535aeb
-preview.wallpaper_title	바탕 화면 배경으로 설정	bddfd29e
+preview.set_wallpaper	바탕 화면 배경으로 설정…	179ef67e
+preview.wallpaper_title	바탕 화면 배경으로 설정	f22d4930
 preview.wallpaper_hint	바탕 화면의 그림을 바꿉니다. 압축 파일을 닫아도 남도록 그림의 복사본을 "{0}" 폴더에 저장합니다(나중에 삭제할 수 있음).	545a014e
 preview.wallpaper_position	그림 위치	57ec5754
 preview.wallpaper_fill	채우기	7adb6736
@@ -1299,9 +1299,9 @@ preview.wallpaper_span	모든 화면에 걸쳐 표시	f9ac80c1
 preview.wallpaper_screen	화면	5cc847f9
 preview.wallpaper_all_screens	모든 화면	36e42090
 preview.wallpaper_screen_n	화면 {0}	450737fa
-preview.wallpaper_set	바탕 화면 배경으로 설정	bddfd29e
-preview.wallpaper_done	바탕 화면 배경을 바꿨습니다	db9a8288
-preview.wallpaper_failed	바탕 화면 배경을 바꾸지 못했습니다	fdcbceb4
+preview.wallpaper_set	바탕 화면 배경으로 설정	f22d4930
+preview.wallpaper_done	바탕 화면 배경을 바꿨습니다	608c9e4c
+preview.wallpaper_failed	바탕 화면 배경을 바꾸지 못했습니다	22511e38
 preview.save_as_original	원본 파일({0})	55a52041
 preview.save_as_type	{0} 그림	4b7c0e56
 main.updates	업데이트	c76d1807
@@ -1309,7 +1309,7 @@ main.update_check	새 버전 확인	459eada1
 main.update_check_hint	LycanZip은 일주일에 한 번 aegisulf.com에 최신 버전 번호를 묻습니다. 그 밖에는 아무것도 보내지 않습니다. 설치된 버전은 업데이트도 내려받지만, 사용자가 선택할 때만 설치합니다.	ff79bd40
 main.update_check_now	지금 확인	2ce5dd0d
 main.update_checking	확인 중...	494d0f68
-main.update_check_failed	웹 사이트에 연결하지 못했습니다.	16d35b69
+main.update_check_failed	웹 사이트에 연결하지 못했습니다.	8ebc8a68
 main.update_up_to_date	LycanZip {0}이(가) 최신 버전입니다.	c3b654ab
 main.update_available	버전 {0}을(를) 사용할 수 있습니다	d3f8a66c
 main.update_with_command	업데이트 명령: {0}	1d9bdc7c
@@ -1323,15 +1323,15 @@ fmt.bar_gap	  |  	af18a86b
 fmt.list_sep	, 	d3bc9a37
 fmt.comma	, 	d3bc9a37
 main.restart_explorer	파일 탐색기 다시 시작	4f2f2310
-main.restart_explorer_hint	오른쪽 클릭 메뉴의 변경 내용이 아직 보이지 않을 때(메뉴를 켜거나 끈 후, 또는 업데이트 후) 사용하세요.	9826207f
+main.restart_explorer_hint	오른쪽 클릭 메뉴의 변경 내용이 아직 보이지 않을 때(메뉴를 켜거나 끈 후, 또는 업데이트 후) 사용하세요.	e40eeb1a
 main.restart_explorer_do	다시 시작	b134bd55
 main.restart_explorer_title	파일 탐색기를 다시 시작하시겠습니까?	1247b286
 main.restart_explorer_question	열려 있는 폴더 창이 닫히고 작업 표시줄이 잠시 사라집니다. 먼저 파일 탐색기에서 하던 작업을 마치세요.	bb88d250
 main.menu_updated	LycanZip가 업데이트되었습니다	40f2217e
-main.menu_updated_restart_explorer	오른쪽 클릭 메뉴에서도 새 버전을 사용하려면 파일 탐색기를 다시 시작하세요.	4f4ab0bd
+main.menu_updated_restart_explorer	오른쪽 클릭 메뉴에서도 새 버전을 사용하려면 파일 탐색기를 다시 시작하세요.	2cc03e26
 main.off	끄기	e3de5ab0
 main.virustotal_lookup	VirusTotal에서 조회	45155d86
-main.virustotal_lookup_tip	SHA-256을 계산하고 브라우저에서 VirusTotal을 엽니다. 파일이 아닌 해시만 보냅니다. VirusTotal이 모르는 해시라고 해서 파일이 안전한 것은 아닙니다.	162ec07b
+main.virustotal_lookup_tip	SHA-256을 계산하고 브라우저에서 VirusTotal을 엽니다. 파일이 아닌 해시만 보냅니다. VirusTotal이 모르는 해시라고 해서 파일이 안전한 것은 아닙니다.	3b81e2ba
 main.resize_column	열 크기 조정	a352329f
 main.reset_column_widths	열 너비 초기화	0d1aad85
 main.ratio	압축률	794f65e9
@@ -1353,30 +1353,30 @@ main.info_link	링크 대상: {0}\n	3502a252
 main.info_block	솔리드 블록: {0}\n	81074eb6
 main.info_offset	압축 파일의 {0}바이트에서 시작\n	5f8618a5
 main.info_comment	주석: {0}\n	5491205f
-core.dll_not_pinned	7z.dll이 LycanZip과 함께 제공된 파일이 아니어서 불러오지 않았습니다: {0}. 올바른 파일을 받으려면 LycanZip을 다시 설치하세요	ab86763d
-core.dll_missing_pinned	LycanZip 옆에 7z.dll이 없습니다. LycanZip을 다시 설치하여 복원하세요	2568bd9b
+core.dll_not_pinned	7z.dll이 LycanZip과 함께 제공된 파일이 아니어서 불러오지 않았습니다: {0}. 올바른 파일을 받으려면 LycanZip을 다시 설치하세요	55756a28
+core.dll_missing_pinned	LycanZip 옆에 7z.dll이 없습니다. LycanZip을 다시 설치하여 복원하세요	669d60e7
 main.update_install_now	지금 설치	8607e4ba
 main.update_install_title	업데이트 설치	ac0f0e99
 main.update_install_question	LycanZip {0}({1})을(를) 다운로드하여 설치하시겠습니까? LycanZip이 닫혔다가 자동으로 다시 시작됩니다.	77267b1b
 main.update_downloading	업데이트 다운로드 중... {0}%	a19e7001
 main.update_not_in_feed	아직 설치할 새 버전이 없습니다. 나중에 다시 시도하세요.	7bc79e7b
-main.update_failed	업데이트를 다운로드하지 못했거나 검사를 통과하지 못했습니다. 아무것도 바뀌지 않았습니다. 나중에 다시 시도하세요.	aa9ff9d1
+main.update_failed	업데이트를 다운로드하지 못했거나 검사를 통과하지 못했습니다. 아무것도 바뀌지 않았습니다. 나중에 다시 시도하세요.	fd6c8a20
 main.update_tasks_running	작업이 아직 실행 중입니다. 작업이 끝나기를 기다리거나 취소한 다음 업데이트를 설치하세요.	5f0e8545
 main.update_ready	버전 {0}을(를) 설치할 준비가 되었습니다	bb0155f4
 main.update_ready_hint	업데이트를 마치기 위해 LycanZip이 닫혔다가 다시 시작됩니다.	2953ac9d
 main.update_restart_now	다시 시작하여 업데이트	68d74304
 main.two_copies_title	LycanZip이 두 번 설치되어 있습니다	ae047f6d
-main.two_copies_store_owns	Microsoft Store 버전의 LycanZip도 설치되어 있습니다. 오른쪽 클릭 메뉴와 파일 형식은 그 버전이 제공하므로 이 복사본은 자신의 것을 껐으며, 파일 탐색기에는 LycanZip이 한 번만 표시됩니다.\n\n복사본을 하나만 두는 것이 더 간단합니다. 사용하지 않는 것은 "설치된 앱"에서 제거할 수 있습니다.\n\n이 복사본: {0}	a26b2e9a
-main.two_copies_other_has_menu	다른 LycanZip 복사본이 자체 오른쪽 클릭 메뉴나 파일 형식을 등록해 두어 파일 탐색기에 LycanZip이 두 번 표시될 수 있습니다. 그 복사본을 한 번 실행하거나(이 버전을 찾으면 끔) "설치된 앱"에서 제거하세요.\n\n다른 복사본: {0}	35d66071
+main.two_copies_store_owns	Microsoft Store 버전의 LycanZip도 설치되어 있습니다. 오른쪽 클릭 메뉴와 파일 형식은 그 버전이 제공하므로 이 복사본은 자신의 것을 껐으며, 파일 탐색기에는 LycanZip이 한 번만 표시됩니다.\n\n복사본을 하나만 두는 것이 더 간단합니다. 사용하지 않는 것은 "설치된 앱"에서 제거할 수 있습니다.\n\n이 복사본: {0}	6e235cb1
+main.two_copies_other_has_menu	다른 LycanZip 복사본이 자체 오른쪽 클릭 메뉴나 파일 형식을 등록해 두어 파일 탐색기에 LycanZip이 두 번 표시될 수 있습니다. 그 복사본을 한 번 실행하거나(이 버전을 찾으면 끔) "설치된 앱"에서 제거하세요.\n\n다른 복사본: {0}	a43a4a6a
 main.open_installed_apps	설치된 앱 열기	2765c7aa
-main.store_version_provides_menu	Microsoft Store 버전의 LycanZip이 설치되어 있습니다. 오른쪽 클릭 메뉴와 파일 형식은 그 버전이 제공하므로 이 복사본에서는 꺼져 있습니다.	f670f18e
-main.other_copy_note	다른 LycanZip 복사본도 오른쪽 클릭 메뉴나 파일 형식을 등록했습니다: {0}\n파일 탐색기에 LycanZip이 한 번만 표시되도록 그 복사본을 한 번 실행하거나(이 버전을 찾으면 끔) 제거하세요.	883c2d94
-main.store_menu_switch_hint	파일 탐색기에 있는 LycanZip의 모든 항목(오른쪽 클릭 메뉴, Windows 11에서는 오른쪽 끌기 메뉴도)을 표시하거나 숨깁니다. 다음에 메뉴를 열 때 적용되며 아무것도 등록하거나 제거하지 않습니다.	756e4de1
+main.store_version_provides_menu	Microsoft Store 버전의 LycanZip이 설치되어 있습니다. 오른쪽 클릭 메뉴와 파일 형식은 그 버전이 제공하므로 이 복사본에서는 꺼져 있습니다.	19146172
+main.other_copy_note	다른 LycanZip 복사본도 오른쪽 클릭 메뉴나 파일 형식을 등록했습니다: {0}\n파일 탐색기에 LycanZip이 한 번만 표시되도록 그 복사본을 한 번 실행하거나(이 버전을 찾으면 끔) 제거하세요.	b1a4b9fa
+main.store_menu_switch_hint	파일 탐색기에 있는 LycanZip의 모든 항목(오른쪽 클릭 메뉴, Windows 11에서는 오른쪽 끌기 메뉴도)을 표시하거나 숨깁니다. 다음에 메뉴를 열 때 적용되며 아무것도 등록하거나 제거하지 않습니다.	ace7880d
 main.welcome_offer_title	LycanZip을 처음 사용하시나요?	e06f512c
-main.welcome_offer_hint	잠깐 시간을 내어 모양, 소리, 미리 보기를 골라 보세요.	ebdcfb8d
+main.welcome_offer_hint	잠깐 시간을 내어 모양, 소리, 미리 보기를 골라 보세요.	730a2801
 main.welcome_offer_start	설정	a5041fda
 main.welcome_offer_no	괜찮습니다	5f5c4384
-welcome.file_explorer_menu	파일 탐색기 오른쪽 클릭 메뉴	7000f59a
+welcome.file_explorer_menu	파일 탐색기 오른쪽 클릭 메뉴	82d75ff4
 main.view_small_icons	작은 아이콘	9fd460c2
 main.view_medium_icons	보통 아이콘	66c5bbfe
 main.view_large_icons	큰 아이콘	7d71ad7d
@@ -1438,14 +1438,14 @@ main.remember_run_passwords_desc	맞았던 암호는 LycanZip을 닫을 때까�
 main.remember_password_default	"이 암호 기억"을 기본으로 선택	7f51be69
 main.remember_password_default_desc	암호 대화 상자에서 적용됩니다. 끄면 직접 선택한 경우에만 암호를 저장합니다.	dbbb2f08
 main.saved_passwords	저장된 암호	b3c61c55
-main.saved_passwords_desc	설정 옆의 passwords.dat에 Windows 계정용으로 암호화하여 저장합니다. 이 PC의 이 계정에서만 읽을 수 있습니다(휴대용 버전을 다른 PC로 옮기면 읽을 수 없음). 사용자 계정으로 실행되는 맬웨어로부터는 보호하지 않습니다.	c21e27eb
+main.saved_passwords_desc	설정 옆의 passwords.dat에 Windows 계정용으로 암호화하여 저장합니다. 이 PC의 이 계정에서만 읽을 수 있습니다(휴대용 버전을 다른 PC로 옮기면 읽을 수 없음). 사용자 계정으로 실행되는 맬웨어로부터는 보호하지 않습니다.	91b1c1ad
 main.add_password	암호 추가	7b7a8260
 main.import_passwords	가져오기…	4834caf8
 main.export_passwords	내보내기…	0a116345
 main.clear_unreadable_passwords	저장된 암호 삭제	2063bc45
 main.saved_passwords_unreadable	저장된 암호를 읽을 수 없습니다. 다른 Windows 계정이나 다른 PC에서 저장했거나 파일이 손상되었습니다.	bf64511e
 main.clear_unreadable_passwords_question	passwords.dat를 삭제하시겠습니까? 그 안의 암호는 사라집니다. 이후 새 암호를 저장할 수 있습니다.	942eb96f
-main.no_saved_passwords	아직 저장된 암호가 없습니다. 암호를 입력할 때 "이 암호 기억"을 선택하거나 여기서 추가하세요.	0be995a4
+main.no_saved_passwords	아직 저장된 암호가 없습니다. 암호를 입력할 때 "이 암호 기억"을 선택하거나 여기서 추가하세요.	43e4fe89
 main.hidden_password	숨겨진 암호	a51156d2
 main.never_used	사용 안 함	984ec5ee
 main.copy_password	암호 복사	cda3abab
@@ -1492,8 +1492,8 @@ main.no_saved_password_fits	저장된 암호 중 맞는 것이 없습니다.	f5d
 main.use_saved_password	저장된 암호 사용	ccb81a8c
 main.show_passwords	암호 표시	a7656741
 main.save_button	저장	efc007a3
-core.repack_damaged	압축 파일의 항목 {0}개를 읽을 수 없습니다(손상됨). 변환하지 않았습니다.	abbaaa71
-core.repack_test_failed	새 압축 파일이 무결성 테스트를 통과하지 못했습니다. 원래 압축 파일은 변경되지 않았습니다.	41a7b625
+core.repack_damaged	압축 파일의 항목 {0}개를 읽을 수 없습니다(손상됨). 변환하지 않았습니다.	8a4df8cd
+core.repack_test_failed	새 압축 파일이 무결성 테스트를 통과하지 못했습니다. 원래 압축 파일은 변경되지 않았습니다.	95bd5e13
 core.repack_count_mismatch	새 압축 파일에는 파일이 {0}개 있고, 원래 압축 파일에는 {1}개 있었습니다.	80a46cfa
 main.convert_archive_format	압축 파일 형식 변환…	9555ac3f
 main.convert_archive_title	압축 파일 형식 변환	14c35dc9
@@ -1508,28 +1508,28 @@ main.new_password	새 암호	d850ee18
 main.convert_each_keeps_name	각 압축 파일은 원래 이름을 유지하고 확장명이 {0}(으)로 바뀝니다	86eeb4df
 main.password_removed	암호를 제거했습니다(새 압축 파일이 무결성 테스트를 통과함)	8451dd24
 main.archive_upgraded	압축 파일을 업그레이드했습니다. 이제 파일 이름이 UTF-8로 저장됩니다	abec33f5
-main.items_left_out_original_kept	  (읽을 수 없는 항목이 제외되었으므로 원본 삭제를 제공하지 않습니다)	f4309fa4
+main.items_left_out_original_kept	  (읽을 수 없는 항목이 제외되었으므로 원본 삭제를 제공하지 않습니다)	49d22ec2
 main.conversion	변환	9151f843
 main.password_removal	암호 제거	43970eb1
 task.tested	, 테스트됨	0d1a310d
 task.left_out	, {0}개 제외	170b0356
 shell.convert	압축 파일 형식 변환…	9555ac3f
 main.start_converting	변환 시작	69bc1019
-main.upgrade_confirm_text	파일 이름은 아래 표시된 그대로 UTF-8로 영구 저장됩니다. 글자가 깨져 보이면 먼저 다른 인코딩을 선택하세요.	35846f99
-main.upgrade_encoding_uncertain	인코딩을 자동으로 감지했지만 확실하지 않습니다. 파일 이름을 잘 확인하세요.	28d37b63
+main.upgrade_confirm_text	파일 이름은 아래 표시된 그대로 UTF-8로 영구 저장됩니다. 글자가 깨져 보이면 먼저 다른 인코딩을 선택하세요.	21bb7734
+main.upgrade_encoding_uncertain	인코딩을 자동으로 감지했지만 확실하지 않습니다. 파일 이름을 잘 확인하세요.	c682e23e
 main.upgrade_button	업그레이드	a6f47e00
-main.convert_names_note	파일 이름은 지금 표시된 대로({0}) 기록됩니다. 글자가 깨져 보이면 돌아가서 먼저 다른 인코딩을 선택하세요.	4563f36d
+main.convert_names_note	파일 이름은 지금 표시된 대로({0}) 기록됩니다. 글자가 깨져 보이면 돌아가서 먼저 다른 인코딩을 선택하세요.	27179ba1
 main.tar_names_title	파일 이름을 UTF-8로 저장하시겠습니까?	1cc12cbc
-main.tar_names_text	이 tar 압축 파일의 파일 이름에는 인코딩 표시가 없습니다. 변경하면 모든 파일 이름이 아래 표시된 그대로 UTF-8로 영구 저장됩니다. 글자가 깨져 보이면 취소하고 먼저 오른쪽 위에서 다른 인코딩을 선택하세요.	85e7fd4d
+main.tar_names_text	이 tar 압축 파일의 파일 이름에는 인코딩 표시가 없습니다. 변경하면 모든 파일 이름이 아래 표시된 그대로 UTF-8로 영구 저장됩니다. 글자가 깨져 보이면 취소하고 먼저 오른쪽 위에서 다른 인코딩을 선택하세요.	0f7ef943
 core.protected_move_cancelled	{0}에 아무것도 넣지 않았습니다. 이 폴더에는 관리자 권한이 필요하지만 허용되지 않았습니다.	22f8dbad
-core.protected_move_failed	결과를 {0}(으)로 이동할 수 없습니다({1}).	8f4f7d89
+core.protected_move_failed	결과를 {0}(으)로 이동할 수 없습니다({1}).	7af78f29
 main.drag_nothing_written	아무것도 넣지 못했습니다. 그 폴더에 관리자 권한이 필요하면 "압축 풀 위치 지정…"을 사용하거나 설정에서 "끌어 낼 때 파일 스트리밍"을 끄세요.	d7f177dc
 main.safety_title	이 압축 파일을 확인하세요	5298c70e
 main.safety_disguised	파일 {0}개가 다른 형식으로 위장되어 있으며 프로그램일 수 있습니다(예: {1})	0591efb1
-main.safety_unsafe_paths	항목 {0}개의 경로가 안전하지 않아 압축을 풀 때 건너뜁니다(예: {1})	6618dcd9
+main.safety_unsafe_paths	항목 {0}개의 경로가 안전하지 않아 압축을 풀 때 건너뜁니다(예: {1})	2aa19e93
 main.safety_both	파일 {0}개가 다른 형식으로 위장되어 있고 경로 {1}개가 안전하지 않습니다(예: {2})	6c0af725
 win11.trust_title	LycanZip 인증서를 신뢰하시겠습니까?	9d36cd0b
-win11.trust_text	Windows 11의 새 상황에 맞는 메뉴에는 서명된 패키지가 필요합니다. LycanZip은 자체 인증서로 서명하지만 Windows는 아직 이 인증서를 모릅니다. 이제 Windows가 관리자 권한을 요청하여 이 인증서를 이 PC의 "신뢰할 수 있는 사용자"에 추가합니다.\n\n그 후 이 인증서로 서명된 패키지는 이 PC에 경고 없이 설치됩니다. LycanZip은 자체 메뉴 패키지에만 이 인증서로 서명합니다. 나중에 인증서를 제거할 수 있습니다(certlm.msc의 "신뢰할 수 있는 사용자"). Microsoft Store 버전에는 필요하지 않습니다.	6d4479fc
+win11.trust_text	Windows 11의 새 상황에 맞는 메뉴에는 서명된 패키지가 필요합니다. LycanZip은 자체 인증서로 서명하지만 Windows는 아직 이 인증서를 모릅니다. 이제 Windows가 관리자 권한을 요청하여 이 인증서를 이 PC의 "신뢰할 수 있는 사용자"에 추가합니다.\n\n그 후 이 인증서로 서명된 패키지는 이 PC에 경고 없이 설치됩니다. LycanZip은 자체 메뉴 패키지에만 이 인증서로 서명합니다. 나중에 인증서를 제거할 수 있습니다(certlm.msc의 "신뢰할 수 있는 사용자"). Microsoft Store 버전에는 필요하지 않습니다.	455f440a
 win11.trust_button	신뢰하고 메뉴 추가	0c5d5389
 main.copy_tree	폴더 트리 복사	acea5f18
 main.copy_tree_text	일반 텍스트 트리	0f85a1a9
@@ -1566,10 +1566,10 @@ main.normalize_do	정리 시작	67b991b2
 main.normalize_done	압축 파일 정리 및 업데이트가 완료되었습니다	248cc2ac
 main.normalize_nothing_to_do	이 압축 파일은 이미 깔끔하여 변경할 항목이 없습니다.	ab4e01d9
 welcome.store_default_apps_hint	Microsoft Store 버전에서는 Windows 설정에서 LycanZip을 기본 앱으로 지정할 수 있습니다.	54ce397c
-main.store_removed_title	오른쪽 클릭 메뉴와 파일 연결을 복원할까요?	fdef8d9c
-main.store_removed_text	Microsoft Store 버전의 LycanZip이 제거되었습니다. 이전에는 중복을 피하기 위해 이 복사본의 오른쪽 클릭 메뉴와 파일 연결을 비활성화했습니다. 지금 복원할까요?	e2b5c532
+main.store_removed_title	오른쪽 클릭 메뉴와 파일 연결을 복원할까요?	77a6f9fa
+main.store_removed_text	Microsoft Store 버전의 LycanZip이 제거되었습니다. 이전에는 중복을 피하기 위해 이 복사본의 오른쪽 클릭 메뉴와 파일 연결을 비활성화했습니다. 지금 복원할까요?	fd86d06c
 main.store_removed_restore	지금 복원	1e4932de
-main.store_removed_restored	오른쪽 클릭 메뉴와 파일 연결을 복원했습니다.	8f80624f
+main.store_removed_restored	오른쪽 클릭 메뉴와 파일 연결을 복원했습니다.	a0a64ab1
 core.par2_tool_missing	PAR2 도구를 찾을 수 없습니다: {0}	163badfa
 core.par2_cannot_start	PAR2 도구를 시작할 수 없습니다({0})	b4444837
 core.par2_bad_file	{0}은(는) 사용할 수 있는 PAR2 복구 데이터가 아닙니다	4d8fa7d2
@@ -1596,4 +1596,48 @@ main.font_extra_large	아주 크게(20 px)	77b01782
 main.font_largest	가장 크게(24 px)	d429225e
 shell.verify_par2	LycanZip으로 복구 데이터 확인	cfe072e1
 core.volume_missing	분할 압축 파일의 볼륨 하나가 없습니다: {0}	f6188009
-core.volume_damaged	볼륨을 하나의 압축 파일로 열 수 없습니다(볼륨이 없거나 손상됨): {0}	96f78bf5
+core.volume_damaged	볼륨을 하나의 압축 파일로 열 수 없습니다(볼륨이 없거나 손상됨): {0}	515c08be
+main.browse_folders	폴더 찾아보기	f757eb7f
+main.back_previous_folder	이전 폴더로 돌아가기	c00b41e7
+main.back_previous_folder_tip	이전 폴더로 돌아가기(Alt+←)	e9a8bbcf
+main.refresh_folder	새로 고침	56e3badc
+main.cannot_open_folder	폴더를 열 수 없습니다	6109bf43
+main.online_only	온라인 전용(열면 다운로드됨)	f0de25d6
+main.cut	잘라내기	38d13bda
+main.copy	복사	af74f7c5
+main.drop_move_to	{0}(으)로 이동	5b834774
+main.drop_copy_to	{0}(으)로 복사	27908652
+main.drop_add_to	{0}에 추가	237fd567
+main.delete_permanently_title	영구적으로 삭제하시겠습니까?	afd1aa16
+main.delete_permanently_one	"{0}"을(를) 영구적으로 삭제하시겠습니까? 이 작업은 취소할 수 없습니다.	cce2a4d4
+main.delete_permanently_many	이 {0}개 항목을 영구적으로 삭제하시겠습니까? 이 작업은 취소할 수 없습니다.	1ff226ed
+main.drive_has_no_recycle_bin	이 드라이브에는 휴지통이 없습니다.	38ac7e9e
+main.file_operation_failed	파일을 변경할 수 없습니다	217d5a4c
+main.file_operation_running	Windows에서 아직 파일을 복사, 이동 또는 삭제하는 중입니다. 완료될 때까지 기다리거나 해당 창에서 취소하세요.	1ffa9910
+main.open_archive_to_add	"{0}"은(는) 암호화되어 있거나 이전 인코딩의 파일 이름을 사용합니다. 먼저 연 다음 파일을 그 안에 놓으세요.	25fa6082
+main.delete_files_keys	선택한 파일 삭제: 휴지통으로 이동 / 영구 삭제(폴더 찾아보기)	e8a74beb
+main.cut_copy_files_keys	선택한 파일 잘라내기 / 복사(폴더 찾아보기)	e2bea0bf
+main.selected_count	{0}개 선택됨	e5084bff
+main.koi8_r_cyrillic	KOI8-R(키릴 문자, Unix)	77ea6573
+main.cp857_turkish_dos	CP857(터키어, DOS)	9a65bd98
+main.windows_874_thai	Windows-874(태국어)	fd55522b
+core.zip_comment_too_long	주석이 너무 깁니다: {0}바이트(최대 {1})	fb4899d1
+core.zip_comment_cannot_edit	이 압축 파일의 주석은 변경할 수 없습니다: {0}	e4ec2dcd
+core.zip_comment_changed	읽은 후에 다른 프로그램이 압축 파일을 변경했습니다. 다시 연 다음 다시 시도하세요.	faf1eca4
+core.zip_comment_write_failed	주석을 쓸 수 없습니다(다른 프로그램이 파일을 사용 중이거나 쓰기 권한이 없음): {0}	63999b4c
+core.zip_comment_reason_not_zip	ZIP 압축 파일이 아닙니다	8f7a6a7e
+core.zip_comment_reason_no_end_record	ZIP 압축 파일의 끝 레코드가 없거나 손상되었습니다	6d0689e0
+core.zip_comment_reason_data_after_end	압축 파일의 끝 뒤에 다른 데이터가 있습니다	ba1697b8
+core.zip_comment_reason_split	볼륨으로 분할되어 있습니다	c2ef6a97
+core.zip_comment_reason_read_only	파일이 읽기 전용입니다	ede81c2a
+core.zip_comment_volume_failed	압축 파일은 만들었지만 마지막 볼륨에 주석을 쓸 수 없습니다	83ed1be9
+core.zip_comment_not_kept	압축 파일은 변경했지만 주석을 유지할 수 없습니다	6d63447e
+main.add_comment	주석 추가…	a527a0d0
+main.edit_comment	주석 편집…	9a48ed39
+main.no_comment	주석 없음	8e785c90
+main.comment_bytes_used	{0} / {1}바이트	cfefec86
+main.remove_comment	주석 제거	fc3b84eb
+main.save_comment	저장	efc007a3
+main.add_archive_comment	압축 파일 주석 추가…	5ef4e7c1
+main.edit_path	경로 편집	9bf5f294
+main.edit_path_browsing	경로 편집(폴더 찾아보기)	62b1a707

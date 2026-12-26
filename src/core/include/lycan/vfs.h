@@ -1,6 +1,6 @@
 #pragma once
 // VFS abstraction. Folders and archives share one interface; the UI does not need to know where the files come from.
-// M0 implements ArchiveSource; LocalFolderSource comes in v1.3.
+// ArchiveSource (archive_source.h) and LocalFolderSource (localfolder.h) implement it.
 #include <cstddef>
 #include <cstdint>
 #include <functional>

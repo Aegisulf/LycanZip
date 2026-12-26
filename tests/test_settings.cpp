@@ -100,6 +100,7 @@ int main() {
     s.shellItems = ShellItemsWith(ShellItemsWith("", "audio", true), "test", false);
     s.shellFormat1 = ArchiveType::TarGz;
     s.shellFormat2 = ArchiveType::Zip;
+    s.browseFolder = L"D:\\照片\\2026";
     s.recentExtract = {L"D:\\Projects\\one", L"E:\\中文 資料夾"};
     // Defaults: one level browsing, compact row height, show the folder tree
     EXPECT(Settings{}.accent == AccentTheme::Moonlight && Settings{}.background == BackgroundStyle::Full && Settings{}.viewMode == ViewMode::Icons && Settings{}.openIn == OpenPolicy::NewWindow && !Settings{}.browseFlat && Settings{}.compactRows && Settings{}.listFontSize == 14 && Settings{}.showFolderTree);
@@ -303,7 +304,7 @@ int main() {
         }
         EXPECT(first == "settings_format=1");
         EXPECT(sections == (std::vector<std::string>{"appearance", "view", "preview", "passwords", "extract", "compress", "modify", "safety", "tasks", "explorer", "hash", "diagnostics", "updates", "state"}));
-        EXPECT(where.size() == 83);  // 82 settings and the format line
+        EXPECT(where.size() == 84);  // 82 settings and the format line
         EXPECT(where["par2_after_compress"] == where["test_after_compress"] && where["par2_redundancy"] == where["test_after_compress"]);
         EXPECT(where["auto_try_passwords"] == "passwords" && where["remember_run_passwords"] == "passwords" && where["remember_password_default"] == "passwords");
         EXPECT(where["two_copies_notice_shown"] == "state" && where["shell_menu"] == "explorer");

@@ -17,6 +17,7 @@
 #include "lycan/error.h"
 #include "lycan/exectype.h"
 #include "lycan/i18n.h"
+#include "lycan/localfolder.h"
 #include "lycan/texttype.h"
 
 using namespace winrt;
@@ -188,7 +189,7 @@ PaneSource::Data PaneSource::Read(uint32_t entry, uint64_t limit, const std::fun
     SetThreadPriority(thread, THREAD_PRIORITY_BELOW_NORMAL);   // the pane must never slow down what the user is doing
     bool stoppedFull = false;
     try {
-        if (!src_) src_ = lycan::ArchiveSource::Open(archive_, open_);
+        if (!src_) src_ = lycan::OpenForReading(archive_, open_);
         src_->ReadEntry(entry, sink, [&](uint64_t, uint64_t) { return !sink.full && keepGoing(); });
     } catch (lycan::Error const& e) {
         if (e.cancelled() && sink.full) stoppedFull = true;   // stopped on purpose: the first `limit` bytes are there
@@ -636,7 +637,7 @@ private:
         try {
             if (c == Content::Image) {
                 auto out = std::make_shared<PaneImage>();
-                co_await DecodePaneImage(data.bytes, DecodeWidth(), out);
+                co_await DecodePaneImage(data.bytes, DecodeWidth(), out, [self, g] { return self->gen_.load() == g; });
                 if (g != gen_) co_return;
                 Done(g);
                 shown_ = info;

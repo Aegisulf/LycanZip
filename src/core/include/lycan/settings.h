@@ -153,6 +153,8 @@ struct Settings {
     ArchiveType shellFormat2 = ArchiveType::SevenZip;
     std::vector<std::wstring> recentExtract;        // folders chosen with "Extract to...", newest first (at most kMaxRecentExtract); the menu offers them
 
+    std::wstring browseFolder;                      // the folder that "Browse folders" showed last (empty = Downloads)
+
     // Language: auto = follow the system; otherwise a language code (zh-TW / en-US / zh-CN ...). Loaded at start; a change needs a restart
     std::wstring language = L"auto";
 

@@ -146,6 +146,8 @@ namespace winrt::LycanZip::implementation
                 if (r.tested) status += lycan::Tr(L"task.tested");
                 if (!r.skipped.empty()) status += lycan::Tf(L"task.left_out", r.skipped.size());
                 if (!r.warnings.empty()) status += std::wstring{lycan::Tr(L"fmt.gap")} + L"⚠ " + r.warnings[0].Text();
+                if (!r.par2Files.empty()) status += lycan::Tr(L"task.par2_added");
+                if (!r.par2Error.empty()) status += std::wstring{lycan::Tr(L"fmt.gap")} + L"⚠ " + lycan::Tf(L"task.par2_not_made", r.par2Error.Text());
             }
             else if (info.kind == TaskKind::Update)
             {

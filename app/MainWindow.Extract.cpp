@@ -95,6 +95,7 @@ namespace winrt::LycanZip::implementation
     fire_and_forget MainWindow::OnExtractHereClick(Windows::Foundation::IInspectable const&, RoutedEventArgs const&)
     {
         auto strong = get_strong();
+        if (folder_) { ExtractFolderSelection({}, std::nullopt); co_return; }
         if (!current_) co_return;
         StartExtract(currentPath_.parent_path());
     }
@@ -185,7 +186,8 @@ namespace winrt::LycanZip::implementation
 
     void MainWindow::ExtractHereWith(lycan::ExtractMode mode)
     {
-        if (current_) StartExtract(currentPath_.parent_path(), false, mode);
+        if (folder_) ExtractFolderSelection({}, mode);
+        else if (current_) StartExtract(currentPath_.parent_path(), false, mode);
     }
 
     void MainWindow::UpdateExtractButton()
@@ -241,7 +243,7 @@ namespace winrt::LycanZip::implementation
                 it.Icon(MenuIcon(L"\uE8B7"));
                 ToolTipService::SetToolTip(it, box_value(hstring{dir}));
                 it.Click([weak, dir](auto&&, auto&&) {
-                    if (auto self = weak.get()) { if (self->current_) { self->RememberRecentExtract(fs::path{dir}); self->StartExtract(fs::path{dir}); } }
+                    if (auto self = weak.get()) { if (self->current_) { self->RememberRecentExtract(fs::path{dir}); self->StartExtract(fs::path{dir}); } else if (self->folder_) { self->RememberRecentExtract(fs::path{dir}); self->ExtractFolderSelection(fs::path{dir}, std::nullopt); } }
                 });
                 menu.Items().Append(it);
             };
@@ -264,6 +266,7 @@ namespace winrt::LycanZip::implementation
     fire_and_forget MainWindow::OnExtractToClick(Windows::Foundation::IInspectable const&, RoutedEventArgs const&)
     {
         auto strong = get_strong();
+        if (folder_) { ExtractFolderSelectionTo(); co_return; }
         if (!current_) co_return;
         const fs::path dir{std::wstring(co_await lycan_app::PickFolderAsync(AppWindow().Id(), lycan_app::kPurposeExtractDest, currentPath_.parent_path(),
                                                                             lycan::Tr(L"main.choose_folder_extract")))};
@@ -274,6 +277,7 @@ namespace winrt::LycanZip::implementation
     fire_and_forget MainWindow::OnExtractSelHereClick(Windows::Foundation::IInspectable const&, RoutedEventArgs const&)
     {
         auto strong = get_strong();
+        if (folder_) { ExtractFolderSelection({}, std::nullopt); co_return; }
         if (!current_) co_return;
         StartExtract(currentPath_.parent_path(), true);
     }
@@ -281,6 +285,7 @@ namespace winrt::LycanZip::implementation
     fire_and_forget MainWindow::OnExtractSelToClick(Windows::Foundation::IInspectable const&, RoutedEventArgs const&)
     {
         auto strong = get_strong();
+        if (folder_) { ExtractFolderSelectionTo(); co_return; }
         if (!current_ || SelectedNodes().empty()) co_return;
         const fs::path dir{std::wstring(co_await lycan_app::PickFolderAsync(AppWindow().Id(), lycan_app::kPurposeExtractDest, currentPath_.parent_path(),
                                                                             lycan::Tr(L"main.choose_folder_extract")))};
@@ -584,6 +589,7 @@ namespace winrt::LycanZip::implementation
 
     void MainWindow::OnTaskUpdate(lycan::TaskInfo const& info)
     {
+        if (closing_) return;   // the window was closed ("cancel tasks and close") while this waited in the queue
         if (info.kind == lycan::TaskKind::Hash)  // the dialog shows it (no card, no notification)
         {
             auto h = hashHandlers_.find(info.id);
@@ -654,6 +660,7 @@ namespace winrt::LycanZip::implementation
             }
             if (have) FinishUpdateTask(info, meta);
         }
+        if (info.Finished()) RefreshFolder();   // what it wrote may be in the folder that is shown
         CheckCompactAutoClose();
     }
 

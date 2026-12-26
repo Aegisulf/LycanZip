@@ -79,14 +79,14 @@ main.appearance	外観	41def7a0
 main.language	言語	89b86ab0
 main.interface_language_restart	表示言語です。変更後は LycanZip を再起動してください。	522335fd
 main.saved_takes_effect_after	保存しました。再起動後に有効になります。	636c48e5
-main.follow_system	システムに合わせる	1b16bcb0
+main.follow_system	システムに合わせる	3af274f1
 main.theme	テーマ	a797e309
-main.follow_system_fixed_light_dark	システムに合わせるか、ライト、ダーク、ハイ コントラストを使用します	595f2484
+main.follow_system_fixed_light_dark	システムに合わせるか、ライト、ダーク、ハイ コントラストを使用します	6d4c508f
 main.light	ライト	a36ef8ab
 main.dark	ダーク	ae1ef014
 main.high_contrast_black	ハイ コントラスト（黒）	c341a6f4
 main.accent_color	アクセント カラー	e49578ed
-main.accent_color_buttons_selection	ボタン、選択、進行状況、リンクのアクセント カラーです。「システムに合わせる」では Windows のアクセント カラーを使用します。	b47a1f66
+main.accent_color_buttons_selection	ボタン、選択、進行状況、リンクのアクセント カラーです。「システムに合わせる」では Windows のアクセント カラーを使用します。	31784f11
 main.background	背景	64dd60fe
 main.full_gradient_plus_moonlit_scene	フル: グラデーションとホーム画面の月夜の風景。グラデーションのみ: 背景色のみ。オフ: システムの素材 (Mica)。グラデーションはアクセント カラーとライト / ダーク モードに合わせて変わります。	142c9f0e
 main.full	フル	10b28a8c
@@ -243,7 +243,7 @@ main.format_mode	形式とモード	4b4d4074
 main.format	形式	041a5dec
 main.zip_most_compatible_7z_compresses	ZIP は最も互換性が高く、7z は圧縮率が高くファイル名も暗号化できます。TAR 系は Linux / macOS でよく使われます。	ca896635
 main.mode	モード	a7b93d21
-main.no_need_understand_parameters_just	複雑なパラメーターを調整する必要はありません。目的に合ったモードを選ぶだけです。	be399537
+main.no_need_understand_parameters_just	複雑なパラメーターを調整する必要はありません。目的に合ったモードを選ぶだけです。	a68236c8
 main.volume_label_optional	ボリューム ラベル（省略可）	da788598
 main.file_name_by_default	既定ではファイル名	7ce76df4
 main.volume_label	ボリューム ラベル	ac51eb2d
@@ -261,7 +261,7 @@ main.new_archive_read_once_after	作成後に新しい圧縮ファイルを検�
 main.advanced_options	詳細オプション	63c9e0ba
 main.rarely_needed_leave_defaults_if	通常は必要ありません。よくわからない場合は既定のままにしてください。	b7a59502
 main.compression_method	圧縮方式	9d0a4081
-main.auto_picks_by_format_mode_deflate	「自動」では形式とモードに応じて選びます（ZIP は Deflate、7z は LZMA2）。	d621daf6
+main.auto_picks_by_format_mode_deflate	「自動」では形式とモードに応じて選びます（ZIP は Deflate、7z は LZMA2）。	962ba32f
 main.compression_level	圧縮レベル	bd95ecae
 main.overrides_level_mode_store_only	モードの既定の圧縮レベルを上書きします。「無圧縮」では圧縮せずにファイルをまとめます。	0605216f
 main.dictionary_size	辞書サイズ	b45d8fe0
@@ -346,7 +346,7 @@ main.integrity_test	整合性テスト	911e049a
 main.lycanzip_closed_unexpectedly_at	LycanZip は {0} に予期せず終了しました。	00a441fb
 main.open_at_time	そのとき開いていた圧縮ファイル（{0} 個）:	2d012cbd
 main.not_finished	完了しなかったタスク（{0} 個）:	f6add7bc
-main.destination_extraction_may_contain	展開先のフォルダーに不完全なファイルが含まれている可能性があります。内容を確認してください。	3f2bf8f0
+main.destination_extraction_may_contain	展開先のフォルダーに不完全なファイルが含まれている可能性があります。内容を確認してください。	b27a3fd3
 main.removed_unfinished_compression	圧縮中の不完全な一時ファイルを {0} 個削除しました。	b7eb9a2b
 main.crash_report_including_memory_dump	クラッシュ レポート（メモリ ダンプを含む）の場所: {0}\n共有する前に、ダンプにはファイル パスやプログラムのメモリの内容が含まれる場合があることに注意してください。	7d581963
 main.lycanzip_closed_unexpectedly_last	前回 LycanZip が予期せず終了しました	c3563d24
@@ -374,7 +374,7 @@ main.already_lycanzip	  ✓ すでに LycanZip です	3e869938
 main.not_registered_yet_turn_on_switch	\n\nまだ登録されていません。先に上のオプションをオンにしてください。	fd8f8732
 main.cannot_update_file_associations	ファイルの関連付けを更新できません	fc71ec5a
 main.registered	登録しました	a844fcf8
-main.lycanzip_can_now_handle_archives	LycanZip で圧縮ファイルを扱えるようになりました。\n\nWindows では、アプリが既定のアプリを自分で変更することはできません。「既定のアプリの設定を開く」を選び、使いたい形式で LycanZip を選んでください。	0e2f1128
+main.lycanzip_can_now_handle_archives	LycanZip で圧縮ファイルを扱えるようになりました。\n\nWindows では、アプリが既定のアプリを自分で変更することはできません。「既定のアプリの設定を開く」を選び、使いたい形式で LycanZip を選んでください。	d13a4465
 main.cannot_open_settings	設定を開けません	2bf2a15a
 main.please_open_settings_apps_default	「設定 → アプリ → 既定のアプリ」を手動で開いてください。	9c106eb2
 main.menu_add_to_archive	圧縮ファイルに追加…	2cdc38ad
@@ -402,7 +402,7 @@ main.templates_compress_with_template	「テンプレートで圧縮」の一覧
 main.cannot_update_right_click_menu	コンテキスト メニューを更新できません	41826d22
 main.pc_not_running_windows_11_there	この PC は Windows 11 ではないため、新しいスタイルのコンテキスト メニューはありません。	92fac2bb
 main.version_has_no_signed_menu_package	このバージョンにはまだ署名済みのメニュー パッケージがないため、オンにできません。	e2d429cd
-main.store_explorer_note	これは Microsoft Store 版です。右クリック メニューとファイルの種類はパッケージに含まれています。LycanZip をインストールすると Windows が追加し、アンインストールすると削除するため、ここで登録する必要はありません。\n• 右クリック メニュー: Windows 11 では新しいメニューと「その他のオプションを確認」の中に、Windows 10 では通常のメニューに表示されます。下のスイッチで表示 / 非表示を切り替え、さらに下の一覧で項目を選びます。\n• ファイルの種類: 圧縮ファイルの「プログラムから開く」に LycanZip が表示されます。既定のアプリにできるのはユーザー自身だけで、Windows の設定（既定のアプリの設定を開く）で行います。	c2fd0d80
+main.store_explorer_note	これは Microsoft Store 版です。右クリック メニューとファイルの種類はパッケージに含まれています。LycanZip をインストールすると Windows が追加し、アンインストールすると削除するため、ここで登録する必要はありません。\n• 右クリック メニュー: Windows 11 では新しいメニューと「その他のオプションを確認」の中に、Windows 10 では通常のメニューに表示されます。下のスイッチで表示 / 非表示を切り替え、さらに下の一覧で項目を選びます。\n• ファイルの種類: 圧縮ファイルの「プログラムから開く」に LycanZip が表示されます。既定のアプリにできるのはユーザー自身だけで、Windows の設定（既定のアプリの設定を開く）で行います。	cdcd157d
 main.status_built_in	組み込み	6b0c36de
 main.setup_skipped	セットアップをスキップしました	779afd28
 main.you_can_change_everything_later	すべての設定は後で [設定] から変更できます。\n\nコンテキスト メニューとファイルの関連付けはオンになっていません。使う場合は、[設定] の [エクスプローラー] タブでオンにしてください。	754fa5fa
@@ -457,9 +457,9 @@ main.filename_encoding_detected	ファイル名のエンコードを自動検出
 main.currently_using_if_file_names_look	現在 {0} を使用しています。ファイル名が文字化けしている場合は、右上でエンコードを切り替えてください。	0e4991b7
 main.found_matching_including	「{1}」に一致する項目が {0} 個見つかりました（サブフォルダーを含む）	4962ec29
 main.list_all_suffix	（すべて一覧表示）	c0df9304
-main.image_thumbnails_on_but_double	画像の縮小版はオンですが、{0}。画像をダブルクリックするとプレビューできます。	8f08dad3
-main.archive_solid_so_no_thumbnails	ソリッド圧縮ファイルのため縮小版は無効です（画像を 1 つ読むにも、その前のデータをすべて展開する必要があります）	3d10c64f
-main.archive_format_cannot_read_single	この圧縮形式では画像を 1 つだけ読むことができないため、縮小版は作成されません	dd45aa8f
+main.no_thumbnails	縮小版なし	c2375994
+main.archive_solid_so_no_thumbnails	ソリッド圧縮ファイルでは、画像を 1 つ読むにも前のデータをすべて展開する必要があるため、縮小版は表示されません。画像をダブルクリックするとプレビューできます。	2334d928
+main.archive_format_cannot_read_single	この形式では画像を 1 つだけ読むことができないため、縮小版は表示されません。画像をダブルクリックするとプレビューできます。	76424bbd
 main.show_image_thumbnails_icon_view_not_supported_by_archive	アイコン表示で画像の縮小版を表示（この圧縮ファイルでは非対応: {0}）	7b2d680e
 main.solid_compression	ソリッド圧縮	d4b061ba
 main.format_limitation	形式の制限	77990b7f
@@ -590,7 +590,7 @@ main.update_existing_only	既存のファイルのみ更新	0500c630
 main.only_files_archive_newer_on_disk	圧縮ファイルに既にあり、ディスク上の方が新しいファイルだけを更新します。新しいファイルは追加しません。	35f981f8
 main.file_already_exists	ファイルは既に存在します	b1b0ec61
 main.add_to_this_archive	この圧縮ファイルに追加	5a23e49d
-main.add_these_files_what_not	現在の内容を再圧縮せずに、これらのファイルを既存の圧縮ファイルに追加します（名前が競合するファイルの処理方法は下で選びます）。	c38aabe2
+main.add_these_files_what_not	現在の内容を再圧縮せずに、これらのファイルを既存の圧縮ファイルに追加します（名前が競合するファイルの処理方法は下で選びます）。	6e91690e
 main.save_as_new_file	新しいファイルとして保存	ae076f13
 main.saved_as	「{0}」として保存しました。	cc3ec09c
 main.replace	置き換える	5e4bd6c5
@@ -614,7 +614,7 @@ main.delete_from_archive	圧縮ファイルから削除しますか?	83290f91
 main.delete_one_from_archive	「{0}」を圧縮ファイルから削除しますか?	5bb9cc9c
 main.delete_these_items_from_archive	これら {0} 個の項目を圧縮ファイルから削除しますか?	e9d5f1d5
 main.items_taken_out_archive_itself_not	選択した項目は圧縮ファイルから完全に削除されます（ごみ箱には移動しません）。元の圧縮ファイルは .bak としてバックアップされます。	5e7d72d9
-main.items_taken_out_archive_itself_not_moved_recycle_bin_cannot_be	選択した項目は圧縮ファイルから完全に削除され（ごみ箱には移動しません）、元に戻せません。	0f5da694
+main.items_taken_out_archive_itself_not_moved_recycle_bin_cannot_be	選択した項目は圧縮ファイルから完全に削除され（ごみ箱には移動しません）、元に戻せません。	fd387b12
 main.editing_after_you_save_you_asked	「{0}」を編集中です。保存すると、圧縮ファイルに反映するかどうかを確認します。	586def92
 main.archive_was_changed	圧縮ファイルが変更されました	366dc893
 main.while_was_being_edited_another	「{0}」を編集している間に、圧縮ファイルが別のプログラムによって変更されたため、変更を書き戻せません。編集したファイルは次の場所に保存されています:\n{1}	24f0efc0
@@ -724,7 +724,7 @@ main.delete_template	このテンプレートを削除	9414be5d
 main.show_right_click_menu_compress	コンテキスト メニューの「テンプレートで圧縮」に表示する	3bfd9a94
 main.fixed_format	（この形式では固定）	383cd7ca
 main.two_passwords_do_not_match	2 つのパスワードが一致しません。	4edbd2dc
-main.zip_passwords_can_only_use_letters	ZIP のパスワードに使えるのは英字、数字、一般的な記号だけです。それ以外の文字を使うには 7z を選んでください。	49150c83
+main.zip_passwords_can_only_use_letters	ZIP のパスワードに使えるのは英字、数字、一般的な記号だけです。それ以外の文字を使うには 7z を選んでください。	8f7e9e71
 main.zipcrypto_weakly_encrypted	ZipCrypto の暗号化は脆弱です。安全性を高めるには AES-256（「バランス」モードと「AES-256」暗号化）を使ってください。	eb3cf368
 main.iso_images_not_compressed_do_not	ISO イメージは圧縮されず、パスワードと分割には対応していません。	ef7b274d
 main.tar_family_does_not_support	TAR 系はパスワードと分割に対応していません。	971a8929
@@ -826,7 +826,7 @@ main.no_format_can_only_be_extracted	いいえ（この形式は展開のみ可�
 main.archive_comment	圧縮ファイルのコメント	7ec7e1af
 ## welcome
 welcome.welcome_lycanzip	LycanZip へようこそ	2a1448ba
-welcome.free_open_source_ad_free_light	無料、オープンソース、広告なし、軽量の圧縮・展開ソフトです。好みの設定を選んでください。すべて後から変更できます。	f8c5f342
+welcome.free_open_source_ad_free_light	無料、オープンソース、広告なし、軽量の圧縮・展開ソフトです。好みの設定を選んでください。すべて後から変更できます。	0af44ceb
 welcome.language_changes_after_restart	言語を変更したら再起動してください。	8fd16493
 welcome.short_sound_when_task_finishes	タスクが完了または失敗したときに短い音を鳴らします。オンにすると試聴できます。	12bb78d5
 welcome.when_show_animations_off_windows	Windows で「アニメーション効果」がオフの場合は、ここでの設定に関係なくアニメーションしません。	87e4ec47
@@ -1113,7 +1113,7 @@ main.desktop	デスクトップ	532c67fe
 main.documents	ドキュメント	687c8286
 main.downloads	ダウンロード	a862c2b2
 main.paste	貼り付け	db248300
-scan.affected_item_note	ウイルス対策ソフトが「影響を受ける項目」として「lycanzip-cli.exe」（または LycanZip）を表示することがあります。これは LycanZip がスキャンのためにデータ ストリームをウイルス対策ソフトに渡したためで、ディスクには何も書き込まれておらず、LycanZip 自体が感染しているわけではありません。	6fba3070
+scan.affected_item_note	ウイルス対策ソフトが「影響を受ける項目」として「lycanzip-cli.exe」（または LycanZip）を表示することがあります。これは LycanZip がスキャンのためにデータ ストリームをウイルス対策ソフトに渡したためで、ディスクには何も書き込まれておらず、LycanZip 自体が感染しているわけではありません。	410f679d
 ## core
 core.cannot_list_folder	{0}: フォルダーの内容を取得できません	595a3cc5
 core.skipped_link	{0}（シンボリック リンク / ジャンクション）	7cc5b706
@@ -1137,39 +1137,39 @@ core.create_failed	圧縮ファイルを作成できませんでした	90d456f9
 core.temp_space_plain	一時ディスク領域が足りないため、通常の圧縮に切り替えました（圧縮済みのファイルもそのまま格納されていません）	74e430a7
 core.cannot_read_back_temp	一時的な圧縮ファイルを読み戻せませんでした	b0e76526
 core.zip_password_ascii	ZIP の暗号化は ASCII 文字（英字、数字、一般的な記号）にのみ対応しています。ASCII 以外のパスワードには 7z を使ってください	eb33d87a
-core.zip_aes_password_long	ZIP AES のパスワードは 99 文字以内にする必要があります。短いパスワードか 7z 形式を使ってください	f09d8efc
+core.zip_aes_password_long	ZIP AES のパスワードは 99 文字以内にする必要があります。短いパスワードか 7z 形式を使ってください	05192267
 core.no_input	入力がありません	8dc8debc
-core.iso_no_volumes	ISO は分割に対応していません	32f98325
-core.iso_no_password	ISO はパスワードに対応していません	2d083ff0
+core.iso_no_volumes	ISO は分割に対応していません	149d6cad
+core.iso_no_password	ISO はパスワードに対応していません	86b1e5bf
 core.volume_too_small	分割サイズは 64 KB 以上にする必要があります	4d68d5a0
 core.volumes_zip_7z_only	分割は ZIP と 7z でのみ使えます	8ed1c78f
 core.tar_no_password	TAR 形式はパスワードに対応していません。ZIP または 7z を使ってください	e51c78ab
 core.nothing_to_compress	圧縮するものがありません	2672e759
 core.target_exists	出力先のファイルが既に存在します: {0}	37b33c23
-core.cannot_create_output	出力ファイルを作成できませんでした: {0}	861c3cbf
-core.cannot_create_temp	一時ファイルを作成できませんでした	71288840
-core.cannot_rename_temp_output	一時的な出力の名前を変更できませんでした: {0}	7554dad7
+core.cannot_create_output	出力ファイルを作成できませんでした: {0}	8c2b4977
+core.cannot_create_temp	一時ファイルを作成できませんでした	8e0446b4
+core.cannot_rename_temp_output	一時的な出力の名前を変更できませんでした: {0}	8c009200
 core.invalid_name	無効な名前: {0}	64268bd2
 core.file_not_found	ファイルが見つかりません: {0}	e28dca49
 core.nothing_to_delete	削除する項目が指定されていません	a6fb797b
 core.not_in_archive	圧縮ファイル内に見つかりません: {0}	d9f85d0b
 core.nothing_to_rename	名前を変更する項目が指定されていません	68c8d63a
-core.cannot_move_into_itself	フォルダーをそれ自体の中に移動することはできません: {0}	60172ad7
+core.cannot_move_into_itself	フォルダーをそれ自体の中に移動することはできません: {0}	2d257c8d
 core.name_taken	圧縮ファイルには既にこの名前の項目があります: {0}	e16328f5
-core.is_folder_cannot_replace	これはフォルダーのため、内容を置き換えられません: {0}	a8d67a24
-core.replacement_is_folder	置き換えるものにフォルダーは指定できません: {0}	7e4b64b2
+core.is_folder_cannot_replace	これはフォルダーのため、内容を置き換えられません: {0}	1ea95ab4
+core.replacement_is_folder	置き換えるものにフォルダーは指定できません: {0}	253821a1
 core.nothing_to_add	追加するファイルがありません	5f89bc7f
 core.folder_name_taken	圧縮ファイルには既にこの名前のフォルダーがあります: {0}	83595597
 core.file_name_taken	圧縮ファイルには既にこの名前のファイルがあります: {0}	b08fb67c
-core.nothing_deleted_unreadable	一部のファイルを読み取れなかったため、圧縮ファイルから何も削除しませんでした	5876ea75
+core.nothing_deleted_unreadable	一部のファイルを読み取れなかったため、圧縮ファイルから何も削除しませんでした	b37f2fae
 core.archive_not_found	圧縮ファイルが見つかりません: {0}	573a9161
-core.archive_cannot_modify	この種類の圧縮ファイルは変更できません: {0}	f552428f
+core.archive_cannot_modify	この種類の圧縮ファイルは変更できません: {0}	6a8bc15e
 core.password_needed_to_modify	圧縮ファイルに暗号化された項目があります。変更するにはパスワードが必要です	6540948a
 core.wrong_password	パスワードが正しくありません: {0}	74a0ee51
 core.tar_no_password_short	TAR はパスワードに対応していません	68738544
-core.disk_full_modify	ディスク容量が足りません。圧縮ファイルの変更には約 {0} MB 必要です（空き: {1} MB）	cf14287c
-core.cannot_create_temp_file	一時ファイルを作成できませんでした: {0}	07f9843a
-core.cannot_replace_archive	変更した圧縮ファイルで置き換えられませんでした（ファイルが別のプログラムで使用中か、書き込み権限がない可能性があります）: {0}	ed4f9793
+core.disk_full_modify	ディスク容量が足りません。圧縮ファイルの変更には約 {0} MB 必要です（空き: {1} MB）	caf15efe
+core.cannot_create_temp_file	一時ファイルを作成できませんでした: {0}	1a719c7f
+core.cannot_replace_archive	変更した圧縮ファイルで置き換えられませんでした（ファイルが別のプログラムで使用中か、書き込み権限がない可能性があります）: {0}	fd03fc25
 core.disk_full_target	出力先のドライブの空き容量が足りません: 約 {0} MB 必要、空き {1} MB	ec3d2a79
 core.op_ok	OK	9ce3bd42
 core.op_unsupported_method	サポートされていない圧縮方式	ef2a9e38
@@ -1183,15 +1183,15 @@ core.op_headers_error	ヘッダー エラー	93d23602
 core.op_wrong_password	パスワードが正しくありません	fc2066fe
 core.op_unknown	不明なエラー	e5fd9aa2
 core.path_reason	{0}: {1}	4d3c418a
-core.get_items_failed	項目の数を読み取れませんでした	79b3b3df
-core.disk_full_extract	展開したファイルを書き込むためのディスク容量が足りません	f303f678
+core.get_items_failed	項目の数を読み取れませんでした	1b93c2b5
+core.disk_full_extract	展開したファイルを書き込むためのディスク容量が足りません	c5e2ee41
 core.extract_failed	展開に失敗しました	5991eb87
 core.cancelled_no_password	キャンセルしました（パスワードが入力されませんでした）	fba45152
 core.temp_write_failed	一時ファイルの書き込みに失敗しました	5ff6a944
-core.cannot_open_file	ファイルを開けませんでした: {0}	f47ed1c3
+core.cannot_open_file	ファイルを開けませんでした: {0}	243b865e
 core.unknown_format	不明な圧縮形式か、ファイルが破損しています: {0}	e81496d0
 core.item_index_out_of_range	項目のインデックスが範囲外です	58869057
-core.read_item_failed	項目を読み取れませんでした: {0}	13501ab1
+core.read_item_failed	項目を読み取れませんでした: {0}	b39d06d5
 core.is_folder	フォルダーです	e971b3a4
 core.encrypted_needs_password	暗号化されています: パスワードが必要です	5c440053
 core.link_no_content	リンクには内容がありません	7f28c297
@@ -1208,15 +1208,15 @@ core.cannot_replace_file	{0}: 既存のファイルを置き換えられませ�
 core.bomb_total	展開後のサイズが上限を超えたため停止しました（圧縮爆弾の可能性があります）	aa7db100
 core.bomb_ratio	圧縮率が異常に高いため停止しました（圧縮爆弾の可能性があります）	97e64e36
 core.bomb_actual	実際の展開後のサイズが上限を超えたため停止しました（圧縮爆弾の可能性があります）	3826ab3c
-core.cannot_create_target	展開先のフォルダーを作成できませんでした: {0}	75abb342
-core.disk_full	ディスク容量が足りません	a0ec91c6
-core.cannot_write_output	出力ファイルに書き込めませんでした（ディスクがいっぱいではありませんか?）	34b6b5b2
+core.cannot_create_target	展開先のフォルダーを作成できませんでした: {0}	8a0fdb38
+core.disk_full	ディスク容量が足りません	dabeb238
+core.cannot_write_output	出力ファイルに書き込めませんでした（ディスクがいっぱいではありませんか?）	5cd6aef8
 core.iso_nothing	ISO に入れられるものがありません	1af43464
-core.iso_file_too_big	ISO 内の 1 つのファイルは 4 GB を超えられません（このバージョンはまだ UDF に対応していません）: {0}	5c20d6f9
-core.iso_cannot_read	{0}（読み取れません）	c2f1f002
+core.iso_file_too_big	ISO 内の 1 つのファイルは 4 GB を超えられません（このバージョンはまだ UDF に対応していません）: {0}	4fc48607
+core.iso_cannot_read	{0}（読み取れません）	9f30a47e
 core.iso_short_read	{0}（読み取り中にファイルが短くなったか、読み取れませんでした）	cc9ed007
 core.launch_list_needs_path	--list にはファイルのパスが必要です	39e20492
-core.launch_cannot_read_list	一覧ファイルを読み取れませんでした: {0}	dfab0013
+core.launch_cannot_read_list	一覧ファイルを読み取れませんでした: {0}	b5e86700
 core.launch_unknown_option	不明なオプション: {0}	df63ee43
 core.launch_no_files	ファイルが指定されていません	62b2324d
 core.path_empty	空のパス	4dd56da4
@@ -1227,17 +1227,17 @@ core.path_traversal	パス トラバーサル (..)	46858ead
 core.path_colon	NTFS の代替データ ストリームまたは不正なコロンが含まれています	7756e2a5
 core.path_component_empty	整理した後に空になる要素があります	bac592df
 core.path_no_component	パスに有効な要素がありません	ec228d1c
-core.path_renamed	名前に Windows で使えない文字または予約名が含まれていたため、自動的に変換しました	f43897c6
-core.dll_not_found	7z.dll が見つかりません（環境変数 LYCAN_7Z_DLL を設定するか、exe と同じフォルダーに置いてください）	bedf1866
-core.dll_load_failed	7z.dll を読み込めませんでした: {0}	7970328f
+core.path_renamed	名前に Windows で使えない文字または予約名が含まれていたため、自動的に変換しました	b6e05871
+core.dll_not_found	7z.dll が見つかりません（環境変数 LYCAN_7Z_DLL を設定するか、exe と同じフォルダーに置いてください）	bcacee87
+core.dll_load_failed	7z.dll を読み込めませんでした: {0}	66d7555a
 core.dll_missing_exports	7z.dll に必要な関数がありません	303fec2b
 core.dll_formats_failed	GetNumberOfFormats が失敗しました	f25e7f29
-core.task_extract_failed	一部の項目を展開できませんでした	73d74623
+core.task_extract_failed	一部の項目を展開できませんでした	b465ed34
 core.task_test_failed	一部の項目がテストに合格しませんでした	5d96975e
-core.task_unreadable	一部のファイルを読み取れませんでした	a0499c76
-core.task_no_amsi	Windows のマルウェア スキャン インターフェイス (AMSI) を使えません	ce19a6fc
+core.task_unreadable	一部のファイルを読み取れませんでした	221c4079
+core.task_no_amsi	Windows のマルウェア スキャン インターフェイス (AMSI) を使えません	c281e1fd
 core.task_threat_found	疑わしいファイルが見つかりました	c358268b
-core.task_hash_failed	一部のファイルのチェックサムを計算できませんでした	cfa8f7b7
+core.task_hash_failed	一部のファイルのチェックサムを計算できませんでした	096f796a
 core.temp_space_need	一時領域が足りません: 約 {0} MB 必要ですが、「{2}」の空きは {1} MB だけです	08f0bbc5
 core.temp_space_full	一時領域が足りません: 「{2}」がいっぱいです（空き {1} MB）	04139f08
 main.open_preview_key	圧縮ファイルを画像のプレビューで直接開く	4ec4fba1
@@ -1286,8 +1286,8 @@ shell.preset_fast	高速	8db6a2f1
 shell.preset_mail	メール / 共有	bd390aae
 shell.preset_backup	バックアップ	dd96994d
 shell.preset_store	無圧縮で格納	05d2dfd8
-preview.set_wallpaper	デスクトップの背景に設定…	a8535aeb
-preview.wallpaper_title	デスクトップの背景に設定	bddfd29e
+preview.set_wallpaper	デスクトップの背景に設定…	179ef67e
+preview.wallpaper_title	デスクトップの背景に設定	f22d4930
 preview.wallpaper_hint	デスクトップの背景の画像を変更します。圧縮ファイルを閉じても残るように、画像のコピーをフォルダー「{0}」に保存します（後で削除できます）。	545a014e
 preview.wallpaper_position	画像の位置	57ec5754
 preview.wallpaper_fill	ページ幅に合わせる	7adb6736
@@ -1299,9 +1299,9 @@ preview.wallpaper_span	スパン	f9ac80c1
 preview.wallpaper_screen	ディスプレイ	5cc847f9
 preview.wallpaper_all_screens	すべてのディスプレイ	36e42090
 preview.wallpaper_screen_n	ディスプレイ {0}	450737fa
-preview.wallpaper_set	デスクトップの背景に設定	bddfd29e
-preview.wallpaper_done	デスクトップの背景を変更しました	db9a8288
-preview.wallpaper_failed	デスクトップの背景を変更できませんでした	fdcbceb4
+preview.wallpaper_set	デスクトップの背景に設定	f22d4930
+preview.wallpaper_done	デスクトップの背景を変更しました	608c9e4c
+preview.wallpaper_failed	デスクトップの背景を変更できませんでした	22511e38
 preview.save_as_original	元のファイル（{0}）	55a52041
 preview.save_as_type	{0} 画像	4b7c0e56
 main.updates	更新	c76d1807
@@ -1309,7 +1309,7 @@ main.update_check	新しいバージョンを確認する	459eada1
 main.update_check_hint	LycanZip は週に 1 回、aegisulf.com に最新バージョンの番号を問い合わせます。それ以外は何も送信しません。インストール版は更新プログラムもダウンロードしますが、インストールするのはユーザーが選んだときだけです。	ff79bd40
 main.update_check_now	今すぐ確認	2ce5dd0d
 main.update_checking	確認しています...	494d0f68
-main.update_check_failed	Web サイトに接続できませんでした。	16d35b69
+main.update_check_failed	Web サイトに接続できませんでした。	8ebc8a68
 main.update_up_to_date	LycanZip {0} が最新バージョンです。	c3b654ab
 main.update_available	バージョン {0} が利用できます	d3f8a66c
 main.update_with_command	更新コマンド: {0}	1d9bdc7c
@@ -1323,15 +1323,15 @@ fmt.bar_gap	  |  	af18a86b
 fmt.list_sep	、	d3bc9a37
 fmt.comma	、	d3bc9a37
 main.restart_explorer	エクスプローラーの再起動	4f2f2310
-main.restart_explorer_hint	右クリック メニューの変更がまだ反映されていないとき（メニューのオン / オフを切り替えた後や更新の後）に使います。	9826207f
+main.restart_explorer_hint	右クリック メニューの変更がまだ反映されていないとき（メニューのオン / オフを切り替えた後や更新の後）に使います。	e40eeb1a
 main.restart_explorer_do	再起動	b134bd55
 main.restart_explorer_title	エクスプローラーを再起動しますか?	1247b286
 main.restart_explorer_question	開いているフォルダー ウィンドウが閉じ、タスク バーが一瞬消えます。先にエクスプローラーでの作業を終えてください。	bb88d250
 main.menu_updated	LycanZip が更新されました	40f2217e
-main.menu_updated_restart_explorer	右クリック メニューでも新しいバージョンを使うには、エクスプローラーを再起動してください。	4f4ab0bd
+main.menu_updated_restart_explorer	右クリック メニューでも新しいバージョンを使うには、エクスプローラーを再起動してください。	2cc03e26
 main.off	オフ	e3de5ab0
 main.virustotal_lookup	VirusTotal で調べる	45155d86
-main.virustotal_lookup_tip	SHA-256 を計算し、ブラウザーで VirusTotal を開きます。送信されるのはハッシュだけで、ファイルは送信されません。VirusTotal が知らないハッシュでも、ファイルが安全だとは限りません。	162ec07b
+main.virustotal_lookup_tip	SHA-256 を計算し、ブラウザーで VirusTotal を開きます。送信されるのはハッシュだけで、ファイルは送信されません。VirusTotal が知らないハッシュでも、ファイルが安全だとは限りません。	3b81e2ba
 main.resize_column	列の幅を変更	a352329f
 main.reset_column_widths	列の幅をリセット	0d1aad85
 main.ratio	圧縮率	794f65e9
@@ -1353,30 +1353,30 @@ main.info_link	リンク先: {0}\n	3502a252
 main.info_block	ソリッド ブロック: {0}\n	81074eb6
 main.info_offset	圧縮ファイルの {0} バイト目から開始\n	5f8618a5
 main.info_comment	コメント: {0}\n	5491205f
-core.dll_not_pinned	7z.dll が LycanZip に付属のものではないため、読み込みませんでした: {0}。正しいファイルを入手するには LycanZip を再インストールしてください	ab86763d
-core.dll_missing_pinned	LycanZip と同じ場所に 7z.dll が見つかりませんでした。LycanZip を再インストールして元に戻してください	2568bd9b
+core.dll_not_pinned	7z.dll が LycanZip に付属のものではないため、読み込みませんでした: {0}。正しいファイルを入手するには LycanZip を再インストールしてください	55756a28
+core.dll_missing_pinned	LycanZip と同じ場所に 7z.dll が見つかりませんでした。LycanZip を再インストールして元に戻してください	669d60e7
 main.update_install_now	今すぐインストール	8607e4ba
 main.update_install_title	更新プログラムのインストール	ac0f0e99
 main.update_install_question	LycanZip {0}（{1}）をダウンロードしてインストールしますか? LycanZip はいったん終了し、自動的に再起動します。	77267b1b
 main.update_downloading	更新プログラムをダウンロードしています... {0}%	a19e7001
 main.update_not_in_feed	インストールできる新しいバージョンはまだありません。後でもう一度お試しください。	7bc79e7b
-main.update_failed	更新プログラムをダウンロードできなかったか、検証に合格しませんでした。何も変更されていません。後でもう一度お試しください。	aa9ff9d1
+main.update_failed	更新プログラムをダウンロードできなかったか、検証に合格しませんでした。何も変更されていません。後でもう一度お試しください。	fd6c8a20
 main.update_tasks_running	実行中のタスクがあります。タスクの完了を待つかキャンセルしてから、更新プログラムをインストールしてください。	5f0e8545
 main.update_ready	バージョン {0} をインストールする準備ができました	bb0155f4
 main.update_ready_hint	更新を完了するため、LycanZip はいったん終了して再起動します。	2953ac9d
 main.update_restart_now	再起動して更新	68d74304
 main.two_copies_title	LycanZip が 2 つインストールされています	ae047f6d
-main.two_copies_store_owns	Microsoft Store 版の LycanZip もインストールされています。右クリック メニューとファイルの種類はそちらが提供するため、このコピーは自分の分をオフにしました。エクスプローラーには LycanZip が 1 回だけ表示されます。\n\nコピーは 1 つにしておく方が簡単です。使わない方は「インストールされているアプリ」から削除できます。\n\nこのコピー: {0}	a26b2e9a
-main.two_copies_other_has_menu	別のコピーの LycanZip が独自の右クリック メニューまたはファイルの種類を登録しているため、エクスプローラーに LycanZip が 2 回表示される場合があります。そのコピーを一度起動する（このバージョンを見つけるとオフにします）か、「インストールされているアプリ」から削除してください。\n\n別のコピー: {0}	35d66071
+main.two_copies_store_owns	Microsoft Store 版の LycanZip もインストールされています。右クリック メニューとファイルの種類はそちらが提供するため、このコピーは自分の分をオフにしました。エクスプローラーには LycanZip が 1 回だけ表示されます。\n\nコピーは 1 つにしておく方が簡単です。使わない方は「インストールされているアプリ」から削除できます。\n\nこのコピー: {0}	6e235cb1
+main.two_copies_other_has_menu	別のコピーの LycanZip が独自の右クリック メニューまたはファイルの種類を登録しているため、エクスプローラーに LycanZip が 2 回表示される場合があります。そのコピーを一度起動する（このバージョンを見つけるとオフにします）か、「インストールされているアプリ」から削除してください。\n\n別のコピー: {0}	a43a4a6a
 main.open_installed_apps	インストールされているアプリを開く	2765c7aa
-main.store_version_provides_menu	Microsoft Store 版の LycanZip がインストールされています。右クリック メニューとファイルの種類はそちらが提供するため、このコピーではオフになっています。	f670f18e
-main.other_copy_note	別のコピーの LycanZip も右クリック メニューまたはファイルの種類を登録しています: {0}\nエクスプローラーに LycanZip が 1 回だけ表示されるように、そのコピーを一度起動する（このバージョンを見つけるとオフにします）か、削除してください。	883c2d94
-main.store_menu_switch_hint	エクスプローラー内の LycanZip のすべての項目（右クリック メニュー、Windows 11 では右ドラッグ メニューも）を表示または非表示にします。次にメニューを開いたときに反映され、何も登録や削除はされません。	756e4de1
+main.store_version_provides_menu	Microsoft Store 版の LycanZip がインストールされています。右クリック メニューとファイルの種類はそちらが提供するため、このコピーではオフになっています。	19146172
+main.other_copy_note	別のコピーの LycanZip も右クリック メニューまたはファイルの種類を登録しています: {0}\nエクスプローラーに LycanZip が 1 回だけ表示されるように、そのコピーを一度起動する（このバージョンを見つけるとオフにします）か、削除してください。	b1a4b9fa
+main.store_menu_switch_hint	エクスプローラー内の LycanZip のすべての項目（右クリック メニュー、Windows 11 では右ドラッグ メニューも）を表示または非表示にします。次にメニューを開いたときに反映され、何も登録や削除はされません。	ace7880d
 main.welcome_offer_title	LycanZip を初めてお使いですか?	e06f512c
-main.welcome_offer_hint	少し時間をとって、外観、サウンド、プレビューを選びましょう。	ebdcfb8d
+main.welcome_offer_hint	少し時間をとって、外観、サウンド、プレビューを選びましょう。	730a2801
 main.welcome_offer_start	セットアップ	a5041fda
 main.welcome_offer_no	いいえ、結構です	5f5c4384
-welcome.file_explorer_menu	エクスプローラーの右クリック メニュー	7000f59a
+welcome.file_explorer_menu	エクスプローラーの右クリック メニュー	82d75ff4
 main.view_small_icons	小アイコン	9fd460c2
 main.view_medium_icons	中アイコン	66c5bbfe
 main.view_large_icons	大アイコン	7d71ad7d
@@ -1438,14 +1438,14 @@ main.remember_run_passwords_desc	正しかったパスワードは LycanZip を�
 main.remember_password_default	「このパスワードを記憶する」を既定でオンにする	7f51be69
 main.remember_password_default_desc	パスワードのダイアログで。オフの場合、パスワードはオンにしたときだけ保存されます。	dbbb2f08
 main.saved_passwords	保存したパスワード	b3c61c55
-main.saved_passwords_desc	設定と同じ場所の passwords.dat に、Windows アカウント用に暗号化して保存されます。読み取れるのはこの PC のこのアカウントだけです（ポータブル版を別の PC に移すと読み取れません）。お使いのアカウントで動作するマルウェアからは保護されません。	c21e27eb
+main.saved_passwords_desc	設定と同じ場所の passwords.dat に、Windows アカウント用に暗号化して保存されます。読み取れるのはこの PC のこのアカウントだけです（ポータブル版を別の PC に移すと読み取れません）。お使いのアカウントで動作するマルウェアからは保護されません。	91b1c1ad
 main.add_password	パスワードを追加	7b7a8260
 main.import_passwords	インポート…	4834caf8
 main.export_passwords	エクスポート…	0a116345
 main.clear_unreadable_passwords	保存したパスワードを削除	2063bc45
 main.saved_passwords_unreadable	保存したパスワードを読み取れません。別の Windows アカウントや別の PC で保存されたか、ファイルが破損しています。	bf64511e
 main.clear_unreadable_passwords_question	passwords.dat を削除しますか? 中のパスワードは失われます。その後、新しいパスワードを保存できます。	942eb96f
-main.no_saved_passwords	保存したパスワードはまだありません。パスワードを入力するときに「このパスワードを記憶する」をオンにするか、ここで追加してください。	0be995a4
+main.no_saved_passwords	保存したパスワードはまだありません。パスワードを入力するときに「このパスワードを記憶する」をオンにするか、ここで追加してください。	43e4fe89
 main.hidden_password	非表示のパスワード	a51156d2
 main.never_used	未使用	984ec5ee
 main.copy_password	パスワードをコピー	cda3abab
@@ -1492,8 +1492,8 @@ main.no_saved_password_fits	保存したパスワードはどれも一致しま�
 main.use_saved_password	保存したパスワードを使う	ccb81a8c
 main.show_passwords	パスワードを表示	a7656741
 main.save_button	保存	efc007a3
-core.repack_damaged	圧縮ファイルの {0} 個の項目を読み取れません（破損）。変換は行われませんでした。	abbaaa71
-core.repack_test_failed	新しい圧縮ファイルが整合性テストに合格しませんでした。元の圧縮ファイルは変更されていません。	41a7b625
+core.repack_damaged	圧縮ファイルの {0} 個の項目を読み取れません（破損）。変換は行われませんでした。	8a4df8cd
+core.repack_test_failed	新しい圧縮ファイルが整合性テストに合格しませんでした。元の圧縮ファイルは変更されていません。	95bd5e13
 core.repack_count_mismatch	新しい圧縮ファイルのファイル数は {0} 個で、元の圧縮ファイルは {1} 個でした。	80a46cfa
 main.convert_archive_format	圧縮ファイルの形式を変換…	9555ac3f
 main.convert_archive_title	圧縮ファイルの形式を変換	14c35dc9
@@ -1508,28 +1508,28 @@ main.new_password	新しいパスワード	d850ee18
 main.convert_each_keeps_name	各圧縮ファイルは元の名前のまま、拡張子が {0} になります	86eeb4df
 main.password_removed	パスワードを削除しました（新しい圧縮ファイルは整合性テストに合格しました）	8451dd24
 main.archive_upgraded	圧縮ファイルをアップグレードしました: ファイル名は UTF-8 で保存されています	abec33f5
-main.items_left_out_original_kept	（読み取れない項目が除外されたため、元のファイルの削除は表示されません）	f4309fa4
+main.items_left_out_original_kept	（読み取れない項目が除外されたため、元のファイルの削除は表示されません）	49d22ec2
 main.conversion	変換	9151f843
 main.password_removal	パスワードの削除	43970eb1
 task.tested	、テスト済み	0d1a310d
 task.left_out	、{0} 個を除外	170b0356
 shell.convert	圧縮ファイルの形式を変換…	9555ac3f
 main.start_converting	変換を開始	69bc1019
-main.upgrade_confirm_text	ファイル名は下に表示されているとおりに UTF-8 で恒久的に保存されます。文字化けしている場合は、先に別のエンコードを選んでください。	35846f99
-main.upgrade_encoding_uncertain	エンコードは自動検出されましたが、確実ではありません。ファイル名をよく確認してください。	28d37b63
+main.upgrade_confirm_text	ファイル名は下に表示されているとおりに UTF-8 で恒久的に保存されます。文字化けしている場合は、先に別のエンコードを選んでください。	21bb7734
+main.upgrade_encoding_uncertain	エンコードは自動検出されましたが、確実ではありません。ファイル名をよく確認してください。	c682e23e
 main.upgrade_button	アップグレード	a6f47e00
-main.convert_names_note	ファイル名は現在の表示（{0}）のとおりに書き込まれます。文字化けしている場合は、戻って先に別のエンコードを選んでください。	4563f36d
+main.convert_names_note	ファイル名は現在の表示（{0}）のとおりに書き込まれます。文字化けしている場合は、戻って先に別のエンコードを選んでください。	27179ba1
 main.tar_names_title	ファイル名を UTF-8 で保存しますか?	1cc12cbc
-main.tar_names_text	この tar 圧縮ファイルのファイル名にはエンコードの情報がありません。変更すると、すべてのファイル名が下に表示されているとおりに UTF-8 で恒久的に保存されます。文字化けしている場合は、キャンセルして先に右上で別のエンコードを選んでください。	85e7fd4d
+main.tar_names_text	この tar 圧縮ファイルのファイル名にはエンコードの情報がありません。変更すると、すべてのファイル名が下に表示されているとおりに UTF-8 で恒久的に保存されます。文字化けしている場合は、キャンセルして先に右上で別のエンコードを選んでください。	0f7ef943
 core.protected_move_cancelled	{0} には何も入れていません。このフォルダーには管理者権限が必要ですが、許可されませんでした。	22f8dbad
-core.protected_move_failed	結果を {0} に移動できませんでした ({1})。	8f4f7d89
+core.protected_move_failed	結果を {0} に移動できませんでした ({1})。	7af78f29
 main.drag_nothing_written	何も入れられませんでした。そのフォルダーに管理者権限が必要な場合は、「展開先を指定…」を使うか、設定で「ドラッグで取り出すときにストリーミングする」をオフにしてください。	d7f177dc
 main.safety_title	このアーカイブに注意	5298c70e
 main.safety_disguised	{0} 個のファイルが別の種類を装っており、プログラムの可能性があります (例: {1})	0591efb1
-main.safety_unsafe_paths	{0} 個の項目のパスが安全でないため、展開時にスキップされます (例: {1})	6618dcd9
+main.safety_unsafe_paths	{0} 個の項目のパスが安全でないため、展開時にスキップされます (例: {1})	2aa19e93
 main.safety_both	{0} 個のファイルが別の種類を装い、{1} 個のパスが安全ではありません (例: {2})	6c0af725
 win11.trust_title	LycanZip の証明書を信頼しますか?	9d36cd0b
-win11.trust_text	Windows 11 の新しいコンテキスト メニューには署名済みのパッケージが必要です。LycanZip は独自の証明書で署名していますが、Windows はまだこの証明書を知りません。このあと Windows が管理者権限を求め、この証明書をこの PC の「信頼されたユーザー」に追加します。\n\nその後、この証明書で署名されたパッケージは、この PC に警告なしでインストールされます。LycanZip が署名するのは自身のメニュー パッケージだけです。証明書は後で削除できます (certlm.msc の「信頼されたユーザー」)。Microsoft Store 版では不要です。	6d4479fc
+win11.trust_text	Windows 11 の新しいコンテキスト メニューには署名済みのパッケージが必要です。LycanZip は独自の証明書で署名していますが、Windows はまだこの証明書を知りません。このあと Windows が管理者権限を求め、この証明書をこの PC の「信頼されたユーザー」に追加します。\n\nその後、この証明書で署名されたパッケージは、この PC に警告なしでインストールされます。LycanZip が署名するのは自身のメニュー パッケージだけです。証明書は後で削除できます (certlm.msc の「信頼されたユーザー」)。Microsoft Store 版では不要です。	455f440a
 win11.trust_button	信頼してメニューを追加	0c5d5389
 main.copy_tree	フォルダー ツリーをコピー	acea5f18
 main.copy_tree_text	プレーンテキスト ツリー	0f85a1a9
@@ -1566,10 +1566,10 @@ main.normalize_do	整理を実行	67b991b2
 main.normalize_done	アーカイブの整理と更新が完了しました	248cc2ac
 main.normalize_nothing_to_do	この書庫はすでに整理済みで、変更する項目はありません。	ab4e01d9
 welcome.store_default_apps_hint	Microsoft Store 版では、Windows の設定から LycanZip を既定のアプリに選択してください。	54ce397c
-main.store_removed_title	右クリックメニューと関連付けを復元しますか？	fdef8d9c
-main.store_removed_text	Microsoft Store 版の LycanZip がアンインストールされました。以前は重複を避けるためこのコピーの右クリックメニューと関連付けを無効にしていました。今すぐ復元しますか？	e2b5c532
+main.store_removed_title	右クリックメニューと関連付けを復元しますか？	77a6f9fa
+main.store_removed_text	Microsoft Store 版の LycanZip がアンインストールされました。以前は重複を避けるためこのコピーの右クリックメニューと関連付けを無効にしていました。今すぐ復元しますか？	fd86d06c
 main.store_removed_restore	今すぐ復元	1e4932de
-main.store_removed_restored	右クリックメニューとファイル関連付けを復元しました。	8f80624f
+main.store_removed_restored	右クリックメニューとファイル関連付けを復元しました。	a0a64ab1
 core.par2_tool_missing	PAR2 ツールが見つかりません: {0}	163badfa
 core.par2_cannot_start	PAR2 ツールを起動できませんでした（{0}）	b4444837
 core.par2_bad_file	{0} は使用できる PAR2 修復データではありません	4d8fa7d2
@@ -1596,4 +1596,48 @@ main.font_extra_large	特大 (20 px)	77b01782
 main.font_largest	最大 (24 px)	d429225e
 shell.verify_par2	LycanZip で修復データを検証	cfe072e1
 core.volume_missing	分割ファイルのボリュームが 1 つ見つかりません: {0}	f6188009
-core.volume_damaged	分割ファイルを 1 つの圧縮ファイルとして開けません (ボリュームが見つからないか破損しています): {0}	96f78bf5
+core.volume_damaged	分割ファイルを 1 つの圧縮ファイルとして開けません (ボリュームが見つからないか破損しています): {0}	515c08be
+main.browse_folders	フォルダーを参照	f757eb7f
+main.back_previous_folder	前のフォルダーに戻る	c00b41e7
+main.back_previous_folder_tip	前のフォルダーに戻る (Alt+←)	e9a8bbcf
+main.refresh_folder	最新の情報に更新	56e3badc
+main.cannot_open_folder	フォルダーを開けません	6109bf43
+main.online_only	オンラインのみ (開くとダウンロードされます)	f0de25d6
+main.cut	切り取り	38d13bda
+main.copy	コピー	af74f7c5
+main.drop_move_to	{0} へ移動	5b834774
+main.drop_copy_to	{0} へコピー	27908652
+main.drop_add_to	{0} に追加	237fd567
+main.delete_permanently_title	完全に削除しますか?	afd1aa16
+main.delete_permanently_one	"{0}" を完全に削除しますか? この操作は元に戻せません。	cce2a4d4
+main.delete_permanently_many	これら {0} 個の項目を完全に削除しますか? この操作は元に戻せません。	1ff226ed
+main.drive_has_no_recycle_bin	このドライブにはごみ箱がありません。	38ac7e9e
+main.file_operation_failed	ファイルを変更できませんでした	217d5a4c
+main.file_operation_running	Windows がまだファイルのコピー、移動、または削除を行っています。完了するまで待つか、Windows の進行状況ウィンドウでキャンセルしてください。	1ffa9910
+main.open_archive_to_add	"{0}" は暗号化されているか、古いエンコードのファイル名を含んでいます。先に開いてから、そこにファイルをドロップしてください。	25fa6082
+main.delete_files_keys	選択したファイルを削除: ごみ箱へ移動 / 完全に削除 (フォルダーを参照)	e8a74beb
+main.cut_copy_files_keys	選択したファイルを切り取り / コピー (フォルダーを参照)	e2bea0bf
+main.selected_count	{0} 個選択	e5084bff
+main.koi8_r_cyrillic	KOI8-R（キリル文字、Unix）	77ea6573
+main.cp857_turkish_dos	CP857（トルコ語、DOS）	9a65bd98
+main.windows_874_thai	Windows-874（タイ語）	fd55522b
+core.zip_comment_too_long	コメントが長すぎます: {0} バイト（上限は {1}）	fb4899d1
+core.zip_comment_cannot_edit	この圧縮ファイルのコメントは変更できません: {0}	e4ec2dcd
+core.zip_comment_changed	読み込んだ後に圧縮ファイルが別のプログラムで変更されました。開き直してからもう一度お試しください。	faf1eca4
+core.zip_comment_write_failed	コメントを書き込めませんでした（ファイルが別のプログラムで使用中か、書き込み権限がありません）: {0}	63999b4c
+core.zip_comment_reason_not_zip	ZIP 圧縮ファイルではありません	8f7a6a7e
+core.zip_comment_reason_no_end_record	ZIP 圧縮ファイルの終端レコードがないか壊れています	6d0689e0
+core.zip_comment_reason_data_after_end	圧縮ファイルの終端の後に別のデータがあります	ba1697b8
+core.zip_comment_reason_split	ボリュームに分割されています	c2ef6a97
+core.zip_comment_reason_read_only	ファイルが読み取り専用です	ede81c2a
+core.zip_comment_volume_failed	圧縮ファイルは作成されましたが、最後のボリュームにコメントを書き込めませんでした	83ed1be9
+core.zip_comment_not_kept	圧縮ファイルは変更されましたが、コメントを保持できませんでした	6d63447e
+main.add_comment	コメントを追加…	a527a0d0
+main.edit_comment	コメントを編集…	9a48ed39
+main.no_comment	コメントはありません	8e785c90
+main.comment_bytes_used	{0} / {1} バイト	cfefec86
+main.remove_comment	コメントを削除	fc3b84eb
+main.save_comment	保存	efc007a3
+main.add_archive_comment	圧縮ファイルのコメントを追加…	5ef4e7c1
+main.edit_path	パスを編集	9bf5f294
+main.edit_path_browsing	パスを編集 (フォルダーを参照)	62b1a707

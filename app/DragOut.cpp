@@ -23,6 +23,7 @@
 #include "lycan/error.h"
 #include "lycan/i18n.h"
 #include "lycan/junk.h"
+#include "lycan/localfolder.h"
 #include "lycan/security.h"
 #include "lycan/taskqueue.h"
 
@@ -162,7 +163,7 @@ private:
     }
     void Run(const std::shared_ptr<Channel>& ch, uint32_t index) {
         try {
-            if (!src_) src_ = lycan::ArchiveSource::Open(archive_, open_);
+            if (!src_) src_ = lycan::OpenForReading(archive_, open_);
             ChannelSink sink(ch);
             src_->ReadEntry(index, sink, [ch](uint64_t, uint64_t) { return !ch->cancel.load(); });
         } catch (...) {
@@ -184,7 +185,7 @@ private:
     std::shared_ptr<Channel> ch_;
     uint32_t index_ = 0;
     bool busy_ = false, quit_ = false, started_ = false;
-    std::unique_ptr<lycan::ArchiveSource> src_;  // only touched by the worker thread
+    std::shared_ptr<lycan::IFileSource> src_;  // only touched by the worker thread
 };
 
 // The decompression threads of one drag. Explorer reads the files one after the other, so normally a single worker (and a
@@ -902,11 +903,10 @@ bool PlanSingleFileDrag(uint32_t index, const std::wstring& name, uint64_t size,
     return true;
 }
 
-DWORD RunVirtualDrag(VirtualDragRequest request, DragOutcome* outcome) {
-    OleInitialize(nullptr);  // S_FALSE: the UI thread already did it
-    // WinUI delivers the mouse as pointer messages (and refuses to turn that off), but the OLE drag loop only reads the
-    // legacy mouse messages: it would never see the cursor move or the button go up. A helper thread reads the real state
-    // and posts those messages to the UI thread for as long as the drag lasts.
+// WinUI delivers the mouse as pointer messages (and refuses to turn that off), but the OLE drag loop only reads the
+// legacy mouse messages: it would never see the cursor move or the button go up. A helper thread reads the real state
+// and posts those messages to the UI thread for as long as the drag lasts.
+static std::shared_ptr<std::atomic<bool>> StartDragPump() {
     const DWORD uiThread = GetCurrentThreadId();
     auto stop = std::make_shared<std::atomic<bool>>(false);
     std::thread([uiThread, stop] {
@@ -916,11 +916,19 @@ DWORD RunVirtualDrag(VirtualDragRequest request, DragOutcome* outcome) {
             const bool down = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
             const LPARAM lp = MAKELPARAM(static_cast<WORD>(pt.x), static_cast<WORD>(pt.y));
             if (GetAsyncKeyState(VK_ESCAPE) & 0x8000) PostThreadMessageW(uiThread, WM_KEYDOWN, VK_ESCAPE, 0);
-            PostThreadMessageW(uiThread, down ? WM_MOUSEMOVE : WM_LBUTTONUP, down ? MK_LBUTTON : 0, lp);
+            // the target decides between copy and move by the keys in these messages
+            const WPARAM keys = (down ? MK_LBUTTON : 0) | ((GetAsyncKeyState(VK_CONTROL) & 0x8000) ? MK_CONTROL : 0) | ((GetAsyncKeyState(VK_SHIFT) & 0x8000) ? MK_SHIFT : 0);
+            PostThreadMessageW(uiThread, down ? WM_MOUSEMOVE : WM_LBUTTONUP, keys, lp);
             if (!down) break;
             Sleep(15);
         }
     }).detach();
+    return stop;
+}
+
+DWORD RunVirtualDrag(VirtualDragRequest request, DragOutcome* outcome) {
+    OleInitialize(nullptr);  // S_FALSE: the UI thread already did it
+    auto stop = StartDragPump();
     SIZE imageSize{};
     POINT imageOffset{};
     HBITMAP image = MakeDragImage(request, imageSize, imageOffset);
@@ -949,6 +957,24 @@ DWORD RunVirtualDrag(VirtualDragRequest request, DragOutcome* outcome) {
     stop->store(true);
     if (outcome && source->dropped_ && data->ContentsAsked() == 0 && data->HasFiles()) outcome->nothingRead = true;
     return effect;
+}
+
+void RunFileDrag(HWND owner, const std::vector<std::filesystem::path>& paths) {
+    std::vector<PIDLIST_ABSOLUTE> ids;
+    for (const auto& p : paths)
+        if (PIDLIST_ABSOLUTE id = ILCreateFromPathW(p.c_str())) ids.push_back(id);
+    winrt::com_ptr<IShellItemArray> items;
+    winrt::com_ptr<::IDataObject> data;
+    if (!ids.empty() && SUCCEEDED(SHCreateShellItemArrayFromIDLists(static_cast<UINT>(ids.size()), const_cast<PCIDLIST_ABSOLUTE_ARRAY>(ids.data()), items.put())))
+        items->BindToHandler(nullptr, BHID_DataObject, IID_PPV_ARGS(data.put()));
+    for (PIDLIST_ABSOLUTE id : ids) ILFree(id);
+    if (!data) return;
+    OleInitialize(nullptr);  // S_FALSE: the UI thread already did it
+    auto stop = StartDragPump();
+    DWORD effect = DROPEFFECT_NONE;
+    const HRESULT hr = SHDoDragDrop(owner, data.get(), nullptr, DROPEFFECT_COPY | DROPEFFECT_MOVE | DROPEFFECT_LINK, &effect);
+    stop->store(true);
+    lycan::diag::Info(L"drag of {} file(s): 0x{:08X}, effect {}", paths.size(), static_cast<unsigned>(hr), effect);
 }
 
 }  // namespace lycan_app

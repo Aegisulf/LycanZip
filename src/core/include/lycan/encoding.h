@@ -1,8 +1,9 @@
 #pragma once
 // File name encoding detection. The names in ZIP / TAR etc. have no encoding mark, a common source of garbled names:
-// archives made with Big5 / GBK / Shift-JIS / EUC-KR / CP866 / Windows-1251 and unpacked on a system of another language.
-// The input is the raw bytes; they are scored by structural plausibility (double-byte ranges, common character blocks; for the
-// single-byte Cyrillic code pages letter frequency and letter case); pure functions, unit-testable.
+// archives made with Big5 / GBK / Shift-JIS / EUC-KR / CP866 / Windows-1251 / KOI8-R / CP857 / CP874 and unpacked on a system
+// of another language. The input is the raw bytes; they are scored by structural plausibility (double-byte ranges, common character
+// blocks; for the single-byte Cyrillic code pages letter frequency and letter case; for Turkish the letters only Turkish has, next to
+// Latin letters; for Thai the order of consonants, vowels and tone marks); pure functions, unit-testable.
 #include <string>
 #include <vector>
 
@@ -16,6 +17,9 @@ constexpr unsigned kCpEucKr = 949;
 constexpr unsigned kCpOem437 = 437;
 constexpr unsigned kCpOem866 = 866;     // Cyrillic, DOS: what Windows and most zip tools of a Russian system write
 constexpr unsigned kCpCyrillic = 1251;  // Cyrillic, Windows ANSI
+constexpr unsigned kCpKoi8r = 20866;    // Cyrillic, KOI8-R: old Unix and Linux archives
+constexpr unsigned kCpOem857 = 857;     // Turkish, DOS: what Windows and most zip tools of a Turkish system write
+constexpr unsigned kCpThai = 874;       // Thai: both the ANSI and the OEM code page of a Thai system
 
 struct EncodingCandidate {
     unsigned codepage = 0;

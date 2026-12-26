@@ -70,4 +70,8 @@ struct DragOutcome {
 // waits for data it keeps handling messages. Returns the DROPEFFECT.
 DWORD RunVirtualDrag(VirtualDragRequest request, DragOutcome* outcome = nullptr);
 
+// The same for files and folders on the disk (Browse folders), with the data object of the shell. The caller must not delete
+// anything, whatever happens: a target that moves files does all of it.
+void RunFileDrag(HWND owner, const std::vector<std::filesystem::path>& paths);
+
 }  // namespace lycan_app

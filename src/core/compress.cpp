@@ -23,6 +23,7 @@
 #include "lycan/tempdir.h"
 #include "lycan/testhooks.h"
 #include "lycan/update.h"
+#include "lycan/zipcomment.h"
 #include "lycan/zstd_stream.h"
 #include "archive_impl.h"
 #include "sevenzip.h"
@@ -811,6 +812,8 @@ CompressReport CreateArchive(const fs::path& output, const std::vector<fs::path>
     const bool isIso = options.type == ArchiveType::Iso;
     const bool isTarFamily = options.type != ArchiveType::Zip && options.type != ArchiveType::SevenZip && !isIso;
     if (isIso && options.volumeSize) throw Error(E_INVALIDARG, Message::Make(L"core.iso_no_volumes"));
+    const bool zipComment = options.type == ArchiveType::Zip && !options.zipComment.empty();
+    if (zipComment) (void)EncodeZipComment(options.zipComment);   // too long: fail now, not after compressing everything
     if (isIso && !options.password.empty()) throw Error(E_INVALIDARG, Message::Make(L"core.iso_no_password"));
     if (options.volumeSize && options.volumeSize < 64 * 1024) throw Error(E_INVALIDARG, Message::Make(L"core.volume_too_small"));
     if (options.volumeSize && isTarFamily) throw Error(E_INVALIDARG, Message::Make(L"core.volumes_zip_7z_only"));
@@ -954,6 +957,14 @@ CompressReport CreateArchive(const fs::path& output, const std::vector<fs::path>
     if (multi) {
         created = multi->Files();
         out.Release();
+        if (zipComment && !created.empty()) {
+            // a byte-split zip: the end record is at the end of the last volume
+            try {
+                WriteZipComment(created.back(), options.zipComment, nullptr, true);
+            } catch (const Error&) {
+                rep.warnings.push_back(Message::Make(L"core.zip_comment_volume_failed"));
+            }
+        }
         for (auto& c : created) {
             WIN32_FILE_ATTRIBUTE_DATA d;
             if (GetFileAttributesExW(ToLongPath(c).c_str(), GetFileExInfoStandard, &d)) rep.bytesOut += U64(d.nFileSizeHigh, d.nFileSizeLow);
@@ -970,6 +981,14 @@ CompressReport CreateArchive(const fs::path& output, const std::vector<fs::path>
     } else {
         out.Release();  // release the handle
         std::error_code e2;
+        if (zipComment) {
+            try {
+                WriteZipComment(tmpOut, options.zipComment);
+            } catch (...) {
+                fs::remove(ToLongPath(tmpOut), e2);
+                throw;
+            }
+        }
         auto size = fs::file_size(ToLongPath(tmpOut), e2);
         if (!e2) rep.bytesOut = size;
         // (deleting the old output first lost both files when the rename then failed)
@@ -1077,6 +1096,25 @@ struct Prepared {
     Plan plan;
     UpdateReport rep;
 };
+
+// After 7-Zip changed a zip (written to tmp): the comment the caller asked for, else the comment of the old archive. 7-Zip normally
+// keeps the comment, but LycanZip does not rely on it; an old comment that is still there is left byte for byte (an old code page
+// stays as it was). A comment that cannot be written is a warning: the change of the archive itself succeeded.
+void KeepZipComment(const fs::path& archive, const fs::path& tmp, unsigned nameCp, const std::wstring& wanted,
+                    std::vector<Message>& warnings) {
+    const ZipCommentInfo now = ReadZipComment(tmp);
+    if (!now.editable()) return;
+    try {
+        if (!wanted.empty()) {
+            if (now.raw != EncodeZipComment(wanted)) WriteZipComment(tmp, wanted);
+            return;
+        }
+        const ZipCommentInfo old = ReadZipComment(archive, nameCp);
+        if (old.isZip && !old.raw.empty() && now.raw != old.raw) WriteZipComment(tmp, old.text);
+    } catch (const Error&) {
+        warnings.push_back(Message::Make(L"core.zip_comment_not_kept"));
+    }
+}
 
 uint64_t FileTimeValue(const FILETIME& f) { return (static_cast<uint64_t>(f.dwHighDateTime) << 32) | f.dwLowDateTime; }
 
@@ -1484,6 +1522,7 @@ UpdateReport UpdateArchive(const fs::path& archive, const std::vector<UpdateOp>&
     for (auto& s : crep.errors) rep.errors.push_back(s);
     for (auto& s : crep.warnings) rep.warnings.push_back(s);
     rep.storedFiles = crep.storedFiles;
+    if (pr.type == ArchiveType::Zip) KeepZipComment(archive, tmp, pr.src->NameEncoding().codepage, options.compress.zipComment, rep.warnings);
 
     pr.src.reset();  // the old archive has to be closed before it is replaced
     if (options.verify) {

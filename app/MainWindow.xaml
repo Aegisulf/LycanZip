@@ -223,6 +223,9 @@
                                Opacity="0.7" HorizontalAlignment="Center" />
                     <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center" Margin="0,12,0,0">
                         <Button x:Name="OpenButton" Content="main.open_archive" Style="{StaticResource AccentButtonStyle}" Click="OnOpenArchiveClick" />
+                        <Button x:Name="BrowseButton" Content="main.browse_folders" Click="OnBrowseFoldersClick"
+                                Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" />
                         <DropDownButton x:Name="NewButton" Content="main.new_archive"
                                         Background="{ThemeResource SubtleFillColorSecondaryBrush}"
                                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
@@ -273,6 +276,13 @@
                             <TextBlock x:Name="ExtractToText" Text="main.extract" VerticalAlignment="Center" />
                         </StackPanel>
                     </SplitButton>
+                    <!-- a folder of this PC: its selected files go into a new archive (takes the place of "Add") -->
+                    <Button x:Name="FolderNewButton" Grid.Column="2" Visibility="Collapsed" MinHeight="30" Padding="10,4,10,4" Background="Transparent" BorderBrush="Transparent" BorderThickness="0" Click="OnFolderNewClick" AutomationProperties.Name="main.new_archive">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE7B8;" FontSize="14" VerticalAlignment="Center" />
+                            <TextBlock x:Name="FolderNewText" Text="main.new_archive" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                     <DropDownButton x:Name="AddButton" Grid.Column="2" MinHeight="30" Padding="10,4,10,4" Background="Transparent" BorderBrush="Transparent" BorderThickness="0" ToolTipService.ToolTip="main.add_files_folders_archive_you_can" AutomationProperties.Name="main.add_archive">
                         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                             <FontIcon Glyph="&#xE710;" FontSize="14" VerticalAlignment="Center" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
@@ -401,17 +411,21 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <Button x:Name="BackButton" Width="30" Height="30" Padding="0" Background="Transparent" BorderBrush="Transparent" BorderThickness="0" Click="OnBackClick" ToolTipService.ToolTip="main.back_home_ctrl_w" AutomationProperties.Name="main.home">
                         <FontIcon Glyph="&#xE80F;" FontSize="14" />
                     </Button>
-                    <Button x:Name="UpButton" Grid.Column="1" Width="30" Height="30" Padding="0" Background="Transparent" BorderBrush="Transparent" BorderThickness="0" Click="OnUpClick" ToolTipService.ToolTip="main.up_one_level_backspace" AutomationProperties.Name="main.up_one_level">
+                    <Button x:Name="NavBackButton" Grid.Column="1" Visibility="Collapsed" Width="30" Height="30" Padding="0" Background="Transparent" BorderBrush="Transparent" BorderThickness="0" Click="OnNavBackClick" ToolTipService.ToolTip="main.back_previous_folder_tip" AutomationProperties.Name="main.back_previous_folder">
+                        <FontIcon Glyph="&#xE72B;" FontSize="14" />
+                    </Button>
+                    <Button x:Name="UpButton" Grid.Column="2" Width="30" Height="30" Padding="0" Background="Transparent" BorderBrush="Transparent" BorderThickness="0" Click="OnUpClick" ToolTipService.ToolTip="main.up_one_level_backspace" AutomationProperties.Name="main.up_one_level">
                         <FontIcon Glyph="&#xE74A;" FontSize="14" />
                     </Button>
                     <!-- Path box: has a background and border (same height as the search box and buttons), with an archive icon in front, so it can be seen that the path is clickable -->
-                    <Border x:Name="PathBox" Grid.Column="2" MinHeight="30" CornerRadius="6" BorderThickness="1" Padding="10,0,6,0"
+                    <Border x:Name="PathBox" Grid.Column="3" Tapped="OnPathBoxTapped" ContextRequested="OnPathContextRequested" MinHeight="30" CornerRadius="6" BorderThickness="1" Padding="10,0,6,0"
                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" Background="{ThemeResource ControlFillColorDefaultBrush}">
                         <Grid ColumnSpacing="8">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
@@ -429,9 +443,12 @@
                                     </DataTemplate>
                                 </BreadcrumbBar.ItemTemplate>
                             </BreadcrumbBar>
+                            <!-- The full path as text (a click on the box while a folder is shown) -->
+                            <TextBox x:Name="PathEdit" Grid.Column="1" Visibility="Collapsed" MinHeight="28" Padding="4,3,4,3" BorderThickness="0" VerticalAlignment="Center" IsSpellCheckEnabled="False"
+                                     KeyDown="OnPathEditKeyDown" LostFocus="OnPathEditLostFocus" AutomationProperties.Name="main.current_location" />
                         </Grid>
                     </Border>
-                    <Grid Grid.Column="3" Width="220">
+                    <Grid Grid.Column="4" Width="220">
                         <TextBox x:Name="SearchBox" MinHeight="30" CornerRadius="6" Padding="28,4,8,4"
                                  BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" PlaceholderText="main.search_ctrl_f"
                                  TextChanged="OnSearchTextChanged" AutomationProperties.Name="main.search" />
@@ -470,7 +487,7 @@
                     <Border x:Name="TreePane" CornerRadius="8" BorderThickness="0" Padding="2,4"
                             Background="Transparent">
                         <TreeView x:Name="FolderTree" SelectionMode="Single" Expanding="OnTreeExpanding" ItemInvoked="OnTreeItemInvoked"
-                                  CanDragItems="True" DragItemsStarting="OnTreeDragStarting" DragItemsCompleted="OnTreeDragCompleted" ContextRequested="OnTreeContextRequested"
+                                  CanDragItems="True" CanReorderItems="False" AllowDrop="False" DragItemsStarting="OnTreeDragStarting" DragItemsCompleted="OnTreeDragCompleted" ContextRequested="OnTreeContextRequested"
                                   AutomationProperties.Name="main.folder_tree">
                             <!-- Shorter rows than the WinUI default (28 + margins = 32 px a row): 24 + 2 = 26 px -->
                             <TreeView.Resources>
@@ -804,10 +821,12 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
+                <Button x:Name="SelOpenButton" Grid.Column="5" Visibility="Collapsed" Content="main.open" Click="OnSelOpenClick" />
                 <TextBlock x:Name="SelectionText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                <Button Grid.Column="1" Content="main.extract_selected_items_here" Style="{StaticResource AccentButtonStyle}" Click="OnExtractSelHereClick" />
-                <Button Grid.Column="2" Content="main.extract_selected_items" Click="OnExtractSelToClick" />
+                <Button x:Name="SelExtractHereButton" Grid.Column="1" Content="main.extract_here" AutomationProperties.Name="main.extract_selected_items_here" ToolTipService.ToolTip="main.extract_selected_items_here" Style="{StaticResource AccentButtonStyle}" Click="OnExtractSelHereClick" />
+                <Button x:Name="SelExtractToButton" Grid.Column="2" Content="main.extract" AutomationProperties.Name="main.extract_selected_items" ToolTipService.ToolTip="main.extract_selected_items" Click="OnExtractSelToClick" />
                 <Button Grid.Column="3" Content="main.copy_path" Click="OnCopyPathClick" />
                 <Button Grid.Column="4" Content="main.clear_selection" Click="OnClearSelectionClick" />
             </Grid>
@@ -873,7 +892,7 @@
                 </ListView>
                 <ScrollViewer x:Name="SettingsScroll" Grid.Column="1" VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled">
-                    <Grid MaxWidth="820">
+                    <Grid x:Name="SettingsContent" MaxWidth="820">
                         <StackPanel x:Name="TabGeneral" Spacing="8" Padding="0,4,16,20">
                             <StackPanel Orientation="Horizontal" Spacing="8" Margin="2,0,0,0"><FontIcon Glyph="&#xE771;" FontSize="15" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" VerticalAlignment="Center" /><TextBlock Text="main.appearance" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" /></StackPanel>
                             <Border Style="{StaticResource SettingGroup}">
@@ -1561,6 +1580,7 @@
                                         <StackPanel Orientation="Horizontal" Spacing="12">
                                             <Button x:Name="UpdateCheckNowButton" Content="main.update_check_now" Click="OnUpdateCheckNowClick" AutomationProperties.Name="main.update_check_now" />
                                             <TextBlock x:Name="UpdateStatusText" VerticalAlignment="Center" Opacity="0.75" TextWrapping="Wrap" />
+                                            <HyperlinkButton x:Name="UpdateActionLink" Visibility="Collapsed" VerticalAlignment="Center" Padding="0" Click="OnUpdateActionClick" />
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>
@@ -1673,6 +1693,12 @@
                                             <ToggleSwitch x:Name="CIsoKeepTimes" Grid.Column="1" Header="main.keep_modified_times_files" OnContent="" OffContent="" IsOn="True" VerticalAlignment="Bottom" AutomationProperties.Name="main.keep_modified_times_files" />
                                         </Grid>
                                         <TextBlock Text="main.iso_image_not_compressed_names_can" Opacity="0.65" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <!-- the comment of a new ZIP (not part of a template): a link until it is wanted -->
+                                    <StackPanel x:Name="CZipCommentCard" Visibility="Collapsed" Spacing="6">
+                                        <HyperlinkButton x:Name="CZipCommentLink" Content="main.add_archive_comment" Padding="0,2" AutomationProperties.Name="main.add_archive_comment" />
+                                        <TextBox x:Name="CZipComment" Header="main.archive_comment" Visibility="Collapsed" AcceptsReturn="True" TextWrapping="Wrap" Height="104" ScrollViewer.VerticalScrollBarVisibility="Auto" AutomationProperties.Name="main.archive_comment" />
+                                        <TextBlock x:Name="CZipCommentCount" Visibility="Collapsed" HorizontalAlignment="Right" Opacity="0.65" Style="{StaticResource CaptionTextBlockStyle}" />
                                     </StackPanel>
                                 </StackPanel>
                             </Border>

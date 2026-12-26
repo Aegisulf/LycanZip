@@ -28,6 +28,7 @@
 #include "lycan/repack.h"
 #include "lycan/update.h"
 #include "lycan/version.h"
+#include "lycan/zipcomment.h"
 
 using namespace lycan;
 
@@ -59,6 +60,10 @@ void Usage() {
         "  lycanzip-cli upgrade <archive> [-p pw]     an old zip / tar whose names have no UTF-8 mark: the names are written again in UTF-8 (the encoding\n"
         "                                            detected, or --encoding), the data is copied as it is; replaced only when the new one passes the test\n"
         "  a also takes --sums-archive (write <archive>.sha256) and --sums-files (write <name>.sha256 with the files that went in), next to the archive\n"
+        "  a also takes --comment <text> | --comment-file <UTF-8 file>: the archive comment of a new zip (other formats have none)\n"
+        "  lycanzip-cli comment <archive> [--set <text> | --file <UTF-8 file> | --clear]\n"
+        "                                            shows the archive comment of a zip, or changes it in place (only the end of the file is rewritten);\n"
+        "                                            exit code 1 = the file cannot be read or this zip cannot be changed (the reason is on stderr)\n"
         "  lycanzip-cli l <archive>                      lists the content\n"
         "  lycanzip-cli x <archive> [-o dir] [-p pw] [-y|-s|-r] [--smart|--no-smart] [--max-size 10g] [--max-ratio 1000] [--discard-broken]\n"
         "                                            extracts (-y overwrite, -s skip, -r rename automatically; without -o it extracts smartly next to the archive;\n"
@@ -80,7 +85,7 @@ void Usage() {
         "                                            Recycle Bin unless --keep-backup. Exit code 0 = fine / repaired, 1 = damaged but repairable,\n"
         "                                            2 = not repairable, 3 = error. The PAR2 work is done by par2.exe (par2cmdline-turbo, GPL)\n"
         "  lycanzip-cli scan <archive> [-p pw]          hands every file to the installed antivirus (AMSI); exit code 0 = nothing found, 5 = suspicious files found, 1 = could not scan\n"
-        "  common option: --encoding auto|utf8|big5|gbk|sjis|kr|cp866|cp1251|oem|<code page>  sets the encoding of zip/tar names (detected automatically by default)\n"
+        "  common option: --encoding auto|utf8|big5|gbk|sjis|kr|cp866|cp1251|koi8r|cp857|cp874|oem|<code page>  sets the encoding of zip/tar names (detected automatically by default)\n"
         "  lycanzip-cli cat <archive> <index> [-p pw]    writes one item to stdout\n");
 }
 
@@ -209,6 +214,61 @@ int VerifyFiles(const std::vector<std::filesystem::path>& sumFiles, const std::f
         return 1;
     }
     return code;
+}
+
+// Reads a UTF-8 text file (a BOM is dropped); false when it cannot be read or is not UTF-8.
+bool ReadUtf8File(const std::filesystem::path& p, std::wstring& out) {
+    std::ifstream f(p, std::ios::binary);
+    if (!f) return false;
+    std::string b((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+    if (f.bad()) return false;
+    if (b.size() >= 3 && b.compare(0, 3, "\xEF\xBB\xBF") == 0) b.erase(0, 3);
+    out.clear();
+    if (b.empty()) return true;
+    const int n = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, b.data(), static_cast<int>(b.size()), nullptr, 0);
+    if (n <= 0) return false;
+    out.resize(n);
+    MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, b.data(), static_cast<int>(b.size()), out.data(), n);
+    return true;
+}
+
+// lycanzip-cli comment <archive> [--set <text> | --file <path> | --clear]
+int CommentCommand(int argc, wchar_t** argv) {
+    std::filesystem::path archive, textFile;
+    std::wstring text;
+    int changes = 0;
+    bool set = false;
+    for (int i = 2; i < argc; ++i) {
+        const std::wstring a = argv[i];
+        if (a == L"--set" && i + 1 < argc) { text = argv[++i]; set = true; ++changes; }
+        else if (a == L"--file" && i + 1 < argc) { textFile = argv[++i]; set = true; ++changes; }
+        else if (a == L"--clear") { text.clear(); set = true; ++changes; }
+        else if (archive.empty() && !a.empty() && a[0] != L'-') archive = a;
+        else { Usage(); return 2; }
+    }
+    if (archive.empty() || changes > 1) { Usage(); return 2; }
+    if (!textFile.empty() && !ReadUtf8File(textFile, text)) {
+        Err("Cannot read the comment file as UTF-8 text: " + ToUtf8(textFile.wstring()) + "\n");
+        return 2;
+    }
+    std::error_code ec;
+    if (!std::filesystem::is_regular_file(archive, ec)) {
+        Err("The file does not exist: " + ToUtf8(archive.wstring()) + "\n");
+        return 1;
+    }
+    const ZipCommentInfo info = ReadZipComment(archive);
+    if (!set) {
+        if (!info.isZip) { Err(ToUtf8(ZipCommentBlockMessage(info.block)) + "\n"); return 1; }
+        if (!info.text.empty()) Out(ToUtf8(info.text) + "\n");
+        return 0;
+    }
+    try {
+        WriteZipComment(archive, text, &info);
+    } catch (const Error& e) {
+        Err(std::string("Error: ") + e.what() + "\n");
+        return 1;
+    }
+    return 0;
 }
 
 int VerifyCommand(int argc, wchar_t** argv) {
@@ -416,6 +476,7 @@ static int CliMain(int argc, wchar_t** argv) {
     if (cmd == L"hash") return HashCommand(argc, argv);
     if (cmd == L"verify") return VerifyCommand(argc, argv);
     if (cmd == L"par") return ParCommand(argc, argv);
+    if (cmd == L"comment") return CommentCommand(argc, argv);
     std::filesystem::path archive = argv[2];
     std::filesystem::path outDir;
     std::wstring password;
@@ -454,6 +515,9 @@ static int CliMain(int argc, wchar_t** argv) {
             else if (e == L"euckr" || e == L"kr") nameCp = 949;
             else if (e == L"cp866" || e == L"dos-cyrillic") nameCp = 866;
             else if (e == L"cp1251" || e == L"windows-1251" || e == L"cyrillic") nameCp = 1251;
+            else if (e == L"koi8r" || e == L"koi8-r") nameCp = 20866;
+            else if (e == L"cp857" || e == L"turkish") nameCp = 857;
+            else if (e == L"cp874" || e == L"windows-874" || e == L"tis-620" || e == L"thai") nameCp = 874;
             else if (e == L"oem") nameCp = GetOEMCP();
             else if (e != L"auto") nameCp = static_cast<unsigned>(_wtoi(e.c_str()));
             if (e != L"auto" && !nameCp) { Usage(); return 2; }
@@ -518,6 +582,11 @@ static int CliMain(int argc, wchar_t** argv) {
         else if (cmd == L"a" && a == L"--iso-now") addOpt.isoKeepTimes = false;
         else if (cmd == L"a" && a == L"--sums-archive") sumsArchive = true;
         else if (cmd == L"a" && a == L"--sums-files") sumsFiles = true;
+        else if (cmd == L"a" && a == L"--comment" && i + 1 < argc) addOpt.zipComment = argv[++i];
+        else if (cmd == L"a" && a == L"--comment-file" && i + 1 < argc) {
+            const std::filesystem::path f = argv[++i];
+            if (!ReadUtf8File(f, addOpt.zipComment)) { Err("Cannot read the comment file as UTF-8 text: " + ToUtf8(f.wstring()) + "\n"); return 2; }
+        }
         else if (packs && a == L"-t" && i + 1 < argc) {
             std::wstring v = argv[++i];
             if (v == L"zip") addOpt.type = ArchiveType::Zip;
@@ -545,6 +614,10 @@ static int CliMain(int argc, wchar_t** argv) {
             if (!typeGiven && !GuessArchiveType(archive, addOpt.type)) {
                 Err("The format cannot be told from the extension; give it with -t (zip / 7z / tar / tgz / txz / tbz2)\n");
                 return 2;
+            }
+            if (!addOpt.zipComment.empty() && addOpt.type != ArchiveType::Zip) {
+                Err("Warning: only a zip has an archive comment; --comment is ignored for this format\n");
+                addOpt.zipComment.clear();
             }
             addOpt.password = password;
             addOpt.overwrite = ow == OverwriteMode::Overwrite;

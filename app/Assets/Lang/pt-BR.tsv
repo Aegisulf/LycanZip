@@ -79,14 +79,14 @@ main.appearance	Aparência	41def7a0
 main.language	Idioma	89b86ab0
 main.interface_language_restart	Idioma da interface. Reinicie o LycanZip após alterá-lo.	522335fd
 main.saved_takes_effect_after	Salvo. Entra em vigor após reiniciar.	636c48e5
-main.follow_system	Usar a configuração do sistema	1b16bcb0
+main.follow_system	Usar a configuração do sistema	3af274f1
 main.theme	Tema	a797e309
-main.follow_system_fixed_light_dark	Usar a configuração do sistema ou usar claro, escuro ou alto contraste	595f2484
+main.follow_system_fixed_light_dark	Usar a configuração do sistema ou usar claro, escuro ou alto contraste	6d4c508f
 main.light	Claro	a36ef8ab
 main.dark	Escuro	ae1ef014
 main.high_contrast_black	Alto contraste (preto)	c341a6f4
 main.accent_color	Cor de destaque	e49578ed
-main.accent_color_buttons_selection	A cor de destaque para botões, seleção, progresso e links. "Usar a configuração do sistema" usa a cor de destaque do Windows.	b47a1f66
+main.accent_color_buttons_selection	A cor de destaque para botões, seleção, progresso e links. "Usar a configuração do sistema" usa a cor de destaque do Windows.	31784f11
 main.background	Plano de fundo	64dd60fe
 main.full_gradient_plus_moonlit_scene	Completo: gradiente e a cena enluarada na página inicial. Somente gradiente: apenas a cor de fundo. Desativado: material do sistema (Mica). O gradiente acompanha a cor de destaque e o modo claro ou escuro.	142c9f0e
 main.full	Completo	10b28a8c
@@ -243,7 +243,7 @@ main.format_mode	Formato e modo	4b4d4074
 main.format	Formato	041a5dec
 main.zip_most_compatible_7z_compresses	ZIP é o mais compatível; 7z compacta melhor e pode criptografar nomes de arquivo; a família TAR é comum no Linux / macOS.	ca896635
 main.mode	Modo	a7b93d21
-main.no_need_understand_parameters_just	Não é preciso ajustar parâmetros complexos — basta escolher o modo que atende às suas necessidades.	be399537
+main.no_need_understand_parameters_just	Não é preciso ajustar parâmetros complexos — basta escolher o modo que atende às suas necessidades.	a68236c8
 main.volume_label_optional	Rótulo do volume (opcional)	da788598
 main.file_name_by_default	O nome do arquivo, por padrão	7ce76df4
 main.volume_label	Rótulo do volume	ac51eb2d
@@ -261,7 +261,7 @@ main.new_archive_read_once_after	Verificar o novo arquivo compactado após a cri
 main.advanced_options	Opções avançadas	63c9e0ba
 main.rarely_needed_leave_defaults_if	Raramente necessário. Mantenha os padrões se não tiver certeza.	b7a59502
 main.compression_method	Método de compactação	9d0a4081
-main.auto_picks_by_format_mode_deflate	"Automático" escolhe de acordo com o formato e o modo (Deflate para ZIP, LZMA2 para 7z).	d621daf6
+main.auto_picks_by_format_mode_deflate	"Automático" escolhe de acordo com o formato e o modo (Deflate para ZIP, LZMA2 para 7z).	962ba32f
 main.compression_level	Nível de compactação	bd95ecae
 main.overrides_level_mode_store_only	Substitui o nível de compactação padrão do modo. "Somente armazenar" empacota os arquivos sem compactação.	0605216f
 main.dictionary_size	Tamanho do dicionário	b45d8fe0
@@ -346,7 +346,7 @@ main.integrity_test	Teste de integridade	911e049a
 main.lycanzip_closed_unexpectedly_at	O LycanZip foi fechado inesperadamente às {0}.	00a441fb
 main.open_at_time	{0} {0:arquivo compactado estava aberto|arquivos compactados estavam abertos} no momento:	2d012cbd
 main.not_finished	{0} {0:tarefa não foi concluída|tarefas não foram concluídas}:	f6add7bc
-main.destination_extraction_may_contain	A pasta de extração pode conter arquivos incompletos. Verifique o conteúdo dela.	3f2bf8f0
+main.destination_extraction_may_contain	A pasta de extração pode conter arquivos incompletos. Verifique o conteúdo dela.	b27a3fd3
 main.removed_unfinished_compression	{0} {0:arquivo temporário de compactação incompleto foi removido|arquivos temporários de compactação incompletos foram removidos}.	b7eb9a2b
 main.crash_report_including_memory_dump	O relatório de falha (incluindo um despejo de memória) está em: {0}\nAntes de compartilhá-lo, saiba que o despejo pode conter caminhos de arquivos e o conteúdo da memória do programa.	7d581963
 main.lycanzip_closed_unexpectedly_last	O LycanZip foi fechado inesperadamente da última vez	c3563d24
@@ -374,7 +374,7 @@ main.already_lycanzip	  ✓ Já é o LycanZip	3e869938
 main.not_registered_yet_turn_on_switch	\n\nAinda não registrado. Ative primeiro a opção acima.	fd8f8732
 main.cannot_update_file_associations	Não é possível atualizar as associações de arquivos	fc71ec5a
 main.registered	Registrado	a844fcf8
-main.lycanzip_can_now_handle_archives	O LycanZip agora pode abrir arquivos compactados.\n\nO Windows não permite que os aplicativos alterem os aplicativos padrão por conta própria. Selecione "Abrir configurações de aplicativos padrão" e escolha o LycanZip para os formatos que desejar.	0e2f1128
+main.lycanzip_can_now_handle_archives	O LycanZip agora pode abrir arquivos compactados.\n\nO Windows não permite que os aplicativos alterem os aplicativos padrão por conta própria. Selecione "Abrir configurações de aplicativos padrão" e escolha o LycanZip para os formatos que desejar.	d13a4465
 main.cannot_open_settings	Não é possível abrir as configurações	2bf2a15a
 main.please_open_settings_apps_default	Abra "Configurações → Aplicativos → Aplicativos padrão" manualmente.	9c106eb2
 main.menu_add_to_archive	Adicionar ao arquivo compactado…	2cdc38ad
@@ -402,7 +402,7 @@ main.templates_compress_with_template	Modelos na lista "Compactar com um modelo"
 main.cannot_update_right_click_menu	Não é possível atualizar o menu de contexto	41826d22
 main.pc_not_running_windows_11_there	Este PC não está executando o Windows 11, portanto não há menu de contexto no novo estilo.	92fac2bb
 main.version_has_no_signed_menu_package	Esta versão ainda não tem um pacote de menu assinado, portanto não é possível ativá-lo.	e2d429cd
-main.store_explorer_note	Esta é a versão da Microsoft Store. O menu de contexto e os tipos de arquivo fazem parte do pacote: o Windows os adiciona quando o LycanZip é instalado e os remove quando ele é desinstalado, portanto não é preciso registrar nada aqui.\n• Menu de contexto: no Windows 11, no novo menu e em Mostrar mais opções; no Windows 10, no menu normal. A opção abaixo mostra ou oculta o menu; a lista mais abaixo escolhe as opções.\n• Tipos de arquivo: o LycanZip aparece em Abrir com para arquivos compactados. Só você pode defini-lo como aplicativo padrão, nas configurações do Windows (Abrir configurações de aplicativos padrão).	c2fd0d80
+main.store_explorer_note	Esta é a versão da Microsoft Store. O menu de contexto e os tipos de arquivo fazem parte do pacote: o Windows os adiciona quando o LycanZip é instalado e os remove quando ele é desinstalado, portanto não é preciso registrar nada aqui.\n• Menu de contexto: no Windows 11, no novo menu e em Mostrar mais opções; no Windows 10, no menu normal. A opção abaixo mostra ou oculta o menu; a lista mais abaixo escolhe as opções.\n• Tipos de arquivo: o LycanZip aparece em Abrir com para arquivos compactados. Só você pode defini-lo como aplicativo padrão, nas configurações do Windows (Abrir configurações de aplicativos padrão).	cdcd157d
 main.status_built_in	Integrado	6b0c36de
 main.setup_skipped	Configuração ignorada	779afd28
 main.you_can_change_everything_later	Você pode alterar tudo mais tarde em Configurações.\n\nO menu de contexto e as associações de arquivos não estão ativados. Se quiser usá-los, ative-os na guia Explorador de Arquivos das Configurações.	754fa5fa
@@ -457,9 +457,9 @@ main.filename_encoding_detected	Codificação de nomes de arquivo detectada auto
 main.currently_using_if_file_names_look	Usando {0} no momento. Se os nomes de arquivo aparecerem corrompidos, troque a codificação no canto superior direito.	0e4991b7
 main.found_matching_including	{0:Encontrado|Encontrados} {0} {0:item|itens} correspondentes a "{1}" (incluindo subpastas)	4962ec29
 main.list_all_suffix	(listar tudo)	c0df9304
-main.image_thumbnails_on_but_double	As miniaturas de imagens estão ativadas, mas {0}. Clique duas vezes em uma imagem para visualizá-la.	8f08dad3
-main.archive_solid_so_no_thumbnails	este é um arquivo sólido, então as miniaturas estão desativadas (ler uma única imagem exige descompactar todos os dados anteriores)	3d10c64f
-main.archive_format_cannot_read_single	este formato de arquivo compactado não consegue ler uma única imagem isoladamente, então nenhuma miniatura é gerada	dd45aa8f
+main.no_thumbnails	Sem miniaturas	c2375994
+main.archive_solid_so_no_thumbnails	Arquivos sólidos não mostram miniaturas, porque ler uma única imagem exige descompactar todos os dados anteriores. Clique duas vezes em uma imagem para visualizá-la.	2334d928
+main.archive_format_cannot_read_single	Este formato não consegue ler uma única imagem isoladamente, então nenhuma miniatura é mostrada. Clique duas vezes em uma imagem para visualizá-la.	76424bbd
 main.show_image_thumbnails_icon_view_not_supported_by_archive	Mostrar miniaturas de imagens no modo de ícones (sem suporte neste arquivo compactado: {0})	7b2d680e
 main.solid_compression	compactação sólida	d4b061ba
 main.format_limitation	limitação do formato	77990b7f
@@ -590,7 +590,7 @@ main.update_existing_only	Atualizar apenas os existentes	0500c630
 main.only_files_archive_newer_on_disk	Somente os arquivos que já estão no arquivo compactado e são mais novos no disco são atualizados. Arquivos novos não são adicionados.	35f981f8
 main.file_already_exists	O arquivo já existe	b1b0ec61
 main.add_to_this_archive	Adicionar a este arquivo compactado	5a23e49d
-main.add_these_files_what_not	Adicionar estes arquivos ao arquivo compactado existente sem compactar novamente o conteúdo atual (escolha abaixo o que fazer com nomes em conflito).	c38aabe2
+main.add_these_files_what_not	Adicionar estes arquivos ao arquivo compactado existente sem compactar novamente o conteúdo atual (escolha abaixo o que fazer com nomes em conflito).	6e91690e
 main.save_as_new_file	Salvar como um novo arquivo	ae076f13
 main.saved_as	Salvo como "{0}".	cc3ec09c
 main.replace	Substituir	5e4bd6c5
@@ -614,7 +614,7 @@ main.delete_from_archive	Excluir do arquivo compactado?	83290f91
 main.delete_one_from_archive	Excluir "{0}" do arquivo compactado?	5bb9cc9c
 main.delete_these_items_from_archive	Excluir estes {0} itens do arquivo compactado?	e9d5f1d5
 main.items_taken_out_archive_itself_not	Os itens selecionados serão removidos permanentemente do arquivo compactado (não vão para a Lixeira). Uma cópia de segurança do arquivo compactado original será salva como .bak.	5e7d72d9
-main.items_taken_out_archive_itself_not_moved_recycle_bin_cannot_be	Os itens selecionados serão removidos permanentemente do arquivo compactado (não vão para a Lixeira) e não poderão ser restaurados.	0f5da694
+main.items_taken_out_archive_itself_not_moved_recycle_bin_cannot_be	Os itens selecionados serão removidos permanentemente do arquivo compactado (não vão para a Lixeira) e não poderão ser restaurados.	fd387b12
 main.editing_after_you_save_you_asked	Editando "{0}". Depois de salvar, você será perguntado se deseja atualizá-lo no arquivo compactado.	586def92
 main.archive_was_changed	O arquivo compactado foi alterado	366dc893
 main.while_was_being_edited_another	Enquanto "{0}" estava aberto para edição, o arquivo compactado foi modificado por outro programa, então as alterações não podem ser gravadas de volta. O arquivo editado está salvo em:\n{1}	24f0efc0
@@ -724,7 +724,7 @@ main.delete_template	Excluir este modelo	9414be5d
 main.show_right_click_menu_compress	Mostrar no menu de contexto em "Compactar com um modelo"	3bfd9a94
 main.fixed_format	(fixo para este formato)	383cd7ca
 main.two_passwords_do_not_match	As duas senhas não coincidem.	4edbd2dc
-main.zip_passwords_can_only_use_letters	Senhas de ZIP só podem usar letras, dígitos e símbolos comuns. Escolha 7z para usar outros caracteres.	49150c83
+main.zip_passwords_can_only_use_letters	Senhas de ZIP só podem usar letras, dígitos e símbolos comuns. Escolha 7z para usar outros caracteres.	8f7e9e71
 main.zipcrypto_weakly_encrypted	A criptografia ZipCrypto é fraca. Para mais segurança, use AES-256 (modo "Equilibrado" com criptografia "AES-256").	eb3cf368
 main.iso_images_not_compressed_do_not	Imagens ISO não são compactadas e não aceitam senha nem divisão.	ef7b274d
 main.tar_family_does_not_support	A família TAR não aceita senha nem divisão.	971a8929
@@ -826,7 +826,7 @@ main.no_format_can_only_be_extracted	Não (este formato só pode ser extraído)	
 main.archive_comment	Comentário do arquivo compactado	7ec7e1af
 ## welcome
 welcome.welcome_lycanzip	Bem-vindo ao LycanZip	2a1448ba
-welcome.free_open_source_ad_free_light	Um compactador gratuito, de código aberto, sem anúncios e leve. Escolha as configurações que preferir. Você pode alterar tudo mais tarde.	f8c5f342
+welcome.free_open_source_ad_free_light	Um compactador gratuito, de código aberto, sem anúncios e leve. Escolha as configurações que preferir. Você pode alterar tudo mais tarde.	0af44ceb
 welcome.language_changes_after_restart	Reinicie depois de alterar o idioma.	8fd16493
 welcome.short_sound_when_task_finishes	Um som curto quando uma tarefa termina ou falha. Um exemplo é tocado quando você ativa a opção.	12bb78d5
 welcome.when_show_animations_off_windows	Se "Mostrar animações" estiver desativado no Windows, nada será animado, independentemente da configuração aqui.	87e4ec47
@@ -1113,7 +1113,7 @@ main.desktop	Área de Trabalho	532c67fe
 main.documents	Documentos	687c8286
 main.downloads	Downloads	a862c2b2
 main.paste	Colar	db248300
-scan.affected_item_note	Seu antivírus pode listar "lycanzip-cli.exe" (ou o LycanZip) como o "item afetado". Isso acontece só porque o LycanZip passou o fluxo de dados ao antivírus para verificação — nada foi gravado no disco, e o LycanZip em si não está infectado.	6fba3070
+scan.affected_item_note	Seu antivírus pode listar "lycanzip-cli.exe" (ou o LycanZip) como o "item afetado". Isso acontece só porque o LycanZip passou o fluxo de dados ao antivírus para verificação — nada foi gravado no disco, e o LycanZip em si não está infectado.	410f679d
 ## core
 core.cannot_list_folder	{0}: não é possível listar a pasta	595a3cc5
 core.skipped_link	{0} (link simbólico / junção)	7cc5b706
@@ -1137,39 +1137,39 @@ core.create_failed	Não foi possível criar o arquivo compactado	90d456f9
 core.temp_space_plain	Espaço temporário em disco insuficiente: foi usada a compactação normal (arquivos já compactados não foram armazenados diretamente)	74e430a7
 core.cannot_read_back_temp	Não foi possível ler de volta o arquivo compactado temporário	b0e76526
 core.zip_password_ascii	A criptografia ZIP só aceita caracteres ASCII (letras, dígitos e símbolos comuns); use 7z para senhas com outros caracteres	eb33d87a
-core.zip_aes_password_long	Senhas ZIP AES não podem ter mais de 99 caracteres; use uma senha mais curta ou o formato 7z	f09d8efc
+core.zip_aes_password_long	Senhas ZIP AES não podem ter mais de 99 caracteres; use uma senha mais curta ou o formato 7z	05192267
 core.no_input	Não há entrada	8dc8debc
-core.iso_no_volumes	ISO não aceita volumes	32f98325
-core.iso_no_password	ISO não aceita senhas	2d083ff0
+core.iso_no_volumes	ISO não aceita volumes	149d6cad
+core.iso_no_password	ISO não aceita senhas	86b1e5bf
 core.volume_too_small	Um volume deve ter pelo menos 64 KB	4d68d5a0
 core.volumes_zip_7z_only	A divisão em volumes só é possível para ZIP e 7z	8ed1c78f
 core.tar_no_password	Os formatos TAR não aceitam senhas; use ZIP ou 7z	e51c78ab
 core.nothing_to_compress	Não há nada para compactar	2672e759
 core.target_exists	O arquivo de destino já existe: {0}	37b33c23
-core.cannot_create_output	Não foi possível criar o arquivo de saída: {0}	861c3cbf
-core.cannot_create_temp	Não foi possível criar o arquivo temporário	71288840
-core.cannot_rename_temp_output	Não foi possível renomear a saída temporária para: {0}	7554dad7
+core.cannot_create_output	Não foi possível criar o arquivo de saída: {0}	8c2b4977
+core.cannot_create_temp	Não foi possível criar o arquivo temporário	8e0446b4
+core.cannot_rename_temp_output	Não foi possível renomear a saída temporária para: {0}	8c009200
 core.invalid_name	Nome inválido: {0}	64268bd2
 core.file_not_found	Arquivo não encontrado: {0}	e28dca49
 core.nothing_to_delete	Nenhum item foi informado para exclusão	a6fb797b
 core.not_in_archive	Não encontrado no arquivo compactado: {0}	d9f85d0b
 core.nothing_to_rename	Nenhum item foi informado para renomear	68c8d63a
-core.cannot_move_into_itself	Uma pasta não pode ser movida para dentro de si mesma: {0}	60172ad7
+core.cannot_move_into_itself	Uma pasta não pode ser movida para dentro de si mesma: {0}	2d257c8d
 core.name_taken	O arquivo compactado já tem um item com este nome: {0}	e16328f5
-core.is_folder_cannot_replace	Isto é uma pasta: o conteúdo dela não pode ser substituído: {0}	a8d67a24
-core.replacement_is_folder	A substituição não pode ser uma pasta: {0}	7e4b64b2
+core.is_folder_cannot_replace	Isto é uma pasta: o conteúdo dela não pode ser substituído: {0}	1ea95ab4
+core.replacement_is_folder	A substituição não pode ser uma pasta: {0}	253821a1
 core.nothing_to_add	Não há arquivos para adicionar	5f89bc7f
 core.folder_name_taken	O arquivo compactado já tem uma pasta com este nome: {0}	83595597
 core.file_name_taken	O arquivo compactado já tem um arquivo com este nome: {0}	b08fb67c
-core.nothing_deleted_unreadable	Não foi possível ler alguns arquivos, então nenhum item foi excluído do arquivo compactado	5876ea75
+core.nothing_deleted_unreadable	Não foi possível ler alguns arquivos, então nenhum item foi excluído do arquivo compactado	b37f2fae
 core.archive_not_found	Arquivo compactado não encontrado: {0}	573a9161
-core.archive_cannot_modify	Este tipo de arquivo compactado não pode ser alterado: {0}	f552428f
+core.archive_cannot_modify	Este tipo de arquivo compactado não pode ser alterado: {0}	6a8bc15e
 core.password_needed_to_modify	O arquivo compactado tem itens criptografados: a senha é necessária para alterá-lo	6540948a
 core.wrong_password	Senha incorreta: {0}	74a0ee51
 core.tar_no_password_short	TAR não aceita senhas	68738544
-core.disk_full_modify	Não há espaço em disco suficiente: alterar o arquivo compactado requer cerca de {0} MB (livres: {1} MB)	cf14287c
-core.cannot_create_temp_file	Não foi possível criar o arquivo temporário: {0}	07f9843a
-core.cannot_replace_archive	Não foi possível colocar o arquivo compactado alterado no lugar (o arquivo pode estar em uso por outro programa ou não há permissão de gravação): {0}	ed4f9793
+core.disk_full_modify	Não há espaço em disco suficiente: alterar o arquivo compactado requer cerca de {0} MB (livres: {1} MB)	caf15efe
+core.cannot_create_temp_file	Não foi possível criar o arquivo temporário: {0}	1a719c7f
+core.cannot_replace_archive	Não foi possível colocar o arquivo compactado alterado no lugar (o arquivo pode estar em uso por outro programa ou não há permissão de gravação): {0}	fd03fc25
 core.disk_full_target	Espaço insuficiente na unidade de destino: são necessários cerca de {0} MB, há {1} MB livres	ec3d2a79
 core.op_ok	OK	9ce3bd42
 core.op_unsupported_method	Método de compactação sem suporte	ef2a9e38
@@ -1183,15 +1183,15 @@ core.op_headers_error	Erro de cabeçalho	93d23602
 core.op_wrong_password	Senha incorreta	fc2066fe
 core.op_unknown	Erro desconhecido	e5fd9aa2
 core.path_reason	{0}: {1}	4d3c418a
-core.get_items_failed	Não foi possível ler o número de itens	79b3b3df
-core.disk_full_extract	Não há espaço em disco suficiente para gravar os arquivos extraídos	f303f678
+core.get_items_failed	Não foi possível ler o número de itens	1b93c2b5
+core.disk_full_extract	Não há espaço em disco suficiente para gravar os arquivos extraídos	c5e2ee41
 core.extract_failed	Falha na extração	5991eb87
 core.cancelled_no_password	Cancelado (nenhuma senha inserida)	fba45152
 core.temp_write_failed	Falha ao gravar o arquivo temporário	5ff6a944
-core.cannot_open_file	Não foi possível abrir o arquivo: {0}	f47ed1c3
+core.cannot_open_file	Não foi possível abrir o arquivo: {0}	243b865e
 core.unknown_format	Formato de arquivo compactado desconhecido ou arquivo danificado: {0}	e81496d0
 core.item_index_out_of_range	O índice do item está fora do intervalo	58869057
-core.read_item_failed	Não foi possível ler o item: {0}	13501ab1
+core.read_item_failed	Não foi possível ler o item: {0}	b39d06d5
 core.is_folder	Isto é uma pasta	e971b3a4
 core.encrypted_needs_password	Criptografado: é necessária uma senha	5c440053
 core.link_no_content	Um link não tem conteúdo	7f28c297
@@ -1208,15 +1208,15 @@ core.cannot_replace_file	{0}: não foi possível substituir o arquivo existente 
 core.bomb_total	O tamanho expandido excede o limite; interrompido (possível bomba de compactação)	aa7db100
 core.bomb_ratio	A taxa de compactação é incomumente alta; interrompido (possível bomba de compactação)	97e64e36
 core.bomb_actual	O tamanho expandido real excede o limite; interrompido (possível bomba de compactação)	3826ab3c
-core.cannot_create_target	Não foi possível criar a pasta de destino: {0}	75abb342
-core.disk_full	Não há espaço em disco suficiente	a0ec91c6
-core.cannot_write_output	Não foi possível gravar o arquivo de saída (o disco está cheio?)	34b6b5b2
+core.cannot_create_target	Não foi possível criar a pasta de destino: {0}	8a0fdb38
+core.disk_full	Não há espaço em disco suficiente	dabeb238
+core.cannot_write_output	Não foi possível gravar o arquivo de saída (o disco está cheio?)	5cd6aef8
 core.iso_nothing	Não há nada que possa entrar em um ISO	1af43464
-core.iso_file_too_big	Um único arquivo em um ISO não pode ter mais de 4 GB (esta versão ainda não oferece suporte a UDF): {0}	5c20d6f9
-core.iso_cannot_read	{0} (não é possível ler)	c2f1f002
+core.iso_file_too_big	Um único arquivo em um ISO não pode ter mais de 4 GB (esta versão ainda não oferece suporte a UDF): {0}	4fc48607
+core.iso_cannot_read	{0} (não é possível ler)	9f30a47e
 core.iso_short_read	{0} (o arquivo foi truncado durante a leitura ou não pôde ser lido)	cc9ed007
 core.launch_list_needs_path	--list precisa do caminho de um arquivo	39e20492
-core.launch_cannot_read_list	Não foi possível ler o arquivo de lista: {0}	dfab0013
+core.launch_cannot_read_list	Não foi possível ler o arquivo de lista: {0}	b5e86700
 core.launch_unknown_option	Opção desconhecida: {0}	df63ee43
 core.launch_no_files	Nenhum arquivo foi informado	62b2324d
 core.path_empty	Caminho vazio	4dd56da4
@@ -1227,17 +1227,17 @@ core.path_traversal	Travessia de caminho (..)	46858ead
 core.path_colon	Contém um fluxo de dados alternativo NTFS ou dois-pontos inválidos	7756e2a5
 core.path_component_empty	Um componente fica vazio após a limpeza	bac592df
 core.path_no_component	O caminho não tem nenhum componente válido	ec228d1c
-core.path_renamed	O nome contém caracteres não permitidos pelo Windows ou um nome reservado; ele foi convertido automaticamente	f43897c6
-core.dll_not_found	O 7z.dll não foi encontrado (defina a variável de ambiente LYCAN_7Z_DLL ou coloque-o na pasta do exe)	bedf1866
-core.dll_load_failed	Não foi possível carregar o 7z.dll: {0}	7970328f
+core.path_renamed	O nome contém caracteres não permitidos pelo Windows ou um nome reservado; ele foi convertido automaticamente	b6e05871
+core.dll_not_found	O 7z.dll não foi encontrado (defina a variável de ambiente LYCAN_7Z_DLL ou coloque-o na pasta do exe)	bcacee87
+core.dll_load_failed	Não foi possível carregar o 7z.dll: {0}	66d7555a
 core.dll_missing_exports	Falta no 7z.dll uma função necessária	303fec2b
 core.dll_formats_failed	GetNumberOfFormats falhou	f25e7f29
-core.task_extract_failed	Não foi possível extrair alguns itens	73d74623
+core.task_extract_failed	Não foi possível extrair alguns itens	b465ed34
 core.task_test_failed	Alguns itens falharam no teste	5d96975e
-core.task_unreadable	Não foi possível ler alguns arquivos	a0499c76
-core.task_no_amsi	A interface de verificação de malware do Windows (AMSI) não pode ser usada	ce19a6fc
+core.task_unreadable	Não foi possível ler alguns arquivos	221c4079
+core.task_no_amsi	A interface de verificação de malware do Windows (AMSI) não pode ser usada	c281e1fd
 core.task_threat_found	Foram encontrados arquivos suspeitos	c358268b
-core.task_hash_failed	Não foi possível calcular a soma de verificação de alguns arquivos	cfa8f7b7
+core.task_hash_failed	Não foi possível calcular a soma de verificação de alguns arquivos	096f796a
 core.temp_space_need	Espaço temporário insuficiente: são necessários cerca de {0} MB, mas há só {1} MB livres em "{2}"	08f0bbc5
 core.temp_space_full	Espaço temporário insuficiente: "{2}" está cheio ({1} MB livres)	04139f08
 main.open_preview_key	Abrir o arquivo compactado direto na visualização de imagens	4ec4fba1
@@ -1286,8 +1286,8 @@ shell.preset_fast	Rápido	8db6a2f1
 shell.preset_mail	Email / compartilhar	bd390aae
 shell.preset_backup	Backup	dd96994d
 shell.preset_store	Só armazenar, sem compactação	05d2dfd8
-preview.set_wallpaper	Definir como plano de fundo da área de trabalho…	a8535aeb
-preview.wallpaper_title	Definir como plano de fundo da área de trabalho	bddfd29e
+preview.set_wallpaper	Definir como plano de fundo da área de trabalho…	179ef67e
+preview.wallpaper_title	Definir como plano de fundo da área de trabalho	f22d4930
 preview.wallpaper_hint	Isso altera a imagem da sua área de trabalho. Uma cópia da imagem é salva na pasta "{0}" para que permaneça depois que o arquivo compactado for fechado (você pode excluí-la depois).	545a014e
 preview.wallpaper_position	Posição da imagem	57ec5754
 preview.wallpaper_fill	Preencher	7adb6736
@@ -1299,9 +1299,9 @@ preview.wallpaper_span	Estender por todas as telas	f9ac80c1
 preview.wallpaper_screen	Tela	5cc847f9
 preview.wallpaper_all_screens	Todas as telas	36e42090
 preview.wallpaper_screen_n	Tela {0}	450737fa
-preview.wallpaper_set	Definir como plano de fundo	bddfd29e
-preview.wallpaper_done	O plano de fundo da área de trabalho foi alterado	db9a8288
-preview.wallpaper_failed	Não foi possível alterar o plano de fundo da área de trabalho	fdcbceb4
+preview.wallpaper_set	Definir como plano de fundo	f22d4930
+preview.wallpaper_done	O plano de fundo da área de trabalho foi alterado	608c9e4c
+preview.wallpaper_failed	Não foi possível alterar o plano de fundo da área de trabalho	22511e38
 preview.save_as_original	Arquivo original ({0})	55a52041
 preview.save_as_type	Imagem {0}	4b7c0e56
 main.updates	Atualizações	c76d1807
@@ -1309,7 +1309,7 @@ main.update_check	Procurar novas versões	459eada1
 main.update_check_hint	Uma vez por semana, o LycanZip consulta aegisulf.com para saber o número da versão mais recente. Nada mais é enviado. Uma cópia instalada também baixa a atualização, mas só a instala quando você escolher.	ff79bd40
 main.update_check_now	Verificar agora	2ce5dd0d
 main.update_checking	Verificando...	494d0f68
-main.update_check_failed	Não foi possível acessar o site.	16d35b69
+main.update_check_failed	Não foi possível acessar o site.	8ebc8a68
 main.update_up_to_date	O LycanZip {0} é a versão mais recente.	c3b654ab
 main.update_available	A versão {0} está disponível	d3f8a66c
 main.update_with_command	Atualizar com: {0}	1d9bdc7c
@@ -1323,15 +1323,15 @@ fmt.bar_gap	  |  	af18a86b
 fmt.list_sep	, 	d3bc9a37
 fmt.comma	, 	d3bc9a37
 main.restart_explorer	Reiniciar o Explorador de Arquivos	4f2f2310
-main.restart_explorer_hint	Use quando uma alteração no menu de contexto ainda não aparecer: depois de ativar ou desativar o menu, ou depois de uma atualização.	9826207f
+main.restart_explorer_hint	Use quando uma alteração no menu de contexto ainda não aparecer: depois de ativar ou desativar o menu, ou depois de uma atualização.	e40eeb1a
 main.restart_explorer_do	Reiniciar	b134bd55
 main.restart_explorer_title	Reiniciar o Explorador de Arquivos?	1247b286
 main.restart_explorer_question	As janelas de pastas abertas serão fechadas e a barra de tarefas sumirá por um momento. Termine primeiro o que estiver fazendo no Explorador de Arquivos.	bb88d250
 main.menu_updated	O LycanZip foi atualizado	40f2217e
-main.menu_updated_restart_explorer	Reinicie o Explorador de Arquivos para que o menu de contexto também use a nova versão.	4f4ab0bd
+main.menu_updated_restart_explorer	Reinicie o Explorador de Arquivos para que o menu de contexto também use a nova versão.	2cc03e26
 main.off	Desativado	e3de5ab0
 main.virustotal_lookup	Consultar no VirusTotal	45155d86
-main.virustotal_lookup_tip	Calcula o SHA-256 e abre o VirusTotal no navegador. Só o hash é enviado, não o arquivo. Um hash desconhecido pelo VirusTotal não significa que o arquivo seja seguro.	162ec07b
+main.virustotal_lookup_tip	Calcula o SHA-256 e abre o VirusTotal no navegador. Só o hash é enviado, não o arquivo. Um hash desconhecido pelo VirusTotal não significa que o arquivo seja seguro.	3b81e2ba
 main.resize_column	Redimensionar coluna	a352329f
 main.reset_column_widths	Redefinir larguras das colunas	0d1aad85
 main.ratio	Taxa	794f65e9
@@ -1353,30 +1353,30 @@ main.info_link	Link para: {0}\n	3502a252
 main.info_block	Bloco sólido: {0}\n	81074eb6
 main.info_offset	Começa no byte {0} do arquivo compactado\n	5f8618a5
 main.info_comment	Comentário: {0}\n	5491205f
-core.dll_not_pinned	O 7z.dll não é o que acompanha o LycanZip, então não foi carregado: {0}. Reinstale o LycanZip para obter o arquivo correto	ab86763d
-core.dll_missing_pinned	O 7z.dll não foi encontrado ao lado do LycanZip. Reinstale o LycanZip para recuperá-lo	2568bd9b
+core.dll_not_pinned	O 7z.dll não é o que acompanha o LycanZip, então não foi carregado: {0}. Reinstale o LycanZip para obter o arquivo correto	55756a28
+core.dll_missing_pinned	O 7z.dll não foi encontrado ao lado do LycanZip. Reinstale o LycanZip para recuperá-lo	669d60e7
 main.update_install_now	Instalar agora	8607e4ba
 main.update_install_title	Instalar a atualização	ac0f0e99
 main.update_install_question	Baixar e instalar o LycanZip {0} ({1})? O LycanZip será fechado e iniciado novamente sozinho.	77267b1b
 main.update_downloading	Baixando a atualização... {0}%	a19e7001
 main.update_not_in_feed	Ainda não há versão mais nova para instalar. Tente novamente mais tarde.	7bc79e7b
-main.update_failed	Não foi possível baixar a atualização, ou ela não passou na verificação. Nada foi alterado. Tente novamente mais tarde.	aa9ff9d1
+main.update_failed	Não foi possível baixar a atualização, ou ela não passou na verificação. Nada foi alterado. Tente novamente mais tarde.	fd6c8a20
 main.update_tasks_running	Ainda há tarefas em execução. Deixe-as terminar, ou cancele-as, e depois instale a atualização.	5f0e8545
 main.update_ready	A versão {0} está pronta para instalar	bb0155f4
 main.update_ready_hint	O LycanZip será fechado e iniciado novamente para concluir a atualização.	2953ac9d
 main.update_restart_now	Reiniciar e atualizar	68d74304
 main.two_copies_title	O LycanZip está instalado duas vezes	ae047f6d
-main.two_copies_store_owns	A versão da Microsoft Store do LycanZip também está instalada. Ela fornece o menu de contexto e os tipos de arquivo, então esta cópia desativou os próprios e o Explorador de Arquivos mostra o LycanZip só uma vez.\n\nManter uma só cópia é mais simples: você pode remover a que não usa em Aplicativos instalados.\n\nEsta cópia: {0}	a26b2e9a
-main.two_copies_other_has_menu	Outra cópia do LycanZip tem o próprio menu de contexto ou tipos de arquivo registrados, então o Explorador de Arquivos pode mostrar o LycanZip duas vezes. Inicie essa cópia uma vez (ela os desativa ao encontrar esta versão) ou remova-a em Aplicativos instalados.\n\nA outra cópia: {0}	35d66071
+main.two_copies_store_owns	A versão da Microsoft Store do LycanZip também está instalada. Ela fornece o menu de contexto e os tipos de arquivo, então esta cópia desativou os próprios e o Explorador de Arquivos mostra o LycanZip só uma vez.\n\nManter uma só cópia é mais simples: você pode remover a que não usa em Aplicativos instalados.\n\nEsta cópia: {0}	6e235cb1
+main.two_copies_other_has_menu	Outra cópia do LycanZip tem o próprio menu de contexto ou tipos de arquivo registrados, então o Explorador de Arquivos pode mostrar o LycanZip duas vezes. Inicie essa cópia uma vez (ela os desativa ao encontrar esta versão) ou remova-a em Aplicativos instalados.\n\nA outra cópia: {0}	a43a4a6a
 main.open_installed_apps	Abrir Aplicativos instalados	2765c7aa
-main.store_version_provides_menu	A versão da Microsoft Store do LycanZip está instalada: ela fornece o menu de contexto e os tipos de arquivo, então eles estão desativados nesta cópia.	f670f18e
-main.other_copy_note	Outra cópia do LycanZip também tem menu de contexto ou tipos de arquivo registrados: {0}\nInicie-a uma vez (ela os desativa ao encontrar esta versão) ou remova-a, para que o Explorador de Arquivos mostre o LycanZip uma só vez.	883c2d94
-main.store_menu_switch_hint	Mostra ou oculta todas as opções do LycanZip no Explorador de Arquivos (o menu de contexto e, no Windows 11, também o menu de arrastar com o botão direito). Vale a partir da próxima vez que um menu for aberto; nada é registrado ou removido.	756e4de1
+main.store_version_provides_menu	A versão da Microsoft Store do LycanZip está instalada: ela fornece o menu de contexto e os tipos de arquivo, então eles estão desativados nesta cópia.	19146172
+main.other_copy_note	Outra cópia do LycanZip também tem menu de contexto ou tipos de arquivo registrados: {0}\nInicie-a uma vez (ela os desativa ao encontrar esta versão) ou remova-a, para que o Explorador de Arquivos mostre o LycanZip uma só vez.	b1a4b9fa
+main.store_menu_switch_hint	Mostra ou oculta todas as opções do LycanZip no Explorador de Arquivos (o menu de contexto e, no Windows 11, também o menu de arrastar com o botão direito). Vale a partir da próxima vez que um menu for aberto; nada é registrado ou removido.	ace7880d
 main.welcome_offer_title	Primeira vez com o LycanZip?	e06f512c
-main.welcome_offer_hint	Reserve um minuto para escolher a aparência, os sons e as visualizações.	ebdcfb8d
+main.welcome_offer_hint	Reserve um minuto para escolher a aparência, os sons e as visualizações.	730a2801
 main.welcome_offer_start	Configurar	a5041fda
 main.welcome_offer_no	Não, obrigado	5f5c4384
-welcome.file_explorer_menu	Menu de contexto do Explorador de Arquivos	7000f59a
+welcome.file_explorer_menu	Menu de contexto do Explorador de Arquivos	82d75ff4
 main.view_small_icons	Ícones pequenos	9fd460c2
 main.view_medium_icons	Ícones médios	66c5bbfe
 main.view_large_icons	Ícones grandes	7d71ad7d
@@ -1438,14 +1438,14 @@ main.remember_run_passwords_desc	As senhas que funcionaram ficam na memória e s
 main.remember_password_default	"Lembrar esta senha" vem selecionado por padrão	7f51be69
 main.remember_password_default_desc	Na caixa de diálogo de senha. Caso contrário, uma senha só é salva quando você marca a opção.	dbbb2f08
 main.saved_passwords	Senhas salvas	b3c61c55
-main.saved_passwords_desc	Salvas em passwords.dat ao lado das configurações, criptografadas para sua conta do Windows. Só podem ser lidas por esta conta neste PC (uma cópia portátil levada para outro PC não consegue lê-las). Isso não protege contra malware executado na sua conta.	c21e27eb
+main.saved_passwords_desc	Salvas em passwords.dat ao lado das configurações, criptografadas para sua conta do Windows. Só podem ser lidas por esta conta neste PC (uma cópia portátil levada para outro PC não consegue lê-las). Isso não protege contra malware executado na sua conta.	91b1c1ad
 main.add_password	Adicionar senha	7b7a8260
 main.import_passwords	Importar…	4834caf8
 main.export_passwords	Exportar…	0a116345
 main.clear_unreadable_passwords	Excluir as senhas salvas	2063bc45
 main.saved_passwords_unreadable	Não é possível ler as senhas salvas. Elas foram salvas por outra conta do Windows ou em outro PC, ou o arquivo está danificado.	bf64511e
 main.clear_unreadable_passwords_question	Excluir passwords.dat? As senhas nele serão perdidas. Depois, novas senhas poderão ser salvas.	942eb96f
-main.no_saved_passwords	Ainda não há senhas salvas. Marque "Lembrar esta senha" ao digitar uma, ou adicione-a aqui.	0be995a4
+main.no_saved_passwords	Ainda não há senhas salvas. Marque "Lembrar esta senha" ao digitar uma, ou adicione-a aqui.	43e4fe89
 main.hidden_password	Senha oculta	a51156d2
 main.never_used	Nunca usada	984ec5ee
 main.copy_password	Copiar senha	cda3abab
@@ -1492,8 +1492,8 @@ main.no_saved_password_fits	Nenhuma das senhas salvas funciona.	f5d39707
 main.use_saved_password	Usar uma senha salva	ccb81a8c
 main.show_passwords	Mostrar senhas	a7656741
 main.save_button	Salvar	efc007a3
-core.repack_damaged	Não foi possível ler {0} {0:item|itens} do arquivo compactado (danificados). Nada foi convertido.	abbaaa71
-core.repack_test_failed	O novo arquivo compactado não passou no teste de integridade. O arquivo compactado original não foi alterado.	41a7b625
+core.repack_damaged	Não foi possível ler {0} {0:item|itens} do arquivo compactado (danificados). Nada foi convertido.	8a4df8cd
+core.repack_test_failed	O novo arquivo compactado não passou no teste de integridade. O arquivo compactado original não foi alterado.	95bd5e13
 core.repack_count_mismatch	O novo arquivo compactado tem {0} {0:arquivo|arquivos}; o original tinha {1}.	80a46cfa
 main.convert_archive_format	Converter formato do arquivo compactado…	9555ac3f
 main.convert_archive_title	Converter formato do arquivo compactado	14c35dc9
@@ -1508,28 +1508,28 @@ main.new_password	Nova senha	d850ee18
 main.convert_each_keeps_name	Cada arquivo compactado mantém o nome, com a extensão {0}	86eeb4df
 main.password_removed	Senha removida (o novo arquivo compactado passou no teste de integridade)	8451dd24
 main.archive_upgraded	Arquivo compactado atualizado: os nomes de arquivo agora estão em UTF-8	abec33f5
-main.items_left_out_original_kept	  (Não foi possível ler alguns itens, que foram deixados de fora, então a exclusão do original não é oferecida)	f4309fa4
+main.items_left_out_original_kept	  (Não foi possível ler alguns itens, que foram deixados de fora, então a exclusão do original não é oferecida)	49d22ec2
 main.conversion	Conversão	9151f843
 main.password_removal	Removendo a senha	43970eb1
 task.tested	, testado	0d1a310d
 task.left_out	, {0} {0:deixado|deixados} de fora	170b0356
 shell.convert	Converter formato do arquivo compactado…	9555ac3f
 main.start_converting	Iniciar conversão	69bc1019
-main.upgrade_confirm_text	Os nomes de arquivo serão armazenados em UTF-8 de forma definitiva, exatamente como mostrados abaixo. Se aparecerem corrompidos, escolha outra codificação primeiro.	35846f99
-main.upgrade_encoding_uncertain	A codificação foi detectada, mas não é certa: confira os nomes com atenção.	28d37b63
+main.upgrade_confirm_text	Os nomes de arquivo serão armazenados em UTF-8 de forma definitiva, exatamente como mostrados abaixo. Se aparecerem corrompidos, escolha outra codificação primeiro.	21bb7734
+main.upgrade_encoding_uncertain	A codificação foi detectada, mas não é certa: confira os nomes com atenção.	c682e23e
 main.upgrade_button	Atualizar	a6f47e00
-main.convert_names_note	Os nomes de arquivo são gravados como mostrados agora ({0}). Se aparecerem corrompidos, volte e escolha outra codificação primeiro.	4563f36d
+main.convert_names_note	Os nomes de arquivo são gravados como mostrados agora ({0}). Se aparecerem corrompidos, volte e escolha outra codificação primeiro.	27179ba1
 main.tar_names_title	Armazenar os nomes de arquivo em UTF-8?	1cc12cbc
-main.tar_names_text	Os nomes de arquivo deste arquivo tar não têm marca de codificação. Alterá-lo armazena todos eles em UTF-8 de forma definitiva, exatamente como mostrados abaixo. Se aparecerem corrompidos, cancele e escolha outra codificação no canto superior direito primeiro.	85e7fd4d
+main.tar_names_text	Os nomes de arquivo deste arquivo tar não têm marca de codificação. Alterá-lo armazena todos eles em UTF-8 de forma definitiva, exatamente como mostrados abaixo. Se aparecerem corrompidos, cancele e escolha outra codificação no canto superior direito primeiro.	0f7ef943
 core.protected_move_cancelled	Nada foi colocado em {0}: a pasta exige direitos de administrador, e eles não foram concedidos.	22f8dbad
-core.protected_move_failed	Não foi possível mover o resultado para {0} ({1}).	8f4f7d89
+core.protected_move_failed	Não foi possível mover o resultado para {0} ({1}).	7af78f29
 main.drag_nothing_written	Nada foi colocado lá. Se essa pasta exigir direitos de administrador, use Extrair para… ou desative "Transmitir arquivos ao arrastá-los para fora" nas Configurações.	d7f177dc
 main.safety_title	Verifique este arquivo compactado	5298c70e
 main.safety_disguised	{0} {0:arquivo se passa|arquivos se passam} por outro tipo e pode ser um programa, por exemplo {1}	0591efb1
-main.safety_unsafe_paths	{0} {0:item tem um caminho que não será extraído|itens têm caminhos que não serão extraídos} (não seguro), por exemplo {1}	6618dcd9
+main.safety_unsafe_paths	{0} {0:item tem um caminho que não será extraído|itens têm caminhos que não serão extraídos} (não seguro), por exemplo {1}	2aa19e93
 main.safety_both	{0} {0:arquivo se passa|arquivos se passam} por outro tipo e {1} {1:caminho não é seguro|caminhos não são seguros}, por exemplo {2}	6c0af725
 win11.trust_title	Confiar no certificado do LycanZip?	9d36cd0b
-win11.trust_text	O novo menu de contexto do Windows 11 precisa de um pacote assinado. O LycanZip o assina com o próprio certificado, que o Windows ainda não conhece. O Windows agora pedirá direitos de administrador para adicionar este certificado a Pessoas Confiáveis neste computador.\n\nDepois disso, pacotes assinados com este certificado serão instalados neste computador sem aviso; o LycanZip só assina o próprio pacote de menu com ele. Você pode remover o certificado depois (certlm.msc, Pessoas Confiáveis). A versão da Microsoft Store não precisa disso.	6d4479fc
+win11.trust_text	O novo menu de contexto do Windows 11 precisa de um pacote assinado. O LycanZip o assina com o próprio certificado, que o Windows ainda não conhece. O Windows agora pedirá direitos de administrador para adicionar este certificado a Pessoas Confiáveis neste computador.\n\nDepois disso, pacotes assinados com este certificado serão instalados neste computador sem aviso; o LycanZip só assina o próprio pacote de menu com ele. Você pode remover o certificado depois (certlm.msc, Pessoas Confiáveis). A versão da Microsoft Store não precisa disso.	455f440a
 win11.trust_button	Confiar e adicionar o menu	0c5d5389
 main.copy_tree	Copiar árvore de pastas	acea5f18
 main.copy_tree_text	Árvore em texto simples	0f85a1a9
@@ -1566,10 +1566,10 @@ main.normalize_do	Normalizar	67b991b2
 main.normalize_done	Arquivo compactado normalizado e atualizado	248cc2ac
 main.normalize_nothing_to_do	Este arquivo compactado já está limpo — nada a alterar.	ab4e01d9
 welcome.store_default_apps_hint	O Windows só permite escolher o LycanZip como aplicativo padrão para arquivos compactados nas Configurações.	54ce397c
-main.store_removed_title	Restaurar o menu de contexto e as associações de arquivos?	fdef8d9c
-main.store_removed_text	A versão da Microsoft Store do LycanZip foi removida. Esta cópia havia desativado o próprio menu de contexto e os tipos de arquivo para evitar duplicatas. Deseja restaurá-los para esta cópia agora?	e2b5c532
+main.store_removed_title	Restaurar o menu de contexto e as associações de arquivos?	77a6f9fa
+main.store_removed_text	A versão da Microsoft Store do LycanZip foi removida. Esta cópia havia desativado o próprio menu de contexto e os tipos de arquivo para evitar duplicatas. Deseja restaurá-los para esta cópia agora?	fd86d06c
 main.store_removed_restore	Restaurar agora	1e4932de
-main.store_removed_restored	Menu de contexto e associações de arquivos restaurados.	8f80624f
+main.store_removed_restored	Menu de contexto e associações de arquivos restaurados.	a0a64ab1
 core.par2_tool_missing	A ferramenta PAR2 não foi encontrada: {0}	163badfa
 core.par2_cannot_start	Não foi possível iniciar a ferramenta PAR2 ({0})	b4444837
 core.par2_bad_file	{0} não contém dados de recuperação PAR2 utilizáveis	4d8fa7d2
@@ -1596,4 +1596,48 @@ main.font_extra_large	Muito grande (20 px)	77b01782
 main.font_largest	Enorme (24 px)	d429225e
 shell.verify_par2	Verificar os dados de recuperação com o LycanZip	cfe072e1
 core.volume_missing	Está faltando um volume do conjunto: {0}	f6188009
-core.volume_damaged	Os volumes não podem ser abertos como um único arquivo compactado (um volume está faltando ou danificado): {0}	96f78bf5
+core.volume_damaged	Os volumes não podem ser abertos como um único arquivo compactado (um volume está faltando ou danificado): {0}	515c08be
+main.browse_folders	Procurar pastas	f757eb7f
+main.back_previous_folder	Voltar para a pasta anterior	c00b41e7
+main.back_previous_folder_tip	Voltar para a pasta anterior (Alt+←)	e9a8bbcf
+main.refresh_folder	Atualizar	56e3badc
+main.cannot_open_folder	Não é possível abrir a pasta	6109bf43
+main.online_only	Somente online (baixado ao abrir)	f0de25d6
+main.cut	Recortar	38d13bda
+main.copy	Copiar	af74f7c5
+main.drop_move_to	Mover para {0}	5b834774
+main.drop_copy_to	Copiar para {0}	27908652
+main.drop_add_to	Adicionar a {0}	237fd567
+main.delete_permanently_title	Excluir permanentemente?	afd1aa16
+main.delete_permanently_one	Excluir "{0}" permanentemente? Esta ação não pode ser desfeita.	cce2a4d4
+main.delete_permanently_many	Excluir estes {0} itens permanentemente? Esta ação não pode ser desfeita.	1ff226ed
+main.drive_has_no_recycle_bin	Esta unidade não tem Lixeira.	38ac7e9e
+main.file_operation_failed	Não foi possível alterar os arquivos	217d5a4c
+main.file_operation_running	O Windows ainda está copiando, movendo ou excluindo arquivos. Aguarde a conclusão ou cancele na própria janela da operação.	1ffa9910
+main.open_archive_to_add	"{0}" está criptografado ou tem nomes de arquivo em uma codificação antiga. Abra-o e solte os arquivos lá.	25fa6082
+main.delete_files_keys	Excluir os arquivos selecionados: para a Lixeira / permanentemente (Procurar pastas)	e8a74beb
+main.cut_copy_files_keys	Recortar / copiar os arquivos selecionados (Procurar pastas)	e2bea0bf
+main.selected_count	{0} {0:selecionado|selecionados}	e5084bff
+main.koi8_r_cyrillic	KOI8-R (cirílico, Unix)	77ea6573
+main.cp857_turkish_dos	CP857 (turco, DOS)	9a65bd98
+main.windows_874_thai	Windows-874 (tailandês)	fd55522b
+core.zip_comment_too_long	O comentário é longo demais: {0} bytes (o limite é {1})	fb4899d1
+core.zip_comment_cannot_edit	Não é possível alterar o comentário deste arquivo compactado: {0}	e4ec2dcd
+core.zip_comment_changed	Outro programa alterou o arquivo compactado depois que ele foi lido. Abra-o de novo e tente outra vez.	faf1eca4
+core.zip_comment_write_failed	Não foi possível gravar o comentário (o arquivo pode estar em uso por outro programa ou não há permissão de gravação): {0}	63999b4c
+core.zip_comment_reason_not_zip	não é um arquivo ZIP	8f7a6a7e
+core.zip_comment_reason_no_end_record	o final do arquivo ZIP está ausente ou danificado	6d0689e0
+core.zip_comment_reason_data_after_end	há outros dados depois do final do arquivo compactado	ba1697b8
+core.zip_comment_reason_split	está dividido em volumes	c2ef6a97
+core.zip_comment_reason_read_only	o arquivo é somente leitura	ede81c2a
+core.zip_comment_volume_failed	O arquivo compactado foi criado, mas não foi possível gravar o comentário no último volume	83ed1be9
+core.zip_comment_not_kept	O arquivo compactado foi alterado, mas não foi possível manter o comentário	6d63447e
+main.add_comment	Adicionar comentário…	a527a0d0
+main.edit_comment	Editar comentário…	9a48ed39
+main.no_comment	Sem comentário	8e785c90
+main.comment_bytes_used	{0} / {1} bytes	cfefec86
+main.remove_comment	Remover comentário	fc3b84eb
+main.save_comment	Salvar	efc007a3
+main.add_archive_comment	Adicionar um comentário ao arquivo compactado…	5ef4e7c1
+main.edit_path	Editar caminho	9bf5f294
+main.edit_path_browsing	Editar o caminho (Procurar pastas)	62b1a707

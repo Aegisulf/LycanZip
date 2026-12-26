@@ -16,6 +16,15 @@ struct Score {
 };
 
 bool Between(unsigned v, unsigned lo, unsigned hi) { return v >= lo && v <= hi; }
+bool IsAsciiLetter(unsigned b) { return Between(b | 0x20, 'a', 'z'); }
+
+// A double-byte character at i whose trail byte is a Latin letter that goes on into a Latin word (a Latin letter before the lead
+// byte or after the trail byte): in a real CJK name that is rare, but it is how a Western or Turkish name in a single-byte code
+// page looks (İSTANBUL, Año: one accented letter, then more Latin letters). Such a pair is weak evidence.
+bool InLatinWord(const std::string& s, size_t i) {
+    auto at = [&](size_t k) { return k < s.size() ? static_cast<unsigned char>(s[k]) : 0u; };
+    return IsAsciiLetter(at(i + 1)) && ((i && IsAsciiLetter(at(i - 1))) || IsAsciiLetter(at(i + 2)));
+}
 
 // ---- UTF-8 ----------------------------------------------------------------
 Score ScoreUtf8(const std::string& s) {
@@ -52,6 +61,7 @@ Score ScoreBig5(const std::string& s) {
         else if (Between(lead, 0xC9, 0xF9)) w = 0.35;     // less common characters
         else if (lead < 0xA1) w = 0.1;                    // extension area (HKSCS etc.)
         else w = 0.2;
+        if (InLatinWord(s, i)) w = 0.1;
         r.sum += w;
         i += 2;
     }
@@ -75,6 +85,7 @@ Score ScoreGbk(const std::string& s) {
         else if (Between(lead, 0xD8, 0xF7)) w = gb2312Trail ? 0.6 : 0.15;  // GB2312 level 2
         else if (Between(lead, 0xA1, 0xA9)) w = gb2312Trail ? 0.6 : 0.15;  // symbols
         else w = 0.2;                                                   // GBK extension
+        if (InLatinWord(s, i)) w = 0.1;
         r.sum += w;
         i += 2;
     }
@@ -101,6 +112,7 @@ Score ScoreSjis(const std::string& s) {
         else if (Between(c, 0xE0, 0xEA)) w = 0.9;                    // level 2 kanji
         else if (c == 0x81 || c == 0x82 || c == 0x83 || c == 0x84) w = 0.6;
         else w = 0.2;
+        if (InLatinWord(s, i)) w = 0.1;
         r.sum += w;
         i += 2;
     }
@@ -124,6 +136,7 @@ Score ScoreKorean(const std::string& s) {
         else if (Between(lead, 0xA1, 0xAF) && trail >= 0xA1) w = 0.5;  // symbols
         else if (Between(lead, 0x81, 0xA0)) w = 0.5;                   // UHC extension hangul
         else w = 0.15;
+        if (InLatinWord(s, i)) w = 0.1;
         r.sum += w;
         i += 2;
     }
@@ -146,6 +159,18 @@ unsigned CyrillicChar(unsigned cp, unsigned b) {
         if (Between(b, 0xE0, 0xEF)) return 0x440 + (b - 0xE0);  // р..я
         static const unsigned extra[] = {0x401, 0x451, 0x404, 0x454, 0x407, 0x457, 0x40E, 0x45E};  // Ё ё Є є Ї ї Ў ў
         if (Between(b, 0xF0, 0xF7)) return extra[b - 0xF0];
+        return 0;                                               // box drawing, symbols
+    }
+    if (cp == kCpKoi8r) {
+        // 0xC0..0xDF lower case, 0xE0..0xFF the same letters in upper case, in the order of the Latin transliteration
+        static const unsigned lower[32] = {0x44E, 0x430, 0x431, 0x446, 0x434, 0x435, 0x444, 0x433,   // ю а б ц д е ф г
+                                           0x445, 0x438, 0x439, 0x43A, 0x43B, 0x43C, 0x43D, 0x43E,   // х и й к л м н о
+                                           0x43F, 0x44F, 0x440, 0x441, 0x442, 0x443, 0x436, 0x432,   // п я р с т у ж в
+                                           0x44C, 0x44B, 0x437, 0x448, 0x44D, 0x449, 0x447, 0x44A};  // ь ы з ш э щ ч ъ
+        if (b >= 0xE0) return lower[b - 0xE0] - 0x20;
+        if (b >= 0xC0) return lower[b - 0xC0];
+        if (b == 0xA3) return 0x451;                            // ё
+        if (b == 0xB3) return 0x401;                            // Ё
         return 0;                                               // box drawing, symbols
     }
     if (b >= 0xC0) return 0x410 + (b - 0xC0);                   // А..я
@@ -179,8 +204,6 @@ double CyrillicWeight(unsigned ch) {
     }
 }
 
-bool IsAsciiLetter(unsigned b) { return Between(b | 0x20, 'a', 'z'); }
-
 Score ScoreCyrillic(unsigned cp, const std::string& s) {
     Score r;
     for (size_t i = 0; i < s.size(); ++i) {
@@ -204,6 +227,91 @@ Score ScoreCyrillic(unsigned cp, const std::string& s) {
     return r;
 }
 
+// ---- Turkish (CP857) ------------------------------------------------------------------
+// Turkish is written in Latin letters with a few special ones, so a name is mostly ASCII with a lone non-ASCII byte (or two or
+// three) inside a word. Evidence: the six letters only Turkish has (ı İ ş Ş ğ Ğ) in such a place. The letters Turkish shares with
+// German and French (ç ö ü â î û) are weaker evidence: a name with only those passes the threshold just barely, and that is harmless,
+// because CP437 / 850 have them on the same bytes (Müller decodes the same); other accented letters (é ä ß ñ ...) are not Turkish and
+// count against it, so that a German, French or Spanish name in CP437 / 850 still gets no decision. Long runs of non-ASCII bytes
+// (CJK, Cyrillic, Thai) are not Turkish words: no credit.
+double TurkishWeight(unsigned b) {
+    switch (b) {
+        case 0x8D: case 0x98: case 0x9E: case 0x9F: case 0xA6: case 0xA7: return 1.2;  // ı İ Ş ş Ğ ğ
+        case 0x80: case 0x87: case 0x81: case 0x9A: case 0x94: case 0x99: return 0.6;  // Ç ç ü Ü ö Ö
+        case 0x83: case 0x8C: case 0x96: case 0xB6: case 0xD7: case 0xEA: return 0.3;  // â î û Â Î Û
+        case 0xD5: return -3.0;                                                        // not assigned in CP857
+        default: return -0.5;
+    }
+}
+
+Score ScoreTurkish(const std::string& s) {
+    Score r;
+    size_t i = 0;
+    while (i < s.size()) {
+        if (static_cast<unsigned char>(s[i]) < 0x80) { ++i; continue; }
+        size_t end = i;
+        while (end < s.size() && static_cast<unsigned char>(s[end]) >= 0x80) ++end;
+        const bool glued = (i && IsAsciiLetter(static_cast<unsigned char>(s[i - 1]))) ||
+                           (end < s.size() && IsAsciiLetter(static_cast<unsigned char>(s[end])));
+        for (size_t k = i; k < end; ++k) {
+            ++r.units;
+            const double w = TurkishWeight(static_cast<unsigned char>(s[k]));
+            if (w < 0) r.sum += w;                         // a letter Turkish does not use: against, wherever it is
+            else if (glued && end - i <= 3) r.sum += w;   // inside a word made of Latin letters
+        }
+        i = end;
+    }
+    return r;
+}
+
+// ---- Thai (CP874 / TIS-620) ------------------------------------------------------------
+// Thai has a strict order: a leading vowel (เ แ โ ใ ไ) comes before a consonant, the vowel and tone marks above and below
+// (ั ิ ี ึ ื ุ ู ่ ้ ๊ ๋ ็ ์) after one. Double-byte CJK or Cyrillic bytes read as Thai break that order all the time.
+// Thai is not glued to Latin letters: a Thai letter next to one is an accented letter of a Western name (ñ in Año is ค), no credit.
+enum ThaiClass { kThaiNone, kThaiCons, kThaiLead, kThaiAbove, kThaiTone, kThaiFollow, kThaiDigit, kThaiBad };
+
+ThaiClass ThaiOf(unsigned b) {
+    if (Between(b, 0xA1, 0xCE)) return kThaiCons;                                     // ก..ฮ
+    if (Between(b, 0xE0, 0xE4)) return kThaiLead;                                     // เ แ โ ใ ไ
+    if (b == 0xD1 || Between(b, 0xD4, 0xDA)) return kThaiAbove;                       // ั ิ ี ึ ื ุ ู ฺ
+    if (Between(b, 0xE7, 0xEE)) return kThaiTone;                                     // ็ ่ ้ ๊ ๋ ์ ํ ๎
+    if (b == 0xCF || b == 0xD0 || b == 0xD2 || b == 0xD3 || b == 0xE5 || b == 0xE6) return kThaiFollow;  // ฯ ะ า ำ ๅ ๆ
+    if (Between(b, 0xF0, 0xF9)) return kThaiDigit;
+    if (Between(b, 0xDB, 0xDE) || Between(b, 0xFA, 0xFF)) return kThaiBad;            // not assigned
+    if (b == 0x80 || b == 0x85 || Between(b, 0x91, 0x97) || b == 0xA0 || b == 0xDF) return kThaiNone;  // € … quotes dashes ฿
+    return kThaiBad;                                                                  // 0x81..0x9F gaps
+}
+
+Score ScoreThai(const std::string& s) {
+    Score r;
+    ThaiClass prev = kThaiNone;
+    for (size_t i = 0; i < s.size(); ++i) {
+        const unsigned b = static_cast<unsigned char>(s[i]);
+        if (b < 0x80) { prev = kThaiNone; continue; }
+        ++r.units;
+        const ThaiClass c = ThaiOf(b);
+        if (c != kThaiBad && ((i && IsAsciiLetter(static_cast<unsigned char>(s[i - 1]))) ||
+                              (i + 1 < s.size() && IsAsciiLetter(static_cast<unsigned char>(s[i + 1]))))) {
+            prev = kThaiNone;
+            continue;
+        }
+        const ThaiClass next = i + 1 < s.size() && static_cast<unsigned char>(s[i + 1]) >= 0x80
+                                   ? ThaiOf(static_cast<unsigned char>(s[i + 1])) : kThaiNone;
+        switch (c) {
+            case kThaiBad: ++r.invalid; break;
+            case kThaiCons: r.sum += (b == 0xA3 || b == 0xA5 || b == 0xC4 || b == 0xC6) ? 0.4 : 1.1; break;  // ฃ ฅ ฤ ฦ: rare
+            case kThaiLead: if (next == kThaiCons) r.sum += 1.1; else ++r.invalid; break;
+            case kThaiAbove: if (prev == kThaiCons) r.sum += 1.1; else ++r.invalid; break;
+            case kThaiTone: if (prev == kThaiCons || prev == kThaiAbove) r.sum += 1.1; else ++r.invalid; break;
+            case kThaiFollow: r.sum += (prev == kThaiCons || prev == kThaiAbove || prev == kThaiTone) ? 1.0 : 0.1; break;
+            case kThaiDigit: r.sum += 0.3; break;
+            case kThaiNone: break;
+        }
+        prev = c;
+    }
+    return r;
+}
+
 Score Run(unsigned cp, const std::string& s) {
     switch (cp) {
         case kCpUtf8: return ScoreUtf8(s);
@@ -211,7 +319,10 @@ Score Run(unsigned cp, const std::string& s) {
         case kCpGbk: return ScoreGbk(s);
         case kCpShiftJis: return ScoreSjis(s);
         case kCpOem866:
+        case kCpKoi8r:
         case kCpCyrillic: return ScoreCyrillic(cp, s);
+        case kCpOem857: return ScoreTurkish(s);
+        case kCpThai: return ScoreThai(s);
         default: return ScoreKorean(s);
     }
 }
@@ -228,7 +339,8 @@ EncodingGuess DetectNameEncoding(const std::vector<std::string>& names, unsigned
         }
     if (all.empty()) return g;
 
-    static const unsigned cands[] = {kCpUtf8, kCpBig5, kCpGbk, kCpShiftJis, kCpEucKr, kCpOem866, kCpCyrillic};
+    static const unsigned cands[] = {kCpUtf8,   kCpBig5,     kCpGbk,  kCpShiftJis, kCpEucKr,
+                                     kCpOem866, kCpCyrillic, kCpKoi8r, kCpOem857,  kCpThai};
     int bestUnits = 0;
     for (unsigned cp : cands) {
         Score s = Run(cp, all);
@@ -240,12 +352,14 @@ EncodingGuess DetectNameEncoding(const std::vector<std::string>& names, unsigned
     // Two safeguards: the ANSI code page of the system gets a small bonus (Big5 / GBK are close, and this leans towards the language of the user)
     // (a Cyrillic system: its ANSI code page is 1251, but zip tools write names in its OEM code page 866, so both lean that way)
     for (auto& c : g.ranked)
-        if (c.codepage == systemAcp || (systemAcp == kCpCyrillic && c.codepage == kCpOem866)) c.score += 0.05;
+        if (c.codepage == systemAcp || (systemAcp == kCpCyrillic && c.codepage == kCpOem866) ||
+            (systemAcp == 1254 && c.codepage == kCpOem857))  // Turkish system: ANSI 1254, zip tools write OEM 857
+            c.score += 0.05;
     // On a Greek, Hebrew, Arabic or Thai system the OEM code page has its letters where CP866 has Cyrillic (CP737 even in the same
     // places), and its own archives were decoded right by the OEM fallback before: Cyrillic must have clearly more evidence there.
     if (systemAcp == 1253 || systemAcp == 1255 || systemAcp == 1256 || systemAcp == 874)
         for (auto& c : g.ranked)
-            if (c.codepage == kCpOem866 || c.codepage == kCpCyrillic) c.score -= 0.35;
+            if (c.codepage == kCpOem866 || c.codepage == kCpCyrillic || c.codepage == kCpKoi8r) c.score -= 0.35;
     std::stable_sort(g.ranked.begin(), g.ranked.end(),
                      [](const EncodingCandidate& a, const EncodingCandidate& b) { return a.score > b.score; });
 
@@ -292,6 +406,9 @@ const wchar_t* CodepageName(unsigned cp) {
         case kCpOem437: return L"CP437";
         case kCpOem866: return L"CP866 (DOS Cyrillic)";
         case kCpCyrillic: return L"Windows-1251 (Cyrillic)";
+        case kCpKoi8r: return L"KOI8-R (Cyrillic)";
+        case kCpOem857: return L"CP857 (DOS Turkish)";
+        case kCpThai: return L"Windows-874 (Thai)";
         default: return L"?";
     }
 }

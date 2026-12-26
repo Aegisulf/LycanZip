@@ -52,7 +52,7 @@ public:
 private:
     struct Cached { uint32_t entry; std::shared_ptr<std::vector<uint8_t>> bytes; bool complete; };
     std::mutex m_;
-    std::unique_ptr<lycan::ArchiveSource> src_;
+    std::shared_ptr<lycan::IFileSource> src_;
     std::filesystem::path archive_;
     lycan::OpenOptions open_;
     std::vector<Cached> cache_;   // the most recently used first

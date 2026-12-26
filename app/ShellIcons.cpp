@@ -30,7 +30,13 @@ IconPixels LoadShellIconPixels(const std::wstring& key, int px) {
     const bool folder = key == L"<dir>";
     const std::wstring name = folder ? L"folder" : (key == L"." || key.empty() ? L"file" : L"file" + key);
     SHFILEINFOW fi{};
-    if (!SHGetFileInfoW(name.c_str(), folder ? FILE_ATTRIBUTE_DIRECTORY : FILE_ATTRIBUTE_NORMAL, &fi, sizeof(fi), SHGFI_USEFILEATTRIBUTES | SHGFI_SYSICONINDEX)) return out;
+    if (key == kIconNetDrive || key == kIconShare) {
+        SHSTOCKICONINFO si{sizeof(si)};
+        if (FAILED(SHGetStockIconInfo(key == kIconShare ? SIID_SERVERSHARE : SIID_DRIVENET, SHGSI_SYSICONINDEX, &si))) return LoadShellIconPixels(L"<dir>", px);
+        fi.iIcon = si.iSysImageIndex;
+    } else if (key.starts_with(kIconOfPath)) {
+        if (!SHGetFileInfoW(key.c_str() + std::size(kIconOfPath) - 1, 0, &fi, sizeof(fi), SHGFI_SYSICONINDEX)) return LoadShellIconPixels(L"<dir>", px);   // gone meanwhile
+    } else if (!SHGetFileInfoW(name.c_str(), folder ? FILE_ATTRIBUTE_DIRECTORY : FILE_ATTRIBUTE_NORMAL, &fi, sizeof(fi), SHGFI_USEFILEATTRIBUTES | SHGFI_SYSICONINDEX)) return out;
     const int list = px <= 16 ? SHIL_SMALL : px <= 32 ? SHIL_LARGE : px <= 48 ? SHIL_EXTRALARGE : SHIL_JUMBO;
     IImageList* il = nullptr;
     if (FAILED(SHGetImageList(list, IID_PPV_ARGS(&il))) || !il) return out;

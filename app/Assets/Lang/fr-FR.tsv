@@ -79,14 +79,14 @@ main.appearance	Apparence	41def7a0
 main.language	Langue	89b86ab0
 main.interface_language_restart	Langue de l’interface. Redémarrez LycanZip après l’avoir modifiée.	522335fd
 main.saved_takes_effect_after	Enregistré. Prendra effet après un redémarrage.	636c48e5
-main.follow_system	Utiliser le paramètre système	1b16bcb0
+main.follow_system	Utiliser le paramètre système	3af274f1
 main.theme	Thème	a797e309
-main.follow_system_fixed_light_dark	Utiliser le paramètre système, ou clair, sombre ou contraste élevé	595f2484
+main.follow_system_fixed_light_dark	Utiliser le paramètre système, ou clair, sombre ou contraste élevé	6d4c508f
 main.light	Clair	a36ef8ab
 main.dark	Sombre	ae1ef014
 main.high_contrast_black	Contraste élevé (noir)	c341a6f4
 main.accent_color	Couleur d’accentuation	e49578ed
-main.accent_color_buttons_selection	La couleur d’accentuation des boutons, de la sélection, de la progression et des liens. « Utiliser le paramètre système » reprend la couleur d’accentuation de Windows.	b47a1f66
+main.accent_color_buttons_selection	La couleur d’accentuation des boutons, de la sélection, de la progression et des liens. « Utiliser le paramètre système » reprend la couleur d’accentuation de Windows.	31784f11
 main.background	Arrière-plan	64dd60fe
 main.full_gradient_plus_moonlit_scene	Complet : dégradé et paysage au clair de lune sur la page d’accueil. Dégradé seul : couleur d’arrière-plan uniquement. Désactivé : matériau système (Mica). Le dégradé suit la couleur d’accentuation et le mode clair ou sombre.	142c9f0e
 main.full	Complet	10b28a8c
@@ -243,7 +243,7 @@ main.format_mode	Format et mode	4b4d4074
 main.format	Format	041a5dec
 main.zip_most_compatible_7z_compresses	ZIP est le plus compatible ; 7z compresse mieux et peut chiffrer les noms de fichiers ; la famille TAR est courante sous Linux / macOS.	ca896635
 main.mode	Mode	a7b93d21
-main.no_need_understand_parameters_just	Inutile de régler des paramètres complexes : choisissez simplement le mode adapté à vos besoins.	be399537
+main.no_need_understand_parameters_just	Inutile de régler des paramètres complexes : choisissez simplement le mode adapté à vos besoins.	a68236c8
 main.volume_label_optional	Nom de volume (facultatif)	da788598
 main.file_name_by_default	Le nom du fichier par défaut	7ce76df4
 main.volume_label	Nom de volume	ac51eb2d
@@ -261,7 +261,7 @@ main.new_archive_read_once_after	Vérifier la nouvelle archive après sa créati
 main.advanced_options	Options avancées	63c9e0ba
 main.rarely_needed_leave_defaults_if	Rarement nécessaire. En cas de doute, conservez les valeurs par défaut.	b7a59502
 main.compression_method	Méthode de compression	9d0a4081
-main.auto_picks_by_format_mode_deflate	« Automatique » choisit selon le format et le mode (Deflate pour ZIP, LZMA2 pour 7z).	d621daf6
+main.auto_picks_by_format_mode_deflate	« Automatique » choisit selon le format et le mode (Deflate pour ZIP, LZMA2 pour 7z).	962ba32f
 main.compression_level	Niveau de compression	bd95ecae
 main.overrides_level_mode_store_only	Remplace le niveau de compression par défaut du mode. « Stockage seul » regroupe les fichiers sans les compresser.	0605216f
 main.dictionary_size	Taille du dictionnaire	b45d8fe0
@@ -346,7 +346,7 @@ main.integrity_test	Test d’intégrité	911e049a
 main.lycanzip_closed_unexpectedly_at	LycanZip s’est fermé de façon inattendue à {0}.	00a441fb
 main.open_at_time	{0} {0:archive était ouverte|archives étaient ouvertes} à ce moment-là :	2d012cbd
 main.not_finished	{0} {0:tâche n’était pas terminée|tâches n’étaient pas terminées} :	f6add7bc
-main.destination_extraction_may_contain	Le dossier d’extraction peut contenir des fichiers incomplets. Vérifiez son contenu.	3f2bf8f0
+main.destination_extraction_may_contain	Le dossier d’extraction peut contenir des fichiers incomplets. Vérifiez son contenu.	b27a3fd3
 main.removed_unfinished_compression	{0} {0:fichier temporaire de compression incomplet supprimé|fichiers temporaires de compression incomplets supprimés}.	b7eb9a2b
 main.crash_report_including_memory_dump	Le rapport de plantage (avec une image mémoire) se trouve ici : {0}\nAvant de le partager, notez que l’image mémoire peut contenir des chemins de fichiers et le contenu de la mémoire du programme.	7d581963
 main.lycanzip_closed_unexpectedly_last	LycanZip s’est fermé de façon inattendue la dernière fois	c3563d24
@@ -374,7 +374,7 @@ main.already_lycanzip	  ✓ Déjà LycanZip	3e869938
 main.not_registered_yet_turn_on_switch	\n\nPas encore inscrit. Activez d’abord l’option ci-dessus.	fd8f8732
 main.cannot_update_file_associations	Impossible de mettre à jour les associations de fichiers	fc71ec5a
 main.registered	Inscrit	a844fcf8
-main.lycanzip_can_now_handle_archives	LycanZip peut maintenant gérer les archives.\n\nWindows ne permet pas aux applications de modifier elles-mêmes les applications par défaut. Sélectionnez « Ouvrir les paramètres des applications par défaut » et choisissez LycanZip pour les formats souhaités.	0e2f1128
+main.lycanzip_can_now_handle_archives	LycanZip peut maintenant gérer les archives.\n\nWindows ne permet pas aux applications de modifier elles-mêmes les applications par défaut. Sélectionnez « Ouvrir les paramètres des applications par défaut » et choisissez LycanZip pour les formats souhaités.	d13a4465
 main.cannot_open_settings	Impossible d’ouvrir les Paramètres	2bf2a15a
 main.please_open_settings_apps_default	Ouvrez manuellement « Paramètres → Applications → Applications par défaut ».	9c106eb2
 main.menu_add_to_archive	Ajouter à l’archive…	2cdc38ad
@@ -402,7 +402,7 @@ main.templates_compress_with_template	Modèles de la liste « Compresser avec u
 main.cannot_update_right_click_menu	Impossible de mettre à jour le menu contextuel	41826d22
 main.pc_not_running_windows_11_there	Ce PC n’exécute pas Windows 11 : il n’y a donc pas de menu contextuel de nouveau style.	92fac2bb
 main.version_has_no_signed_menu_package	Cette version n’a pas encore de paquet de menu signé et ne peut donc pas être activée.	e2d429cd
-main.store_explorer_note	Il s’agit de la version Microsoft Store. Son menu contextuel et ses types de fichiers font partie du paquet : Windows les ajoute à l’installation de LycanZip et les supprime à sa désinstallation ; rien n’a donc besoin d’être inscrit ici.\n• Menu contextuel : sous Windows 11, dans le nouveau menu et dans « Afficher d’autres options » ; sous Windows 10, dans le menu normal. Le commutateur ci-dessous l’affiche ou le masque ; la liste plus bas choisit les entrées.\n• Types de fichiers : LycanZip apparaît dans « Ouvrir avec » pour les archives. Vous seul pouvez en faire l’application par défaut, dans les paramètres de Windows (« Ouvrir les paramètres des applications par défaut »).	c2fd0d80
+main.store_explorer_note	Il s’agit de la version Microsoft Store. Son menu contextuel et ses types de fichiers font partie du paquet : Windows les ajoute à l’installation de LycanZip et les supprime à sa désinstallation ; rien n’a donc besoin d’être inscrit ici.\n• Menu contextuel : sous Windows 11, dans le nouveau menu et dans « Afficher d’autres options » ; sous Windows 10, dans le menu normal. Le commutateur ci-dessous l’affiche ou le masque ; la liste plus bas choisit les entrées.\n• Types de fichiers : LycanZip apparaît dans « Ouvrir avec » pour les archives. Vous seul pouvez en faire l’application par défaut, dans les paramètres de Windows (« Ouvrir les paramètres des applications par défaut »).	cdcd157d
 main.status_built_in	Intégré	6b0c36de
 main.setup_skipped	Configuration ignorée	779afd28
 main.you_can_change_everything_later	Vous pourrez tout modifier plus tard dans les Paramètres.\n\nLe menu contextuel et les associations de fichiers ne sont pas activés. Si vous les voulez, activez-les dans l’onglet Explorateur de fichiers des Paramètres.	754fa5fa
@@ -457,9 +457,9 @@ main.filename_encoding_detected	Encodage des noms de fichiers détecté automati
 main.currently_using_if_file_names_look	{0} est utilisé actuellement. Si les noms de fichiers semblent illisibles, changez d’encodage en haut à droite.	0e4991b7
 main.found_matching_including	{0} {0:élément trouvé|éléments trouvés} correspondant à « {1} » (sous-dossiers compris)	4962ec29
 main.list_all_suffix	(tout afficher)	c0df9304
-main.image_thumbnails_on_but_double	Les miniatures des images sont activées, mais {0}. Double-cliquez sur une image pour l’afficher en aperçu.	8f08dad3
-main.archive_solid_so_no_thumbnails	il s’agit d’une archive solide : les miniatures sont donc désactivées (lire une seule image oblige à décompresser toutes les données qui la précèdent)	3d10c64f
-main.archive_format_cannot_read_single	ce format d’archive ne permet pas de lire une image isolément : aucune miniature n’est donc créée	dd45aa8f
+main.no_thumbnails	Aucune miniature	c2375994
+main.archive_solid_so_no_thumbnails	Les archives solides n’affichent pas de miniatures, car lire une seule image oblige à décompresser toutes les données qui la précèdent. Double-cliquez sur une image pour l’afficher en aperçu.	2334d928
+main.archive_format_cannot_read_single	Ce format ne permet pas de lire une image isolément, aucune miniature n’est donc affichée. Double-cliquez sur une image pour l’afficher en aperçu.	76424bbd
 main.show_image_thumbnails_icon_view_not_supported_by_archive	Afficher les miniatures des images dans la vue Icônes (non pris en charge par cette archive : {0})	7b2d680e
 main.solid_compression	compression solide	d4b061ba
 main.format_limitation	limitation du format	77990b7f
@@ -590,7 +590,7 @@ main.update_existing_only	Mettre à jour les existants uniquement	0500c630
 main.only_files_archive_newer_on_disk	Seuls les fichiers déjà présents dans l’archive et plus récents sur le disque sont mis à jour. Les nouveaux fichiers ne sont pas ajoutés.	35f981f8
 main.file_already_exists	Le fichier existe déjà	b1b0ec61
 main.add_to_this_archive	Ajouter à cette archive	5a23e49d
-main.add_these_files_what_not	Ajouter ces fichiers à l’archive existante sans recompresser son contenu actuel (choisissez ci-dessous comment gérer les noms en conflit).	c38aabe2
+main.add_these_files_what_not	Ajouter ces fichiers à l’archive existante sans recompresser son contenu actuel (choisissez ci-dessous comment gérer les noms en conflit).	6e91690e
 main.save_as_new_file	Enregistrer comme nouveau fichier	ae076f13
 main.saved_as	Enregistré sous « {0} ».	cc3ec09c
 main.replace	La remplacer	5e4bd6c5
@@ -614,7 +614,7 @@ main.delete_from_archive	Supprimer de l’archive ?	83290f91
 main.delete_one_from_archive	Supprimer « {0} » de l’archive ?	5bb9cc9c
 main.delete_these_items_from_archive	Supprimer ces {0} éléments de l’archive ?	e9d5f1d5
 main.items_taken_out_archive_itself_not	Les éléments sélectionnés seront définitivement retirés de l’archive (ils ne vont pas dans la Corbeille). L’archive d’origine sera sauvegardée en .bak.	5e7d72d9
-main.items_taken_out_archive_itself_not_moved_recycle_bin_cannot_be	Les éléments sélectionnés seront définitivement retirés de l’archive (ils ne vont pas dans la Corbeille) et ne pourront pas être restaurés.	0f5da694
+main.items_taken_out_archive_itself_not_moved_recycle_bin_cannot_be	Les éléments sélectionnés seront définitivement retirés de l’archive (ils ne vont pas dans la Corbeille) et ne pourront pas être restaurés.	fd387b12
 main.editing_after_you_save_you_asked	Modification de « {0} ». Après l’enregistrement, il vous sera demandé s’il faut le mettre à jour dans l’archive.	586def92
 main.archive_was_changed	L’archive a été modifiée	366dc893
 main.while_was_being_edited_another	Pendant que « {0} » était ouvert pour modification, l’archive a été modifiée par un autre programme : les modifications ne peuvent donc pas y être enregistrées. Votre fichier modifié est enregistré ici :\n{1}	24f0efc0
@@ -724,7 +724,7 @@ main.delete_template	Supprimer ce modèle	9414be5d
 main.show_right_click_menu_compress	Afficher dans le menu contextuel, sous « Compresser avec un modèle »	3bfd9a94
 main.fixed_format	(fixe pour ce format)	383cd7ca
 main.two_passwords_do_not_match	Les deux mots de passe ne correspondent pas.	4edbd2dc
-main.zip_passwords_can_only_use_letters	Les mots de passe ZIP ne peuvent contenir que des lettres, des chiffres et des symboles courants. Choisissez 7z pour utiliser d’autres caractères.	49150c83
+main.zip_passwords_can_only_use_letters	Les mots de passe ZIP ne peuvent contenir que des lettres, des chiffres et des symboles courants. Choisissez 7z pour utiliser d’autres caractères.	8f7e9e71
 main.zipcrypto_weakly_encrypted	Le chiffrement ZipCrypto est faible. Pour une meilleure sécurité, utilisez AES-256 (mode « Équilibré » avec le chiffrement « AES-256 »).	eb3cf368
 main.iso_images_not_compressed_do_not	Les images ISO ne sont pas compressées et ne prennent en charge ni les mots de passe ni le fractionnement.	ef7b274d
 main.tar_family_does_not_support	La famille TAR ne prend en charge ni les mots de passe ni le fractionnement.	971a8929
@@ -826,7 +826,7 @@ main.no_format_can_only_be_extracted	Non (ce format peut seulement être extrait
 main.archive_comment	Commentaire de l’archive	7ec7e1af
 ## welcome
 welcome.welcome_lycanzip	Bienvenue dans LycanZip	2a1448ba
-welcome.free_open_source_ad_free_light	Un archiveur gratuit, open source, sans publicité et léger. Choisissez les paramètres qui vous conviennent. Vous pourrez tout modifier plus tard.	f8c5f342
+welcome.free_open_source_ad_free_light	Un archiveur gratuit, open source, sans publicité et léger. Choisissez les paramètres qui vous conviennent. Vous pourrez tout modifier plus tard.	0af44ceb
 welcome.language_changes_after_restart	Redémarrez après avoir modifié la langue.	8fd16493
 welcome.short_sound_when_task_finishes	Un son bref lorsqu’une tâche se termine ou échoue. Un extrait est joué lorsque vous l’activez.	12bb78d5
 welcome.when_show_animations_off_windows	Si « Afficher les animations » est désactivé dans Windows, rien n’est animé, quel que soit le réglage ici.	87e4ec47
@@ -1113,7 +1113,7 @@ main.desktop	Bureau	532c67fe
 main.documents	Documents	687c8286
 main.downloads	Téléchargements	a862c2b2
 main.paste	Coller	db248300
-scan.affected_item_note	Votre antivirus peut indiquer « lycanzip-cli.exe » (ou LycanZip) comme « élément affecté ». C’est uniquement parce que LycanZip a transmis le flux de données à l’antivirus pour analyse : rien n’a été écrit sur le disque et LycanZip lui-même n’est pas infecté.	6fba3070
+scan.affected_item_note	Votre antivirus peut indiquer « lycanzip-cli.exe » (ou LycanZip) comme « élément affecté ». C’est uniquement parce que LycanZip a transmis le flux de données à l’antivirus pour analyse : rien n’a été écrit sur le disque et LycanZip lui-même n’est pas infecté.	410f679d
 ## core
 core.cannot_list_folder	{0} : impossible de lister le dossier	595a3cc5
 core.skipped_link	{0} (lien symbolique / jonction)	7cc5b706
@@ -1137,39 +1137,39 @@ core.create_failed	Impossible de créer l’archive	90d456f9
 core.temp_space_plain	Espace disque temporaire insuffisant : la compression normale a été utilisée (les fichiers déjà compressés n’ont pas été stockés directement)	74e430a7
 core.cannot_read_back_temp	Impossible de relire l’archive temporaire	b0e76526
 core.zip_password_ascii	Le chiffrement ZIP ne prend en charge que les caractères ASCII (lettres, chiffres et symboles courants) ; utilisez 7z pour les mots de passe contenant d’autres caractères	eb33d87a
-core.zip_aes_password_long	Les mots de passe ZIP AES ne peuvent pas dépasser 99 caractères ; utilisez un mot de passe plus court ou le format 7z	f09d8efc
+core.zip_aes_password_long	Les mots de passe ZIP AES ne peuvent pas dépasser 99 caractères ; utilisez un mot de passe plus court ou le format 7z	05192267
 core.no_input	Aucune entrée	8dc8debc
-core.iso_no_volumes	ISO ne prend pas en charge les volumes	32f98325
-core.iso_no_password	ISO ne prend pas en charge les mots de passe	2d083ff0
+core.iso_no_volumes	ISO ne prend pas en charge les volumes	149d6cad
+core.iso_no_password	ISO ne prend pas en charge les mots de passe	86b1e5bf
 core.volume_too_small	Un volume doit faire au moins 64 Ko	4d68d5a0
 core.volumes_zip_7z_only	Le fractionnement n’est pris en charge que pour ZIP et 7z	8ed1c78f
 core.tar_no_password	Les formats TAR ne prennent pas en charge les mots de passe ; utilisez ZIP ou 7z	e51c78ab
 core.nothing_to_compress	Il n’y a rien à compresser	2672e759
 core.target_exists	Le fichier de destination existe déjà : {0}	37b33c23
-core.cannot_create_output	Le fichier de sortie n’a pas pu être créé : {0}	861c3cbf
-core.cannot_create_temp	Le fichier temporaire n’a pas pu être créé	71288840
-core.cannot_rename_temp_output	La sortie temporaire n’a pas pu être renommée en : {0}	7554dad7
+core.cannot_create_output	Le fichier de sortie n’a pas pu être créé : {0}	8c2b4977
+core.cannot_create_temp	Le fichier temporaire n’a pas pu être créé	8e0446b4
+core.cannot_rename_temp_output	La sortie temporaire n’a pas pu être renommée en : {0}	8c009200
 core.invalid_name	Nom non valide : {0}	64268bd2
 core.file_not_found	Fichier introuvable : {0}	e28dca49
 core.nothing_to_delete	Aucun élément à supprimer n’a été indiqué	a6fb797b
 core.not_in_archive	Introuvable dans l’archive : {0}	d9f85d0b
 core.nothing_to_rename	Aucun élément à renommer n’a été indiqué	68c8d63a
-core.cannot_move_into_itself	Un dossier ne peut pas être déplacé dans lui-même : {0}	60172ad7
+core.cannot_move_into_itself	Un dossier ne peut pas être déplacé dans lui-même : {0}	2d257c8d
 core.name_taken	L’archive contient déjà un élément de ce nom : {0}	e16328f5
-core.is_folder_cannot_replace	Il s’agit d’un dossier : son contenu ne peut pas être remplacé : {0}	a8d67a24
-core.replacement_is_folder	Le remplacement ne peut pas être un dossier : {0}	7e4b64b2
+core.is_folder_cannot_replace	Il s’agit d’un dossier : son contenu ne peut pas être remplacé : {0}	1ea95ab4
+core.replacement_is_folder	Le remplacement ne peut pas être un dossier : {0}	253821a1
 core.nothing_to_add	Aucun fichier à ajouter	5f89bc7f
 core.folder_name_taken	L’archive contient déjà un dossier de ce nom : {0}	83595597
 core.file_name_taken	L’archive contient déjà un fichier de ce nom : {0}	b08fb67c
-core.nothing_deleted_unreadable	Certains fichiers n’ont pas pu être lus : aucun élément n’a donc été supprimé de l’archive	5876ea75
+core.nothing_deleted_unreadable	Certains fichiers n’ont pas pu être lus : aucun élément n’a donc été supprimé de l’archive	b37f2fae
 core.archive_not_found	Archive introuvable : {0}	573a9161
-core.archive_cannot_modify	Ce type d’archive ne peut pas être modifié : {0}	f552428f
+core.archive_cannot_modify	Ce type d’archive ne peut pas être modifié : {0}	6a8bc15e
 core.password_needed_to_modify	L’archive contient des éléments chiffrés : le mot de passe est nécessaire pour la modifier	6540948a
 core.wrong_password	Mot de passe incorrect : {0}	74a0ee51
 core.tar_no_password_short	TAR ne prend pas en charge les mots de passe	68738544
-core.disk_full_modify	Espace disque insuffisant : la modification de l’archive nécessite environ {0} Mo (libre : {1} Mo)	cf14287c
-core.cannot_create_temp_file	Le fichier temporaire n’a pas pu être créé : {0}	07f9843a
-core.cannot_replace_archive	L’archive modifiée n’a pas pu être mise en place (le fichier est peut-être utilisé par un autre programme, ou l’autorisation d’écriture manque) : {0}	ed4f9793
+core.disk_full_modify	Espace disque insuffisant : la modification de l’archive nécessite environ {0} Mo (libre : {1} Mo)	caf15efe
+core.cannot_create_temp_file	Le fichier temporaire n’a pas pu être créé : {0}	1a719c7f
+core.cannot_replace_archive	L’archive modifiée n’a pas pu être mise en place (le fichier est peut-être utilisé par un autre programme, ou l’autorisation d’écriture manque) : {0}	fd03fc25
 core.disk_full_target	Espace insuffisant sur le lecteur de destination : environ {0} Mo nécessaires, {1} Mo libres	ec3d2a79
 core.op_ok	OK	9ce3bd42
 core.op_unsupported_method	Méthode de compression non prise en charge	ef2a9e38
@@ -1183,15 +1183,15 @@ core.op_headers_error	Erreur d’en-tête	93d23602
 core.op_wrong_password	Mot de passe incorrect	fc2066fe
 core.op_unknown	Erreur inconnue	e5fd9aa2
 core.path_reason	{0} : {1}	4d3c418a
-core.get_items_failed	Le nombre d’éléments n’a pas pu être lu	79b3b3df
-core.disk_full_extract	Espace disque insuffisant pour écrire les fichiers extraits	f303f678
+core.get_items_failed	Le nombre d’éléments n’a pas pu être lu	1b93c2b5
+core.disk_full_extract	Espace disque insuffisant pour écrire les fichiers extraits	c5e2ee41
 core.extract_failed	Échec de l’extraction	5991eb87
 core.cancelled_no_password	Annulé (aucun mot de passe saisi)	fba45152
 core.temp_write_failed	Échec de l’écriture du fichier temporaire	5ff6a944
-core.cannot_open_file	Le fichier n’a pas pu être ouvert : {0}	f47ed1c3
+core.cannot_open_file	Le fichier n’a pas pu être ouvert : {0}	243b865e
 core.unknown_format	Format d’archive inconnu ou fichier endommagé : {0}	e81496d0
 core.item_index_out_of_range	L’index de l’élément est hors limites	58869057
-core.read_item_failed	L’élément n’a pas pu être lu : {0}	13501ab1
+core.read_item_failed	L’élément n’a pas pu être lu : {0}	b39d06d5
 core.is_folder	Il s’agit d’un dossier	e971b3a4
 core.encrypted_needs_password	Chiffré : un mot de passe est nécessaire	5c440053
 core.link_no_content	Un lien n’a pas de contenu	7f28c297
@@ -1208,15 +1208,15 @@ core.cannot_replace_file	{0} : impossible de remplacer le fichier existant ({1}
 core.bomb_total	La taille décompressée dépasse la limite ; arrêt (bombe de décompression possible)	aa7db100
 core.bomb_ratio	Le taux de compression est anormalement élevé ; arrêt (bombe de décompression possible)	97e64e36
 core.bomb_actual	La taille décompressée réelle dépasse la limite ; arrêt (bombe de décompression possible)	3826ab3c
-core.cannot_create_target	Le dossier de destination n’a pas pu être créé : {0}	75abb342
-core.disk_full	Espace disque insuffisant	a0ec91c6
-core.cannot_write_output	Le fichier de sortie n’a pas pu être écrit (le disque est-il plein ?)	34b6b5b2
+core.cannot_create_target	Le dossier de destination n’a pas pu être créé : {0}	8a0fdb38
+core.disk_full	Espace disque insuffisant	dabeb238
+core.cannot_write_output	Le fichier de sortie n’a pas pu être écrit (le disque est-il plein ?)	5cd6aef8
 core.iso_nothing	Rien ne peut être placé dans un ISO	1af43464
-core.iso_file_too_big	Un fichier d’un ISO ne peut pas dépasser 4 Go (cette version ne prend pas encore en charge UDF) : {0}	5c20d6f9
-core.iso_cannot_read	{0} (lecture impossible)	c2f1f002
+core.iso_file_too_big	Un fichier d’un ISO ne peut pas dépasser 4 Go (cette version ne prend pas encore en charge UDF) : {0}	4fc48607
+core.iso_cannot_read	{0} (lecture impossible)	9f30a47e
 core.iso_short_read	{0} (le fichier a été tronqué pendant la lecture, ou n’a pas pu être lu)	cc9ed007
 core.launch_list_needs_path	--list nécessite le chemin d’un fichier	39e20492
-core.launch_cannot_read_list	Le fichier de liste n’a pas pu être lu : {0}	dfab0013
+core.launch_cannot_read_list	Le fichier de liste n’a pas pu être lu : {0}	b5e86700
 core.launch_unknown_option	Option inconnue : {0}	df63ee43
 core.launch_no_files	Aucun fichier n’a été indiqué	62b2324d
 core.path_empty	Chemin vide	4dd56da4
@@ -1227,17 +1227,17 @@ core.path_traversal	Traversée de répertoire (..)	46858ead
 core.path_colon	Contient un flux de données alternatif NTFS ou un deux-points interdit	7756e2a5
 core.path_component_empty	Un composant est vide après nettoyage	bac592df
 core.path_no_component	Le chemin ne contient aucun composant valide	ec228d1c
-core.path_renamed	Le nom contient des caractères interdits par Windows ou un nom réservé ; il a été converti automatiquement	f43897c6
-core.dll_not_found	7z.dll est introuvable (définissez la variable d’environnement LYCAN_7Z_DLL ou placez-le dans le dossier de l’exe)	bedf1866
-core.dll_load_failed	7z.dll n’a pas pu être chargé : {0}	7970328f
+core.path_renamed	Le nom contient des caractères interdits par Windows ou un nom réservé ; il a été converti automatiquement	b6e05871
+core.dll_not_found	7z.dll est introuvable (définissez la variable d’environnement LYCAN_7Z_DLL ou placez-le dans le dossier de l’exe)	bcacee87
+core.dll_load_failed	7z.dll n’a pas pu être chargé : {0}	66d7555a
 core.dll_missing_exports	Il manque une fonction nécessaire dans 7z.dll	303fec2b
 core.dll_formats_failed	Échec de GetNumberOfFormats	f25e7f29
-core.task_extract_failed	Certains éléments n’ont pas pu être extraits	73d74623
+core.task_extract_failed	Certains éléments n’ont pas pu être extraits	b465ed34
 core.task_test_failed	Certains éléments n’ont pas réussi le test	5d96975e
-core.task_unreadable	Certains fichiers n’ont pas pu être lus	a0499c76
-core.task_no_amsi	L’interface d’analyse anti-programme malveillant de Windows (AMSI) ne peut pas être utilisée	ce19a6fc
+core.task_unreadable	Certains fichiers n’ont pas pu être lus	221c4079
+core.task_no_amsi	L’interface d’analyse anti-programme malveillant de Windows (AMSI) ne peut pas être utilisée	c281e1fd
 core.task_threat_found	Des fichiers suspects ont été détectés	c358268b
-core.task_hash_failed	La somme de contrôle de certains fichiers n’a pas pu être calculée	cfa8f7b7
+core.task_hash_failed	La somme de contrôle de certains fichiers n’a pas pu être calculée	096f796a
 core.temp_space_need	Espace temporaire insuffisant : environ {0} Mo nécessaires, mais seulement {1} Mo libres sur « {2} »	08f0bbc5
 core.temp_space_full	Espace temporaire insuffisant : « {2} » est plein ({1} Mo libres)	04139f08
 main.open_preview_key	Ouvrir l’archive directement dans l’aperçu des images	4ec4fba1
@@ -1286,8 +1286,8 @@ shell.preset_fast	Rapide	8db6a2f1
 shell.preset_mail	E-mail / partage	bd390aae
 shell.preset_backup	Sauvegarde	dd96994d
 shell.preset_store	Stockage seul, sans compression	05d2dfd8
-preview.set_wallpaper	Définir comme arrière-plan du Bureau…	a8535aeb
-preview.wallpaper_title	Définir comme arrière-plan du Bureau	bddfd29e
+preview.set_wallpaper	Définir comme arrière-plan du Bureau…	179ef67e
+preview.wallpaper_title	Définir comme arrière-plan du Bureau	f22d4930
 preview.wallpaper_hint	Cela change l’image de votre Bureau. Une copie de l’image est enregistrée dans le dossier « {0} » pour qu’elle reste après la fermeture de l’archive (vous pourrez la supprimer plus tard).	545a014e
 preview.wallpaper_position	Position de l’image	57ec5754
 preview.wallpaper_fill	Remplissage	7adb6736
@@ -1299,9 +1299,9 @@ preview.wallpaper_span	Étendre sur tous les écrans	f9ac80c1
 preview.wallpaper_screen	Écran	5cc847f9
 preview.wallpaper_all_screens	Tous les écrans	36e42090
 preview.wallpaper_screen_n	Écran {0}	450737fa
-preview.wallpaper_set	Définir comme arrière-plan du Bureau	bddfd29e
-preview.wallpaper_done	L’arrière-plan du Bureau a été modifié	db9a8288
-preview.wallpaper_failed	L’arrière-plan du Bureau n’a pas pu être modifié	fdcbceb4
+preview.wallpaper_set	Définir comme arrière-plan du Bureau	f22d4930
+preview.wallpaper_done	L’arrière-plan du Bureau a été modifié	608c9e4c
+preview.wallpaper_failed	L’arrière-plan du Bureau n’a pas pu être modifié	22511e38
 preview.save_as_original	Fichier d’origine ({0})	55a52041
 preview.save_as_type	Image {0}	4b7c0e56
 main.updates	Mises à jour	c76d1807
@@ -1309,7 +1309,7 @@ main.update_check	Rechercher les nouvelles versions	459eada1
 main.update_check_hint	Une fois par semaine, LycanZip demande à aegisulf.com le numéro de la dernière version. Rien d’autre n’est envoyé. Une copie installée télécharge aussi la mise à jour, mais ne l’installe que lorsque vous le choisissez.	ff79bd40
 main.update_check_now	Rechercher maintenant	2ce5dd0d
 main.update_checking	Recherche...	494d0f68
-main.update_check_failed	Impossible de joindre le site web.	16d35b69
+main.update_check_failed	Impossible de joindre le site web.	8ebc8a68
 main.update_up_to_date	LycanZip {0} est la version la plus récente.	c3b654ab
 main.update_available	La version {0} est disponible	d3f8a66c
 main.update_with_command	Mettre à jour avec : {0}	1d9bdc7c
@@ -1323,15 +1323,15 @@ fmt.bar_gap	  |  	af18a86b
 fmt.list_sep	, 	d3bc9a37
 fmt.comma	, 	d3bc9a37
 main.restart_explorer	Redémarrer l’Explorateur de fichiers	4f2f2310
-main.restart_explorer_hint	À utiliser lorsqu’une modification du menu contextuel n’apparaît pas encore : après avoir activé ou désactivé le menu, ou après une mise à jour.	9826207f
+main.restart_explorer_hint	À utiliser lorsqu’une modification du menu contextuel n’apparaît pas encore : après avoir activé ou désactivé le menu, ou après une mise à jour.	e40eeb1a
 main.restart_explorer_do	Redémarrer	b134bd55
 main.restart_explorer_title	Redémarrer l’Explorateur de fichiers ?	1247b286
 main.restart_explorer_question	Les fenêtres de dossiers ouvertes se ferment et la barre des tâches disparaît un instant. Terminez d’abord ce que vous faites dans l’Explorateur de fichiers.	bb88d250
 main.menu_updated	LycanZip a été mis à jour	40f2217e
-main.menu_updated_restart_explorer	Redémarrez l’Explorateur de fichiers pour que le menu contextuel utilise aussi la nouvelle version.	4f4ab0bd
+main.menu_updated_restart_explorer	Redémarrez l’Explorateur de fichiers pour que le menu contextuel utilise aussi la nouvelle version.	2cc03e26
 main.off	Désactivé	e3de5ab0
 main.virustotal_lookup	Rechercher sur VirusTotal	45155d86
-main.virustotal_lookup_tip	Calcule le SHA-256 et ouvre VirusTotal dans votre navigateur. Seul le hachage est envoyé, pas le fichier. Un hachage inconnu de VirusTotal ne signifie pas que le fichier est sans danger.	162ec07b
+main.virustotal_lookup_tip	Calcule le SHA-256 et ouvre VirusTotal dans votre navigateur. Seul le hachage est envoyé, pas le fichier. Un hachage inconnu de VirusTotal ne signifie pas que le fichier est sans danger.	3b81e2ba
 main.resize_column	Redimensionner la colonne	a352329f
 main.reset_column_widths	Réinitialiser la largeur des colonnes	0d1aad85
 main.ratio	Taux	794f65e9
@@ -1353,30 +1353,30 @@ main.info_link	Lien vers : {0}\n	3502a252
 main.info_block	Bloc solide : {0}\n	81074eb6
 main.info_offset	Commence à l’octet {0} de l’archive\n	5f8618a5
 main.info_comment	Commentaire : {0}\n	5491205f
-core.dll_not_pinned	7z.dll n’est pas celui fourni avec LycanZip et n’a donc pas été chargé : {0}. Réinstallez LycanZip pour obtenir le bon fichier	ab86763d
-core.dll_missing_pinned	7z.dll est introuvable à côté de LycanZip. Réinstallez LycanZip pour le récupérer	2568bd9b
+core.dll_not_pinned	7z.dll n’est pas celui fourni avec LycanZip et n’a donc pas été chargé : {0}. Réinstallez LycanZip pour obtenir le bon fichier	55756a28
+core.dll_missing_pinned	7z.dll est introuvable à côté de LycanZip. Réinstallez LycanZip pour le récupérer	669d60e7
 main.update_install_now	Installer maintenant	8607e4ba
 main.update_install_title	Installer la mise à jour	ac0f0e99
 main.update_install_question	Télécharger et installer LycanZip {0} ({1}) ? LycanZip se ferme et redémarre tout seul.	77267b1b
 main.update_downloading	Téléchargement de la mise à jour... {0} %	a19e7001
 main.update_not_in_feed	Aucune version plus récente à installer pour le moment. Réessayez plus tard.	7bc79e7b
-main.update_failed	La mise à jour n’a pas pu être téléchargée ou n’a pas passé la vérification. Rien n’a été modifié. Réessayez plus tard.	aa9ff9d1
+main.update_failed	La mise à jour n’a pas pu être téléchargée ou n’a pas passé la vérification. Rien n’a été modifié. Réessayez plus tard.	fd6c8a20
 main.update_tasks_running	Des tâches sont encore en cours. Laissez-les se terminer, ou annulez-les, puis installez la mise à jour.	5f0e8545
 main.update_ready	La version {0} est prête à être installée	bb0155f4
 main.update_ready_hint	LycanZip se ferme et redémarre pour terminer la mise à jour.	2953ac9d
 main.update_restart_now	Redémarrer et mettre à jour	68d74304
 main.two_copies_title	LycanZip est installé deux fois	ae047f6d
-main.two_copies_store_owns	La version Microsoft Store de LycanZip est aussi installée. Elle fournit le menu contextuel et les types de fichiers : cette copie a donc désactivé les siens, et l’Explorateur de fichiers n’affiche LycanZip qu’une fois.\n\nGarder une seule copie est plus simple : vous pouvez supprimer celle que vous n’utilisez pas dans Applications installées.\n\nCette copie : {0}	a26b2e9a
-main.two_copies_other_has_menu	Une autre copie de LycanZip a inscrit son propre menu contextuel ou ses types de fichiers : l’Explorateur de fichiers peut donc afficher LycanZip deux fois. Lancez cette copie une fois (elle les désactive lorsqu’elle trouve cette version), ou supprimez-la dans Applications installées.\n\nL’autre copie : {0}	35d66071
+main.two_copies_store_owns	La version Microsoft Store de LycanZip est aussi installée. Elle fournit le menu contextuel et les types de fichiers : cette copie a donc désactivé les siens, et l’Explorateur de fichiers n’affiche LycanZip qu’une fois.\n\nGarder une seule copie est plus simple : vous pouvez supprimer celle que vous n’utilisez pas dans Applications installées.\n\nCette copie : {0}	6e235cb1
+main.two_copies_other_has_menu	Une autre copie de LycanZip a inscrit son propre menu contextuel ou ses types de fichiers : l’Explorateur de fichiers peut donc afficher LycanZip deux fois. Lancez cette copie une fois (elle les désactive lorsqu’elle trouve cette version), ou supprimez-la dans Applications installées.\n\nL’autre copie : {0}	a43a4a6a
 main.open_installed_apps	Ouvrir Applications installées	2765c7aa
-main.store_version_provides_menu	La version Microsoft Store de LycanZip est installée : elle fournit le menu contextuel et les types de fichiers, qui sont donc désactivés dans cette copie.	f670f18e
-main.other_copy_note	Une autre copie de LycanZip a aussi inscrit un menu contextuel ou des types de fichiers : {0}\nLancez-la une fois (elle les désactive lorsqu’elle trouve cette version) ou supprimez-la, pour que l’Explorateur de fichiers n’affiche LycanZip qu’une fois.	883c2d94
-main.store_menu_switch_hint	Affiche ou masque toutes les entrées de LycanZip dans l’Explorateur de fichiers (le menu contextuel et, sous Windows 11, aussi le menu du glisser avec le bouton droit). S’applique à la prochaine ouverture d’un menu ; rien n’est inscrit ni supprimé.	756e4de1
+main.store_version_provides_menu	La version Microsoft Store de LycanZip est installée : elle fournit le menu contextuel et les types de fichiers, qui sont donc désactivés dans cette copie.	19146172
+main.other_copy_note	Une autre copie de LycanZip a aussi inscrit un menu contextuel ou des types de fichiers : {0}\nLancez-la une fois (elle les désactive lorsqu’elle trouve cette version) ou supprimez-la, pour que l’Explorateur de fichiers n’affiche LycanZip qu’une fois.	b1a4b9fa
+main.store_menu_switch_hint	Affiche ou masque toutes les entrées de LycanZip dans l’Explorateur de fichiers (le menu contextuel et, sous Windows 11, aussi le menu du glisser avec le bouton droit). S’applique à la prochaine ouverture d’un menu ; rien n’est inscrit ni supprimé.	ace7880d
 main.welcome_offer_title	Première fois avec LycanZip ?	e06f512c
-main.welcome_offer_hint	Prenez une minute pour choisir l’apparence, les sons et les aperçus.	ebdcfb8d
+main.welcome_offer_hint	Prenez une minute pour choisir l’apparence, les sons et les aperçus.	730a2801
 main.welcome_offer_start	Configurer	a5041fda
 main.welcome_offer_no	Non, merci	5f5c4384
-welcome.file_explorer_menu	Menu contextuel de l’Explorateur de fichiers	7000f59a
+welcome.file_explorer_menu	Menu contextuel de l’Explorateur de fichiers	82d75ff4
 main.view_small_icons	Petites icônes	9fd460c2
 main.view_medium_icons	Icônes moyennes	66c5bbfe
 main.view_large_icons	Grandes icônes	7d71ad7d
@@ -1438,14 +1438,14 @@ main.remember_run_passwords_desc	Les mots de passe qui ont fonctionné sont cons
 main.remember_password_default	« Mémoriser ce mot de passe » est sélectionné par défaut	7f51be69
 main.remember_password_default_desc	Dans la boîte de dialogue du mot de passe. Sinon, un mot de passe n’est enregistré que si vous sélectionnez l’option.	dbbb2f08
 main.saved_passwords	Mots de passe enregistrés	b3c61c55
-main.saved_passwords_desc	Enregistrés dans passwords.dat à côté des paramètres, chiffrés pour votre compte Windows. Seul ce compte sur ce PC peut les lire (une copie portable déplacée sur un autre PC ne le peut pas). Cela ne protège pas contre un programme malveillant exécuté sous votre compte.	c21e27eb
+main.saved_passwords_desc	Enregistrés dans passwords.dat à côté des paramètres, chiffrés pour votre compte Windows. Seul ce compte sur ce PC peut les lire (une copie portable déplacée sur un autre PC ne le peut pas). Cela ne protège pas contre un programme malveillant exécuté sous votre compte.	91b1c1ad
 main.add_password	Ajouter un mot de passe	7b7a8260
 main.import_passwords	Importer…	4834caf8
 main.export_passwords	Exporter…	0a116345
 main.clear_unreadable_passwords	Supprimer les mots de passe enregistrés	2063bc45
 main.saved_passwords_unreadable	Les mots de passe enregistrés ne peuvent pas être lus. Ils ont été enregistrés par un autre compte Windows ou sur un autre PC, ou le fichier est endommagé.	bf64511e
 main.clear_unreadable_passwords_question	Supprimer passwords.dat ? Les mots de passe qu’il contient seront perdus. De nouveaux pourront ensuite être enregistrés.	942eb96f
-main.no_saved_passwords	Aucun mot de passe enregistré pour l’instant. Sélectionnez « Mémoriser ce mot de passe » lorsque vous en saisissez un, ou ajoutez-le ici.	0be995a4
+main.no_saved_passwords	Aucun mot de passe enregistré pour l’instant. Sélectionnez « Mémoriser ce mot de passe » lorsque vous en saisissez un, ou ajoutez-le ici.	43e4fe89
 main.hidden_password	Mot de passe masqué	a51156d2
 main.never_used	Jamais utilisé	984ec5ee
 main.copy_password	Copier le mot de passe	cda3abab
@@ -1492,8 +1492,8 @@ main.no_saved_password_fits	Aucun des mots de passe enregistrés ne convient.	f5
 main.use_saved_password	Utiliser un mot de passe enregistré	ccb81a8c
 main.show_passwords	Afficher les mots de passe	a7656741
 main.save_button	Enregistrer	efc007a3
-core.repack_damaged	{0} {0:élément|éléments} de l’archive n’{0:a|ont} pas pu être {0:lu|lus} ({0:endommagé|endommagés}). Rien n’a été converti.	abbaaa71
-core.repack_test_failed	La nouvelle archive n’a pas réussi le test d’intégrité. L’archive d’origine n’a pas été modifiée.	41a7b625
+core.repack_damaged	{0} {0:élément|éléments} de l’archive n’{0:a|ont} pas pu être {0:lu|lus} ({0:endommagé|endommagés}). Rien n’a été converti.	8a4df8cd
+core.repack_test_failed	La nouvelle archive n’a pas réussi le test d’intégrité. L’archive d’origine n’a pas été modifiée.	95bd5e13
 core.repack_count_mismatch	La nouvelle archive contient {0} {0:fichier|fichiers} ; l’originale en contenait {1}.	80a46cfa
 main.convert_archive_format	Convertir le format de l’archive…	9555ac3f
 main.convert_archive_title	Convertir le format de l’archive	14c35dc9
@@ -1508,28 +1508,28 @@ main.new_password	Nouveau mot de passe	d850ee18
 main.convert_each_keeps_name	Chaque archive garde son nom, avec l’extension {0}	86eeb4df
 main.password_removed	Mot de passe supprimé (la nouvelle archive a réussi le test d’intégrité)	8451dd24
 main.archive_upgraded	Archive mise à niveau : les noms de fichiers sont désormais enregistrés en UTF-8	abec33f5
-main.items_left_out_original_kept	  (Certains éléments n’ont pas pu être lus et ont été omis ; la suppression de l’original n’est donc pas proposée)	f4309fa4
+main.items_left_out_original_kept	  (Certains éléments n’ont pas pu être lus et ont été omis ; la suppression de l’original n’est donc pas proposée)	49d22ec2
 main.conversion	Conversion	9151f843
 main.password_removal	Suppression du mot de passe	43970eb1
 task.tested	, testé	0d1a310d
 task.left_out	, {0} {0:omis|omis}	170b0356
 shell.convert	Convertir le format de l’archive…	9555ac3f
 main.start_converting	Lancer la conversion	69bc1019
-main.upgrade_confirm_text	Les noms de fichiers seront enregistrés définitivement en UTF-8, exactement comme ci-dessous. S’ils semblent illisibles, choisissez d’abord un autre encodage.	35846f99
-main.upgrade_encoding_uncertain	L’encodage a été détecté, mais il n’est pas certain : vérifiez bien les noms.	28d37b63
+main.upgrade_confirm_text	Les noms de fichiers seront enregistrés définitivement en UTF-8, exactement comme ci-dessous. S’ils semblent illisibles, choisissez d’abord un autre encodage.	21bb7734
+main.upgrade_encoding_uncertain	L’encodage a été détecté, mais il n’est pas certain : vérifiez bien les noms.	c682e23e
 main.upgrade_button	Mettre à niveau	a6f47e00
-main.convert_names_note	Les noms de fichiers sont écrits tels qu’ils s’affichent maintenant ({0}). S’ils semblent illisibles, revenez en arrière et choisissez d’abord un autre encodage.	4563f36d
+main.convert_names_note	Les noms de fichiers sont écrits tels qu’ils s’affichent maintenant ({0}). S’ils semblent illisibles, revenez en arrière et choisissez d’abord un autre encodage.	27179ba1
 main.tar_names_title	Enregistrer les noms de fichiers en UTF-8 ?	1cc12cbc
-main.tar_names_text	Les noms de fichiers de cette archive tar n’indiquent pas leur encodage. La modifier les enregistre tous définitivement en UTF-8, exactement comme ci-dessous. S’ils semblent illisibles, annulez et choisissez d’abord un autre encodage en haut à droite.	85e7fd4d
+main.tar_names_text	Les noms de fichiers de cette archive tar n’indiquent pas leur encodage. La modifier les enregistre tous définitivement en UTF-8, exactement comme ci-dessous. S’ils semblent illisibles, annulez et choisissez d’abord un autre encodage en haut à droite.	0f7ef943
 core.protected_move_cancelled	Rien n’a été placé dans {0} : le dossier exige des droits d’administrateur, et ils n’ont pas été accordés.	22f8dbad
-core.protected_move_failed	Impossible de déplacer le résultat dans {0} ({1}).	8f4f7d89
+core.protected_move_failed	Impossible de déplacer le résultat dans {0} ({1}).	7af78f29
 main.drag_nothing_written	Rien n’a été déposé. Si ce dossier exige des droits d’administrateur, utilisez « Extraire vers… » ou désactivez « Diffuser les fichiers lors du glisser vers l’extérieur » dans les paramètres.	d7f177dc
 main.safety_title	Vérifiez cette archive	5298c70e
 main.safety_disguised	{0} {0:fichier se fait passer|fichiers se font passer} pour un autre type et pourrait être un programme, par exemple {1}	0591efb1
-main.safety_unsafe_paths	{0} {0:élément a un chemin non sûr et sera ignoré|éléments ont des chemins non sûrs et seront ignorés} à l’extraction, par exemple {1}	6618dcd9
+main.safety_unsafe_paths	{0} {0:élément a un chemin non sûr et sera ignoré|éléments ont des chemins non sûrs et seront ignorés} à l’extraction, par exemple {1}	2aa19e93
 main.safety_both	{0} {0:fichier se fait passer|fichiers se font passer} pour un autre type et {1} {1:chemin n’est pas sûr|chemins ne sont pas sûrs}, par exemple {2}	6c0af725
 win11.trust_title	Faire confiance au certificat de LycanZip ?	9d36cd0b
-win11.trust_text	Le nouveau menu contextuel de Windows 11 exige un package signé. LycanZip le signe avec son propre certificat, que Windows ne connaît pas encore. Windows va maintenant demander des droits d’administrateur pour ajouter ce certificat aux « Personnes autorisées » de ce PC.\n\nEnsuite, les packages signés avec ce certificat s’installeront sur ce PC sans avertissement ; LycanZip ne signe avec lui que son propre package de menu. Vous pourrez supprimer le certificat plus tard (certlm.msc, « Personnes autorisées »). La version Microsoft Store n’en a pas besoin.	6d4479fc
+win11.trust_text	Le nouveau menu contextuel de Windows 11 exige un package signé. LycanZip le signe avec son propre certificat, que Windows ne connaît pas encore. Windows va maintenant demander des droits d’administrateur pour ajouter ce certificat aux « Personnes autorisées » de ce PC.\n\nEnsuite, les packages signés avec ce certificat s’installeront sur ce PC sans avertissement ; LycanZip ne signe avec lui que son propre package de menu. Vous pourrez supprimer le certificat plus tard (certlm.msc, « Personnes autorisées »). La version Microsoft Store n’en a pas besoin.	455f440a
 win11.trust_button	Faire confiance et ajouter le menu	0c5d5389
 main.copy_tree	Copier l’arborescence des dossiers	acea5f18
 main.copy_tree_text	Arborescence en texte brut	0f85a1a9
@@ -1566,10 +1566,10 @@ main.normalize_do	Normaliser	67b991b2
 main.normalize_done	Archive normalisée et mise à jour	248cc2ac
 main.normalize_nothing_to_do	Cette archive est déjà propre — rien à modifier.	ab4e01d9
 welcome.store_default_apps_hint	Dans la version Microsoft Store, choisissez LycanZip comme application par défaut dans les paramètres Windows.	54ce397c
-main.store_removed_title	Restaurer le menu contextuel et les associations de fichiers ?	fdef8d9c
-main.store_removed_text	La version Microsoft Store de LycanZip a été supprimée. Cette copie avait désactivé son propre menu contextuel et ses types de fichiers pour éviter les doublons. Voulez-vous les restaurer maintenant ?	e2b5c532
+main.store_removed_title	Restaurer le menu contextuel et les associations de fichiers ?	77a6f9fa
+main.store_removed_text	La version Microsoft Store de LycanZip a été supprimée. Cette copie avait désactivé son propre menu contextuel et ses types de fichiers pour éviter les doublons. Voulez-vous les restaurer maintenant ?	fd86d06c
 main.store_removed_restore	Restaurer maintenant	1e4932de
-main.store_removed_restored	Menu contextuel et associations de fichiers restaurés.	8f80624f
+main.store_removed_restored	Menu contextuel et associations de fichiers restaurés.	a0a64ab1
 core.par2_tool_missing	L’outil PAR2 est introuvable : {0}	163badfa
 core.par2_cannot_start	Impossible de démarrer l’outil PAR2 ({0})	b4444837
 core.par2_bad_file	{0} ne contient pas de données de récupération PAR2 utilisables	4d8fa7d2
@@ -1596,4 +1596,48 @@ main.font_extra_large	Très grande (20 px)	77b01782
 main.font_largest	Énorme (24 px)	d429225e
 shell.verify_par2	Vérifier les données de récupération avec LycanZip	cfe072e1
 core.volume_missing	Un volume de l’ensemble est manquant : {0}	f6188009
-core.volume_damaged	Les volumes ne peuvent pas être ouverts comme une seule archive (un volume est manquant ou endommagé) : {0}	96f78bf5
+core.volume_damaged	Les volumes ne peuvent pas être ouverts comme une seule archive (un volume est manquant ou endommagé) : {0}	515c08be
+main.browse_folders	Parcourir les dossiers	f757eb7f
+main.back_previous_folder	Revenir au dossier précédent	c00b41e7
+main.back_previous_folder_tip	Revenir au dossier précédent (Alt+←)	e9a8bbcf
+main.refresh_folder	Actualiser	56e3badc
+main.cannot_open_folder	Impossible d’ouvrir le dossier	6109bf43
+main.online_only	En ligne uniquement (téléchargé à l’ouverture)	f0de25d6
+main.cut	Couper	38d13bda
+main.copy	Copier	af74f7c5
+main.drop_move_to	Déplacer vers {0}	5b834774
+main.drop_copy_to	Copier vers {0}	27908652
+main.drop_add_to	Ajouter à {0}	237fd567
+main.delete_permanently_title	Supprimer définitivement ?	afd1aa16
+main.delete_permanently_one	Supprimer définitivement « {0} » ? Cette action est irréversible.	cce2a4d4
+main.delete_permanently_many	Supprimer définitivement ces {0} éléments ? Cette action est irréversible.	1ff226ed
+main.drive_has_no_recycle_bin	Ce lecteur n’a pas de Corbeille.	38ac7e9e
+main.file_operation_failed	Impossible de modifier les fichiers	217d5a4c
+main.file_operation_running	Windows est encore en train de copier, déplacer ou supprimer des fichiers. Attendez la fin de l’opération ou annulez-la dans sa propre fenêtre.	1ffa9910
+main.open_archive_to_add	« {0} » est chiffrée ou contient des noms de fichiers dans un ancien encodage. Ouvrez l’archive et déposez-y les fichiers.	25fa6082
+main.delete_files_keys	Supprimer les fichiers sélectionnés : vers la Corbeille / définitivement (Parcourir les dossiers)	e8a74beb
+main.cut_copy_files_keys	Couper / copier les fichiers sélectionnés (Parcourir les dossiers)	e2bea0bf
+main.selected_count	{0} {0:sélectionné|sélectionnés}	e5084bff
+main.koi8_r_cyrillic	KOI8-R (cyrillique, Unix)	77ea6573
+main.cp857_turkish_dos	CP857 (turc, DOS)	9a65bd98
+main.windows_874_thai	Windows-874 (thaï)	fd55522b
+core.zip_comment_too_long	Le commentaire est trop long : {0} octets (la limite est de {1})	fb4899d1
+core.zip_comment_cannot_edit	Impossible de modifier le commentaire de cette archive : {0}	e4ec2dcd
+core.zip_comment_changed	L’archive a été modifiée par un autre programme après sa lecture. Rouvrez-la et réessayez.	faf1eca4
+core.zip_comment_write_failed	Impossible d’écrire le commentaire (le fichier est peut-être utilisé par un autre programme, ou l’autorisation d’écriture manque) : {0}	63999b4c
+core.zip_comment_reason_not_zip	ce n’est pas une archive ZIP	8f7a6a7e
+core.zip_comment_reason_no_end_record	la fin de l’archive ZIP est absente ou endommagée	6d0689e0
+core.zip_comment_reason_data_after_end	d’autres données suivent la fin de l’archive	ba1697b8
+core.zip_comment_reason_split	elle est divisée en volumes	c2ef6a97
+core.zip_comment_reason_read_only	le fichier est en lecture seule	ede81c2a
+core.zip_comment_volume_failed	L’archive a été créée, mais son commentaire n’a pas pu être écrit dans le dernier volume	83ed1be9
+core.zip_comment_not_kept	L’archive a été modifiée, mais son commentaire n’a pas pu être conservé	6d63447e
+main.add_comment	Ajouter un commentaire…	a527a0d0
+main.edit_comment	Modifier le commentaire…	9a48ed39
+main.no_comment	Aucun commentaire	8e785c90
+main.comment_bytes_used	{0} / {1} octets	cfefec86
+main.remove_comment	Supprimer le commentaire	fc3b84eb
+main.save_comment	Enregistrer	efc007a3
+main.add_archive_comment	Ajouter un commentaire à l’archive…	5ef4e7c1
+main.edit_path	Modifier le chemin	9bf5f294
+main.edit_path_browsing	Modifier le chemin (Parcourir les dossiers)	62b1a707

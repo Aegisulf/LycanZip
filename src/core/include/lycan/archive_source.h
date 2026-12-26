@@ -4,6 +4,7 @@
 #include <memory>
 
 #include "lycan/vfs.h"
+#include "lycan/zipcomment.h"
 
 namespace lycan {
 
@@ -19,16 +20,18 @@ struct OpenOptions {
     PasswordFn password;  // may be empty
     ProgressFn progress;  // progress for double-layer formats (tar.gz etc.) when the outer layer has to be unpacked first; false cancels
     std::filesystem::path tempDir;  // where the scratch file of a double-layer format (tar.gz) goes; empty = the system temp folder
+    std::shared_ptr<IFileSource> shared;  // a folder instead of an archive: the previews read from this very source (localfolder.h, OpenForReading)
 };
 
 // What the archive says about itself (the handler's own properties; each one may be missing)
 struct ArchiveDetails {
     std::wstring method;           // e.g. "LZMA2:24 BCJ", "Deflate"
-    std::wstring comment;          // the archive comment (zip)
+    std::wstring comment;          // the archive comment (zip: read by LycanZip itself, see zipComment; other formats: by 7-Zip)
     uint64_t physicalSize = 0;     // the size of the archive data (without what is in front of it, e.g. an SFX stub); 0 = not told
     uint64_t headersSize = 0;
     uint32_t blocks = 0;           // 7z: number of solid blocks (folders); 0 = not told
     uint32_t volumes = 0;          // number of volumes (1 = not split)
+    ZipCommentInfo zipComment;     // zip: the comment, whether it can be changed and why not; isZip = false for other formats
 };
 
 // Path of the 7z.dll that is really loaded (shown on the About page); throws lycan::Error when loading fails.

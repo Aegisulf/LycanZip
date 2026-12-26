@@ -959,18 +959,21 @@ namespace winrt::LycanZip::implementation
             const auto q = dispatcher_;
             const Windows::UI::Color green{lycan_app::StatusColor(Windows::UI::Color{255, 0x6C, 0xCB, 0x5F})}, red{lycan_app::StatusColor(Windows::UI::Color{255, 0xFF, 0x6B, 0x6B})};
             // follows the calculation until it ends; then shows what came out (the dialog stays until it is closed)
-            [](std::shared_ptr<HashSaveState> st, Microsoft::UI::Dispatching::DispatcherQueue q, ContentDialog dlg, ProgressBar bar, TextBlock status, fs::path out,
+            [](winrt::weak_ref<MainWindow> weak, std::shared_ptr<HashSaveState> st, Microsoft::UI::Dispatching::DispatcherQueue q, ContentDialog dlg, ProgressBar bar, TextBlock status, fs::path out,
                Windows::UI::Color green, Windows::UI::Color red) -> fire_and_forget {
+                auto closed = [weak] { auto self = weak.get(); return !self || self->closing_; };   // cancelled: the window may go before this looks again
                 while (!st->finished)
                 {
                     co_await resume_after(100ms);
                     co_await resume_ui{q};
+                    if (closed()) co_return;
                     const uint64_t t = st->total, d = st->done;
                     const double pct = t ? 100.0 * static_cast<double>(d) / static_cast<double>(t) : 0.0;
                     bar.Value(pct);
                     status.Text(hstring{lycan::Tf(L"main.calculating_progress", std::lround(pct), FormatSize(d), FormatSize(t))});
                 }
                 co_await resume_ui{q};
+                if (closed()) co_return;
                 bar.Visibility(Visibility::Collapsed);
                 if (st->cancelled) { dlg.Hide(); co_return; }
                 std::wstring text;
@@ -985,7 +988,7 @@ namespace winrt::LycanZip::implementation
                 status.Opacity(1);
                 status.Foreground(Microsoft::UI::Xaml::Media::SolidColorBrush{st->error.empty() ? green : red});
                 dlg.CloseButtonText(lycan::Tr(L"main.close"));
-            }(st, q, dlg, bar, status, out, green, red);
+            }(get_weak(), st, q, dlg, bar, status, out, green, red);
             co_await ShowDialogAsync(dlg);
             if (!st->finished)   // closed while it ran: cancel (the file is not left behind)
             {
@@ -1320,17 +1323,57 @@ namespace winrt::LycanZip::implementation
             ++r;
         }
         sp.Children().Append(grid);
-        if (!d.comment.empty())
+        // A ZIP file of its own (not inside another archive, not a split set) always shows the comment block, with a button to change it
+        const lycan::ZipCommentInfo zc = d.zipComment;
+        const bool zipFile = zc.isZip || zc.block != lycan::ZipCommentBlock::NotZip;
+        auto editComment = std::make_shared<bool>(false);
+        if (!d.comment.empty() || zipFile)
         {
             sp.Children().Append(Caption(lycan::Tr(L"main.archive_comment"), 0.7));
-            TextBlock c;
-            c.Text(hstring{d.comment});
-            c.TextWrapping(TextWrapping::Wrap);
-            c.IsTextSelectionEnabled(true);
-            ScrollViewer sv;
-            sv.MaxHeight(160);
-            sv.Content(c);
-            sp.Children().Append(MakeCardBox(sv));
+            if (!d.comment.empty())
+            {
+                TextBlock c;
+                c.Text(hstring{d.comment});
+                c.TextWrapping(TextWrapping::Wrap);
+                c.IsTextSelectionEnabled(true);
+                ScrollViewer sv;
+                sv.MaxHeight(160);
+                sv.Content(c);
+                sp.Children().Append(MakeCardBox(sv));
+            }
+            else
+            {
+                TextBlock none;
+                none.Text(lycan::Tr(L"main.no_comment"));
+                none.Opacity(0.6);
+                sp.Children().Append(none);
+            }
+            if (zipFile)
+            {
+                StackPanel row;
+                row.Orientation(Orientation::Horizontal);
+                row.Spacing(10);
+                Button b;
+                b.Content(box_value(lycan::Tr(d.comment.empty() ? L"main.add_comment" : L"main.edit_comment")));
+                b.Click([editComment, weakDlg = make_weak(dlg)](auto&&, auto&&) {   // (weak: the dialog holds the button)
+                    *editComment = true;
+                    if (auto w = weakDlg.get()) w.Hide();
+                });
+                row.Children().Append(b);
+                if (!zc.editable())
+                {
+                    // a disabled button shows no tooltip: the reason is written next to it
+                    b.IsEnabled(false);
+                    TextBlock why;
+                    why.Text(hstring{lycan::Message::Make(L"core.zip_comment_cannot_edit", lycan::ZipCommentBlockMessage(zc.block)).Text()});
+                    why.Opacity(0.7);
+                    why.TextWrapping(TextWrapping::Wrap);
+                    why.VerticalAlignment(VerticalAlignment::Center);
+                    why.MaxWidth(460);
+                    row.Children().Append(why);
+                }
+                sp.Children().Append(row);
+            }
         }
         dlg.Content(sp);
         dlg.PrimaryButtonText(lycan::Tr(L"main.calculate_hash_values"));
@@ -1338,6 +1381,14 @@ namespace winrt::LycanZip::implementation
         dlg.CloseButtonText(lycan::Tr(L"main.close"));
         dlg.DefaultButton(ContentDialogButton::Close);
         const auto res = co_await ShowDialogAsync(dlg);
+        if (*editComment)
+        {
+            // back to the information (with the new comment) when the comment dialog closes
+            const auto source = current_;
+            co_await EditZipCommentAsync(currentPath_, zc);
+            if (current_ == source) ShowArchiveInfoAsync();
+            co_return;
+        }
         if (res == ContentDialogResult::Primary) OnHashArchiveClick(nullptr, nullptr);
         else if (res == ContentDialogResult::Secondary && fs::exists(currentPath_, ec))
         {
@@ -1347,6 +1398,75 @@ namespace winrt::LycanZip::implementation
                 ILFree(pidl);
             }
         }
+    }
+
+    Windows::Foundation::IAsyncOperation<bool> MainWindow::EditZipCommentAsync(fs::path file, lycan::ZipCommentInfo before)
+    {
+        auto strong = get_strong();
+        auto dlg = MakeDialog(lycan::Tr(L"main.archive_comment"), L"\uE90A");
+        dlg.Resources().Insert(box_value(L"ContentDialogMaxWidth"), box_value(720.0));
+        StackPanel sp;
+        sp.Spacing(6);
+        sp.MinWidth(560);
+        TextBox box;
+        box.AcceptsReturn(true);
+        box.TextWrapping(TextWrapping::Wrap);
+        box.MinHeight(160);
+        box.MaxHeight(360);
+        ScrollViewer::SetVerticalScrollBarVisibility(box, ScrollBarVisibility::Auto);
+        box.Text(hstring{before.text});
+        Automation::AutomationProperties::SetName(box, lycan::Tr(L"main.archive_comment"));
+        TextBlock count;
+        count.HorizontalAlignment(HorizontalAlignment::Right);
+        sp.Children().Append(box);
+        sp.Children().Append(count);
+        dlg.Content(sp);
+        dlg.PrimaryButtonText(lycan::Tr(L"main.save_comment"));
+        if (!before.raw.empty()) dlg.SecondaryButtonText(lycan::Tr(L"main.remove_comment"));
+        dlg.CloseButtonText(lycan::Tr(L"main.cancel"));
+        dlg.DefaultButton(ContentDialogButton::Close);   // Enter makes a new line in the box
+        const bool dark = RootGrid().ActualTheme() == ElementTheme::Dark;
+        const Media::SolidColorBrush over{dark ? Windows::UI::Color{255, 0xFF, 0x99, 0xA4} : Windows::UI::Color{255, 0xC4, 0x2B, 0x1C}};
+        // the size as it is stored (UTF-8, CR LF), so the counter and the limit agree with what is written
+        auto update = [dlg, box, count, over] {
+            const size_t n = lycan::SanitizeZipComment(std::wstring_view{box.Text()}).size();
+            count.Text(hstring{lycan::Tf(L"main.comment_bytes_used", n, lycan::kZipCommentMax)});
+            const bool tooLong = n > lycan::kZipCommentMax;
+            if (tooLong) { count.Foreground(over); count.Opacity(1.0); }
+            else { count.ClearValue(TextBlock::ForegroundProperty()); count.Opacity(0.7); }
+            dlg.IsPrimaryButtonEnabled(!tooLong);
+        };
+        update();
+        const auto changed = box.TextChanged([update](auto&&, auto&&) { update(); });
+        const auto res = co_await ShowDialogAsync(dlg);
+        box.TextChanged(changed);   // the handler holds the box: let go of it
+        std::wstring text;
+        if (res == ContentDialogResult::Primary) text = std::wstring{box.Text()};
+        else if (res != ContentDialogResult::Secondary || before.raw.empty()) co_return false;
+        if (res == ContentDialogResult::Primary && text == before.text) co_return false;   // unchanged: an old encoding stays as it is
+
+        UnlockArchiveFile();   // the window's own lock lets nobody write to the file, not even this program
+        co_await resume_background();
+        std::optional<lycan::Message> failed;
+        try { lycan::WriteZipComment(file, text, &before); }
+        catch (const lycan::Error& e) { failed = e.message(); }
+        co_await resume_ui{dispatcher_};
+        if (current_ && currentPath_ == file && archiveLock_ == INVALID_HANDLE_VALUE && updateTask_ == 0) LockArchiveFile(file);
+        if (failed)
+        {
+            // awaited here (not ShowMessage): the information dialog that follows must not come first
+            lycan::diag::Warn(L"zip comment: {}", failed->English());
+            auto msg = MakeDialog(lycan::Tr(L"main.archive_comment"), L"\uE946");
+            TextBlock tb;
+            tb.Text(hstring{failed->Text()});
+            tb.TextWrapping(TextWrapping::Wrap);
+            msg.Content(tb);
+            msg.CloseButtonText(lycan::Tr(L"main.ok"));
+            co_await ShowDialogAsync(msg);
+            co_return false;
+        }
+        lycan::diag::Info(L"zip comment: {} ({} characters)", text.empty() ? L"removed" : L"saved", text.size());
+        co_return true;
     }
 
     void MainWindow::OnArchiveInfoClick(Windows::Foundation::IInspectable const&, RoutedEventArgs const&) { ShowArchiveInfoAsync(); }

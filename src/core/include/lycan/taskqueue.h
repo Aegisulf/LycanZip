@@ -89,9 +89,11 @@ public:
     uint64_t EnqueueHashFiles(std::vector<std::filesystem::path> files, uint32_t algos);
     uint64_t EnqueueHashEntries(std::filesystem::path archive, std::vector<uint32_t> indices, uint32_t algos, OpenOptions open = {});
     uint64_t EnqueueUpdate(std::filesystem::path archive, std::vector<UpdateOp> ops, UpdateOptions options = {});
-    // Converts / repacks an archive (see repack.h): `output` is the new archive (ignored with inPlace)
+    // Converts / repacks an archive (see repack.h): `output` is the new archive (ignored with inPlace); par2Redundancy as in
+    // EnqueueCompress (not with inPlace)
     uint64_t EnqueueRepack(std::filesystem::path archive, std::filesystem::path output, CompressOptions target, OpenOptions source,
-                           bool inPlace, bool skipDamaged, bool test, bool stripJunk = false, bool unwrapSingleDir = false);
+                           bool inPlace, bool skipDamaged, bool test, bool stripJunk = false, bool unwrapSingleDir = false,
+                           unsigned par2Redundancy = 0);
     // Runs a finished task again with another scratch folder (a new task; the old one stays as it is). 0 = unknown task.
     uint64_t Retry(uint64_t id, const std::filesystem::path& tempDir);
 

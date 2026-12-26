@@ -280,6 +280,10 @@ Settings LoadSettings(const fs::path& file) {
                 pos = end + 1;
             }
         }
+        else if (k == "browse_folder") {
+            const std::wstring w = FromUtf8(v);
+            s.browseFolder = fs::path(w).is_absolute() ? w : std::wstring();
+        }
         else if (k == "animations") s.animations = ToBool(v, s.animations);
         else if (k == "sound_effects") s.soundEffects = ToBool(v, s.soundEffects);
         else if (k == "sound_set") s.soundSet = FromText(kSoundSets, v, s.soundSet);
@@ -419,7 +423,8 @@ bool SaveSettings(const fs::path& file, const Settings& s) {
             << "tree_width=" << s.treeWidth << "\n"
             << "preview_pane_height=" << s.previewPaneHeight << "\n"
             << "preview_window_rect=" << s.previewWindowRect << "\n"
-            << "recent_extract_dirs=" << JoinDirs(s.recentExtract) << "\n";
+            << "recent_extract_dirs=" << JoinDirs(s.recentExtract) << "\n"
+            << "browse_folder=" << ToUtf8(s.browseFolder) << "\n";
         if (!out.good()) return false;
     }
     if (PutInPlace(tmp, file)) return true;   // (deleting the old file first left none at all when the rename failed)

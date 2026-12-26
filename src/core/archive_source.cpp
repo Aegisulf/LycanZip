@@ -857,6 +857,15 @@ ArchiveDetails ArchiveSource::Details() const {
     };
     d.method = str(kpidMethod);
     d.comment = str(kpidComment);
+    if (impl_->format.rfind(L"zip", 0) == 0 && !impl_->outer && !impl_->backing) {
+        // 7-Zip decodes the comment in one fixed code page; read the bytes and decode them like the names (UTF-8 first)
+        d.zipComment = ReadZipComment(impl_->file, impl_->nameInfo.applicable ? impl_->nameInfo.codepage : 0);
+        if (d.zipComment.isZip) d.comment = d.zipComment.text;
+    } else if (impl_->format.rfind(L"zip", 0) == 0 && impl_->outer) {   // a split set: shown, not editable
+        d.zipComment.isZip = true;
+        d.zipComment.block = ZipCommentBlock::Split;
+        d.zipComment.text = d.comment;
+    }
     d.physicalSize = num(kpidPhySize);
     d.headersSize = num(kpidHeadersSize);
     d.blocks = static_cast<uint32_t>(num(kpidNumBlocks));

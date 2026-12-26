@@ -438,13 +438,14 @@ namespace winrt::LycanZip::implementation
     void MainWindow::OnNewFolderClick(Windows::Foundation::IInspectable const&, RoutedEventArgs const&) { NewFolderAsync(CurrentFolderPath()); }
 
     // One name for a folder or an item: the question stays open until the name is acceptable
-    Windows::Foundation::IAsyncOperation<hstring> MainWindow::AskEntryNameAsync(hstring title, hstring initial)
+    Windows::Foundation::IAsyncOperation<hstring> MainWindow::AskEntryNameAsync(hstring title, hstring initial, int32_t select)
     {
         auto strong = get_strong();
         auto dlg = MakeDialog(title, L"");
         TextBox box;
         box.Text(initial);
         box.MaxLength(255);
+        if (select > 0) box.Loaded([select](Windows::Foundation::IInspectable const& s, auto&&) { s.as<TextBox>().Select(0, select); });
         Automation::AutomationProperties::SetName(box, lycan::Tr(L"main.name"));
         TextBlock bad;
         bad.Text(lycan::Tr(L"main.name_cannot_be_empty_contain"));
@@ -820,6 +821,7 @@ namespace winrt::LycanZip::implementation
     void MainWindow::ShowProperties(std::vector<uint32_t> const& nodes)
     {
         if (!tree_ || nodes.size() != 1) return;
+        if (folder_) { SHObjectProperties(Hwnd(), SHOP_FILEPATH, FolderPathsOf(nodes)[0].c_str(), nullptr); return; }   // the window of Windows itself
         auto const& n = tree_->Node(nodes[0]);
         std::wstring parent = tree_->ParentPath(nodes[0]);
         std::wstring t = lycan::Tf(L"main.path", n.path);

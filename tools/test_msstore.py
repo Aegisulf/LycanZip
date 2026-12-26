@@ -19,4 +19,13 @@ assert base["description"] == "new" and base["features"] == ["f"] and base["rele
 assert [i["fileStatus"] for i in base["images"]] == ["PendingDelete", "Uploaded", "PendingUpload"]
 assert base["images"][2]["fileName"] == "en-us/01-today.png"
 assert set(files) == {"app.msix", "en-us/01-today.png"}
+
+# A new language is a copy of en-us without images or notes; the license terms go into every listing
+sub = {"applicationPackages": [], "listings": {"en-us": {"baseListing": {"title": "T", "description": "en", "releaseNotes": "n",
+       "images": [{"fileName": "a.png", "fileStatus": "Uploaded", "imageType": "Screenshot"}]}}}}
+files = apply(sub, None, {"pt-BR": "notas"}, {"pt-BR": {"description": "pt"}}, {"pt-BR": [Path("shots/1.png")]}, "MIT")
+pt = sub["listings"]["pt-br"]["baseListing"]
+assert pt["title"] == "T" and pt["description"] == "pt" and pt["releaseNotes"] == "notas" and pt["licenseTerms"] == "MIT"
+assert [i["fileName"] for i in pt["images"]] == ["pt-br/1.png"]
+assert sub["listings"]["en-us"]["baseListing"]["licenseTerms"] == "MIT" and len(sub["listings"]["en-us"]["baseListing"]["images"]) == 1
 print("ok")

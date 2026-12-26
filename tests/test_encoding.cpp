@@ -84,16 +84,79 @@ int main() {
     Case("Shift-JIS (acp 1251)", kCpShiftJis, jp, 1251);
     Case("EUC-KR (acp 1251)", kCpEucKr, kr, 1251);
 
+    // KOI8-R (old Unix and Linux archives): the letters are where Windows-1251 has other letters of the other case
+    Case("KOI8-R (acp 1251)", kCpKoi8r, ru, 1251);
+    Case("KOI8-R (acp 1252)", kCpKoi8r, ru, 1252);
+    Case("KOI8-R lower case (acp 950)", kCpKoi8r, ru_lower, 950);
+    Case("KOI8-R single short name", kCpKoi8r, ru_short, 1251);
+
+    // Turkish (CP857): the letters only Turkish has, also in upper case (İSTANBUL was taken for Shift-JIS: İS is a valid kanji),
+    // and a name with only the letters Turkish shares with German
+    const std::vector<std::wstring> tr = {L"Belgeler/Yıllık Rapor 2023.docx", L"Belgeler/Toplantı Notları.txt", L"Fotoğraflar/Tatil Şubat.jpg", L"Müşteri Listesi.xlsx"};
+    const std::vector<std::wstring> tr_caps = {L"İSTANBUL ŞUBAT/ÖDEME.pdf"};
+    const std::vector<std::wstring> tr_short = {L"Ağaç.txt"};
+    const std::vector<std::wstring> tr_shared = {L"Müdür Çözüm Özeti.txt", L"Güncel/Ürün.pdf"};
+    for (unsigned acp : {1254u, 1252u, 950u, 932u, 1251u}) {
+        Case("CP857 Turkish", kCpOem857, tr, acp);
+        Case("CP857 upper case", kCpOem857, tr_caps, acp);
+        Case("CP857 single short name", kCpOem857, tr_short, acp);
+        Case("CP857 only shared letters", kCpOem857, tr_shared, acp);
+    }
+
+    // Thai (CP874): was taken for GBK, and for Windows-1251 since Cyrillic was added
+    const std::vector<std::wstring> th = {L"เอกสาร/รายงานประจำปี.docx", L"รูปภาพ/วันหยุด.jpg", L"ภาษาไทย.txt"};
+    const std::vector<std::wstring> th_mixed = {L"งานนำเสนอ_ครั้งที่1.pptx", L"เพลง/ความรัก.mp3"};
+    const std::vector<std::wstring> th_short = {L"ไฟล์.txt"};
+    for (unsigned acp : {874u, 1252u, 936u, 950u, 1251u}) {
+        Case("CP874 Thai", kCpThai, th, acp);
+        Case("CP874 mixed", kCpThai, th_mixed, acp);
+        Case("CP874 single short name", kCpThai, th_short, acp);
+    }
+    // CJK archives on a Thai or Turkish system stay CJK
+    for (unsigned acp : {874u, 1254u}) {
+        Case("Big5 (Thai/Turkish acp)", kCpBig5, tw, acp);
+        Case("GBK (Thai/Turkish acp)", kCpGbk, cn, acp);
+        Case("Shift-JIS (Thai/Turkish acp)", kCpShiftJis, jp, acp);
+        Case("EUC-KR (Thai/Turkish acp)", kCpEucKr, kr, acp);
+    }
+    // CJK names mixed with Latin words are still CJK
+    const std::vector<std::wstring> jp_mixed = {L"テストABC.txt", L"第1章 Intro.docx", L"Vol.2 日本語版Final.pdf", L"写真Photo/旅行Trip.jpg"};
+    const std::vector<std::wstring> tw_mixed = {L"專案Project/報告Report.docx", L"第2版Draft.pdf"};
+    Case("Shift-JIS mixed with Latin", kCpShiftJis, jp_mixed, 1252);
+    Case("Big5 mixed with Latin", kCpBig5, tw_mixed, 1252);
+
     // Western names in an OEM code page (a zip from a German or French system) must not be taken for Cyrillic: no decision,
     // so the caller keeps the OEM decoding as before
     for (unsigned cp : {437u, 850u}) {
         std::vector<std::string> raw;
         for (const wchar_t* n : {L"Größe/Übersicht.txt", L"Café crème.doc", L"Müller & Söhne/Bestellung März.pdf", L"Été à Paris.jpg"})
             raw.push_back(Enc(n, cp));
-        for (unsigned acp : {1252u, 1251u}) {
+        for (unsigned acp : {1252u, 1251u, 1254u, 874u, 950u}) {
             auto g = DetectNameEncoding(raw, acp);
             std::printf("Western cp%u (acp %u)          -> %u (score %.2f) %s\n", cp, acp, g.codepage, g.score, g.codepage == 0 ? "ok" : "MISMATCH");
             EXPECT(g.codepage == 0);
+        }
+    }
+    // Spanish and Portuguese names in CP850 (ñ ó ç ã): no decision; Año was taken for Big5 (ñ + o is a valid character) and Thai
+    {
+        std::vector<std::string> raw;
+        for (const wchar_t* n : {L"Año nuevo/Canción.mp3", L"Niño.jpg", L"Ação/Informação.pdf", L"Relatório Anual.docx"})
+            raw.push_back(Enc(n, 850));
+        for (unsigned acp : {1252u, 950u, 874u, 1254u}) {
+            auto g = DetectNameEncoding(raw, acp);
+            std::printf("Spanish/Portuguese cp850 (acp %u) -> %u (score %.2f) %s\n", acp, g.codepage, g.score, g.codepage == 0 ? "ok" : "MISMATCH");
+            EXPECT(g.codepage == 0);
+        }
+    }
+    // German names with only ö ü: detected as CP857 at most, which decodes them the same as CP437 / 850 (the same bytes)
+    {
+        const std::vector<std::wstring> de = {L"Müller.txt", L"Übung/Lösung.pdf"};
+        for (unsigned cp : {437u, 850u}) {
+            std::vector<std::string> raw;
+            for (auto& n : de) raw.push_back(Enc(n, cp));
+            auto g = DetectNameEncoding(raw, 950);
+            EXPECT(g.codepage == 0 || g.codepage == kCpOem857);
+            for (size_t i = 0; i < de.size(); ++i) EXPECT(DecodeName(raw[i], g.codepage ? g.codepage : cp) == de[i]);
         }
     }
     // Greek (CP737) and Hebrew (CP862) put their letters where CP866 has Cyrillic: on their own systems they keep the OEM decoding
@@ -114,6 +177,9 @@ int main() {
     }
     EXPECT(std::wstring(CodepageName(kCpOem866)) == L"CP866 (DOS Cyrillic)");
     EXPECT(std::wstring(CodepageName(kCpCyrillic)) == L"Windows-1251 (Cyrillic)");
+    EXPECT(std::wstring(CodepageName(kCpKoi8r)) == L"KOI8-R (Cyrillic)");
+    EXPECT(std::wstring(CodepageName(kCpOem857)) == L"CP857 (DOS Turkish)");
+    EXPECT(std::wstring(CodepageName(kCpThai)) == L"Windows-874 (Thai)");
 
     // UTF-8 bytes (the common case of Info-ZIP without the flag)
     {

@@ -93,7 +93,7 @@ public:
 
     // Already open: same list = just play the chosen one; otherwise switch to the new list
     void Apply(AudioRequest req) {
-        const bool same = req.archive == req_.archive && req.items.size() == req_.items.size() && !req.items.empty() &&
+        const bool same = req.archive == req_.archive && req.open.shared == req_.open.shared && req.items.size() == req_.items.size() && !req.items.empty() &&
                           req.items.front().entryIndex == req_.items.front().entryIndex && req.items.back().entryIndex == req_.items.back().entryIndex;
         if (same) {
             req_.start = req.start;

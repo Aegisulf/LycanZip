@@ -143,6 +143,8 @@
     <ClCompile Include="MainWindow.Extract.cpp" />
     <ClCompile Include="MainWindow.Compress.cpp" />
     <ClCompile Include="MainWindow.Hash.cpp" />
+    <ClCompile Include="MainWindow.Folder.cpp" />
+    <ClCompile Include="MainWindow.FileOps.cpp" />
     <ClCompile Include="EntryRow.cpp" />
     <ClCompile Include="TaskRow.cpp" />
     <ClCompile Include="ContrastTheme.cpp" />

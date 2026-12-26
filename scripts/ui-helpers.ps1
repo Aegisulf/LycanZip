@@ -8,6 +8,98 @@ $TS = [Windows.Automation.TreeScope]
 $failures = 0
 function Check($cond, $msg) { if ($cond) { Write-Host "ok  : $msg" } else { Write-Host "FAIL: $msg" -ForegroundColor Red; $script:failures++ } }
 
+# Every mouse button and key of the tests goes through this: it stops the run when the window that would get it is not one of the tests (somebody uses the PC, a
+# window was left open). On 2026-12-26 the tests clicked in the Downloads folder of the user and started a program there.
+Add-Type -ReferencedAssemblies System.Windows.Forms -TypeDefinition @"
+using System; using System.Runtime.InteropServices; using System.Text; using System.Threading;
+public static class SafeInput {
+    [DllImport("user32.dll", EntryPoint = "mouse_event")] static extern void Send(uint f, uint x, uint y, uint d, UIntPtr e);
+    [DllImport("user32.dll")] static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);
+    [DllImport("user32.dll")] static extern bool GetCursorPos(out long pt);
+    [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(long pt);
+    [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr h, uint f);
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+    public static Func<IntPtr, bool> Ours;   // set below
+    static IntPtr Under() { long pt; GetCursorPos(out pt); return GetAncestor(WindowFromPoint(pt), 2); }
+    static Exception Refused(string what, IntPtr h) { var s = new StringBuilder(200); GetWindowText(h, s, 200); return new InvalidOperationException(what + " refused: the window '" + s + "' is not one of the tests"); }
+    public static void mouse_event(uint f, uint x, uint y, uint d, UIntPtr e) {
+        if ((f & 0x2A) != 0) {
+            var h = Under();
+            for (int i = 0; i < 30 && !Ours(h); i++) { Thread.Sleep(100); h = Under(); }   // the console of a program that a test started goes away by itself
+            if (!Ours(h)) throw Refused("mouse press", h);
+        }
+        if ((f & 0x54) != 0) {
+            var h = Under();
+            if (!Ours(h)) { keybd_event(0x1B, 0, 0, UIntPtr.Zero); keybd_event(0x1B, 0, 2, UIntPtr.Zero); Thread.Sleep(200); Send(f, x, y, d, e); throw Refused("drop", h); }   // Esc: nothing is dropped there
+        }
+        Send(f, x, y, d, e);
+    }
+    public static void SendWait(string keys) {
+        IntPtr h = IntPtr.Zero;
+        for (int i = 0; i < 20; i++) { h = GetForegroundWindow(); if (h != IntPtr.Zero && Ours(h)) { System.Windows.Forms.SendKeys.SendWait(keys); return; } Thread.Sleep(100); }
+        throw Refused("keys", h);
+    }
+}
+"@
+Add-Type -Namespace SafeInputW -Name P -MemberDefinition '[DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);'
+# Explorer windows that show a folder of this run ($t)
+function Get-TestFolders { if ($t) { @((New-Object -ComObject Shell.Application).Windows()) | Where-Object { try { "$($_.Document.Folder.Self.Path)\".StartsWith("$t\", "OrdinalIgnoreCase") } catch { $false } } } }
+[SafeInput]::Ours = {
+    param($h)
+    $id = [uint32]0; [SafeInputW.P]::GetWindowThreadProcessId($h, [ref]$id) | Out-Null
+    $proc = Get-Process -Id $id -ErrorAction SilentlyContinue
+    if ($proc.Path -and ($proc.Path -eq $exe -or ($t -and $proc.Path.StartsWith("$t\", "OrdinalIgnoreCase")))) { return $true }
+    return ($proc.Name -eq "explorer") -and [bool](Get-TestFolders | Where-Object { [int64]$_.HWND -eq [int64]$h })
+}
+# The running processes of the copy under test (next to $exe) only: the user may have an installed LycanZip open, with work in it
+function Get-Tested($name) { $path = Join-Path (Split-Path $exe) "$name.exe"; Get-Process $name -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $path } }
+# Ends processes and waits until they are really gone: while the old LycanZip still holds the mutex of the single instance, a new one takes itself for the
+# second, hands its file over and exits with code 0 ("Window not found")
+function Stop-AndWait($procs) {
+    foreach ($x in @($procs)) { if ($x) { Stop-Process -Id $x.Id -Force -ErrorAction SilentlyContinue; $x.WaitForExit(5000) | Out-Null } }
+}
+# Runs a PowerShell command on a hidden desktop of its own and returns its exit code (its output goes to this console). Windows made there never show
+# up on the desktop of the user, and Windows refuses keys and mouse events sent from there, so nothing can end up in the windows of the user.
+function Invoke-OnHiddenDesktop([string]$command) {   # (no double quotes in the command)
+    Add-Type -TypeDefinition @"
+using System; using System.Runtime.InteropServices; using System.Text;
+public static class HiddenDesktop {
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct STARTUPINFO { public int cb; public string reserved, desktop, title; public int x, y, w, h, cw, ch, fill, flags; public short show, cb2; public IntPtr r2, hIn, hOut, hErr; }
+    [StructLayout(LayoutKind.Sequential)] struct PROCESS_INFORMATION { public IntPtr process, thread; public int pid, tid; }
+    [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Unicode)] static extern IntPtr CreateDesktopW(string name, IntPtr device, IntPtr mode, uint flags, uint access, IntPtr sa);
+    [DllImport("user32.dll")] static extern bool CloseDesktop(IntPtr desktop);
+    [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)] static extern bool CreateProcessW(string app, StringBuilder cmd, IntPtr pa, IntPtr ta, bool inherit, uint flags, IntPtr env, string dir, ref STARTUPINFO si, out PROCESS_INFORMATION pi);
+    [DllImport("kernel32.dll")] static extern uint WaitForSingleObject(IntPtr h, uint ms);
+    [DllImport("kernel32.dll")] static extern bool GetExitCodeProcess(IntPtr h, out int code);
+    [DllImport("kernel32.dll")] static extern bool TerminateProcess(IntPtr h, uint code);
+    [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+    static IntPtr desktop, process;
+    public static void Start(string cmd) {
+        string name = "LycanZipTest" + System.Diagnostics.Process.GetCurrentProcess().Id;
+        desktop = CreateDesktopW(name, IntPtr.Zero, IntPtr.Zero, 0, 0x10000000, IntPtr.Zero);   // GENERIC_ALL
+        if (desktop == IntPtr.Zero) throw new System.ComponentModel.Win32Exception();
+        var si = new STARTUPINFO(); si.cb = Marshal.SizeOf(si); si.desktop = "winsta0\\" + name;
+        PROCESS_INFORMATION pi;
+        if (!CreateProcessW(null, new StringBuilder(cmd), IntPtr.Zero, IntPtr.Zero, true, 0, IntPtr.Zero, null, ref si, out pi)) throw new System.ComponentModel.Win32Exception();
+        CloseHandle(pi.thread); process = pi.process;
+    }
+    public static bool Wait(uint ms) { return WaitForSingleObject(process, ms) == 0; }
+    public static int ExitCode() { int c; GetExitCodeProcess(process, out c); return c; }
+    public static void Close() {   // still running = the user pressed Ctrl+C
+        if (process != IntPtr.Zero) { if (!Wait(0)) TerminateProcess(process, 1); CloseHandle(process); process = IntPtr.Zero; }
+        if (desktop != IntPtr.Zero) { CloseDesktop(desktop); desktop = IntPtr.Zero; }
+    }
+}
+"@
+    $shell = (Get-Process -Id $PID).Path
+    try {
+        [HiddenDesktop]::Start("`"$shell`" -NoProfile -ExecutionPolicy Bypass -Command `"$command`"")
+        while (-not [HiddenDesktop]::Wait(200)) { }   # short waits, so that Ctrl+C gets through
+        return [HiddenDesktop]::ExitCode()
+    } finally { [HiddenDesktop]::Close() }
+}
+
 function ByName($name) { New-Object Windows.Automation.PropertyCondition($AE::NameProperty, $name) }
 # The first element of this name that is not (a part of) a tool tip: the buttons of a narrow window have no text, only a tip that says the same
 # thing as the name of the button (the tip is a window of the process too, so it would be found first when the pointer is over the button).
@@ -99,7 +191,7 @@ function Get-Win($proc) {
         foreach ($w in $all) { try { if ($w.GetCurrentPropertyValue($AE::IsWindowPatternAvailableProperty)) { Use-EnglishInput $w.Current.NativeWindowHandle; Start-Sleep -Milliseconds 150; return $w } } catch { } }
         Start-Sleep -Milliseconds 200
     }while ((Get-Date) -lt $end)
-    throw "Window not found"
+    throw "Window not found ($(if ($proc.HasExited) { "the process ended with exit code $($proc.ExitCode)" } else { "the process is still running" }))"
 }
 function Ensure-NativeW {
     Add-Type -Namespace Native -Name W -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetProcessDPIAware(); [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r); [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f); [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L,T,R,B; }' -ErrorAction SilentlyContinue
@@ -127,7 +219,7 @@ function Shot($proc, $name) {
     $bmp.Save((Join-Path $shots "$name.png")); $bmp.Dispose()
 }
 function Start-App($archive) {
-    Get-Process LycanZip -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep -Milliseconds 500
+    Stop-AndWait (Get-Tested LycanZip); Start-Sleep -Milliseconds 500
     if ($archive) { Start-Process $exe -ArgumentList "`"$archive`"" -PassThru } else { Start-Process $exe -PassThru }
 }
 function Type-Into($el, $text) {
@@ -138,7 +230,7 @@ function Type-Into($el, $text) {
     }
     $el.SetFocus(); Start-Sleep -Milliseconds 500   # SendKeys loses characters when the focus is not ready yet (this caused sporadic failures)
     $escaped = $text -replace '([+^%~(){}\[\]])', '{$1}'
-    [System.Windows.Forms.SendKeys]::SendWait($escaped)
+    [SafeInput]::SendWait($escaped)
     Start-Sleep -Milliseconds 200
 }
 function All-Elements($win) {

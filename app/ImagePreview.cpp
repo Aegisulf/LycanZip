@@ -33,6 +33,7 @@
 #include "lycan/error.h"
 #include "lycan/extract.h"
 #include "lycan/security.h"
+#include "lycan/spreads.h"
 
 using namespace winrt;
 using namespace winrt::Microsoft::UI::Xaml;
@@ -55,7 +56,10 @@ constexpr uint64_t kMaxPixels = 100ull * 1000 * 1000;
 constexpr uint32_t kMaxDecodeWidth = 4096;
 constexpr uint32_t kMaxTextureSide = 16384;  // the largest texture of Direct3D 11 (feature level 11)
 constexpr uint64_t kMaxAnimBytes = 256ull * 1024 * 1024;  // upper limit of all frames of an animated WebP after they are unpacked
-constexpr uint32_t kThumbWidth = 96;
+constexpr double kTile = 92;        // the thumbnail strip: a square for each picture (DIP), the whole picture fits inside
+constexpr double kTileSliver = 52;  // the short side for a very long picture: a part of it is shown, the whole would be a thin line
+constexpr double kTileLong = 2.5;   // from this ratio on a picture is "very long"
+constexpr size_t kHeadBytes = 128 * 1024;  // the size of a picture is nearly always in here
 constexpr double kSlowLoadMs = 1500;  // if the current picture takes longer than this to read (solid / large file), the read-ahead pauses
 constexpr uint64_t kMinPrefetchShare = 64ull << 20;  // when several preview windows share the read-ahead limit, each gets at least this much
 int LivePreviewCount();  // number of preview windows that are open (not closing)
@@ -117,8 +121,78 @@ std::vector<int> WebpFrameDurations(std::vector<uint8_t> const& d) {
     return out;
 }
 
+// HEIC and AVIF. BitmapImage gets the pixels from the decoder of Windows in its slowest way: 2.2 s for a photo of 18 megapixels, and requests at
+// the same time wait for each other (three: 7 s). Asked for the whole picture at once it takes 0.7 s. So each picture is decoded once that way,
+// one after the other, and the preview window, its strip, the pane and the list all show that copy. UI thread only.
+struct HeifLine {
+    struct Copy { std::shared_ptr<std::vector<uint8_t>> from; Windows::Storage::Streams::IBuffer bmp; };
+    bool busy = false;
+    std::vector<std::coroutine_handle<>> waiting;
+    std::vector<Copy> copies;   // the newest first
+    Microsoft::UI::Dispatching::DispatcherQueueTimer forget{nullptr};
+    static HeifLine& Get() { static auto& line = *new HeifLine; return line; }   // never destroyed: at the exit of the process it is too late to release WinRT objects
+
+    struct Turn {
+        bool await_ready() const { return !std::exchange(Get().busy, true); }
+        void await_suspend(std::coroutine_handle<> h) const { Get().waiting.push_back(h); }
+        void await_resume() const noexcept {}
+    };
+    struct TurnEnd {
+        ~TurnEnd() {
+            auto& line = Get();
+            if (line.waiting.empty()) { line.busy = false; return; }
+            auto next = line.waiting.back();   // the newest: what the user looks at now
+            line.waiting.pop_back();
+            Microsoft::UI::Dispatching::DispatcherQueue::GetForCurrentThread().TryEnqueue([next] { next(); });
+        }
+    };
+    Windows::Storage::Streams::IBuffer Find(std::shared_ptr<std::vector<uint8_t>> const& data) const {
+        for (auto const& c : copies) if (c.from == data || *c.from == *data) return c.bmp;
+        return nullptr;
+    }
+    void Keep(std::shared_ptr<std::vector<uint8_t>> const& data, Windows::Storage::Streams::IBuffer const& bmp) {
+        copies.insert(copies.begin(), Copy{data, bmp});
+        if (copies.size() > 2) copies.pop_back();   // (up to about 50 MB each for a photo)
+        if (!forget) {
+            forget = Microsoft::UI::Dispatching::DispatcherQueue::GetForCurrentThread().CreateTimer();
+            forget.Interval(std::chrono::seconds(30));
+            forget.IsRepeating(false);
+            forget.Tick([](auto&&, auto&&) { Get().copies.clear(); });
+        }
+        forget.Stop();
+        forget.Start();
+    }
+};
+
+// The picture as a BMP, not turned, at most kMaxDecodeWidth wide. Throws hresult_canceled when nobody wants it any more by the time it is its turn.
+Windows::Foundation::IAsyncOperation<Windows::Storage::Streams::IBuffer> HeifCopyAsync(std::shared_ptr<std::vector<uint8_t>> data, Windows::Graphics::Imaging::BitmapDecoder dec, std::function<bool()> wanted) {
+    using namespace Windows::Graphics::Imaging;
+    if (auto have = HeifLine::Get().Find(data)) co_return have;
+    co_await HeifLine::Turn{};
+    HeifLine::TurnEnd end;
+    if (auto have = HeifLine::Get().Find(data)) co_return have;
+    if (wanted && !wanted()) throw hresult_canceled();
+    BitmapTransform fit;
+    if (const uint32_t w = dec.PixelWidth(); w > kMaxDecodeWidth) {
+        fit.InterpolationMode(BitmapInterpolationMode::Fant);
+        fit.ScaledWidth(kMaxDecodeWidth);
+        fit.ScaledHeight(std::max(1u, static_cast<uint32_t>(static_cast<uint64_t>(dec.PixelHeight()) * kMaxDecodeWidth / w)));
+    }
+    auto pixels = co_await dec.GetSoftwareBitmapAsync(BitmapPixelFormat::Bgra8, BitmapAlphaMode::Ignore, fit, ExifOrientationMode::IgnoreExifOrientation, ColorManagementMode::ColorManageToSRgb);
+    Windows::Storage::Streams::InMemoryRandomAccessStream out;
+    auto enc = co_await BitmapEncoder::CreateAsync(BitmapEncoder::BmpEncoderId(), out);
+    enc.SetSoftwareBitmap(pixels);
+    co_await enc.FlushAsync();
+    const uint32_t size = static_cast<uint32_t>(out.Size());
+    out.Seek(0);
+    auto bmp = co_await out.ReadAsync(Windows::Storage::Streams::Buffer(size), size, Windows::Storage::Streams::InputStreamOptions::None);
+    HeifLine::Get().Keep(data, bmp);
+    co_return bmp;
+}
+
 // Reads the header first to check the size (throws above the limit), then hands it to BitmapImage to decode (decodes at a smaller size when the width is above maxWidth). Must be called on the UI thread.
-Windows::Foundation::IAsyncAction DecodeInto(std::shared_ptr<std::vector<uint8_t>> data, uint32_t maxWidth, Decoded& out, bool wantOrient = false) {
+// `wanted`: a slow picture that has to wait for its turn is given up (hresult_canceled) when this says no.
+Windows::Foundation::IAsyncAction DecodeInto(std::shared_ptr<std::vector<uint8_t>> data, uint32_t maxWidth, Decoded& out, bool wantOrient = false, bool tile = false, std::function<bool()> wanted = {}) {
     Windows::Storage::Streams::InMemoryRandomAccessStream ras;
     {
         Windows::Storage::Streams::DataWriter dw(ras);
@@ -139,12 +213,22 @@ Windows::Foundation::IAsyncAction DecodeInto(std::shared_ptr<std::vector<uint8_t
                 if (auto r = props.Lookup(L"System.Photo.Orientation").Value().try_as<Windows::Foundation::IReference<uint16_t>>()) out.orient = r.Value();
         } catch (...) {}
     }
+    // (a transparent picture, or several in one file, still goes the slow way: a BMP has neither)
+    if (out.frames == 1 && decoder.DecoderInformation().CodecId() == Windows::Graphics::Imaging::BitmapDecoder::HeifDecoderId() &&
+        decoder.BitmapAlphaMode() == Windows::Graphics::Imaging::BitmapAlphaMode::Ignore) {
+        auto bmp = co_await HeifCopyAsync(data, decoder, std::move(wanted));
+        ras = Windows::Storage::Streams::InMemoryRandomAccessStream{};
+        co_await ras.WriteAsync(bmp);
+    }
     ras.Seek(0);
     Microsoft::UI::Xaml::Media::Imaging::BitmapImage bi;
     // A very tall picture (under the pixel limit, such as 100 x 1,000,000) would still be taller than the largest texture at
     // that width and could not be shown at all: it is decoded at that height. A long comic strip of a normal height keeps its size.
     const uint64_t hAtWidth = w > maxWidth ? static_cast<uint64_t>(h) * maxWidth / w : h;
+    // a tile of the thumbnail strip (maxWidth = its side): an upright picture is limited by its height, a very wide one fills the short side
+    const uint32_t tileH = !tile || !h ? 0 : w > h * kTileLong ? static_cast<uint32_t>(maxWidth * kTileSliver / kTile) : h > w && h <= w * kTileLong ? maxWidth : 0;
     if (hAtWidth > kMaxTextureSide) bi.DecodePixelHeight(kMaxTextureSide);
+    else if (tileH && h > tileH && static_cast<uint64_t>(w) * tileH / h <= kMaxTextureSide) bi.DecodePixelHeight(tileH);
     else if (w > maxWidth) bi.DecodePixelWidth(maxWidth);
     co_await bi.SetSourceAsync(ras);
     out.image = bi;
@@ -159,6 +243,24 @@ Windows::Foundation::IAsyncAction DecodeInto(std::shared_ptr<std::vector<uint8_t
         // The image is already upright: layout and the status line must use the displayed size, not the stored one
         if (out.bitmapRotated) std::swap(out.w, out.h);
     }
+}
+
+// The shape of a page from the first bytes of its file; throws when they are not enough
+Windows::Foundation::IAsyncAction ReadShape(std::vector<uint8_t> const& data, lycan::PageShape& out) {
+    Windows::Storage::Streams::InMemoryRandomAccessStream ras;
+    Windows::Storage::Streams::DataWriter dw(ras);
+    dw.WriteBytes(array_view<const uint8_t>(data.data(), data.data() + data.size()));
+    co_await dw.StoreAsync();
+    dw.DetachStream();
+    ras.Seek(0);
+    auto decoder = co_await Windows::Graphics::Imaging::BitmapDecoder::CreateAsync(ras);
+    uint32_t w = decoder.PixelWidth(), h = decoder.PixelHeight();
+    try {
+        auto props = co_await decoder.BitmapProperties().GetPropertiesAsync(single_threaded_vector<hstring>({L"System.Photo.Orientation"}));
+        if (props.HasKey(L"System.Photo.Orientation"))
+            if (auto r = props.Lookup(L"System.Photo.Orientation").Value().try_as<Windows::Foundation::IReference<uint16_t>>(); r && r.Value() >= 5 && r.Value() <= 8) std::swap(w, h);
+    } catch (...) {}   // (a format without properties)
+    if (w && h) out = lycan::PageShapeOf(w, h);
 }
 
 struct Cached {
@@ -294,7 +396,7 @@ public:
 
     // Open already: for the same list only change the picture; otherwise switch to the new list
     void Apply(PreviewRequest req) {
-        const bool same = req.archive == req_.archive && req.items.size() == req_.items.size() && !req.items.empty() &&
+        const bool same = req.archive == req_.archive && req.open.shared == req_.open.shared && req.items.size() == req_.items.size() && !req.items.empty() &&
                           req.items.front().entryIndex == req_.items.front().entryIndex && req.items.back().entryIndex == req_.items.back().entryIndex;
         if (same) {
             req_.start = req.start;
@@ -451,11 +553,12 @@ private:
         Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(strip_, lycan::Tr(L"preview.thumbnail_strip"));
         strip_.ItemTemplate(Microsoft::UI::Xaml::Markup::XamlReader::Load(
             L"<DataTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'>"
-            L"<Grid Width='96' Height='82'>"
-            L"<Border CornerRadius='4' Background='#22FFFFFF' Width='92' Height='62' VerticalAlignment='Top' Margin='0,2,0,0'/>"
-            L"<FontIcon x:Name='Ph' Glyph='&#xEB9F;' FontSize='22' Opacity='0.45' VerticalAlignment='Top' Margin='0,20,0,0'/>"
-            L"<Image x:Name='Thumb' Width='92' Height='62' Stretch='UniformToFill' VerticalAlignment='Top' Margin='0,2,0,0'/>"
-            L"<TextBlock x:Name='Cap' FontSize='11' Opacity='0.75' TextTrimming='CharacterEllipsis' VerticalAlignment='Bottom' HorizontalAlignment='Center' MaxWidth='94'/>"
+            L"<Grid Width='96' Height='118'>"
+            L"<Border x:Name='Ph' CornerRadius='4' Background='#22FFFFFF' Width='92' Height='92' VerticalAlignment='Top' Margin='0,2,0,0'>"
+            L"<FontIcon Glyph='&#xEB9F;' FontSize='22' Opacity='0.45'/></Border>"
+            L"<Grid Width='92' Height='92' VerticalAlignment='Top' Margin='0,2,0,0'><Image x:Name='Thumb' HorizontalAlignment='Center' VerticalAlignment='Center'/></Grid>"
+            L"<Border x:Name='Shown' Visibility='Collapsed' CornerRadius='4' BorderThickness='2' BorderBrush='{ThemeResource AccentFillColorDefaultBrush}' Width='96' Height='96' VerticalAlignment='Top'/>"
+            L"<TextBlock x:Name='Cap' FontSize='11' Opacity='0.75' TextTrimming='CharacterEllipsis' VerticalAlignment='Bottom' HorizontalAlignment='Center' MaxWidth='94' Margin='0,0,0,3'/>"
             L"</Grid></DataTemplate>").as<DataTemplate>());
         strip_.ContainerContentChanging([self = weak_from_this()](ListViewBase const&, ContainerContentChangingEventArgs const& a) {
             if (auto s = self.lock()) s->OnTile(a);
@@ -486,7 +589,19 @@ private:
             auto s = self.lock();
             if (!s || s->syncingStrip_) return;
             const int i = s->strip_.SelectedIndex();
-            if (i >= 0 && static_cast<size_t>(i) != s->pos_) s->GoTo(static_cast<size_t>(i));
+            if (i < 0 || static_cast<size_t>(i) == s->pos_) return;
+            const size_t to = s->SpreadMode() ? lycan::SpreadAt(s->shapes_, s->starts_, static_cast<size_t>(i)).first : static_cast<size_t>(i);
+            if (to == static_cast<size_t>(i)) { s->GoTo(to); return; }
+            // the second page of a spread: the spread is shown, and the selection goes to its first page (after the list is done with this
+            // change). The arrow keys of the list come here too: down from the first page means the next spread.
+            const bool key = to == s->pos_ && (GetKeyState(VK_DOWN) < 0 || GetKeyState(VK_RIGHT) < 0);
+            s->dq_.TryEnqueue([self, to, key] {
+                auto s = self.lock();
+                if (!s || s->closed_) return;
+                if (key) { s->SyncStrip(); s->Navigate(+1); }
+                else if (to != s->pos_) s->GoTo(to);
+                else s->SyncStrip();
+            });
         });
         Grid::SetRow(strip_, 1);
         root_.Children().Append(strip_);
@@ -790,7 +905,7 @@ private:
         if (reading_ && !req_.book.empty()) { otherItems_ = std::move(req_.items); req_.items = std::move(req_.book); }
         else if (!reading_) otherItems_ = std::move(req_.book);
         req_.book.clear();
-        fitKind_ = reading_ ? 2 : 0;
+        fitKind_ = 0;
         size_t start = req_.start;
         if (reading_) {   // where this book was left
             if (const size_t at = RestoreReading(); at != SIZE_MAX && at > 0) {
@@ -810,7 +925,10 @@ private:
         thumbs_.clear();
         wanted_.clear();
         HidePair();
-        forceSingle_ = false;
+        shapes_.assign(req_.items.size(), lycan::PageShape::Unknown);
+        starts_.clear();
+        marked_.clear();
+        shownPos_ = SIZE_MAX;
         UpdateReadingUi();
         auto names = single_threaded_observable_vector<Windows::Foundation::IInspectable>();
         // Every item must be a different object: two pictures with the same name (in different folders) boxed as equal
@@ -823,6 +941,7 @@ private:
         pos_ = std::min(start, req_.items.empty() ? size_t{0} : req_.items.size() - 1);
         if (IsVertical()) EnterWebtoon();
         else GoTo(pos_);
+        ScanShapesAsync();
     }
 
     // ---- Reading mode
@@ -832,7 +951,7 @@ private:
         if (reading_) SaveReading();
         if (!otherItems_.empty()) std::swap(req_.items, otherItems_);   // the whole book <-> the folder the preview was opened from
         reading_ = !reading_;
-        fitKind_ = reading_ ? 2 : 0;   // pages: fit the height
+        fitKind_ = 0;   // the whole page is visible: a wide one would only pan with the arrow keys instead of paging
         fitMode_ = true;
         size_t start = 0;
         for (size_t i = 0; i < req_.items.size(); ++i)
@@ -848,7 +967,6 @@ private:
     }
     void CycleSpread() {
         spread_ = (spread_ + 1) % 4;
-        forceSingle_ = false;
         UpdateReadingUi();
         SyncVerticalMode();
         ShowToast(hstring{SpreadName()});
@@ -856,8 +974,7 @@ private:
     // "Shift by one page": a book whose spreads are off by one (a missing cover page, an inserted page)
     void ShiftPage() {
         if (IsVertical()) return;
-        if (pairPos_ != SIZE_MAX) { forceSingle_ = true; HidePair(); Reflow(); }   // this page alone: the next spread starts one later
-        else if (SpreadWanted() && pos_ >= 2) GoTo(pos_ - 1);                       // the page before and this one together
+        if (SpreadWanted()) { lycan::ShiftSpread(shapes_, starts_, pos_); UpdatePair(); }
         ShowToast(hstring{lycan::Tr(L"preview.reading_shift")});
     }
     std::wstring SpreadName() const {
@@ -884,9 +1001,56 @@ private:
         const double w = scroll_.ActualWidth();
         return x < w * 0.3 ? -1 : x > w * 0.7 ? +1 : 0;
     }
-    bool SpreadWanted() {
-        if (!reading_ || rot_ != 0 || spread_ == 1 || spread_ == 3) return false;
+    // The book is read two pages at a time (paging goes by spreads) ...
+    bool SpreadMode() {
+        if (!reading_ || spread_ == 1 || spread_ == 3) return false;
         return spread_ == 2 || scroll_.ActualWidth() > scroll_.ActualHeight();
+    }
+    // ... and they are shown side by side now (a page that is turned is shown alone)
+    bool SpreadWanted() { return SpreadMode() && rot_ == 0; }
+    lycan::Spread ShownSpread() { return SpreadWanted() ? lycan::SpreadAt(shapes_, starts_, pos_) : lycan::Spread{pos_, 1}; }
+    void Learn(size_t idx, uint32_t w, uint32_t h) {
+        if (idx < shapes_.size() && w && h) shapes_[idx] = lycan::PageShapeOf(w, h);
+    }
+    void Learn(size_t idx, Decoded const& d) {
+        int rot = 0;
+        bool mirror = false;
+        OrientationToTransform(EffectiveOrientation(d), rot, mirror);
+        uint32_t w, h;
+        RotDimsFor(rot, d.w, d.h, w, h);
+        Learn(idx, w, h);
+    }
+    void LearnBroken(size_t idx) { if (idx < shapes_.size()) shapes_[idx] = lycan::PageShape::Alone; }   // its message needs the window for itself
+
+    // Which pages go together depends on every wide page before them: reads the sizes of all pages in the background (only the beginning
+    // of each file). A solid archive is not read for this: there the sizes come with the pages that are shown or read ahead.
+    fire_and_forget ScanShapesAsync() {
+        auto self = shared_from_this();
+        const uint32_t scan = ++scanGen_;
+        if (!reading_ || !req_.thumbReads) co_return;
+        std::vector<std::pair<size_t, lycan::PageShape>> found;
+        for (size_t i = 0; i < shapes_.size(); ++i) {
+            if (shapes_[i] != lycan::PageShape::Unknown) continue;
+            const PreviewItem item = req_.items[i];
+            lycan::PageShape shape = lycan::PageShape::Unknown;
+            for (const size_t want : {kHeadBytes, static_cast<size_t>(kMaxThumbSourceBytes)}) {
+                if (want != kHeadBytes && (item.size <= kHeadBytes || item.size > kMaxThumbSourceBytes || !IsImageDecoderAvailable(item.name))) break;
+                co_await resume_background();
+                std::vector<uint8_t> head;
+                const bool ok = readerC_.ReadHead(item.entryIndex, want, head, [self, scan] { return self->scanGen_.load() == scan && !self->closed_; });
+                co_await resume_ui{dq_};
+                if (scan != scanGen_.load() || closed_) co_return;
+                if (!ok) break;
+                try { co_await ReadShape(head, shape); } catch (hresult_error const&) {}   // the size comes later in the file: once more with all of it
+                if (scan != scanGen_.load() || closed_) co_return;
+                if (shape != lycan::PageShape::Unknown) break;
+            }
+            if (shape != lycan::PageShape::Unknown) found.emplace_back(i, shape);
+        }
+        // all at once: the pages on the screen change partners at most one time
+        for (auto const& [i, shape] : found)
+            if (shapes_[i] == lycan::PageShape::Unknown) shapes_[i] = shape;
+        if (!IsVertical()) UpdatePair();
     }
 
     // ---- Webtoon vertical continuous scroll mode (reading_ && spread_ == 3)
@@ -960,10 +1124,7 @@ private:
             webtoonPanel_.Children().Append(slot.box);
         }
         webtoonScroll_.Visibility(Visibility::Visible);
-        syncingStrip_ = true;
-        strip_.SelectedIndex(static_cast<int32_t>(pos_));
-        if (auto item = strip_.SelectedItem()) strip_.ScrollIntoView(item);
-        syncingStrip_ = false;
+        SyncStrip();
         SyncWebtoonHeader();
         if (webtoonScroll_.ActualWidth() > 40) {
             pendingWebtoonScroll_ = SIZE_MAX;
@@ -1126,7 +1287,7 @@ private:
                     OnBytes(pick);
                 }
                 try {
-                    co_await DecodeInto(bytes, kMaxDecodeWidth, d, true);
+                    co_await DecodeInto(bytes, kMaxDecodeWidth, d, true, false, [self, gen] { return self->webtoonGen_.load() == gen && !self->closed_; });
                     if (closed_ || !IsVertical() || gen != webtoonGen_.load() || session != session_) break;
                     cache_[pick].dec = d;
                     Evict();
@@ -1178,15 +1339,14 @@ private:
         }
         if (counter_ && !req_.items.empty()) UpdateCounter();
     }
-    // The page that goes with the one shown: the next page when two pages are wanted, the page shown is not the cover and neither
-    // page is wider than high (a two-page picture stays alone). Called after a page is shown and when the window or the mode changes.
+    // The page that goes with the one shown (lycan/spreads.h). Called after a page is shown, when the window or the mode changes and when
+    // the size of a page became known: the page shown can turn out to be the second one of its spread.
     void UpdatePair() {
-        size_t want = SIZE_MAX;
-        if (SpreadWanted() && !forceSingle_ && hasImage_ && pos_ >= 1 && pos_ + 1 < req_.items.size()) {
-            uint32_t rw, rh;
-            RotDimsFor(TotalRot(), imgW_, imgH_, rw, rh);
-            if (rw <= rh) want = pos_ + 1;
-        }
+        const auto spread = ShownSpread();
+        if (spread.first != pos_) { GoTo(spread.first); return; }
+        MarkShown();
+        // (while another page is loading the old one is still on the screen: it gets no partner)
+        const size_t want = spread.count == 2 && hasImage_ && shownPos_ == pos_ ? pos_ + 1 : SIZE_MAX;
         if (want == SIZE_MAX) {
             if (pairPos_ != SIZE_MAX) HidePair();
             Reflow();
@@ -1207,7 +1367,7 @@ private:
         if (auto it = cache_.find(idx); it != cache_.end() && it->second.dec.image) {
             d = it->second.dec;   // read ahead already (the usual case): no wait at all
         } else {
-            if (item.size > kMaxBytes) co_return;
+            if (item.size > kMaxBytes) { LearnBroken(idx); MarkShown(); co_return; }
             std::shared_ptr<std::vector<uint8_t>> bytes;
             if (auto it = cache_.find(idx); it != cache_.end()) bytes = it->second.bytes;
             if (!bytes) {
@@ -1216,27 +1376,29 @@ private:
                 std::wstring error;
                 const bool ok = readerA_.Read(item.entryIndex, kMaxBytes, *data, [self, g] { return self->pairGen_ == g; }, error);
                 co_await resume_ui{dq_};
-                if (g != pairGen_ || session != session_ || closed_ || !ok) co_return;
+                if (g != pairGen_ || session != session_ || closed_) co_return;
+                if (!ok) { LearnBroken(idx); MarkShown(); co_return; }
                 bytes = data;
                 cache_[idx].bytes = bytes;
                 OnBytes(idx);
             }
             try {
-                co_await DecodeInto(bytes, kMaxDecodeWidth, d, true);
+                co_await DecodeInto(bytes, kMaxDecodeWidth, d, true, false, [self, g] { return self->pairGen_ == g && !self->closed_; });
             } catch (hresult_error const&) {
+                if (g == pairGen_ && session == session_ && !closed_) { LearnBroken(idx); MarkShown(); }
                 co_return;   // a page that cannot be shown: the one shown stays alone
             }
             if (g != pairGen_ || session != session_ || closed_) co_return;
             cache_[idx].dec = d;
             Evict();
         }
-        if (g != pairGen_ || pos_ + 1 != idx) co_return;
+        if (g != pairGen_ || pos_ + 1 != idx || shownPos_ != pos_) co_return;
+        Learn(idx, d);
+        MarkShown();
+        if (ShownSpread().count != 2) co_return;   // a two-page picture: the page shown stays alone, this one comes next on its own
         int br = 0;
         bool mir = false;
         OrientationToTransform(EffectiveOrientation(d), br, mir);
-        uint32_t rw, rh;
-        RotDimsFor(br, d.w, d.h, rw, rh);
-        if (rw > rh) co_return;   // a two-page picture: the page shown stays alone, this one comes next on its own
         pair_.Source(d.image);
         pairW_ = d.w;
         pairH_ = d.h;
@@ -1365,18 +1527,11 @@ private:
             GoTo(static_cast<size_t>(next));
             return;
         }
-        if (reading_) {   // a book: no wrapping around; a spread moves by two pages
-            size_t target;
-            if (d > 0) {
-                const size_t step = pairPos_ != SIZE_MAX ? 2 : 1;
-                if (pos_ + step >= req_.items.size()) { ShowToast(lycan::Tr(L"preview.this_is_last")); return; }
-                target = pos_ + step;
-            } else {
-                if (pos_ == 0) { ShowToast(lycan::Tr(L"preview.this_is_first")); return; }
-                target = pos_ - 1;
-                if (SpreadWanted() && target >= 2) --target;   // the spread before: that page and its partner
-            }
-            GoTo(target);
+        if (reading_) {   // a book: no wrapping around; a spread moves by its pages, whether the second one is loaded already or not
+            const auto s = SpreadMode() ? lycan::SpreadAt(shapes_, starts_, pos_) : lycan::Spread{pos_, 1};
+            if (d > 0 && s.first + s.count >= req_.items.size()) { ShowToast(lycan::Tr(L"preview.this_is_last")); return; }
+            if (d < 0 && s.first == 0) { ShowToast(lycan::Tr(L"preview.this_is_first")); return; }
+            GoTo(d > 0 ? s.first + s.count : s.first - 1);   // (GoTo finds the first page of that spread)
             return;
         }
         const int64_t n = static_cast<int64_t>(req_.items.size());
@@ -1405,7 +1560,8 @@ private:
 
     void GoTo(size_t pos) {
         if (req_.items.empty() || pos >= req_.items.size()) return;
-        forceSingle_ = false;
+        if (SpreadMode()) pos = lycan::SpreadAt(shapes_, starts_, pos).first;
+        if (reading_ && !IsVertical() && pos == pos_ && shownPos_ == pos && hasImage_) { SyncStrip(); return; }   // on the screen already
         // reading across folders (one folder per chapter): say which folder starts
         if (reading_ && pos != pos_ && pos_ < req_.items.size()) {
             const std::wstring folder = FolderOf(req_.items[pos].path);
@@ -1416,10 +1572,7 @@ private:
         }
         if (pos != pos_) dir_ = pos > pos_ ? +1 : -1;
         pos_ = pos;
-        syncingStrip_ = true;
-        strip_.SelectedIndex(static_cast<int32_t>(pos_));
-        if (auto item = strip_.SelectedItem()) strip_.ScrollIntoView(item);
-        syncingStrip_ = false;
+        SyncStrip();
         if (IsVertical()) {
             SyncWebtoonHeader();
             ScrollWebtoonTo(pos_);
@@ -1740,9 +1893,13 @@ private:
         hasImage_ = false;
     }
 
+    // The page at pos_ cannot be shown: the message instead of it
     void ShowMessage(const std::wstring& text) {
+        LearnBroken(pos_);
         EndLoading();
         ClearImages();
+        HidePair();   // (the second page of the spread before)
+        MarkShown();
         msg_.Text(hstring{text});
         msg_.Visibility(Visibility::Visible);
     }
@@ -1759,6 +1916,8 @@ private:
         zoom_ = 1.0;
         uint32_t rw, rh;
         RotDimsFor(br, d.w, d.h, rw, rh);
+        Learn(pos_, rw, rh);
+        pendPos_ = pos_;
         const double z = fitMode_ ? FitZoomFor(rw, rh) : 1.0;
         const int back = front_ ^ 1;
         Image img = Slot(back);
@@ -1854,6 +2013,7 @@ private:
         mirror_ = pendMirror_;
         rot_ = 0;
         hasImage_ = true;
+        shownPos_ = pendPos_;
         EndLoading();
         scroll_.ChangeView(0.0, 0.0, nullptr, true);
         if (reading_) UpdatePair(); else Reflow();
@@ -2212,7 +2372,7 @@ private:
             ok = lycan_app::WriteInto(owner, dest.parent_path(), [&](std::filesystem::path const& where) {
                 const std::filesystem::path out = where / dest.filename();
                 bool ok = false;
-                auto src = lycan::ArchiveSource::Open(archive, open);
+                auto src = lycan::OpenForReading(archive, open);
                 // written next to the target under a temporary name and moved over it, so a failure never damages an existing file
                 std::filesystem::path tmp = out;
                 tmp += L".lycantmp";
@@ -2347,7 +2507,7 @@ private:
             if (folder.empty()) throw lycan::Error(E_FAIL, std::string("no pictures folder"));
             std::error_code ec;
             std::filesystem::create_directories(folder, ec);
-            auto src = lycan::ArchiveSource::Open(archive, open);
+            auto src = lycan::OpenForReading(archive, open);
             std::vector<uint8_t> bytes;
             VecSink vs(bytes, 256ull << 20);
             src->ReadEntry(item.entryIndex, vs);
@@ -2481,7 +2641,7 @@ private:
 
         try {
             Decoded d;
-            co_await DecodeInto(bytes, kMaxDecodeWidth, d, true);
+            co_await DecodeInto(bytes, kMaxDecodeWidth, d, true, false, [self, gen] { return self->gen_.load() == gen && !self->closed_; });
             if (gen != gen_.load() || closed_ || session != session_) co_return;
             cache_[pos].dec = d;
             Evict();
@@ -2531,10 +2691,14 @@ private:
             }
             try {
                 Decoded d;
-                co_await DecodeInto(bytes, kMaxDecodeWidth, d, true);
+                co_await DecodeInto(bytes, kMaxDecodeWidth, d, true, false, [self, epoch] { return self->prefetchEpoch_.load() == epoch && !self->closed_; });
                 if (epoch != prefetchEpoch_ || session != session_ || closed_) co_return;
                 cache_[idx].dec = d;
                 Evict();
+                if (reading_ && !IsVertical()) {
+                    Learn(idx, d);
+                    if (ShownSpread().first != pos_) { UpdatePair(); co_return; }   // a wide page before this one: the spreads moved (GoTo reads ahead anew)
+                }
             } catch (hresult_error const&) {
                 // a picture that cannot be decoded is not cached as decoded; the error is shown when it is reached
             }
@@ -2550,8 +2714,9 @@ private:
         if (auto cap = root.FindName(L"Cap").try_as<TextBlock>()) cap.Text(hstring{req_.items[idx].name});
         auto img = root.FindName(L"Thumb").try_as<Image>();
         auto ph = root.FindName(L"Ph").try_as<UIElement>();
+        if (auto shown = root.FindName(L"Shown").try_as<UIElement>()) shown.Visibility(marked_.count(idx) ? Visibility::Visible : Visibility::Collapsed);
         if (auto it = thumbs_.find(idx); it != thumbs_.end()) {
-            if (img) img.Source(it->second);
+            if (img) SetTile(img, it->second);
             if (ph) ph.Visibility(Visibility::Collapsed);
         } else {
             if (img) img.Source(nullptr);
@@ -2567,12 +2732,44 @@ private:
         ThumbLoop();
     }
 
+    // The whole picture inside the square; of a very long one (a webtoon strip, a panorama) a part
+    static void SetTile(Image const& img, Microsoft::UI::Xaml::Media::Imaging::BitmapImage const& bi) {
+        const double w = bi.PixelWidth(), h = bi.PixelHeight();
+        const bool tall = h > w * kTileLong, wide = w > h * kTileLong;
+        img.Width(tall ? kTileSliver : kTile);
+        img.Height(wide ? kTileSliver : kTile);
+        img.Stretch(tall || wide ? Microsoft::UI::Xaml::Media::Stretch::UniformToFill : Microsoft::UI::Xaml::Media::Stretch::Uniform);
+        img.Source(bi);
+    }
+    // Selects the page shown and frames both pages of a spread
+    void SyncStrip() {
+        syncingStrip_ = true;
+        const auto s = ShownSpread();
+        if (s.count == 2 && s.first + 1 < strip_.Items().Size()) strip_.ScrollIntoView(strip_.Items().GetAt(static_cast<uint32_t>(s.first + 1)));
+        strip_.SelectedIndex(static_cast<int32_t>(pos_));
+        if (auto item = strip_.SelectedItem()) strip_.ScrollIntoView(item);
+        syncingStrip_ = false;
+        MarkShown();
+    }
+    void MarkShown() {
+        std::set<size_t> now;
+        if (const auto s = ShownSpread(); s.count == 2) now = {s.first, s.first + 1};
+        if (now == marked_) return;
+        std::set<size_t> changed = marked_;
+        changed.insert(now.begin(), now.end());
+        marked_ = std::move(now);
+        for (size_t idx : changed)
+            if (auto c = strip_.ContainerFromIndex(static_cast<int32_t>(idx)).try_as<ListViewItem>())
+                if (auto root = c.ContentTemplateRoot().try_as<FrameworkElement>())
+                    if (auto shown = root.FindName(L"Shown").try_as<UIElement>()) shown.Visibility(marked_.count(idx) ? Visibility::Visible : Visibility::Collapsed);
+    }
+
     void ApplyThumb(size_t idx, Microsoft::UI::Xaml::Media::Imaging::BitmapImage const& bi) {
         thumbs_[idx] = bi;
         wanted_.erase(idx);
         if (auto c = strip_.ContainerFromIndex(static_cast<int32_t>(idx)).try_as<ListViewItem>())
             if (auto root = c.ContentTemplateRoot().try_as<FrameworkElement>()) {
-                if (auto img = root.FindName(L"Thumb").try_as<Image>()) img.Source(bi);
+                if (auto img = root.FindName(L"Thumb").try_as<Image>()) SetTile(img, bi);
                 if (auto ph = root.FindName(L"Ph").try_as<UIElement>()) ph.Visibility(Visibility::Collapsed);
             }
     }
@@ -2612,10 +2809,11 @@ private:
             }
             try {
                 Decoded d;
-                co_await DecodeInto(bytes, kThumbWidth, d);
+                co_await DecodeInto(bytes, static_cast<uint32_t>(std::lround(kTile * ScaleF())), d, false, true, [self, session] { return self->session_ == session && !self->closed_; });
                 if (closed_ || session != session_) break;
                 ApplyThumb(pick, d.image);
             } catch (hresult_error const&) {
+                if (closed_ || session != session_) break;
                 wanted_.erase(pick);  // cannot be decoded: keep the placeholder icon
             }
         }
@@ -2690,7 +2888,12 @@ private:
     uint32_t pairW_ = 0, pairH_ = 0;
     std::atomic<uint32_t> pairGen_{0};
     int pairRot_ = 0;
-    bool pairMirror_ = false, forceSingle_ = false;
+    bool pairMirror_ = false;
+    std::vector<lycan::PageShape> shapes_;        // of each page, as far as known
+    std::set<size_t> starts_;                     // "shift by one page": pages that start a spread
+    std::set<size_t> marked_;                     // the tiles with a frame: both pages of the spread shown
+    size_t shownPos_ = SIZE_MAX, pendPos_ = 0;    // the page that is on the screen (pos_ is ahead of it while a page loads) / that waits for the swap
+    std::atomic<uint32_t> scanGen_{0};
     Primitives::ToggleButton readBtn_{nullptr};
     Button dirBtn_{nullptr}, spreadBtn_{nullptr};
     std::wstring bookKey_;                        // the archive as the reading store knows it (path | size | time)
@@ -2777,9 +2980,9 @@ bool IsImageDecoderAvailable(const std::wstring& name) {
 
 bool CanPreviewImage(const std::wstring& name) { return IsPreviewableImageName(name) && IsImageDecoderAvailable(name); }
 
-Windows::Foundation::IAsyncAction DecodePaneImage(std::shared_ptr<std::vector<uint8_t>> data, uint32_t maxWidth, std::shared_ptr<PaneImage> out) {
+Windows::Foundation::IAsyncAction DecodePaneImage(std::shared_ptr<std::vector<uint8_t>> data, uint32_t maxWidth, std::shared_ptr<PaneImage> out, std::function<bool()> wanted) {
     Decoded d;
-    co_await DecodeInto(data, maxWidth, d, true);
+    co_await DecodeInto(data, maxWidth, d, true, false, std::move(wanted));
     if (d.frames > 1 && d.image && !d.webpBytes) d.image.Play();   // a GIF moves in the pane too (an animated WebP shows its first frame)
     out->image = d.image;
     OrientationToTransform(EffectiveOrientation(d), out->rotate, out->mirror);
@@ -2885,13 +3088,14 @@ struct ListThumbs::Impl : std::enable_shared_from_this<Impl> {
             if (!ok) { failed.insert(key); continue; }
             try {
                 Decoded d;
-                co_await DecodeInto(data, r.px, d);
+                co_await DecodeInto(data, r.px, d, false, false, [self, s] { return self->session.load() == s; });
                 if (s != session) break;
                 if (d.frames > 1) d.image.Stop();  // an animation does not play in the list
                 const uint64_t dw = std::min<uint64_t>(d.w, r.px), dh = d.w ? static_cast<uint64_t>(d.h) * dw / d.w : d.h;
                 Put(key, d.image, dw * dh * 4);
                 if (r.done) r.done(d.image);
             } catch (hresult_error const&) {
+                if (s != session) break;
                 failed.insert(key);  // cannot be decoded: keep the original icon
             }
         }

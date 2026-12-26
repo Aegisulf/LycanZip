@@ -34,10 +34,13 @@ add_library(lycan_core STATIC
   $<TARGET_OBJECTS:blake3_obj>
   sevenzip.cpp
   archive_source.cpp
+  localfolder.cpp
+  fileops.cpp
   security.cpp
   extract.cpp
   util.cpp
   encoding.cpp
+  zipcomment.cpp
   compress.cpp
   zstd_stream.cpp
   probe.cpp

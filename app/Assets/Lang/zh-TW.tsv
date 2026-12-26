@@ -14,7 +14,7 @@ main.new_archive	新增壓縮檔	b9ec2a94
 main.choose_files	選擇檔案…	20be8b95
 main.choose_folder	選擇資料夾…	3a95ac72
 main.back	返回	b52b36b7
-main.extract_here	解壓縮到此	5221b51b
+main.extract_here	解壓縮到此處	5221b51b
 main.extract	解壓縮到…	f5015680
 main.add_files_folders_archive_you_can	將檔案或資料夾加入此壓縮檔（也可直接拖曳至此）	b3ba97f0
 main.add_archive	加入到壓縮檔	b17b8c86
@@ -23,7 +23,7 @@ main.add_files	加入檔案…	9fdaa230
 main.add_folder	加入資料夾…	1c0da9c5
 main.new_folder	新增資料夾…	fea7178e
 main.preview	預覽	f1fbb2b4
-main.image_preview	圖形預覽	6c5de6ef
+main.image_preview	圖片預覽	6c5de6ef
 main.audio_preview	音訊預覽	47fea53e
 main.view	檢視	69bd4ef9
 main.list_all	全部列出	04466388
@@ -64,31 +64,31 @@ main.packed	壓縮後	ac9f7c98
 main.modified	修改時間	19a532c8
 main.archive_contents	壓縮檔內容	c451d872
 main.archive_contents_list_icons	壓縮檔內容（清單 / 圖示）	f99fa9aa
-main.extract_selected_items_here	解壓選取項目到此處	7ef75e2c
-main.extract_selected_items	解壓選取項目到…	d48f0e52
+main.extract_selected_items_here	將選取的項目解壓縮到此處	7ef75e2c
+main.extract_selected_items	將選取的項目解壓縮到…	d48f0e52
 main.copy_path	複製路徑	9804556f
 main.clear_selection	取消選取	247fd631
-main.restore_default_settings	還原預設設定	7dc68a00
+main.restore_default_settings	還原預設值	7dc68a00
 main.settings_tabs	設定分頁	bd140503
 main.general	基本	9239ee2c
 main.compression	壓縮	46ead404
 main.file_explorer	檔案總管	700869dc
-main.shortcuts	快速鍵	90c93523
+main.shortcuts	鍵盤快速鍵	90c93523
 main.about	關於	6b21fb79
 main.appearance	外觀	41def7a0
 main.language	語言	89b86ab0
 main.interface_language_restart	介面語言。變更後需重新啟動 LycanZip。	522335fd
-main.saved_takes_effect_after	已儲存，重新啟動後生效。	636c48e5
-main.follow_system	跟隨系統	1b16bcb0
+main.saved_takes_effect_after	已儲存，重新啟動後生效	636c48e5
+main.follow_system	使用系統設定	3af274f1
 main.theme	主題	a797e309
-main.follow_system_fixed_light_dark	跟隨系統，或固定為淺色 / 深色 / 高對比	595f2484
+main.follow_system_fixed_light_dark	使用系統設定，或固定為淺色 / 深色 / 高對比	6d4c508f
 main.light	淺色	a36ef8ab
 main.dark	深色	ae1ef014
 main.high_contrast_black	高對比（黑底）	c341a6f4
-main.accent_color	主題色	e49578ed
-main.accent_color_buttons_selection	按鈕、選取項目、進度和連結所用的強調色。「跟隨系統」會使用 Windows 的強調色。	b47a1f66
+main.accent_color	輔色	e49578ed
+main.accent_color_buttons_selection	按鈕、選取項目、進度和連結所用的輔色。「使用系統設定」會採用 Windows 的輔色。	31784f11
 main.background	背景	64dd60fe
-main.full_gradient_plus_moonlit_scene	完整：漸層與首頁的月夜場景。僅漸層：僅顯示背景色。關閉：使用系統材質（Mica）。漸層會依主題色與深色 / 淺色而變化。	142c9f0e
+main.full_gradient_plus_moonlit_scene	完整：漸層與首頁的月夜場景。僅漸層：僅顯示背景色。關閉：使用系統材質（Mica）。漸層會依輔色與深色 / 淺色而變化。	142c9f0e
 main.full	完整	10b28a8c
 main.gradient_only	僅漸層	aad06254
 main.close	關閉	bbfa773e
@@ -117,8 +117,8 @@ main.temporary_folder	暫存資料夾	f9b015fa
 main.used_when_opening_files_from	開啟壓縮檔中的檔案、拖曳，以及開啟與壓縮 tar.gz 等需要暫存時使用。預設為系統的暫存資料夾。不建議放在網路或隨身碟（速度慢）。	768d718e
 main.choose	選擇…	349ac8fb
 main.choose_temporary_folder	選擇暫存資料夾	ce762b1e
-main.reset	恢復預設	44c57abd
-main.reset_temporary_folder	暫存資料夾恢復預設	e7a126ec
+main.reset	還原預設值	44c57abd
+main.reset_temporary_folder	將暫存資料夾還原為預設值	e7a126ec
 main.clear_temporary_files	清除暫存	242e5902
 main.extraction	解壓縮	2552a425
 main.when_file_with_same_name_already	目的地已有同名檔案時	6310186a
@@ -128,7 +128,7 @@ main.ask_me	詢問我	10a8fd63
 main.skip	略過	3da47453
 main.overwrite	覆寫	0625c54e
 main.rename_automatically	自動重新命名	eaecf2b5
-main.when_extracting_here	按「解壓縮到此」時	85622c6d
+main.when_extracting_here	按「解壓縮到此處」時	85622c6d
 main.automatic_single_top_level_folder	自動判斷：內容僅有一個資料夾時直接解壓縮至目前位置，否則建立「檔名」資料夾。另外兩種可使用按鈕旁的箭頭選取。	18b0d690
 main.automatic_recommended	自動判斷（建議）	a068f350
 main.do_not_create_folder	不建立資料夾	c4f1ccef
@@ -139,7 +139,7 @@ main.open_folder_when_done	完成後開啟資料夾	a3de0246
 main.skip_macos_metadata_when	解壓縮時略過 macOS 中繼資料	0ad03852
 main.macosx_folder_files_starting_with	在 Mac 上建立的壓縮檔中，__MACOSX 資料夾、以 ._ 開頭的檔案與 .DS_Store 在 Windows 上沒有用途。略過後將不會解壓縮這些項目，也不影響「單一資料夾」的判斷。	55d759da
 main.keep_files_have_data_error	保留有資料錯誤的檔案	a8ffe63f
-main.when_archive_damaged_cut_off_what	壓縮檔損毀或不完整時，保留可解壓縮的部分（圖片、影片與文字通常仍可使用），完成訊息會列出有錯誤的檔案。關閉時會刪除有錯誤的檔案。密碼錯誤、取消或磁碟空間不足時，一律刪除。	bf3654cc
+main.when_archive_damaged_cut_off_what	壓縮檔損毀或不完整時，保留可解壓縮的部分（圖片、影片與文字通常仍可使用），完成訊息會列出有錯誤的檔案。關閉時會刪除有錯誤的檔案。密碼不正確、取消或磁碟空間不足時，一律刪除。	bf3654cc
 main.ask_before_deleting_archive	刪除壓縮檔前先確認	1571593e
 main.ask_once_when_delete_archive	在資料夾樹頂端的壓縮檔上選取「刪除壓縮檔」時，先詢問一次（移至資源回收筒）。關閉後將直接刪除，並回到首頁。	91b986fd
 main.ask_before_deleting_items_from	從壓縮檔刪除項目前先確認	887aebad
@@ -156,7 +156,7 @@ main.warn_before_opening_programs_short	開啟程式前警告	a2f7b94b
 main.what_extract_when_opening_program	開啟程式時解壓縮的範圍	0315b5cf
 main.programs_often_need_files_next	程式通常需要同一資料夾中的檔案（DLL、資料檔）。選取「同資料夾」時，會連同子資料夾一起解壓縮至暫存資料夾，再執行程式。	4122dec3
 main.files_same_folder_recommended	同資料夾的檔案（建議）	75241d55
-main.extract_only_file	只解壓這個檔案	88665a9b
+main.extract_only_file	只解壓縮此檔案	88665a9b
 main.close_window_automatically_after	右鍵動作完成後自動關閉視窗	da7d1f80
 main.when_you_extract_compress_from	從右鍵選單解壓縮或壓縮時，全部成功後自動關閉小視窗。關閉此選項可保留視窗以檢視結果。	17b6bcbc
 main.default_format	預設格式	8cb4e197
@@ -195,7 +195,7 @@ main.stream_files_when_dragging_them_out	拖出檔案時直接串流	51bfaabc
 main.image_preview_heading	圖片預覽	6c5de6ef
 main.double_clicking_image	按兩下圖片檔時	172ce1b9
 main.what_happens_when_you_double_click	在壓縮檔中按兩下（或按 Enter）圖片檔時的開啟方式。可隨時從右鍵選單選擇另一種方式。	a9d91a70
-main.open_image_preview	在圖形預覽開啟	73779e96
+main.open_image_preview	在圖片預覽開啟	73779e96
 main.open_with_associated_app	以關聯程式開啟	dfc8591f
 main.when_audio_file_double_clicked	按兩下音訊檔時	a45d93b9
 main.how_audio_file_inside_archive	在壓縮檔中按兩下（或按 Enter）音訊檔時的開啟方式。可隨時從右鍵選單選擇另一種方式。	4e092015
@@ -243,7 +243,7 @@ main.format_mode	格式與模式	4b4d4074
 main.format	格式	041a5dec
 main.zip_most_compatible_7z_compresses	ZIP 最通用；7z 壓縮率高且可加密檔名；TAR 系列常見於 Linux / macOS。	ca896635
 main.mode	模式	a7b93d21
-main.no_need_understand_parameters_just	無須了解各項參數，選擇適合的取向即可。	be399537
+main.no_need_understand_parameters_just	無須了解各項參數，選擇適合的取向即可	a68236c8
 main.volume_label_optional	磁碟標籤（選填）	da788598
 main.file_name_by_default	預設用檔名	7ce76df4
 main.volume_label	磁碟標籤	ac51eb2d
@@ -253,22 +253,22 @@ main.protection	保護	0f8cc4f3
 main.password_optional	密碼（選填）	408255ed
 main.password	密碼	8be3c943
 main.re_enter_password	再次輸入密碼	aefce7f7
-main.show_password_keep_checked_when	顯示密碼（輸入中文等字元時，請保持勾選）	87f14436
+main.show_password_keep_checked_when	顯示密碼（輸入中文等字元時，請保持選取）	87f14436
 main.show_password	顯示密碼	044b852f
 main.encrypt_file_names_too_7z_only	連檔名一起加密（僅 7z）	d41e19ce
 main.encrypt_file_names	加密檔名	dd32ed5f
-main.new_archive_read_once_after	完成後自動讀取新的壓縮檔，確認內容無誤。	cae26887
+main.new_archive_read_once_after	完成後自動讀取新的壓縮檔，確認內容無誤	cae26887
 main.advanced_options	進階選項	63c9e0ba
 main.rarely_needed_leave_defaults_if	一般情況下無須變更。如不確定，請維持預設值。	b7a59502
 main.compression_method	壓縮方法	9d0a4081
-main.auto_picks_by_format_mode_deflate	「自動」會依格式與模式選擇（ZIP 使用 Deflate，7z 使用 LZMA2）。	d621daf6
+main.auto_picks_by_format_mode_deflate	「自動」會依格式與模式選擇（ZIP 使用 Deflate，7z 使用 LZMA2）。	962ba32f
 main.compression_level	壓縮等級	bd95ecae
 main.overrides_level_mode_store_only	覆寫「模式」的預設等級。「僅儲存」不壓縮，僅將檔案存入壓縮檔。	0605216f
 main.dictionary_size	字典大小	b45d8fe0
 main.larger_usually_compresses_better	數值越大，壓縮率越好，但壓縮與解壓縮時需要的記憶體也越多。僅適用於 LZMA / LZMA2 / PPMd。	1b67795e
 main.word_size	字組大小	b40db3a8
 main.larger_usually_compresses_better_but_slower_ppmd_model_order	數值越大，壓縮率通常越好，但速度較慢。對 PPMd 而言，此值為模型階數。	5f25893d
-main.solid_block	結實區塊	afb6cd9f
+main.solid_block	固實區塊	afb6cd9f
 main.compress_several_files_as_one	將多個檔案視為一個連續的資料進行壓縮（僅 7z）。檔案越相似，體積越小，但單獨解壓縮某個檔案時需要讀取較多資料。	779cfd97
 main.store_files_compressed_already	略過已壓縮的檔案	050996e6
 main.photos_music_video_archives_other	照片、音樂、影片、壓縮檔等已壓縮的檔案（64 KB 以上）會直接儲存，不再重複壓縮。速度較快，體積幾乎相同，且 7z 中的圖片仍可使用縮圖檢視（僅 ZIP / 7z）。	d10ed811
@@ -335,8 +335,8 @@ main.free	{0}（剩餘 {1}）	43a497f5
 main.no_other_local_disk_has_enough	沒有其他剩餘空間足夠的本機磁碟。請選擇其他資料夾、清出空間，或改用 zip / 7z 格式（不需要暫存）。	067eee04
 main.network_removable_drive_temporary_files_will_be_slow	這是網路磁碟或卸除式磁碟，暫存檔的速度較慢。	fb869f7f
 main.choose_another_folder	選擇其他資料夾…	dede39e2
-main.always_use_temporary_location	以後都用這個暫存位置	74fed9dd
-main.use_location_try_again	使用這個位置並重試	8c4ca207
+main.always_use_temporary_location	一律使用此暫存位置	74fed9dd
+main.use_location_try_again	使用此位置並重試	8c4ca207
 main.chosen	自選：{0}	1888501e
 main.tasks_still_running	仍有工作進行中	5071b7ce
 main.still_unfinished_closing_now	仍有 {0} 個工作尚未完成。現在關閉會取消這些工作，未完成的輸出可能不完整。	438e1616
@@ -346,7 +346,7 @@ main.integrity_test	完整性測試	911e049a
 main.lycanzip_closed_unexpectedly_at	LycanZip 在 {0} 意外結束。	00a441fb
 main.open_at_time	當時已開啟 {0} 個壓縮檔：	2d012cbd
 main.not_finished	有 {0} 個工作尚未完成：	f6add7bc
-main.destination_extraction_may_contain	解壓縮的目的地可能留有不完整的檔案，請自行檢查。	3f2bf8f0
+main.destination_extraction_may_contain	解壓縮的目的地可能留有不完整的檔案，請自行檢查。	b27a3fd3
 main.removed_unfinished_compression	已清除 {0} 個未完成的壓縮暫存檔。	b7eb9a2b
 main.crash_report_including_memory_dump	當機記錄（含記憶體傾印）位於：{0}\n與他人分享前請注意，傾印可能包含檔案路徑與程式記憶體中的內容。	7d581963
 main.lycanzip_closed_unexpectedly_last	LycanZip 上次意外結束	c3563d24
@@ -357,10 +357,10 @@ main.open_first	開啟前 {0} 個	0fc9e2e0
 main.open_all	全部開啟（{0} 個）	29644d48
 main.open_only_first	只開啟前 {0} 個	8583caf5
 main.later_volume_split_archive	這是分割壓縮檔的後續分卷	a9f41e5f
-main.volume_split_archive_one_volume	「{0}」是分割壓縮檔的第 {1} 卷，只開啟這一卷無法看到完整的內容。要開啟第一卷「{2}」嗎？	89b33ec6
+main.volume_split_archive_one_volume	「{0}」是分割壓縮檔的第 {1} 卷，只開啟此分卷無法檢視完整的內容。要開啟第一卷「{2}」嗎？	89b33ec6
 main.open_first_volume	開啟第一卷	688511ad
-main.open_volume_anyway	仍開啟這一卷	bd4d8d54
-main.first_volume_was_not_found_only	找不到第一卷「{0}」，只能看到這一卷的部分內容。	4c778d63
+main.open_volume_anyway	仍要開啟此分卷	bd4d8d54
+main.first_volume_was_not_found_only	找不到第一卷「{0}」，只能檢視此分卷的部分內容。	4c778d63
 main.moonlight	月光	f61a85a3
 main.blood_moon	血月	a5c48a63
 main.amber_eyes	琥珀眼	e270f95b
@@ -374,13 +374,13 @@ main.already_lycanzip	　✓ 已是 LycanZip	3e869938
 main.not_registered_yet_turn_on_switch	\n\n尚未註冊。請先開啟上方的選項。	fd8f8732
 main.cannot_update_file_associations	無法更新檔案關聯	fc71ec5a
 main.registered	已註冊	a844fcf8
-main.lycanzip_can_now_handle_archives	LycanZip 現在可處理壓縮檔。\n\nWindows 不允許程式自行變更預設應用程式。請選取「開啟預設應用程式設定」，並在清單中為所需的格式選擇 LycanZip。	0e2f1128
+main.lycanzip_can_now_handle_archives	LycanZip 現在可處理壓縮檔。\n\nWindows 不允許程式自行變更預設應用程式。請選取「開啟預設應用程式設定」，並在清單中為所需的格式選擇 LycanZip。	d13a4465
 main.cannot_open_settings	無法開啟設定	2bf2a15a
 main.please_open_settings_apps_default	請手動開啟「設定 → 應用程式 → 預設應用程式」。	9c106eb2
 main.menu_add_to_archive	加入壓縮檔…	2cdc38ad
 main.compress_name_format	壓縮成「名稱.格式」	9b854df6
-main.compress_each_separately_when	分別壓縮（選了多個項目時）	c6a4a30f
-main.compress_with_preset	用範本壓縮	851cb07a
+main.compress_each_separately_when	分別壓縮（選取多個項目時）	c6a4a30f
+main.compress_with_preset	使用範本壓縮	851cb07a
 main.other_formats_tar_gz_tar_xz	其他格式（tar.gz / tar.xz / tar.bz2）	e3e3048c
 main.encrypted_archive	加密壓縮…	284a3b16
 main.open_contents_with_lycanzip_exe	以 LycanZip 開啟內容（.exe、.docx、.jar 等）	ac38e546
@@ -388,8 +388,8 @@ main.hash_values_menu_files_archives	計算雜湊值…（檔案和壓縮檔的�
 main.open	開啟	cf9b7706
 main.menu_extract_here	解壓縮到此處	5221b51b
 main.extract_folders_same_name	解壓縮到同名資料夾	96adc4e4
-main.extract_recent_folder	解壓縮到最近用過的位置	6fb3e506
-main.extract_all_into_one_folder_when	多個壓縮檔合併解壓（選了多個壓縮檔時）	ca375cec
+main.extract_recent_folder	解壓縮到最近使用的位置	6fb3e506
+main.extract_all_into_one_folder_when	多個壓縮檔合併解壓縮（選取多個壓縮檔時）	ca375cec
 main.context_menu_entries	右鍵選單的項目	3cfa8784
 main.choose_which_entries_shown_change	選擇要顯示的項目。變更會在下次開啟右鍵選單時生效，無須重新註冊。	f0265dc5
 main.format_second_compress_entry	第二個「壓縮成」的格式	5ab68322
@@ -398,35 +398,35 @@ main.compress_first_format	壓縮成（第一個格式）	5edc11a7
 main.compress_second_format	壓縮成（第二個格式）	2ced4124
 main.files_folders	檔案與資料夾	154f56c1
 main.archives	壓縮檔	a50710e7
-main.templates_compress_with_template	「用範本壓縮」清單中的範本	7eb07671
+main.templates_compress_with_template	「使用範本壓縮」清單中的範本	7eb07671
 main.cannot_update_right_click_menu	無法更新右鍵選單	41826d22
 main.pc_not_running_windows_11_there	此電腦不是 Windows 11，沒有新式右鍵選單。	92fac2bb
 main.version_has_no_signed_menu_package	此版本尚未提供已簽署的選單套件，目前無法啟用。	e2d429cd
-main.store_explorer_note	這是 Microsoft Store 版。右鍵選單與檔案類型是套件的一部分：安裝時由 Windows 加上、解除安裝時由 Windows 移除，所以這裡不需要另外登錄。\n• 右鍵選單：Windows 11 在新式選單與「顯示其他選項」裡，Windows 10 在一般的右鍵選單裡。用下面的開關顯示或隱藏，再往下的清單可以選擇要顯示哪些項目。\n• 檔案類型：LycanZip 會出現在壓縮檔的「開啟檔案」清單裡。要設成預設程式只能由你在 Windows 設定裡選擇（「開啟預設應用程式設定」）。	c2fd0d80
+main.store_explorer_note	這是 Microsoft Store 版。右鍵選單與檔案類型是套件的一部分：安裝時由 Windows 加入，解除安裝時由 Windows 移除，因此無須在此另外註冊。\n• 右鍵選單：在 Windows 11 中，位於新式選單與「顯示其他選項」；在 Windows 10 中，位於一般的右鍵選單。使用下方的開關顯示或隱藏，並可在開關下方的清單中選擇要顯示的項目。\n• 檔案類型：LycanZip 會出現在壓縮檔的「開啟檔案」清單中。只有您可以在 Windows 設定中將其設為預設應用程式（「開啟預設應用程式設定」）。	cdcd157d
 main.status_built_in	已內建	6b0c36de
 main.setup_skipped	已略過設定	779afd28
 main.you_can_change_everything_later	之後可在「設定」中變更。\n\n右鍵選單與檔案關聯尚未啟用。如有需要，請至「設定」的「檔案總管」頁面自行啟用。	754fa5fa
 main.right_click_menu	右鍵選單	5c5bc6a1
 main.windows_11_right_click_menu	Windows 11 右鍵選單	02d79a93
-main.some_things_could_not_be_set	部分項目設定失敗	6bb5c1e3
+main.some_things_could_not_be_set	無法設定部分項目	6bb5c1e3
 main.you_can_try_again_on_settings	稍後可在設定頁面重試。	c8f33bba
-main.language_changes_after_lycanzip	變更語言後需重新啟動 LycanZip。	ff26419c
-main.status_on	已啟用。	8ec3f656
-main.status_off	未啟用。	f4d4f25d
+main.language_changes_after_lycanzip	變更語言後需重新啟動 LycanZip	ff26419c
+main.status_on	已啟用	8ec3f656
+main.status_off	未啟用	f4d4f25d
 main.could_not_add_windows_11_context	無法加入 Windows 11 右鍵選單	16b597e8
 main.could_not_remove_windows_11	無法移除 Windows 11 右鍵選單	a7e0b507
 main.added	已加入	b68734c2
 main.if_menu_does_not_show_up	若右鍵選單尚未出現，請重新啟動檔案總管（工作管理員 → Windows 檔案總管 → 重新啟動），或登出後再登入。	c27ce2d5
 main.lycanzip_was_moved	選單指向另一份 LycanZip	7a919664
-main.still_point_old_folder_so_right	{0}目前指向另一份 LycanZip（或它原本的位置），因此在壓縮檔上按右鍵或按兩下時，不會使用這一份。要改用這一份嗎？\n\n目前使用：{2}\n這一份：{1}	1b1d1b87
+main.still_point_old_folder_so_right	{0}目前指向另一份 LycanZip（或其原本的位置），因此在壓縮檔上按右鍵或按兩下時，不會使用這一份。要改用這一份嗎？\n\n目前使用：{2}\n這一份：{1}	1b1d1b87
 main.use_current_folder	改用這一份	996267fc
 main.do_not_remind_me_again	不再提醒	f66139f0
 main.later	稍後	56e2f5d3
 main.could_not_update_windows_11	無法更新 Windows 11 右鍵選單	eb3bef67
 main.updated	已更新	f2f8570d
 main.if_menu_does_not_show_up_yet_restart_file_explorer_sign_out	若右鍵選單尚未出現，請重新啟動檔案總管，或登出後再登入。	107e9c10
-main.restore_default_settings_title	還原預設設定？	d97b50c9
-main.defaults_theme_accent_color	主題、主題色、背景、檢視、解壓縮與壓縮的預設值都會還原為初始狀態。右鍵選單與檔案關聯屬於系統設定，不會變更。	7b89291d
+main.restore_default_settings_title	要還原預設值嗎？	d97b50c9
+main.defaults_theme_accent_color	主題、輔色、背景、檢視、解壓縮與壓縮的預設值都會還原為初始狀態。右鍵選單與檔案關聯屬於系統設定，不會變更。	7b89291d
 main.restore	還原	3cbe6d6b
 main.msix_package_settings_templates	MSIX 套件：設定、範本與記錄儲存在此套件專屬的資料夾中，無法切換。	7430001e
 main.portable_mode_settings_templates	可攜式模式：設定、範本、當機報告與記錄都儲存在程式資料夾中，可將整個資料夾隨身攜帶。	4a5534fd
@@ -443,13 +443,13 @@ main.settings_templates_copied_user	設定檔與範本會複製到使用者資�
 main.if_new_place_has_settings_files	若新位置已有設定檔，會先重新命名為 .bak 保留，接著 LycanZip 會重新啟動。	331623d5
 main.switch_restart	切換並重新啟動	0af9174e
 main.could_not_switch	無法切換	dc903253
-main.new_place_cannot_be_written	無法寫入新位置。	922ca063
-main.copying_settings_failed	複製設定檔失敗。	7cf94c4d
+main.new_place_cannot_be_written	無法寫入新位置	922ca063
+main.copying_settings_failed	無法複製設定檔	7cf94c4d
 main.flag_file_portable_mode_lycanzip	無法建立或刪除可攜式模式的旗標檔（LycanZip.portable）。	7e4a9017
 main.release_process	放開即可處理	0b69ba01
 main.password_required	需要密碼	b9a6ccd9
-main.wrong_password_please_try_again	密碼不正確，請再試一次。	0cb4d870
-main.file_format_unrecognized_file_damaged	無法辨識檔案格式，或檔案已損毀。	ba46df31
+main.wrong_password_please_try_again	密碼不正確，請再試一次	0cb4d870
+main.file_format_unrecognized_file_damaged	無法辨識檔案格式，或檔案已損毀	ba46df31
 main.solid_archive	　·　固實壓縮	06afd404
 main.encrypted	　·　已加密	6a7165de
 main.filename_encoding_uncertain	檔名編碼不確定	b637fd26
@@ -457,17 +457,17 @@ main.filename_encoding_detected	已自動偵測檔名編碼	c41d79fe
 main.currently_using_if_file_names_look	目前使用 {0}。若檔名顯示為亂碼，請在右上角切換編碼。	0e4991b7
 main.found_matching_including	找到 {0} 個符合「{1}」的項目（含子資料夾）	4962ec29
 main.list_all_suffix	（全部列出）	c0df9304
-main.image_thumbnails_on_but_double	已啟用圖片縮圖，但{0}。可按兩下圖片以進入預覽。	8f08dad3
-main.archive_solid_so_no_thumbnails	此壓縮檔為固實壓縮檔，不產生縮圖（讀取一張圖片須先解壓縮前面的資料）	3d10c64f
-main.archive_format_cannot_read_single	此壓縮檔格式無法單獨讀取一張圖片，因此不產生縮圖	dd45aa8f
+main.no_thumbnails	不顯示縮圖	c2375994
+main.archive_solid_so_no_thumbnails	固實壓縮檔不顯示縮圖，因為讀取一張圖片須先解壓縮前面的資料。按兩下圖片即可預覽。	2334d928
+main.archive_format_cannot_read_single	此格式無法單獨讀取一張圖片，因此不顯示縮圖。按兩下圖片即可預覽。	76424bbd
 main.show_image_thumbnails_icon_view_not_supported_by_archive	圖示檢視顯示圖片縮圖（此壓縮檔不支援：{0}）	7b2d680e
 main.solid_compression	固實壓縮	d4b061ba
 main.format_limitation	格式限制	77990b7f
 main.selected	已選 {0} 項（{1}）	473c83af
-main.opened_with_associated_app_instead	「{0}」：{1}，已改用關聯程式開啟。	a21d068c
+main.opened_with_associated_app_instead	「{0}」：{1}，已改用關聯程式開啟	a21d068c
 main.cannot_open	無法開啟	2d89e8d4
 main.file_s_name_unsafe_was_rejected	此檔案的名稱不安全，已拒絕處理：{0}	cf8dc0a1
-main.run_program	要執行這個程式嗎？	46ca4a8c
+main.run_program	要執行此程式嗎？	46ca4a8c
 main.comes_from_archive_will_run	「{0}」來自壓縮檔，開啟後將執行程式。請確認此壓縮檔的來源可信。	10f4b5fe
 main.which_files_should_be_extracted	要解壓縮哪些檔案？	1229b4ee
 main.needed_when_program_uses_files	程式需要同一資料夾中的檔案（DLL、資料檔）才能正常執行	8b6ce301
@@ -476,31 +476,31 @@ main.do_not_warn_again_can_be	不再警告（可在設定中重新開啟）	bec2
 main.extract_run	解壓縮並執行	981f5190
 main.folder_large	資料夾很大	2e4d06e1
 main.folder_program_extract_all	此程式所在的資料夾共 {0}。要全部解壓縮至暫存資料夾嗎？	d10693c7
-main.extract_whole_folder	解壓整個資料夾	4f31642e
-main.temporary_folder_not_found	找不到暫存資料夾。	79302ba5
+main.extract_whole_folder	解壓縮整個資料夾	4f31642e
+main.temporary_folder_not_found	找不到暫存資料夾	79302ba5
 main.global	全域	5f1184f7
 main.open_archive_on_new_archive_page	開啟壓縮檔（新增壓縮檔頁面中：加入檔案）	a4518fd3
 main.new_archive_choose_files	新增壓縮檔（選擇檔案）	b9c7a9ba
 main.new_archive_choose_folder	新增壓縮檔（選擇資料夾）	6605bd77
 main.open_close_settings	開啟 / 關閉設定	e0ce3034
 main.go_back_close_current_page	返回 / 關閉目前頁面（設定、新增壓縮檔）；取消選取	6a8d6fc4
-main.show_collapse_task_panel	顯示 / 收合任務面板	72198a66
+main.show_collapse_task_panel	顯示 / 收合工作面板	72198a66
 main.clear_finished_tasks	清除已完成的工作	f74ece90
 main.paste_files_folders_new_archive	貼上檔案和資料夾（新增壓縮檔頁面：加入來源；壓縮檔檢視：加入目前的資料夾）	0bf8a669
 main.open_selected_item_file_enter	開啟選取的項目（檔案 / 進入資料夾）	ef8adbe5
-main.rename_selected_item_zip_7z_tar	重新命名選取的項目（ZIP、7z、tar 可以直接修改）	69f94962
+main.rename_selected_item_zip_7z_tar	重新命名選取的項目（ZIP、7z、tar 可直接修改）	69f94962
 main.delete_selected_items_from_archive	從壓縮檔刪除選取的項目	375cf716
-main.extract_here_only_selected_items	解壓縮到此（有選取時只解壓選取項目）	04e856b3
-main.extract_only_selection_when	解壓縮到…（有選取時只解壓選取項目）	6d103e1a
-main.image_preview_selected_image_first	圖形預覽（選取的圖片，沒有選取就從第一張開始）	f69ab870
-main.audio_preview_selected_audio_file	音訊預覽（選取的音訊，沒有選取就從第一首開始）	9c2bf077
-main.properties_with_nothing_selected	內容（沒有選取項目時是壓縮檔資訊）	ca0275f1
+main.extract_here_only_selected_items	解壓縮到此處（有選取時只解壓縮選取的項目）	04e856b3
+main.extract_only_selection_when	解壓縮到…（有選取時只解壓縮選取的項目）	6d103e1a
+main.image_preview_selected_image_first	圖片預覽（選取的圖片；未選取時從第一張開始）	f69ab870
+main.audio_preview_selected_audio_file	音訊預覽（選取的音訊；未選取時從第一首開始）	9c2bf077
+main.properties_with_nothing_selected	內容（未選取項目時為壓縮檔資訊）	ca0275f1
 main.view_details	檢視：詳細資料	9e796f77
 main.view_list	檢視：清單	f4dbfacf
 main.view_icons	檢視：圖示	8c3db71f
 main.list_all_flatten_all_levels	全部列出（展平所有層級）	529ca6af
 main.show_hide_folder_tree	顯示 / 隱藏資料夾樹	c5494f49
-main.close_archive_return_home_page	關閉壓縮檔，回到首頁	04638611
+main.close_archive_return_home_page	關閉壓縮檔並返回首頁	04638611
 main.new_archive_page	新增壓縮檔頁面	f947afdb
 main.save_as_new_template	另存為新範本	17ba4ccc
 main.image_preview_window	圖片預覽視窗	ec61a865
@@ -519,7 +519,7 @@ main.image_info_size_format_photo_info	圖片資訊（尺寸、格式、拍攝�
 main.menu_button_at_top_right_right	選單（右上角的「⋯」按鈕，或在圖片上按右鍵）：包含以上動作與圖片資訊	ee9b5c43
 main.right_click	右鍵	602314c6
 main.close_leaves_full_screen_first	關閉（全螢幕時先離開全螢幕）	55020fc9
-main.dialogs	對話框	0fd66db1
+main.dialogs	對話方塊	0fd66db1
 main.ok_cancel	確定 / 取消	00e849be
 main.open_archive_ctrl_o	開啟壓縮檔（Ctrl+O）	12c2f60d
 main.new_archive_ctrl_n	新增壓縮檔（Ctrl+N）	d8dca725
@@ -535,9 +535,9 @@ main.self_extracting_archive	這是自解壓縮檔嗎？	2ffbf2b6
 main.contains_compressed_data_format	「{0}」內含壓縮資料（格式：{1}）。\n\n開啟內容會列出其中的檔案，不會執行此程式。	3a8b37b3
 main.open_contents	開啟內容	664328f0
 main.add_to_archive_title	加入壓縮檔	b17b8c86
-main.no_images_preview	沒有可以預覽的圖片	db66f618
-main.there_no_images_current_folder	目前的資料夾（或搜尋結果）中沒有圖片。	558dab0e
-main.no_audio_preview	沒有可以預覽的音訊	929bfe99
+main.no_images_preview	沒有可預覽的圖片	db66f618
+main.there_no_images_current_folder	目前的資料夾（或搜尋結果）中沒有圖片	558dab0e
+main.no_audio_preview	沒有可預覽的音訊	929bfe99
 main.there_no_audio_files_current	目前的資料夾（或搜尋結果）中沒有音訊檔案。	10df04a2
 main.cannot_preview_use_open_with	無法預覽「{0}」：{1}。請從右鍵選單選取「以關聯程式開啟」。	32b8bd8e
 main.sort_by	排序方式	a2a5bdec
@@ -556,28 +556,28 @@ main.delete_archive	刪除壓縮檔…	82ce5b59
 main.delete_archive_title	刪除壓縮檔？	0eb59598
 main.move_archive_recycle_bin_you_can	要將此壓縮檔移至資源回收筒嗎？可從資源回收筒還原。	88413552
 main.drive_archive_has_no_recycle_bin	⚠ 此壓縮檔所在的磁碟無法使用資源回收筒，刪除後將無法還原。	541c1b51
-main.delete_without_asking_from_now_on	以後直接刪除，不再詢問	02d8001c
-main.move_recycle_bin	移到資源回收筒	9176708b
+main.delete_without_asking_from_now_on	之後直接刪除，不再詢問	02d8001c
+main.move_recycle_bin	移至資源回收筒	9176708b
 main.delete_permanently	永久刪除	e63b5153
 main.archive_could_not_be_deleted	無法刪除壓縮檔	28085c64
 main.file_may_be_use_by_another	檔案可能正由其他程式使用，或沒有存取權限。	2513b6ea
-main.archive_being_changed_please_wait	正在修改壓縮檔，請等待作業完成。	9a12ea3e
+main.archive_being_changed_please_wait	正在修改壓縮檔，請等待作業完成	9a12ea3e
 main.archive_cannot_be_changed_directly	無法直接修改此類壓縮檔	264c796a
 main.cannot_be_changed_place_only_zip	無法直接在「{0}」中加入、刪除或重新命名項目（僅 ZIP、7z、tar 支援，且不可為分卷或 tar.gz 等雙層格式）。請先解壓縮，或另行建立新的壓縮檔。	8addc9e6
-main.archive_read_only	壓縮檔是唯讀的	00d01975
+main.archive_read_only	壓縮檔為唯讀	00d01975
 main.file_set_read_only_cannot_be	此檔案已設為唯讀，無法修改。請先在檔案的內容中取消「唯讀」。	08f46060
 main.archive_could_not_be_changed	無法修改壓縮檔	d2a95613
 main.will_take_while	作業需要一些時間	4363058a
 main.about_solid_archive_has_be	此固實壓縮檔中約有 {0} 的內容需要先解壓縮再重新壓縮，作業需要一些時間。要繼續嗎？	d7babaad
 main.nothing_update	沒有需要更新的檔案	ca4c07dd
 main.files_archive_up_date_none_files	壓縮檔中的檔案已是最新（磁碟上的檔案沒有較新的版本），未進行任何修改。	66b74d9d
-main.some_files_were_not_added	有些檔案沒有加入	8bfa612a
+main.some_files_were_not_added	部分檔案未加入	8bfa612a
 main.archive_was_changed_but_file_s	壓縮檔已修改，但有 {0} 個檔案因無法讀取而未加入：\n{1}	01f83dfe
 main.status_added	加入 {0} 項	3f289bed
 main.deleted	刪除 {0} 項	a7b9b638
-main.renamed	改名 {0} 項	d7b112a0
+main.renamed	重新命名 {0} 項	d7b112a0
 main.new_folder_s	新增 {0} 個資料夾	c9f13ba4
-main.unchanged	沒有變動 {0} 項	19d70cc2
+main.unchanged	未變更 {0} 項	19d70cc2
 main.archive_changed	已修改壓縮檔：{0}	96d0198b
 main.already_compressed_file_s_stored	（{0} 個已壓縮的檔案直接儲存）	2adb9906
 main.items_with_same_name	有同名的項目	d15d9d1f
@@ -588,13 +588,13 @@ main.update_add	更新並加入	88959e8b
 main.file_replaced_only_if_one_on	僅在磁碟上的檔案較新時才取代，並加入新的檔案。	32cb83f7
 main.update_existing_only	僅更新現有	0500c630
 main.only_files_archive_newer_on_disk	僅更新壓縮檔中已有且磁碟上較新的檔案，不加入新的檔案。	35f981f8
-main.file_already_exists	檔案已經存在	b1b0ec61
-main.add_to_this_archive	加入到這個壓縮檔	5a23e49d
-main.add_these_files_what_not	加入這次的檔案，原有的內容不會重新壓縮（請在下方選擇同名檔案的處理方式）。	c38aabe2
+main.file_already_exists	檔案已存在	b1b0ec61
+main.add_to_this_archive	加入到此壓縮檔	5a23e49d
+main.add_these_files_what_not	加入這次的檔案，原有的內容不會重新壓縮（請在下方選擇同名檔案的處理方式）。	6e91690e
 main.save_as_new_file	另存新檔	ae076f13
-main.saved_as	存成「{0}」。	cc3ec09c
-main.replace	取代它	5e4bd6c5
-main.old_archive_replaced_by_one	舊的壓縮檔將被這次的壓縮檔取代。	ffe726e3
+main.saved_as	儲存為「{0}」	cc3ec09c
+main.replace	取代	5e4bd6c5
+main.old_archive_replaced_by_one	舊的壓縮檔將被這次的壓縮檔取代	ffe726e3
 main.replace_add_files_same_name_always	取代並加入：同名的檔案一律取代為這次的檔案	cc6a9b1f
 main.update_add_replace_only_if_newer	更新並加入：僅在磁碟上的檔案較新時取代，並加入新的檔案	5a9b4e05
 main.update_existing_only_only_files	僅更新現有：僅更新壓縮檔中已有且較新的檔案	31f64ae0
@@ -602,30 +602,30 @@ main.synchronize_make_archive_match	同步：使壓縮檔與這次的內容一�
 main.how_treat_files_same_name	同名檔案的處理方式	0eb02b54
 main.cannot_synchronize	無法同步	5dab3b72
 main.synchronizing_deletes_items_from	同步會刪除壓縮檔中的項目	83743985
-main.items_archive_no_longer_exist	壓縮檔中有 {0} 個項目在資料夾中已不存在，同步時會將它們刪除（另外加入 {1} 個、取代 {2} 個，{3} 個沒有變動）。	04186ca2
+main.items_archive_no_longer_exist	壓縮檔中有 {0} 個項目在資料夾中已不存在，同步時會將其刪除（另外加入 {1} 個、取代 {2} 個，{3} 個未變更）。	04186ca2
 main.more	…還有 {0} 個	f459eedf
 main.synchronize	同步	8dd29207
 main.choose_folder_add	選擇要加入的資料夾	f8d6f042
 main.name_cannot_be_empty_contain	名稱不可為空白，也不可包含反斜線、引號或 / : * ? < > | 等符號。	fb27523c
 main.new_folder_name	新增資料夾	a711999b
 main.name_already_exists	名稱已存在	1be78559
-main.there_already_item_called_here	這裡已有名為「{0}」的項目。	38378553
-main.delete_from_archive	從壓縮檔刪除？	83290f91
-main.delete_one_from_archive	要把「{0}」從壓縮檔刪除嗎？	5bb9cc9c
-main.delete_these_items_from_archive	要把這 {0} 個項目從壓縮檔刪除嗎？	e9d5f1d5
+main.there_already_item_called_here	此處已有名為「{0}」的項目	38378553
+main.delete_from_archive	要從壓縮檔刪除嗎？	83290f91
+main.delete_one_from_archive	要從壓縮檔刪除「{0}」嗎？	5bb9cc9c
+main.delete_these_items_from_archive	要從壓縮檔刪除這 {0} 個項目嗎？	e9d5f1d5
 main.items_taken_out_archive_itself_not	項目會直接從壓縮檔中移除，不會移至資源回收筒。修改前的壓縮檔會保留為 .bak。	5e7d72d9
-main.items_taken_out_archive_itself_not_moved_recycle_bin_cannot_be	項目會直接從壓縮檔中移除，不會移至資源回收筒，且無法復原。	0f5da694
+main.items_taken_out_archive_itself_not_moved_recycle_bin_cannot_be	項目會直接從壓縮檔中移除，不會移至資源回收筒，且無法復原。	fd387b12
 main.editing_after_you_save_you_asked	正在編輯「{0}」。儲存後會詢問是否存回壓縮檔。	586def92
-main.archive_was_changed	壓縮檔被改動了	366dc893
+main.archive_was_changed	壓縮檔已變更	366dc893
 main.while_was_being_edited_another	編輯「{0}」期間，壓縮檔已被其他程式變更，因此無法存回。修改後的檔案仍保留在：\n{1}	24f0efc0
 main.file_no_longer_archive	壓縮檔中已沒有此檔案	f9987d8f
 main.no_longer_archive_deleted_renamed	「{0}」已不在壓縮檔中（已被刪除或重新命名），因此無法存回。修改後的檔案仍保留在：\n{1}	ac36e3a6
-main.put_back_into_archive	存回壓縮檔？	3c42975b
+main.put_back_into_archive	要存回壓縮檔嗎？	3c42975b
 main.was_changed_put_back_into_archive	「{0}」已修改。要將它存回壓縮檔嗎？	62e00081
 main.put_back_without_asking_from_now	之後直接存回，不再詢問	819757d5
 main.put_back	存回	7ac2f9d6
 main.not_now	暫不存回	e4571490
-main.changes_not_yet_put_back_into	有修改尚未存回壓縮檔	22e53f53
+main.changes_not_yet_put_back_into	有尚未存回壓縮檔的修改	22e53f53
 main.file_you_edited_has_not_been	編輯過的檔案尚未存回壓縮檔。若現在關閉，將不會存回。	bf9dfbb6
 main.close_without_putting_back	不存回，直接關閉	8f179b2b
 main.path	路徑：{0}\n	e0db47b5
@@ -641,12 +641,12 @@ main.after_completion_show_explorer	完成後在檔案總管顯示	d67b4ad6
 main.after_completion_test_integrity	完成後測試完整性	5c3adc49
 main.close_window	關閉視窗	e3896a93
 main.after_completion_close_window	完成後關閉視窗	1a56e2f5
-main.extract_here_no_folder	解壓縮到此（不建資料夾）	158be682
+main.extract_here_no_folder	解壓縮到此處（不建立資料夾）	158be682
 main.extract_folder	解壓縮到「{0}」資料夾	28142937
-main.extract_here_automatic	解壓縮到此（自動判斷）	cc88ab76
-main.extract_here_straight_into_folder	解壓縮到此，內容直接放入目前資料夾，不建立資料夾（Ctrl+E）	60c2166e
-main.extract_here_always_into_folder	解壓縮到此，一律建立「檔名」資料夾（Ctrl+E）	e6c93a87
-main.extract_here_ctrl_e_creates_name	解壓縮到此（Ctrl+E）：內容僅有一個資料夾時直接放入，否則自動建立「檔名」資料夾	d61281e2
+main.extract_here_automatic	解壓縮到此處（自動判斷）	cc88ab76
+main.extract_here_straight_into_folder	解壓縮到此處，內容直接放入目前資料夾，不建立資料夾（Ctrl+E）	60c2166e
+main.extract_here_always_into_folder	解壓縮到此處，一律建立「檔名」資料夾（Ctrl+E）	e6c93a87
+main.extract_here_ctrl_e_creates_name	解壓縮到此處（Ctrl+E）：內容僅有一個資料夾時直接放入，否則自動建立「檔名」資料夾	d61281e2
 main.scan_could_not_run	無法掃描	464a3106
 main.scan_hands_files_antivirus_product	掃描會將檔案交由已安裝的防毒軟體檢查。LycanZip 本身沒有掃描引擎。	1da8ab74
 main.blocked_by_system_policy	（被系統原則封鎖）	593a966e
@@ -655,10 +655,10 @@ main.suspicious_files_found	發現可疑的檔案	8da644aa
 main.installed_antivirus_product_thinks	已安裝的防毒軟體判定此壓縮檔中有 {0} 個檔案可能有問題：	4fe67854
 main.do_not_open_these_files_antivirus	請勿開啟這些檔案。此為防毒軟體的判斷，可能有誤判。未列出的檔案也不代表一定安全。	9e59a0a4
 main.ask_every_time_no_automatic_choice	每次詢問（不自動）	81733972
-main.keep_newer	保留較新的	f1be0c4d
-main.keep_older	保留較舊的	c09ddf2c
-main.keep_larger	保留較大的	49e494d8
-main.keep_smaller	保留較小的	6a8207d4
+main.keep_newer	保留較新的檔案	f1be0c4d
+main.keep_older	保留較舊的檔案	c09ddf2c
+main.keep_larger	保留較大的檔案	49e494d8
+main.keep_smaller	保留較小的檔案	6a8207d4
 main.skip_if_contents_identical	內容相同時略過，其餘情況兩者皆保留	0819267c
 main.archive_unpacks_something_very_big	此壓縮檔展開後非常大	0fd7d9d3
 main.archive_only_unpacks_about_times	壓縮檔只有 {0}，展開後約 {1}（{2} 倍）。	a8955bec
@@ -675,13 +675,13 @@ main.newer	較新	56b079ac
 main.version_archive	壓縮檔內的版本	27d73a30
 main.older	較舊	63f34dd2
 main.same_time	時間相同	d10b2ff6
-main.conflict_archive_version	壓縮檔內的版本{0}。	bfce5d04
-main.what_would_you_like_do	要怎麼處理？	7b52603b
+main.conflict_archive_version	壓縮檔內的版本{0}	bfce5d04
+main.what_would_you_like_do	要如何處理？	7b52603b
 main.overwrite_existing_file	覆寫既有檔案	a232a5a5
 main.replace_with_version_archive	以壓縮檔內的版本取代	ab8f8b33
-main.keep_both	兩者都保留	60c801a8
+main.keep_both	保留兩者	60c801a8
 main.new_file_renamed_automatically	新檔案會自動重新命名，不會遺失任何資料	eee3a7ca
-main.skip_file	略過這個檔案	23150e3b
+main.skip_file	略過此檔案	23150e3b
 main.keep_existing_file_do_not_extract	保留既有檔案，不解壓縮此檔案	4d4262b7
 main.apply_same_choice_all_later	對之後所有衝突套用相同的選擇	8dfd3ccc
 main.choose_automatically	或自動選擇	0598ff5b
@@ -692,8 +692,8 @@ main.smallest_size	最小體積	ba07b565
 main.balanced	平衡	03342dbb
 main.store_only	僅儲存	6aadc26d
 main.level	等級 {0}	8051c09f
-main.single_solid_block	單一結實區塊	82518e40
-main.non_solid	非結實	0226bd71
+main.single_solid_block	單一固實區塊	82518e40
+main.non_solid	非固實	0226bd71
 main.password_protected_incl_file_names	密碼保護（含檔名）	19e5f976
 main.password_protected	密碼保護	09d9e174
 main.split	分割 {0}	678d4e6a
@@ -706,7 +706,7 @@ main.5_normal	5　標準	530f5284
 main.7_maximum	7　最大	5d52542d
 main.9_ultra	9　極限	d39524fd
 main.auto	自動	c614ba7c
-main.non_solid_each_file_separately	非結實（每個檔案獨立）	c7d92841
+main.non_solid_each_file_separately	非固實（每個檔案獨立）	c7d92841
 main.all_single_block_smallest	全部（單一區塊，最小）	189a729d
 main.by_mode_aes_256	依模式（AES-256）	0bbe88ff
 main.zipcrypto_compatible_with_old	ZipCrypto（相容舊程式）	8d6b9b84
@@ -718,23 +718,23 @@ main.4_gb_fat32_limit	4 GB（FAT32 上限）	2ef4a47e
 main.custom	自訂…	dce04fd3
 main.choose_output_folder_archive	選擇壓縮檔的輸出資料夾	595ed9c9
 main.menu_save_as_new_template	另存為新範本…	062f4db3
-main.update_template_with_current	用目前的設定更新這個範本	e0496ccb
+main.update_template_with_current	使用目前的設定更新此範本	e0496ccb
 main.menu_rename_template	重新命名…	94ac9a58
-main.delete_template	刪除這個範本	9414be5d
-main.show_right_click_menu_compress	顯示在右鍵選單的「用範本壓縮」	3bfd9a94
+main.delete_template	刪除此範本	9414be5d
+main.show_right_click_menu_compress	顯示在右鍵選單的「使用範本壓縮」	3bfd9a94
 main.fixed_format	（此格式固定）	383cd7ca
-main.two_passwords_do_not_match	兩次輸入的密碼不一致。	4edbd2dc
-main.zip_passwords_can_only_use_letters	ZIP 的密碼只能使用英數字與一般符號。若要使用中文等字元，請改選 7z。	49150c83
+main.two_passwords_do_not_match	兩次輸入的密碼不一致	4edbd2dc
+main.zip_passwords_can_only_use_letters	ZIP 的密碼只能使用英數字與一般符號。若要使用中文等字元，請改選 7z。	8f7e9e71
 main.zipcrypto_weakly_encrypted	ZipCrypto 的加密強度較低。如需較高的安全性，請改用 AES-256（模式選擇「平衡」，加密方法選擇「AES-256」）。	eb3cf368
-main.iso_images_not_compressed_do_not	ISO 沒有壓縮，也不支援密碼與分割。	ef7b274d
-main.tar_family_does_not_support	TAR 系列不支援密碼與分割。	971a8929
-main.no_password_entered_yet_so_file	尚未輸入密碼，因此不會加密檔名。	39a1b880
+main.iso_images_not_compressed_do_not	ISO 不進行壓縮，也不支援密碼與分割	ef7b274d
+main.tar_family_does_not_support	TAR 系列不支援密碼與分割	971a8929
+main.no_password_entered_yet_so_file	尚未輸入密碼，因此不會加密檔名	39a1b880
 main.save	儲存到：{0}	a01152d1
 main.invalid_file_name_chars	檔名不可為空，也不可包含 \\ / : * ? " < > |	6e20e19f
 main.output_file	輸出檔名：{0}	33bf7452
 main.split_into_001_002	（分割為 .001、.002…）	fbc7ce35
-main.invalid_file_name	檔名不正確。	a1bff97e
-main.please_add_files_folders_compress	請先加入要壓縮的檔案或資料夾。	67c7cad5
+main.invalid_file_name	檔名不正確	a1bff97e
+main.please_add_files_folders_compress	請先加入要壓縮的檔案或資料夾	67c7cad5
 main.invalid_split_size_enter_size_like	分割大小的格式不正確。請輸入例如「50 MB」或「1.5 GB」的大小（至少 64 KB；未指定單位時視為 MB）。	f35af639
 main.custom_parameters_set_if_they_do	已設定自訂參數。若不適用於此格式，壓縮將失敗並顯示原因。	a4d08a9d
 main.sources	來源（{0} 項）	ba3b4da5
@@ -747,27 +747,27 @@ main.integrity_test_passed	　完整性測試通過	a3039500
 main.data_after_end_compressed_stream	，{0} 個項目結尾有多餘資料（內容已確認完整）	a13e3dd4
 main.integrity_test_failed	　⚠ 完整性測試失敗：{0}	cf1323ef
 main.integrity_test_cancelled	　（完整性測試已取消）	556b443a
-main.nothing_delete	沒有可以刪除的項目	7acb2e0c
-main.originals_no_longer_exist_they	原始檔案已不存在，或其中包含新的壓縮檔。	94521e2c
+main.nothing_delete	沒有可刪除的項目	7acb2e0c
+main.originals_no_longer_exist_they	原始檔案已不存在，或其中包含新的壓縮檔	94521e2c
 main.new_archive_was_not_found	找不到新的壓縮檔	db4dd6ab
-main.new_archive_gone_so_originals_will	找不到新的壓縮檔，因此不會刪除原始檔案。	06ab4c73
+main.new_archive_gone_so_originals_will	找不到新的壓縮檔，因此不會刪除原始檔案	06ab4c73
 main.delete_originals_title	刪除原始檔案？	500d32bc
 main.delete_original_archive_title	刪除原壓縮檔？	e09267fc
 main.move_recycle_bin_you_can_restore	要將 {0} 個項目移至資源回收筒嗎？可從資源回收筒還原。	49ce89f1
 main.drive_cannot_use_recycle_bin	⚠ 這 {0} 個項目所在的磁碟無法使用資源回收筒，刪除後將無法還原。	60f2dd07
-main.new_archive_passed_integrity_test	新的壓縮檔已經通過完整性測試。	95a88575
+main.new_archive_passed_integrity_test	新的壓縮檔已通過完整性測試	95a88575
 main.integrity_test_new_archive_failed	⚠ 新的壓縮檔未通過完整性測試。原始檔案可能是唯一完整的備份，不建議刪除。	bfd538a9
 main.new_archive_has_not_been_tested	⚠ 尚未測試新壓縮檔的完整性。建議先選取「測試完整性」，確認無誤後再刪除。	7cc91b5c
 main.new_archive_inside_one_source	新的壓縮檔位於其中一個來源資料夾中，該來源不會被刪除。	dd7521da
-main.moved_recycle_bin	　已把 {0} 個項目移到資源回收筒	0172199d
+main.moved_recycle_bin	　已將 {0} 個項目移至資源回收筒	0172199d
 main.status_deleted_items	　已刪除 {0} 個項目	ff13ae6b
-main.not_deleted	　（{0} 個項目沒有刪除）	e3b12b2b
+main.not_deleted	　（{0} 個項目未刪除）	e3b12b2b
 main.template_name	範本名稱	954ab955
 main.up_40_characters_no_allowed	最多 40 個字元，不可包含 [ ]。範本只記錄壓縮設定，不會儲存密碼。	56660810
 main.my_template	我的範本	feab8114
 main.invalid_name	名稱不正確	bb1826ee
 main.name_cannot_be_empty_contain_line	名稱不可為空白，不可包含 [ ] 或換行，最多 40 個字元，開頭與結尾不可有空白。	20720a40
-main.template_with_name_already_exists	已有同名的範本，請使用其他名稱。	1eef553b
+main.template_with_name_already_exists	已有同名的範本，請使用其他名稱	1eef553b
 main.rename_template	重新命名範本	1e32c6e1
 main.delete_template_title	刪除範本？	56396035
 main.delete_template_cannot_be_undone	要刪除範本「{0}」嗎？此動作無法復原。	e50df843
@@ -784,7 +784,7 @@ main.progress	{0} 個進行中	6ba4b16f
 main.n_failed	{0} 個失敗	64e16e18
 main.all_done	全部完成	7268efa6
 main.hash_values	雜湊值	c7455cfb
-main.item_s_archive	壓縮檔「{0}」裡的 {1} 個項目	0b9e61f3
+main.item_s_archive	壓縮檔「{0}」中的 {1} 個項目	0b9e61f3
 main.paste_hash_value_compare	貼上要比對的雜湊值	8b1ffac1
 main.example_sha_256_written_on_website	例如網站上提供的 SHA-256（依長度判斷演算法）	838740ff
 main.hash_value_compare	比對的雜湊值	3e0522ec
@@ -794,23 +794,23 @@ main.not_hash_value_only_0_9	這不是雜湊值。只能包含 0–9 和 a–f�
 main.length_digits_matches_no_algorithm	長度（{0} 位）不符合任何演算法。CRC-32 為 8 位、MD5 為 32 位、SHA-1 為 40 位、SHA-256 為 64 位、SHA-384 為 96 位、SHA-512 為 128 位。	86ef5264
 main.still_calculating	仍在計算…	624c0ce1
 main.match	✓ 相符：{0}（{1}）	5d3acc60
-main.has_not_been_calculated_tick_above	尚未計算 {0}，請在上方勾選。	3f6489aa
+main.has_not_been_calculated_tick_above	尚未計算 {0}，請在上方選取	3f6489aa
 main.no_match_no_file_has	✗ 不相符：沒有任何檔案的 {0} 與此值相同。	133cb393
 main.save_as	儲存為 .{0}…	f0bdc77f
 main.calculating_progress	計算中… {0}%（{1} / {2}）	c8a8358b
-main.there_nothing_calculate	沒有可以計算的檔案。	6fc8debb
+main.there_nothing_calculate	沒有可計算的檔案	6fc8debb
 main.done_file_s	完成：{0} 個檔案，{1}	739e7fd5
 main.could_not_be_calculated	；{0} 個無法計算	fb91acb6
 main.copy_all	複製全部	9da9f044
-main.copied_to_clipboard_period	已複製到剪貼簿。	fee2a7f7
+main.copied_to_clipboard_period	已複製到剪貼簿	fee2a7f7
 main.save_checksum_file	儲存校驗檔	f3f3218a
 main.could_not_save	無法儲存	3b89fc9a
-main.could_not_write	無法寫入「{0}」。	84647b8c
+main.could_not_write	無法寫入「{0}」	84647b8c
 main.saved	已儲存：{0}	7810f2d3
 main.info_location	位置	d219c681
 main.file_size	檔案大小	45d0df35
 main.file_s_folder_s	{0} 個檔案、{1} 個資料夾	48e27f88
-main.archive	；壓縮檔是它的 {0}%	ecc6d261
+main.archive	；壓縮檔為其 {0}%	ecc6d261
 main.original_size	原始大小	983bb440
 main.yes	是	5397e058
 main.no	否	816c52fd
@@ -821,13 +821,13 @@ main.yes_encrypted_file_s	是（{0} 個加密的檔案）	545f5a09
 main.volumes	分卷	39c0ee03
 main.volume_s	{0} 個分卷	65a2cc5a
 main.can_be_changed	可以修改	0bb21756
-main.yes_files_can_be_added_deleted	是（可以加入、刪除、重新命名）	f5cd1343
-main.no_format_can_only_be_extracted	否（這個格式只能解壓縮）	b75cf7d1
+main.yes_files_can_be_added_deleted	是（可加入、刪除、重新命名）	f5cd1343
+main.no_format_can_only_be_extracted	否（此格式僅支援解壓縮）	b75cf7d1
 main.archive_comment	壓縮檔註解	7ec7e1af
 ## welcome
 welcome.welcome_lycanzip	歡迎使用 LycanZip	2a1448ba
-welcome.free_open_source_ad_free_light	開放原始碼、無廣告的輕量壓縮工具。請先選擇偏好的設定，之後可在設定頁面變更。	f8c5f342
-welcome.language_changes_after_restart	變更語言後需重新啟動。	8fd16493
+welcome.free_open_source_ad_free_light	開放原始碼、無廣告的輕量壓縮工具。請先選擇偏好的設定，之後可在設定頁面變更。	0af44ceb
+welcome.language_changes_after_restart	變更語言後需重新啟動	8fd16493
 welcome.short_sound_when_task_finishes	工作完成或失敗時播放的提示音。開啟時會先播放一次作為試聽。	12bb78d5
 welcome.when_show_animations_off_windows	若 Windows 的「顯示動畫」已關閉，無論此處如何設定都不會播放。	87e4ec47
 welcome.double_click_picture_opens_preview	按兩下圖片：在預覽視窗開啟	4d368b3b
@@ -835,18 +835,18 @@ welcome.double_click_picture_opens	按兩下圖片：以關聯程式開啟	717ed
 welcome.double_click_audio_file_plays	按兩下音訊檔：在播放器播放	885b47e1
 welcome.double_click_audio_file_opens	按兩下音訊檔：以關聯程式開啟	6fe22413
 welcome.view_preview	檢視與預覽	ed24cabc
-welcome.how_archive_shown_when_opened	開啟壓縮檔時的顯示方式。	78eef94a
-welcome.pictures_show_thumbnails_other	圖片顯示縮圖，其他檔案的圖示大小相同。	1f63a826
+welcome.how_archive_shown_when_opened	開啟壓縮檔時的顯示方式	78eef94a
+welcome.pictures_show_thumbnails_other	圖片顯示縮圖，其他檔案的圖示大小相同	1f63a826
 welcome.default_format	預設壓縮格式	8cb4e197
-welcome.zip_works_everywhere_7z_compresses	ZIP 最通用；7z 壓縮率高。	fdfb81fa
+welcome.zip_works_everywhere_7z_compresses	ZIP 最通用；7z 壓縮率高	fdfb81fa
 welcome.double_click_picture_archive_open	按兩下壓縮檔中的圖片時，在預覽視窗中開啟。	c3ec0168
 welcome.double_click_audio_file_archive	按兩下壓縮檔中的音訊檔時，直接在播放器中播放。	44a51cab
 welcome.integrate_with_windows	整合到 Windows	8840c0f7
 welcome.only_step_changes_system_nothing	這是唯一會變更系統的步驟。選取「完成」才會寫入，選取「略過」則不會變更任何項目。	68a28da9
 welcome.classic_right_click_menu	傳統右鍵選單	870ea56e
-welcome.right_click_files_compress_extract	在檔案上按右鍵即可壓縮或解壓縮。	695499c8
+welcome.right_click_files_compress_extract	在檔案上按右鍵即可壓縮或解壓縮	695499c8
 welcome.windows_11_right_click_menu	Windows 11 新式右鍵選單	1889983f
-welcome.visible_without_choosing_show_more	無須選取「顯示其他選項」即可看到。	b682df71
+welcome.visible_without_choosing_show_more	無須選取「顯示其他選項」即可看到	b682df71
 welcome.file_associations_open_with	檔案關聯（開啟方式）	fec45671
 welcome.only_lists_lycanzip_under_open	僅讓 LycanZip 出現在「開啟方式」與「預設應用程式」中。Windows 不允許程式自行成為預設應用程式，若要設為預設，請在 Windows 設定中選擇。	d936e855
 welcome.all	…共 {0} 種	f51eb1e2
@@ -870,12 +870,12 @@ task.done	完成　{0} 個檔案	2e3f901c
 task.skipped	，略過 {0} 個	75589066
 task.macos_metadata_item_s_skipped	，略過 {0} 個 macOS 中繼資料	732f30fa
 task.unsafe_rejected	，拒絕 {0} 個不安全的路徑	84be0dca
-task.renamed	，改名 {0} 個	7cf420b8
+task.renamed	，重新命名 {0} 個	7cf420b8
 task.done_sizes	完成　{0} 個檔案　{1} → {2}	43858f28
 task.already_compressed_file_s_stored	，{0} 個已壓縮的檔案直接儲存	ef250d9f
 task.thumbs_db_skipped	，略過 {0} 個 Thumbs.db	d4450d3b
 task.done_plain	完成　	2d6f6fac
-task.new_files_not_added	沒有加入 {0} 個新檔	fd5b8cc5
+task.new_files_not_added	未加入 {0} 個新檔案	fd5b8cc5
 task.integrity_test_passed	完整性測試通過	d62ca692
 task.failed	失敗　{0}	eee308fd
 task.failed_wrong_password_start_again	失敗　密碼不正確，請重新操作並輸入正確的密碼	d4634a7a
@@ -947,20 +947,20 @@ preview.image_copied	已複製圖片	a607eb31
 preview.path_copied	已複製路徑	12ec0d2e
 preview.save_dialog_title	另存圖片	b8184460
 preview.saved	已儲存到 {0}	136c4303
-preview.could_not_save	儲存失敗	3b89fc9a
+preview.could_not_save	無法儲存	3b89fc9a
 preview.file_too_large_preview_limit_64	此檔案過大（{0}），超過預覽上限 64 MB。	6329212f
-preview.image_too_large_exceeds_preview	此圖片的尺寸過大，超過預覽上限。	bd25df65
+preview.image_too_large_exceeds_preview	此圖片的尺寸過大，超過預覽上限	bd25df65
 preview.use_open_with_associated_app_file	{0}。\n\n請從檔案清單的右鍵選單選取「以關聯程式開啟」。	a12b1655
-preview.cannot_display_image_file_may_be	無法顯示此圖片，檔案可能已損毀。	0d642a27
-preview.jpeg_xl_images_need_jpeg_xl	若要預覽 JPEG XL 圖片，請先安裝 Microsoft Store 的「JPEG XL 影像擴充功能」	3b2ae038
-preview.avif_images_need_av1_video	若要預覽 AVIF 圖片，請先安裝 Microsoft Store 的「AV1 影像擴充功能」	22f5bb11
-preview.heic_heif_images_need_heif_image	若要預覽 HEIC / HEIF 圖片，請先安裝 Microsoft Store 的「HEIF 影像擴充功能」（可能還需要「HEVC 影片擴充功能」）	c6869eb3
-preview.webp_images_need_webp_image	若要預覽 WebP 圖片，請先安裝 Microsoft Store 的「WebP 影像擴充功能」	7abdfe5a
+preview.cannot_display_image_file_may_be	無法顯示此圖片，檔案可能已損毀	0d642a27
+preview.jpeg_xl_images_need_jpeg_xl	若要預覽 JPEG XL 圖片，請先從 Microsoft Store 安裝「JPEG XL 影像擴充功能」	3b2ae038
+preview.avif_images_need_av1_video	若要預覽 AVIF 圖片，請先從 Microsoft Store 安裝「AV1 影像擴充功能」	22f5bb11
+preview.heic_heif_images_need_heif_image	若要預覽 HEIC / HEIF 圖片，請先從 Microsoft Store 安裝「HEIF 影像擴充功能」（可能還需要「HEVC 影片擴充功能」）	c6869eb3
+preview.webp_images_need_webp_image	若要預覽 WebP 圖片，請先從 Microsoft Store 安裝「WebP 影像擴充功能」	7abdfe5a
 preview.pc_has_no_decoder_can_preview	此電腦沒有可預覽這種圖片的解碼器	9a95035e
-preview.file_too_large	檔案太大	a0704a4e
-preview.wrong_password_file_cannot_be_read	密碼不正確，無法讀取此檔案。	b6d065bf
-preview.failed_read_file	讀取檔案失敗：{0}	46c4e52b
-preview.failed_read_file_plain	讀取檔案失敗。	9c3f8d17
+preview.file_too_large	檔案過大	a0704a4e
+preview.wrong_password_file_cannot_be_read	密碼不正確，無法讀取此檔案	b6d065bf
+preview.failed_read_file	無法讀取檔案：{0}	46c4e52b
+preview.failed_read_file_plain	無法讀取檔案	9c3f8d17
 ## audio
 audio.audio_files	音訊檔案清單	e7b16352
 audio.playback_position	播放位置	61d5ff75
@@ -971,9 +971,9 @@ audio.mute_m	靜音（M）	4b5c1a90
 audio.volume	音量	3b18e8e3
 audio.file_too_large_preview_over_256	檔案過大（超過 256 MB），無法預覽。請從右鍵選單選取「以關聯程式開啟」。	5f24eb00
 audio.reading	讀取中…	ae18b70a
-audio.file_could_not_be_read	無法讀取此檔案。	e3744714
-audio.pc_cannot_play_file_decoder_format	此電腦無法播放這個檔案（可能缺少該格式的解碼器）。	a487415a
-audio.reached_last_track	已播放到最後一首。	1b15f3e9
+audio.file_could_not_be_read	無法讀取此檔案	e3744714
+audio.pc_cannot_play_file_decoder_format	此電腦無法播放此檔案（可能缺少該格式的解碼器）。	a487415a
+audio.reached_last_track	已播放到最後一首	1b15f3e9
 ## scan
 scan.cannot_scan_windows_real_time	無法掃描：Windows 的即時防護未開啟。請至「Windows 安全性」開啟即時防護。	e1cd88f6
 scan.cannot_scan_antivirus_product	無法掃描：已安裝的防毒軟體不支援 AMSI。Windows Defender 支援 AMSI，請確認已啟用。	d761d14d
@@ -982,22 +982,22 @@ scan.file_s_scanned	已掃描 {0} 個檔案（{1}）	fac2ea06
 scan.suspicious_file_s_found	，發現 {0} 個可疑的檔案	47e1ee76
 scan.nothing_found	，未發現威脅	4b3809ad
 scan.file_s_skipped_too_big	；略過 {0} 個過大的檔案	21fcc6c0
-scan.file_s_skipped_encrypted	；跳過 {0} 個加密的檔案	5ef5c1ee
+scan.file_s_skipped_encrypted	；略過 {0} 個加密的檔案	5ef5c1ee
 scan.could_not_be_read	；{0} 個無法讀取	45b47d1a
-scan.could_not_be_scanned	；{0} 個掃描失敗	c00f2a01
+scan.could_not_be_scanned	；{0} 個無法掃描	c00f2a01
 ## assoc
-assoc.writing_registry_failed	寫入登錄檔失敗（{0}）：HKCU\\{1}	b227d1e2
+assoc.writing_registry_failed	無法寫入登錄檔（{0}）：HKCU\\{1}	b227d1e2
 assoc.lycanzip_split_archive_001	LycanZip 分卷壓縮檔 (.001)	2923f4fe
 assoc.lycanzip_comic_book_archive	LycanZip {0} 漫畫壓縮檔	7c877261
 assoc.lycanzip_archive	LycanZip {0} 壓縮檔	bfcd176b
-assoc.path_lycanzip_exe_was_not_given	沒有指定 LycanZip.exe 的路徑	bdd9f137
+assoc.path_lycanzip_exe_was_not_given	未指定 LycanZip.exe 的路徑	bdd9f137
 assoc.open_source_ad_free_lightweight	開放原始碼、無廣告的輕量壓縮與解壓縮軟體	c79109cd
 assoc.could_not_remove	無法移除 {0}（{1}）	b99ee88b
 ## app
 app.lycanzip_task_s_running	LycanZip：{0} 個工作進行中，{1}%	f9c7a519
 app.lycanzip_tasks_running_no_percent	LycanZip：{0} 個工作進行中	6c03fab4
 app.tasks_finished	工作已結束	3943ba15
-app.all_tasks_finished	所有工作都已完成。	e4026e4d
+app.all_tasks_finished	所有工作都已完成	e4026e4d
 app.lycanzip_still_has_tasks_running	LycanZip 仍有工作進行中	9c8e7265
 app.show_window	顯示視窗	0502f5ca
 app.cancel_all_tasks	取消全部工作	85159977
@@ -1044,59 +1044,59 @@ fmt.colon_value	：{0}	4f5acaf5
 sums.verify_title	驗證校驗檔	6a43bbf1
 sums.checking	檢查中…	820d6004
 sums.checking_progress	檢查中… {0}%（{1} / {2}）	7d7f4ea5
-sums.error_unreadable	無法讀取校驗檔。	32f68ef2
-sums.error_too_big	校驗檔太大。	a62b533e
-sums.error_no_lines	這看起來不是校驗檔：裡面沒有任何一行含有雜湊值。	88a7b6d0
-sums.all_match	✓ 全部 {0} 個檔案都相符。	4c5be580
+sums.error_unreadable	無法讀取校驗檔	32f68ef2
+sums.error_too_big	校驗檔過大	a62b533e
+sums.error_no_lines	此檔案似乎不是校驗檔：其中沒有任何一行含有雜湊值。	88a7b6d0
+sums.all_match	✓ 全部 {0} 個檔案都相符	4c5be580
 sums.bytes_read	已讀取 {0}	bce96785
 sums.some_match	✗ {1} 個檔案中只有 {0} 個相符。	7077b230
 sums.differs	不相符	d15ff640
 sums.not_found	找不到	475c8486
 sums.could_not_read	無法讀取：{0}	65d7b999
 sums.more_not_listed	…另有 {0} 個未列出	0bba02be
-sums.extra_files	壓縮檔裡有 {0} 個檔案不在校驗檔中：	ec12fe42
+sums.extra_files	壓縮檔中有 {0} 個檔案不在校驗檔中：	ec12fe42
 sums.names_skip_checksum	為了與壓縮檔對應，已略過校驗檔名稱最前面的 {0} 層資料夾。	a45ece3d
 sums.names_skip_archive	為了與校驗檔對應，已略過壓縮檔路徑最前面的 {0} 層資料夾。	7a193140
-sums.bad_lines	有 {0} 行無法辨識，已略過。	53c549af
+sums.bad_lines	有 {0} 行無法辨識，已略過	53c549af
 sums.summary_many	{1} 個校驗檔中有 {0} 個完全相符。	d5d2dbe9
-sums.of_archive	「{0}」裡的檔案	5dcf2a18
-sums.of_folder	校驗檔旁邊的檔案，位於 {0}	9e2ca60d
+sums.of_archive	「{0}」中的檔案	5dcf2a18
+sums.of_folder	與校驗檔位於同一資料夾的檔案：{0}	9e2ca60d
 sums.n_checksum_files	{0} 個校驗檔	b9bc0f41
-sums.names_not_found	校驗檔裡大多數的名稱在壓縮檔中找不到。如果名稱的開頭不同，請指定要移除與要加上的部分。	93e716cd
+sums.names_not_found	校驗檔中大多數的名稱在壓縮檔中找不到。若名稱的開頭不同，請指定要移除與要加上的部分。	93e716cd
 sums.strip_prefix	從校驗檔名稱的開頭移除	d27f48c7
 sums.strip_example	例如 backup/2025/	3eb331e6
 sums.add_prefix	加在名稱的前面	c03022f0
 sums.add_example	例如 photos/	fb0d3a26
 sums.check_again	重新檢查	e185048c
-sums.match_only_means	相符表示檔案與製作校驗檔時一樣。校驗檔本身可不可信，要看它的來源。	92da1fdc
-sums.verify_archive_with	用 {0} 驗證壓縮檔	82b71eac
-sums.verify_files_with	用 {0} 驗證裡面的檔案	cdcbf4f6
-sums.banner_title	這個壓縮檔旁邊有校驗檔	5f7afa0a
+sums.match_only_means	相符表示檔案與建立校驗檔時相同。校驗檔本身是否可信，取決於其來源。	92da1fdc
+sums.verify_archive_with	使用 {0} 驗證壓縮檔	82b71eac
+sums.verify_files_with	使用 {0} 驗證其中的檔案	cdcbf4f6
+sums.banner_title	此壓縮檔的資料夾中有校驗檔	5f7afa0a
 sums.folder_files	資料夾「{0}」：{1} 個檔案	d1be963b
-sums.no_files_to_hash	沒有可以計算雜湊值的檔案。	67d9d4ea
-sums.side_unusable	無法使用 {0}。	f8388be4
-sums.side_no_entry	{0} 裡沒有這個檔案的值。	823632ad
+sums.no_files_to_hash	沒有可計算雜湊值的檔案	67d9d4ea
+sums.side_unusable	無法使用 {0}	f8388be4
+sums.side_no_entry	{0} 中沒有此檔案的值	823632ad
 sums.side_waiting	正在與 {0} 比對…	722743f7
-sums.side_untick	{0} 裡是 {1} 值。請在上方勾選 {1} 才能比對。	80c436a1
-sums.side_match	✓ 與同資料夾的 {0} 驗證相符。	349ed159
-sums.side_differ	✗ 與同資料夾的 {0} 不相符，它記錄的是 {1}。	6804287b
+sums.side_untick	{0} 中的值為 {1}。請在上方選取 {1} 以進行比對。	80c436a1
+sums.side_match	✓ 與同資料夾的 {0} 驗證相符	349ed159
+sums.side_differ	✗ 與同資料夾的 {0} 不相符，其中記錄的值為 {1}。	6804287b
 sums.verify_menu	驗證校驗檔…	5ef9d65d
 sums.setting_archive	產生新壓縮檔的校驗檔	2511268d
-sums.setting_archive_caption	在壓縮檔旁邊產生 name.zip.sha256，內容是它的 SHA-256（分卷時每一卷一行）。適合用在要提供下載或寄給別人的檔案。這是右鍵「不用範本」壓縮時的預設值；範本有各自的設定。	ac78b96d
+sums.setting_archive_caption	在壓縮檔所在的資料夾產生 name.zip.sha256，內容為壓縮檔的 SHA-256（分卷時每個分卷一行）。適用於要提供下載或傳送給他人的檔案。這是從右鍵選單壓縮且不使用範本時的預設值，範本有各自的設定。	ac78b96d
 sums.setting_files	產生放入檔案的校驗檔	9c9c05a1
-sums.setting_files_caption	在壓縮檔旁邊產生 name.sha256，記錄每個檔案以壓縮檔裡的名稱表示的 SHA-256，之後可以用來檢查壓縮檔。這是右鍵「不用範本」壓縮時的預設值；範本有各自的設定。	aef4dbd2
+sums.setting_files_caption	在壓縮檔所在的資料夾產生 name.sha256，以壓縮檔中的名稱記錄每個檔案的 SHA-256，之後可用來檢查壓縮檔。這是從右鍵選單壓縮且不使用範本時的預設值，範本有各自的設定。	aef4dbd2
 sums.card_note_written	 已產生校驗檔：{0}	7e6782be
-sums.card_note_failed	 無法寫入校驗檔。	762c19c5
+sums.card_note_failed	 無法寫入校驗檔	762c19c5
 sums.link_archive	驗證壓縮檔	d25cf6a5
-sums.link_files	驗證裡面的檔案	37c5d700
+sums.link_files	驗證其中的檔案	37c5d700
 sums.menu_hash_save	計算並儲存為 name.sha256（兩種右鍵選單都有）	b7b11e23
-sums.save_exists_title	校驗檔已經存在	e5226fcf
-sums.save_exists	「{0}」已經存在。要取代它，還是兩個都保留、把新的存成另一個名稱？	2f2622e0
+sums.save_exists_title	校驗檔已存在	e5226fcf
+sums.save_exists	「{0}」已存在。要取代此檔案，或保留兩者並以其他名稱儲存新檔案？	2f2622e0
 sums.save_replace	取代	a7cf7b25
-sums.save_keep_both	兩個都保留	60c801a8
+sums.save_keep_both	保留兩者	60c801a8
 sums.save_title	計算並儲存校驗檔	8c086f1c
 sums.save_done	✓ 已儲存：{0}	0dbe15ea
-sums.save_done_skipped	 有 {0} 個檔案無法讀取，不在校驗檔裡。	fb6a6101
+sums.save_done_skipped	 有 {0} 個檔案無法讀取，未列入校驗檔。	fb6a6101
 sums.save_failed_title	無法儲存校驗檔	018b3be7
 sums.notify_title	已儲存校驗檔	6877922b
 sums.notify_skipped	{0}（{1} 個檔案無法讀取）	cf4ba6a2
@@ -1113,7 +1113,7 @@ main.desktop	桌面	532c67fe
 main.documents	文件	687c8286
 main.downloads	下載	a862c2b2
 main.paste	貼上	db248300
-scan.affected_item_note	防毒軟體可能會把「lycanzip-cli.exe」（或 LycanZip）列為「受影響的項目」。那是把檔案內容交給它檢查的程式，內容沒有寫到磁碟，也不表示這個程式本身有問題。	6fba3070
+scan.affected_item_note	防毒軟體可能會將「lycanzip-cli.exe」（或 LycanZip）列為「受影響的項目」。該程式負責將檔案內容交給防毒軟體檢查，內容並未寫入磁碟，也不表示該程式本身有問題。	410f679d
 ## core
 core.cannot_list_folder	{0} : 無法列舉資料夾	595a3cc5
 core.skipped_link	{0} (符號連結 / 連接點)	7cc5b706
@@ -1126,50 +1126,50 @@ core.custom_param_bad_char	自訂參數含有不允許的字元	bd954308
 core.format_cannot_create	此版本的 7z.dll 不支援建立 {0}	e340d737
 core.format_cannot_modify	此格式無法修改	fba21d69
 core.cannot_create_handler	無法建立壓縮處理器	13da818b
-core.zipcrypto_weak	ZipCrypto 加密強度低；需要安全性請改用 AES-256	ad77761a
-core.zipcrypto_weak_compat	ZipCrypto 加密強度低（相容性模式）；需要安全性請改用 AES-256（非相容性模式）	01aa2b18
-core.set_properties_failed	設定壓縮參數失敗（此格式不支援所選的方法或參數組合）	6f057beb
-core.set_properties_failed_custom	設定壓縮參數失敗：請檢查「自訂參數」的拼寫，或確認它適用於這個格式	35f4d0f4
+core.zipcrypto_weak	ZipCrypto 加密強度較低。如需較高的安全性，請改用 AES-256	ad77761a
+core.zipcrypto_weak_compat	ZipCrypto 加密強度較低（相容性模式）。如需較高的安全性，請改用 AES-256（非相容性模式）	01aa2b18
+core.set_properties_failed	無法設定壓縮參數（此格式不支援所選的方法或參數組合）	6f057beb
+core.set_properties_failed_custom	無法設定壓縮參數：請檢查「自訂參數」的拼字，或確認其適用於此格式	35f4d0f4
 core.cancelled	已取消	f840ac65
 core.disk_full_archive	磁碟空間不足，無法寫入壓縮檔	5993ba38
-core.update_failed	修改壓縮檔失敗	7b1dee4a
-core.create_failed	建立壓縮檔失敗	90d456f9
-core.temp_space_plain	暫存空間不足，已改為一般壓縮（沒有略過已壓縮的檔案）	74e430a7
+core.update_failed	無法修改壓縮檔	7b1dee4a
+core.create_failed	無法建立壓縮檔	90d456f9
+core.temp_space_plain	暫存空間不足，已改為一般壓縮（未略過已壓縮的檔案）	74e430a7
 core.cannot_read_back_temp	無法讀回暫存的壓縮檔	b0e76526
 core.zip_password_ascii	ZIP 加密只支援英數字與一般符號的密碼；若要使用中文等字元，請改用 7z 格式	eb33d87a
-core.zip_aes_password_long	ZIP 的 AES 加密密碼最長 99 個字元；請縮短密碼，或改用 7z 格式	f09d8efc
+core.zip_aes_password_long	ZIP 的 AES 加密密碼最長 99 個字元；請縮短密碼，或改用 7z 格式	05192267
 core.no_input	沒有輸入	8dc8debc
-core.iso_no_volumes	ISO 不支援分卷	32f98325
-core.iso_no_password	ISO 不支援密碼	2d083ff0
+core.iso_no_volumes	ISO 不支援分卷	149d6cad
+core.iso_no_password	ISO 不支援密碼	86b1e5bf
 core.volume_too_small	分卷大小至少 64 KB	4d68d5a0
 core.volumes_zip_7z_only	分卷僅支援 zip 與 7z	8ed1c78f
 core.tar_no_password	tar 系列格式不支援密碼，請改用 zip 或 7z	e51c78ab
 core.nothing_to_compress	沒有可壓縮的內容	2672e759
 core.target_exists	目的檔案已存在: {0}	37b33c23
-core.cannot_create_output	無法建立輸出檔: {0}	861c3cbf
-core.cannot_create_temp	無法建立暫存檔	71288840
-core.cannot_rename_temp_output	無法將暫存輸出改名為: {0}	7554dad7
+core.cannot_create_output	無法建立輸出檔: {0}	8c2b4977
+core.cannot_create_temp	無法建立暫存檔	8e0446b4
+core.cannot_rename_temp_output	無法將暫存輸出重新命名為: {0}	8c009200
 core.invalid_name	名稱無效: {0}	64268bd2
 core.file_not_found	找不到檔案: {0}	e28dca49
-core.nothing_to_delete	沒有指定要刪除的項目	a6fb797b
-core.not_in_archive	壓縮檔內找不到: {0}	d9f85d0b
-core.nothing_to_rename	沒有指定要改名的項目	68c8d63a
-core.cannot_move_into_itself	不能把資料夾移到它自己裡面: {0}	60172ad7
+core.nothing_to_delete	未指定要刪除的項目	a6fb797b
+core.not_in_archive	在壓縮檔中找不到: {0}	d9f85d0b
+core.nothing_to_rename	未指定要重新命名的項目	68c8d63a
+core.cannot_move_into_itself	無法將資料夾移至其本身之中: {0}	2d257c8d
 core.name_taken	壓縮檔內已有同名項目: {0}	e16328f5
-core.is_folder_cannot_replace	這是資料夾，不能取代內容: {0}	a8d67a24
-core.replacement_is_folder	要取代成的內容不能是資料夾: {0}	7e4b64b2
+core.is_folder_cannot_replace	這是資料夾，無法取代內容: {0}	1ea95ab4
+core.replacement_is_folder	無法以資料夾取代內容: {0}	253821a1
 core.nothing_to_add	沒有要加入的檔案	5f89bc7f
 core.folder_name_taken	壓縮檔內已有同名的資料夾: {0}	83595597
 core.file_name_taken	壓縮檔內已有同名的檔案: {0}	b08fb67c
-core.nothing_deleted_unreadable	有檔案無法讀取，所以沒有刪除壓縮檔裡的任何項目	5876ea75
+core.nothing_deleted_unreadable	部分檔案無法讀取，因此未刪除壓縮檔中的任何項目	b37f2fae
 core.archive_not_found	找不到壓縮檔: {0}	573a9161
-core.archive_cannot_modify	這種壓縮檔無法修改: {0}	f552428f
-core.password_needed_to_modify	壓縮檔有加密的項目，修改時需要提供密碼	6540948a
-core.wrong_password	密碼錯誤: {0}	74a0ee51
+core.archive_cannot_modify	無法修改此類壓縮檔: {0}	6a8bc15e
+core.password_needed_to_modify	壓縮檔包含加密的項目，修改時需要密碼	6540948a
+core.wrong_password	密碼不正確: {0}	74a0ee51
 core.tar_no_password_short	tar 不支援密碼	68738544
-core.disk_full_modify	磁碟空間不足：修改壓縮檔需要約 {0} MB 的空間（目前剩 {1} MB）	cf14287c
-core.cannot_create_temp_file	無法建立暫存檔: {0}	07f9843a
-core.cannot_replace_archive	無法換上修改後的壓縮檔（檔案可能正被其他程式使用，或沒有寫入權限）: {0}	ed4f9793
+core.disk_full_modify	磁碟空間不足：修改壓縮檔需要約 {0} MB 的空間（目前剩餘 {1} MB）	caf15efe
+core.cannot_create_temp_file	無法建立暫存檔: {0}	1a719c7f
+core.cannot_replace_archive	無法以修改後的壓縮檔取代原檔案（檔案可能正由其他程式使用，或沒有寫入權限）: {0}	fd03fc25
 core.disk_full_target	目的磁碟空間不足：需要約 {0} MB，可用 {1} MB	ec3d2a79
 core.op_ok	OK	9ce3bd42
 core.op_unsupported_method	不支援的壓縮方法	ef2a9e38
@@ -1180,18 +1180,18 @@ core.op_unexpected_end	資料意外結束	39d93c5f
 core.op_data_after_end	結尾後仍有多餘資料	781b28f4
 core.op_not_archive	不是壓縮檔	0ed60af8
 core.op_headers_error	標頭錯誤	93d23602
-core.op_wrong_password	密碼錯誤	fc2066fe
+core.op_wrong_password	密碼不正確	fc2066fe
 core.op_unknown	未知錯誤	e5fd9aa2
 core.path_reason	{0} : {1}	4d3c418a
-core.get_items_failed	無法讀取項目數量	79b3b3df
-core.disk_full_extract	磁碟空間不足，無法寫入解壓的檔案	f303f678
-core.extract_failed	解壓失敗	5991eb87
+core.get_items_failed	無法讀取項目數量	1b93c2b5
+core.disk_full_extract	磁碟空間不足，無法寫入解壓縮的檔案	c5e2ee41
+core.extract_failed	無法解壓縮	5991eb87
 core.cancelled_no_password	已取消（未提供密碼）	fba45152
-core.temp_write_failed	寫入暫存檔失敗	5ff6a944
-core.cannot_open_file	無法開啟檔案: {0}	f47ed1c3
-core.unknown_format	無法辨識的壓縮格式或檔案已損壞: {0}	e81496d0
+core.temp_write_failed	無法寫入暫存檔	5ff6a944
+core.cannot_open_file	無法開啟檔案: {0}	243b865e
+core.unknown_format	無法辨識的壓縮格式或檔案已損毀: {0}	e81496d0
 core.item_index_out_of_range	項目索引超出範圍	58869057
-core.read_item_failed	讀取項目失敗: {0}	13501ab1
+core.read_item_failed	無法讀取項目: {0}	b39d06d5
 core.is_folder	這是資料夾	e971b3a4
 core.encrypted_needs_password	加密，需要密碼	5c440053
 core.link_no_content	連結沒有內容	7f28c297
@@ -1208,17 +1208,17 @@ core.cannot_replace_file	{0} : 無法取代既有的檔案 ({1})	af34f55c
 core.bomb_total	展開後總量超過上限，已中止（可能是壓縮炸彈）	aa7db100
 core.bomb_ratio	壓縮比異常偏高，已中止（可能是壓縮炸彈）	97e64e36
 core.bomb_actual	實際展開量超過上限，已中止（可能是壓縮炸彈）	3826ab3c
-core.cannot_create_target	無法建立目的資料夾: {0}	75abb342
-core.disk_full	磁碟空間不足	a0ec91c6
-core.cannot_write_output	無法寫入輸出檔（磁碟空間不足？）	34b6b5b2
-core.iso_nothing	沒有可放進 ISO 的內容	1af43464
-core.iso_file_too_big	ISO 檔案裡單一檔案不能超過 4 GB（這個版本還不支援 UDF）: {0}	5c20d6f9
-core.iso_cannot_read	{0} (無法讀取)	c2f1f002
+core.cannot_create_target	無法建立目的資料夾: {0}	8a0fdb38
+core.disk_full	磁碟空間不足	dabeb238
+core.cannot_write_output	無法寫入輸出檔（磁碟空間不足？）	5cd6aef8
+core.iso_nothing	沒有可放入 ISO 的內容	1af43464
+core.iso_file_too_big	ISO 中的單一檔案不可超過 4 GB（此版本尚未支援 UDF）: {0}	4fc48607
+core.iso_cannot_read	{0} (無法讀取)	9f30a47e
 core.iso_short_read	{0} (讀取時檔案變短或無法讀取)	cc9ed007
 core.launch_list_needs_path	--list 需要檔案路徑	39e20492
-core.launch_cannot_read_list	無法讀取清單檔: {0}	dfab0013
+core.launch_cannot_read_list	無法讀取清單檔: {0}	b5e86700
 core.launch_unknown_option	未知的選項: {0}	df63ee43
-core.launch_no_files	沒有指定任何檔案	62b2324d
+core.launch_no_files	未指定任何檔案	62b2324d
 core.path_empty	空路徑	4dd56da4
 core.path_nul	路徑含有 NUL 字元	0363e018
 core.path_absolute	絕對路徑或 UNC 路徑	3fd273c3
@@ -1227,21 +1227,21 @@ core.path_traversal	路徑穿越 (..)	46858ead
 core.path_colon	含 NTFS 交替資料流或非法冒號	7756e2a5
 core.path_component_empty	清理後元件為空	bac592df
 core.path_no_component	路徑無有效元件	ec228d1c
-core.path_renamed	檔名含 Windows 不允許的字元或保留名稱，已自動轉換	f43897c6
-core.dll_not_found	找不到 7z.dll（可設定環境變數 LYCAN_7Z_DLL，或放在 exe 同一資料夾）	bedf1866
-core.dll_load_failed	無法載入 7z.dll: {0}	7970328f
+core.path_renamed	檔名含 Windows 不允許的字元或保留名稱，已自動轉換	b6e05871
+core.dll_not_found	找不到 7z.dll（可設定環境變數 LYCAN_7Z_DLL，或放在 exe 同一資料夾）	bcacee87
+core.dll_load_failed	無法載入 7z.dll: {0}	66d7555a
 core.dll_missing_exports	7z.dll 缺少必要的匯出函式	303fec2b
 core.dll_formats_failed	GetNumberOfFormats 失敗	f25e7f29
-core.task_extract_failed	部分項目解壓失敗	73d74623
-core.task_test_failed	有項目測試失敗	5d96975e
-core.task_unreadable	部分檔案無法讀取	a0499c76
-core.task_no_amsi	無法使用 Windows 的惡意程式掃描介面（AMSI）	ce19a6fc
+core.task_extract_failed	無法解壓縮部分項目	b465ed34
+core.task_test_failed	部分項目未通過測試	5d96975e
+core.task_unreadable	部分檔案無法讀取	221c4079
+core.task_no_amsi	無法使用 Windows 的惡意程式掃描介面（AMSI）	c281e1fd
 core.task_threat_found	發現可疑的檔案	c358268b
-core.task_hash_failed	有檔案無法計算	cfa8f7b7
-core.temp_space_need	暫存空間不足：需要約 {0} MB，「{2}」只剩 {1} MB	08f0bbc5
-core.temp_space_full	暫存空間不足：「{2}」已滿（剩 {1} MB）	04139f08
-main.open_preview_key	按住按鍵開啟壓縮檔時直接預覽圖片	4ec4fba1
-main.open_preview_key_hint	從檔案總管開啟壓縮檔時按住這個鍵，會直接進入圖片預覽；沒有圖片的壓縮檔會照常開啟。	bedba710
+core.task_hash_failed	無法計算部分檔案	096f796a
+core.temp_space_need	暫存空間不足：需要約 {0} MB，「{2}」僅剩 {1} MB	08f0bbc5
+core.temp_space_full	暫存空間不足：「{2}」已滿（剩餘 {1} MB）	04139f08
+main.open_preview_key	按住按鍵並開啟壓縮檔時，直接預覽圖片	4ec4fba1
+main.open_preview_key_hint	從檔案總管開啟壓縮檔時按住此鍵，會直接進入圖片預覽。沒有圖片的壓縮檔會照常開啟。	bedba710
 main.key_shift	Shift	469d5b18
 main.key_ctrl	Ctrl	dd6a02a5
 main.key_none	不使用	72a86113
@@ -1257,11 +1257,11 @@ audio.mono	單聲道	c5c55338
 audio.stereo	立體聲	f4f390b6
 audio.channels_n	{0} 個聲道	c5f7ad51
 main.lock_open_archive	開啟壓縮檔時鎖定檔案	9a072cd4
-main.lock_open_archive_hint	視窗開著壓縮檔時，其他程式無法修改或刪除這個檔案，內容不會在你看的時候被換掉。OneDrive、Dropbox 等同步軟體要等到關閉視窗後才能更新它。	547105a7
+main.lock_open_archive_hint	視窗開啟壓縮檔時，其他程式無法修改或刪除此檔案，因此檢視期間內容不會變更。OneDrive、Dropbox 等同步軟體須等到視窗關閉後才能更新此檔案。	547105a7
 shell.add_to_archive	加入壓縮檔…	2cdc38ad
 shell.compress_to	壓縮成 "{0}"	26079055
 shell.compress_each	分別壓縮成 {0}	71b71810
-shell.compress_with_preset	用範本壓縮	851cb07a
+shell.compress_with_preset	使用範本壓縮	851cb07a
 shell.hash	計算雜湊值…	78ef4a80
 shell.hash_save	計算並儲存為 "{0}"	3bcf70ff
 shell.verify_checksum	用 LycanZip 驗證校驗檔	fa6d1cbb
@@ -1275,10 +1275,10 @@ shell.extract_to_named	解壓縮到 "{0}\\"	70e9c1e4
 shell.extract_same_name	解壓縮到同名資料夾	96adc4e4
 shell.extract_to	解壓縮到…	f5015680
 shell.test	測試完整性	ba25de4f
-shell.image_preview	圖形預覽	6c5de6ef
+shell.image_preview	圖片預覽	6c5de6ef
 shell.audio_preview	音訊預覽	47fea53e
-shell.extract_recent	解壓縮到最近用過的位置	6fb3e506
-shell.extract_merge	多個壓縮檔合併解壓	95dfa5b4
+shell.extract_recent	解壓縮到最近使用的位置	6fb3e506
+shell.extract_merge	多個壓縮檔合併解壓縮	95dfa5b4
 shell.preset_zip	一般 ZIP	f75cf2d3
 shell.preset_7z	一般 7z	773f446e
 shell.preset_smallest	最小體積	ba07b565
@@ -1286,9 +1286,9 @@ shell.preset_fast	快速	8db6a2f1
 shell.preset_mail	寄信 / 分享	bd390aae
 shell.preset_backup	備份	dd96994d
 shell.preset_store	僅儲存不壓縮	05d2dfd8
-preview.set_wallpaper	設成桌布…	a8535aeb
-preview.wallpaper_title	設成桌布	bddfd29e
-preview.wallpaper_hint	這會更換你的桌面圖片。圖片的副本會存放在資料夾「{0}」，所以關閉壓縮檔後桌布仍然在（之後可自行刪除）。	545a014e
+preview.set_wallpaper	設定為桌面背景…	179ef67e
+preview.wallpaper_title	設定為桌面背景	f22d4930
+preview.wallpaper_hint	這會變更您的桌面背景。圖片的副本會儲存在資料夾「{0}」，因此關閉壓縮檔後桌面背景仍會保留（之後可自行刪除）。	545a014e
 preview.wallpaper_position	圖片位置	57ec5754
 preview.wallpaper_fill	填滿	7adb6736
 preview.wallpaper_fit	符合	dab564d8
@@ -1299,39 +1299,39 @@ preview.wallpaper_span	橫跨所有螢幕	f9ac80c1
 preview.wallpaper_screen	螢幕	5cc847f9
 preview.wallpaper_all_screens	所有螢幕	36e42090
 preview.wallpaper_screen_n	螢幕 {0}	450737fa
-preview.wallpaper_set	設成桌布	bddfd29e
-preview.wallpaper_done	桌布已更換	db9a8288
-preview.wallpaper_failed	無法更換桌布	fdcbceb4
+preview.wallpaper_set	設定為桌面背景	f22d4930
+preview.wallpaper_done	已變更桌面背景	608c9e4c
+preview.wallpaper_failed	無法變更桌面背景	22511e38
 preview.save_as_original	原始檔案（{0}）	55a52041
 preview.save_as_type	{0} 圖片	4b7c0e56
 main.updates	更新	c76d1807
 main.update_check	檢查新版本	459eada1
-main.update_check_hint	每週一次向 aegisulf.com 詢問最新版本的編號。不會傳送其他資料。安裝版會一併下載更新，但只有在你選擇時才會安裝。	ff79bd40
+main.update_check_hint	每週一次向 aegisulf.com 查詢最新版本的編號，不會傳送其他資料。安裝版會一併下載更新，但只有在您選擇安裝時才會安裝。	ff79bd40
 main.update_check_now	立即檢查	2ce5dd0d
-main.update_checking	檢查中...	494d0f68
-main.update_check_failed	無法連線到網站。	16d35b69
-main.update_up_to_date	LycanZip {0} 已是最新版本。	c3b654ab
+main.update_checking	檢查中…	494d0f68
+main.update_check_failed	無法連線到網站	8ebc8a68
+main.update_up_to_date	LycanZip {0} 已是最新版本	c3b654ab
 main.update_available	有新版本 {0}	d3f8a66c
-main.update_with_command	請用這個指令更新：{0}	1d9bdc7c
+main.update_with_command	請使用此命令更新：{0}	1d9bdc7c
 main.update_download	下載頁面	ca074cc1
 main.update_whats_new	新功能	4d8dc5fe
-main.update_skip	略過這個版本	31996a8b
-main.update_skip_tip	不再提醒這個版本；更新的版本仍會提醒。	495188b9
+main.update_skip	略過此版本	31996a8b
+main.update_skip_tip	不再提醒此版本，之後的新版本仍會提醒	495188b9
 fmt.gap	　	099600a1
 fmt.dot_gap	　·　	c80c74a1
 fmt.bar_gap	　｜　	af18a86b
 fmt.list_sep	、	d3bc9a37
 fmt.comma	，	d3bc9a37
 main.restart_explorer	重新啟動檔案總管	4f2f2310
-main.restart_explorer_hint	右鍵選單的變更還沒出現時使用：開啟或關閉選單之後，或更新之後。	9826207f
+main.restart_explorer_hint	右鍵選單的變更尚未出現時使用，例如開啟或關閉選單之後，或更新之後。	e40eeb1a
 main.restart_explorer_do	重新啟動	b134bd55
 main.restart_explorer_title	要重新啟動檔案總管嗎？	1247b286
-main.restart_explorer_question	開著的資料夾視窗會關閉，工作列會短暫消失。請先完成檔案總管裡正在做的事。	bb88d250
+main.restart_explorer_question	開啟中的資料夾視窗會關閉，工作列會短暫消失。請先完成檔案總管中進行中的作業。	bb88d250
 main.menu_updated	LycanZip 已更新	40f2217e
-main.menu_updated_restart_explorer	重新啟動檔案總管後，右鍵選單也會使用新版。	4f4ab0bd
+main.menu_updated_restart_explorer	重新啟動檔案總管後，右鍵選單也會使用新版。	2cc03e26
 main.off	關閉	e3de5ab0
 main.virustotal_lookup	在 VirusTotal 查詢	45155d86
-main.virustotal_lookup_tip	計算 SHA-256 後用瀏覽器開啟 VirusTotal。只會送出雜湊值，不會上傳檔案。VirusTotal 沒看過的雜湊值，不代表檔案安全。	162ec07b
+main.virustotal_lookup_tip	計算 SHA-256 後，使用瀏覽器開啟 VirusTotal。僅傳送雜湊值，不會上傳檔案。若 VirusTotal 沒有此雜湊值的記錄，不代表檔案安全。	3b81e2ba
 main.resize_column	調整欄位寬度	a352329f
 main.reset_column_widths	還原欄位寬度	0d1aad85
 main.ratio	壓縮率	794f65e9
@@ -1353,30 +1353,30 @@ main.info_link	連結目標：{0}\n	3502a252
 main.info_block	固實區塊：{0}\n	81074eb6
 main.info_offset	從壓縮檔的第 {0} 位元組開始\n	5f8618a5
 main.info_comment	註解：{0}\n	5491205f
-core.dll_not_pinned	7z.dll 不是 LycanZip 附帶的那一個，所以沒有載入：{0}。請重新安裝 LycanZip 以取得正確的檔案	ab86763d
-core.dll_missing_pinned	在 LycanZip 旁邊找不到 7z.dll。請重新安裝 LycanZip 以取回該檔案	2568bd9b
+core.dll_not_pinned	7z.dll 不是 LycanZip 附帶的檔案，因此未載入：{0}。請重新安裝 LycanZip 以取得正確的檔案	55756a28
+core.dll_missing_pinned	在 LycanZip 所在的資料夾找不到 7z.dll。請重新安裝 LycanZip 以還原該檔案	669d60e7
 main.update_install_now	立即安裝	8607e4ba
 main.update_install_title	安裝更新	ac0f0e99
 main.update_install_question	要下載並安裝 LycanZip {0}（{1}）嗎？LycanZip 會關閉，並自動重新啟動。	77267b1b
 main.update_downloading	正在下載更新… {0}%	a19e7001
-main.update_not_in_feed	目前還沒有可以安裝的新版本，請稍後再試。	7bc79e7b
-main.update_failed	無法下載更新，或更新未通過驗證，沒有做任何變更。請稍後再試。	aa9ff9d1
-main.update_tasks_running	還有工作正在執行。請等它們完成，或取消它們，再安裝更新。	5f0e8545
+main.update_not_in_feed	目前沒有可安裝的新版本。請稍後再試一次。	7bc79e7b
+main.update_failed	無法下載更新，或更新未通過驗證。未進行任何變更。請稍後再試一次。	fd6c8a20
+main.update_tasks_running	仍有工作進行中。請等待工作完成或取消工作，然後再安裝更新。	5f0e8545
 main.update_ready	版本 {0} 已可安裝	bb0155f4
 main.update_ready_hint	LycanZip 會關閉並自動重新啟動，完成更新。	2953ac9d
 main.update_restart_now	重新啟動並更新	68d74304
 main.two_copies_title	LycanZip 安裝了兩份	ae047f6d
-main.two_copies_store_owns	這台電腦也安裝了 Microsoft Store 版的 LycanZip。右鍵選單與檔案類型由 Store 版提供，所以這一份已經把自己的關掉，檔案總管只會顯示一個 LycanZip。\n\n只保留一份會比較單純：可以在「已安裝的應用程式」移除不用的那一份。\n\n這一份：{0}	a26b2e9a
-main.two_copies_other_has_menu	另一份 LycanZip 也登錄了自己的右鍵選單或檔案類型，檔案總管可能會顯示兩個 LycanZip。請啟動那一份一次（它發現這個版本時會把自己的關掉），或在「已安裝的應用程式」移除它。\n\n另一份：{0}	35d66071
+main.two_copies_store_owns	此電腦也已安裝 Microsoft Store 版的 LycanZip。右鍵選單與檔案類型由 Store 版提供，因此這一份已關閉自己的項目，檔案總管只會顯示一個 LycanZip。\n\n建議只保留一份：您可以在「已安裝的應用程式」中移除不使用的那一份。\n\n這一份：{0}	6e235cb1
+main.two_copies_other_has_menu	另一份 LycanZip 也註冊了自己的右鍵選單或檔案類型，檔案總管可能會顯示兩個 LycanZip。請啟動該份一次（偵測到此版本時會關閉自己的項目），或在「已安裝的應用程式」中將其移除。\n\n另一份：{0}	a43a4a6a
 main.open_installed_apps	開啟「已安裝的應用程式」	2765c7aa
-main.store_version_provides_menu	這台電腦安裝了 Microsoft Store 版的 LycanZip：右鍵選單與檔案類型由它提供，所以這一份的都是關閉的。	f670f18e
-main.other_copy_note	另一份 LycanZip 也登錄了右鍵選單或檔案類型：{0}\n請啟動它一次（它發現這個版本時會把自己的關掉），或移除它，檔案總管就只會顯示一個 LycanZip。	883c2d94
-main.store_menu_switch_hint	顯示或隱藏檔案總管裡所有的 LycanZip 項目（右鍵選單；Windows 11 還有右鍵拖曳的選單）。下次開啟選單時生效，不會登錄或移除任何東西。	756e4de1
+main.store_version_provides_menu	此電腦已安裝 Microsoft Store 版的 LycanZip。右鍵選單與檔案類型由 Store 版提供，因此這一份的項目皆為關閉。	19146172
+main.other_copy_note	另一份 LycanZip 也註冊了右鍵選單或檔案類型：{0}\n請啟動該份一次（偵測到此版本時會關閉自己的項目），或將其移除，檔案總管就只會顯示一個 LycanZip。	b1a4b9fa
+main.store_menu_switch_hint	顯示或隱藏檔案總管中所有的 LycanZip 項目（右鍵選單，以及 Windows 11 的右鍵拖曳選單）。下次開啟選單時生效，不會註冊或移除任何項目。	ace7880d
 main.welcome_offer_title	第一次使用 LycanZip？	e06f512c
-main.welcome_offer_hint	花一分鐘選擇外觀、聲音與預覽方式。	ebdcfb8d
+main.welcome_offer_hint	花一分鐘選擇外觀、音效與預覽方式	730a2801
 main.welcome_offer_start	開始設定	a5041fda
-main.welcome_offer_no	不用了	5f5c4384
-welcome.file_explorer_menu	檔案總管的右鍵選單	7000f59a
+main.welcome_offer_no	不用，謝謝	5f5c4384
+welcome.file_explorer_menu	檔案總管的右鍵選單	82d75ff4
 main.view_small_icons	小圖示	9fd460c2
 main.view_medium_icons	中圖示	66c5bbfe
 main.view_large_icons	大圖示	7d71ad7d
@@ -1400,19 +1400,19 @@ preview.pane_next_page	下一頁	4bfc194b
 preview.pane_page_of	第 {0} 頁，共 {1} 頁	c10e7490
 preview.pane_play	播放	5d12bd53
 preview.pane_enter_password	輸入密碼	570591c0
-preview.pane_locked	已加密，輸入密碼後即可預覽。	0c432e08
-preview.pane_program_not_previewed	程式與安裝程式不提供預覽。	ba76c063
-preview.pane_not_text	這個檔案看起來不是文字。	533067ba
+preview.pane_locked	已加密，輸入密碼後即可預覽	0c432e08
+preview.pane_program_not_previewed	程式與安裝程式不提供預覽	ba76c063
+preview.pane_not_text	此檔案似乎不是文字檔	533067ba
 preview.pane_text_truncated	（只顯示前 {0}。）	79ced1ce
 preview.pane_audio_title	標題	768e0c1c
 preview.pane_audio_artist	演出者	6c3f3d32
 preview.pane_audio_album	專輯	dfb4c9a1
 preview.pane_length	長度	3bade34e
-preview.pane_pdf_failed	無法顯示這個 PDF，檔案可能已損毀或受保護。	a741ecac
+preview.pane_pdf_failed	無法顯示此 PDF，檔案可能已損毀或受保護。	a741ecac
 preview.pane_window_title	預覽	f1fbb2b4
 welcome.preview_pane_hint	在資料夾樹下方顯示選取的圖片、文字或 PDF	9066fd16
 preview.reading_mode	閱讀模式	d75871a6
-preview.reading_mode_tip	閱讀模式（B）：依順序讀整個壓縮檔、雙頁並排、由右至左	d7b46a5e
+preview.reading_mode_tip	閱讀模式（B）：依順序閱讀整個壓縮檔、雙頁並排、由右至左	d7b46a5e
 preview.reading_on	已開啟閱讀模式	8dfdb523
 preview.reading_off	已關閉閱讀模式	6d526edb
 preview.reading_rtl	由右至左	da502a64
@@ -1425,125 +1425,125 @@ preview.reading_spread_tip	雙頁並排（S）：自動 / 單頁 / 雙頁	3b726c
 preview.reading_shift	錯開一頁	5f7d1b48
 preview.reading_resume	從第 {0} 頁繼續	abd0854c
 main.comic_reading_mode	漫畫壓縮檔直接以閱讀模式開啟	410e39d2
-main.comic_reading_mode_desc	按兩下 .cbz、.cb7、.cbr 或 .cbt 檔案時，直接以圖形預覽的閱讀模式開啟圖片。關閉則改為顯示檔案清單。	7c65a9e1
+main.comic_reading_mode_desc	按兩下 .cbz、.cb7、.cbr 或 .cbt 檔案時，直接以圖片預覽的閱讀模式開啟圖片。關閉則改為顯示檔案清單。	7c65a9e1
 main.reading_mode_keys	閱讀模式 / 方向 / 單頁或雙頁 / 錯開一頁	7ffd115a
-main.remember_this_password	記住這個密碼	9c29b204
+main.remember_this_password	記住此密碼	9c29b204
 main.used_saved_password	已使用儲存的密碼	8fbc1750
 main.passwords	密碼	02c83041
 main.password_manager	密碼管理員	17015895
 main.auto_try_saved_passwords	自動嘗試已儲存的密碼	c5c561d7
-main.auto_try_saved_passwords_desc	壓縮檔需要密碼時，先試已儲存的密碼（最多 50 個或 5 秒），都不對才詢問。	5cd0401d
-main.remember_run_passwords	記住這次執行期間用過的密碼	92bf3dab
-main.remember_run_passwords_desc	用對的密碼會留在記憶體中並優先嘗試，直到關閉 LycanZip 為止，不會寫入磁碟。	c99abf03
-main.remember_password_default	「記住這個密碼」預設勾選	7f51be69
-main.remember_password_default_desc	在密碼對話框中。關閉時，只有你勾選的密碼才會儲存。	dbbb2f08
+main.auto_try_saved_passwords_desc	壓縮檔需要密碼時，先嘗試已儲存的密碼（最多 50 個或 5 秒），皆不正確時才詢問。	5cd0401d
+main.remember_run_passwords	記住此次執行期間使用的密碼	92bf3dab
+main.remember_run_passwords_desc	正確的密碼會保留在記憶體中並優先嘗試，直到關閉 LycanZip 為止，不會寫入磁碟。	c99abf03
+main.remember_password_default	預設選取「記住此密碼」	7f51be69
+main.remember_password_default_desc	適用於密碼對話方塊。關閉時，僅在您選取此選項時儲存密碼。	dbbb2f08
 main.saved_passwords	已儲存的密碼	b3c61c55
-main.saved_passwords_desc	存在設定旁的 passwords.dat，以你的 Windows 帳號加密，只有這台電腦的這個帳號能讀取（可攜版搬到別台電腦後讀不出來）。無法防範在你的帳號下執行的惡意程式。	c21e27eb
+main.saved_passwords_desc	儲存在設定檔所在資料夾的 passwords.dat，以您的 Windows 帳戶加密，僅限此電腦上的此帳戶讀取（可攜式版本移至其他電腦後無法讀取）。無法防範在您的帳戶下執行的惡意程式。	91b1c1ad
 main.add_password	新增密碼	7b7a8260
 main.import_passwords	匯入…	4834caf8
 main.export_passwords	匯出…	0a116345
 main.clear_unreadable_passwords	刪除已儲存的密碼	2063bc45
-main.saved_passwords_unreadable	無法讀取已儲存的密碼：它們是在另一個 Windows 帳號或另一台電腦上儲存的，或者檔案已損毀。	bf64511e
-main.clear_unreadable_passwords_question	要刪除 passwords.dat 嗎？裡面的密碼會遺失，之後可以重新儲存新的密碼。	942eb96f
-main.no_saved_passwords	還沒有儲存任何密碼。輸入密碼時勾選「記住這個密碼」，或在這裡新增。	0be995a4
+main.saved_passwords_unreadable	無法讀取已儲存的密碼。密碼可能是在其他 Windows 帳戶或其他電腦上儲存的，或檔案已損毀。	bf64511e
+main.clear_unreadable_passwords_question	要刪除 passwords.dat 嗎？其中的密碼將會遺失，之後可以儲存新的密碼。	942eb96f
+main.no_saved_passwords	沒有已儲存的密碼。請在輸入密碼時選取「記住此密碼」，或在此處新增。	43e4fe89
 main.hidden_password	已隱藏的密碼	a51156d2
 main.never_used	尚未使用	984ec5ee
 main.copy_password	複製密碼	cda3abab
 main.edit_password	編輯密碼	22215170
 main.delete_password	刪除密碼	330753fe
-main.delete_password_question	要刪除這個已儲存的密碼嗎？	7330db44
+main.delete_password_question	要刪除此密碼嗎？	7330db44
 main.password_copied	已複製密碼	9a0081f0
 main.password_note	備註（選填）	4e395670
-main.password_note_hint	這個密碼的來源	bd693a41
-main.could_not_save_passwords	無法儲存密碼。	d5436c25
-main.password_file_too_large	這個檔案太大，不像是密碼清單。	1c31e120
-main.passwords_imported	已匯入 {0} 個新密碼。	6d274f3a
-main.export_passwords_warning	匯出的檔案是純文字，任何能開啟它的人都能看到所有密碼。請妥善保管，不需要時就刪除。	ba640f91
+main.password_note_hint	此密碼的來源	bd693a41
+main.could_not_save_passwords	無法儲存密碼	d5436c25
+main.password_file_too_large	此檔案過大，似乎不是密碼清單	1c31e120
+main.passwords_imported	已匯入 {0} 個新密碼	6d274f3a
+main.export_passwords_warning	匯出的檔案為純文字，任何可開啟此檔案的人都能看到所有密碼。請妥善保管，並在不需要時刪除。	ba640f91
 main.text_file	文字檔	ee3d21a8
 main.passwords_exported	已匯出密碼	1100b2dc
 main.master_password	主密碼	33acdbd6
-main.master_password_desc	使用、檢視或修改已儲存的密碼前，先要求輸入一組密碼；每次啟動 LycanZip 只需輸入一次。忘記主密碼就無法找回已儲存的密碼，只能全部刪除。	453684fb
-main.master_password_off	關閉。已儲存的密碼只受你的 Windows 帳號保護。	8e599348
-main.master_password_unlocked	開啟。已儲存的密碼已解鎖，直到關閉 LycanZip。	9b1f206e
+main.master_password_desc	使用、檢視或修改已儲存的密碼前，須先輸入主密碼。每次啟動 LycanZip 只需輸入一次。忘記主密碼時無法復原已儲存的密碼，只能全部刪除。	453684fb
+main.master_password_off	關閉。已儲存的密碼僅受您的 Windows 帳戶保護。	8e599348
+main.master_password_unlocked	開啟。已儲存的密碼已解除鎖定，直到關閉 LycanZip 為止。	9b1f206e
 main.master_password_locked	開啟。已儲存的密碼已鎖定。	d650441e
 main.set_master_password	設定主密碼	5867cf47
 main.change_master_password	變更主密碼	318ba37e
 main.turn_off_master_password	關閉主密碼	a4c8bd59
 main.lock_now	立即鎖定	9217b30d
-main.unlock	解鎖	1526a17e
-main.unlock_saved_passwords	解鎖已儲存的密碼	8310b6ac
+main.unlock	解除鎖定	1526a17e
+main.unlock_saved_passwords	解除鎖定已儲存的密碼	8310b6ac
 main.forgot_master_password	忘記主密碼？	4322007e
-main.reset_saved_passwords_question	沒有主密碼就無法讀取已儲存的密碼。要刪除所有已儲存的密碼和主密碼嗎？這個動作無法復原。	82c2607e
+main.reset_saved_passwords_question	沒有主密碼就無法讀取已儲存的密碼。要刪除所有已儲存的密碼和主密碼嗎？此動作無法復原。	82c2607e
 main.delete_all	全部刪除	08170580
 main.current_master_password	目前的主密碼	78246fe5
 main.new_master_password	新的主密碼	a935c72d
-main.master_password_rules	至少 4 個字元。忘記主密碼就無法找回已儲存的密碼，只能全部刪除。	7d63f663
-main.wrong_master_password	主密碼錯誤。	70658a46
+main.master_password_rules	至少 4 個字元。忘記主密碼時無法復原已儲存的密碼，只能全部刪除。	7d63f663
+main.wrong_master_password	主密碼不正確	70658a46
 main.master_password_set	已設定主密碼	48fb5813
 main.master_password_changed	已變更主密碼	aeb24a2b
 main.master_password_turned_off	已關閉主密碼	84fb0020
 main.saved_passwords_locked_now	已鎖定已儲存的密碼	7799a360
-main.saved_passwords_are_locked	已儲存的密碼已鎖定。用主密碼解鎖後才能檢視或修改。	7d5fda6d
+main.saved_passwords_are_locked	已儲存的密碼已鎖定。請使用主密碼解除鎖定，然後再檢視或修改。	7d5fda6d
 main.unlock_to_try_saved	已儲存的密碼已鎖定。輸入主密碼即可自動嘗試。	694ae67a
-main.master_to_remember	已儲存的密碼已鎖定。要記住這個密碼，請輸入主密碼。	a14af63c
-main.enter_master_to_remember	請輸入主密碼才能記住這個密碼。	3f28a8b9
-main.unlock_and_try	解鎖並嘗試	2d406384
-main.no_saved_password_fits	已儲存的密碼都不正確。	f5d39707
+main.master_to_remember	已儲存的密碼已鎖定。要記住此密碼，請輸入主密碼。	a14af63c
+main.enter_master_to_remember	請輸入主密碼以記住此密碼	3f28a8b9
+main.unlock_and_try	解除鎖定並嘗試	2d406384
+main.no_saved_password_fits	已儲存的密碼都不正確	f5d39707
 main.use_saved_password	使用已儲存的密碼	ccb81a8c
 main.show_passwords	顯示密碼	a7656741
 main.save_button	儲存	efc007a3
-core.repack_damaged	壓縮檔中有 {0} 個項目無法讀取（已損毀），沒有進行轉換。	abbaaa71
-core.repack_test_failed	新的壓縮檔沒有通過完整性測試，原壓縮檔沒有變更。	41a7b625
+core.repack_damaged	壓縮檔中有 {0} 個項目無法讀取（已損毀）。未進行轉換。	8a4df8cd
+core.repack_test_failed	新的壓縮檔未通過完整性測試。原壓縮檔未變更。	95bd5e13
 core.repack_count_mismatch	新的壓縮檔有 {0} 個檔案，原壓縮檔有 {1} 個。	80a46cfa
 main.convert_archive_format	轉換壓縮檔格式…	9555ac3f
 main.convert_archive_title	轉換壓縮檔格式	14c35dc9
 main.remove_archive_password	移除壓縮檔的密碼	b7a726b2
 main.upgrade_archive	升級壓縮檔	95cf43c8
-main.upgrade_archive_tip	把檔名改用 UTF-8 儲存，在任何電腦上都能正確顯示。檔案內容原樣保留。	0693060f
+main.upgrade_archive_tip	將檔名改以 UTF-8 儲存，在任何電腦上都能正確顯示。檔案內容不變。	0693060f
 main.upgrade_avoids_problem	可透過升級壓縮檔來避免此問題。	3b1ecb4c
 main.convert_password	新壓縮檔的密碼	f99b5cc8
-main.keep_original_password	沿用原本的密碼	ade86a77
+main.keep_original_password	使用原本的密碼	ade86a77
 main.no_password	不加密	18518368
 main.new_password	新的密碼	d850ee18
-main.convert_each_keeps_name	每個壓縮檔沿用原本的檔名，副檔名改為 {0}	86eeb4df
+main.convert_each_keeps_name	每個壓縮檔保留原本的檔名，副檔名改為 {0}	86eeb4df
 main.password_removed	已移除密碼（新的壓縮檔已通過完整性測試）	8451dd24
 main.archive_upgraded	已升級壓縮檔：檔名現在以 UTF-8 儲存	abec33f5
-main.items_left_out_original_kept	（有些項目無法讀取而被略過，所以不提供刪除原檔）	f4309fa4
+main.items_left_out_original_kept	（部分項目無法讀取而略過，因此不提供刪除原檔）	49d22ec2
 main.conversion	轉換	9151f843
 main.password_removal	移除密碼	43970eb1
 task.tested	，已測試	0d1a310d
 task.left_out	，略過 {0} 個	170b0356
 shell.convert	轉換壓縮檔格式…	9555ac3f
 main.start_converting	開始轉換	69bc1019
-main.upgrade_confirm_text	升級後檔名會照下面的樣子以 UTF-8 永久儲存。如果看起來是亂碼，請先換一個編碼。	35846f99
-main.upgrade_encoding_uncertain	自動偵測的編碼不確定，請仔細確認檔名。	28d37b63
+main.upgrade_confirm_text	升級後，檔名會依下方顯示的內容以 UTF-8 永久儲存。若顯示為亂碼，請先選擇其他編碼。	21bb7734
+main.upgrade_encoding_uncertain	自動偵測的編碼不確定，請仔細確認檔名	c682e23e
 main.upgrade_button	升級	a6f47e00
-main.convert_names_note	檔名會照目前顯示的樣子（{0}）寫入。如果看起來是亂碼，請先返回換一個編碼。	4563f36d
-main.tar_names_title	以 UTF-8 儲存檔名？	1cc12cbc
-main.tar_names_text	這個 tar 壓縮檔的檔名沒有編碼標記。修改時所有檔名都會照下面的樣子以 UTF-8 永久儲存。如果看起來是亂碼，請取消，先在右上角換一個編碼。	85e7fd4d
-core.protected_move_cancelled	沒有放進 {0}：這個資料夾需要系統管理員權限，但沒有取得。	22f8dbad
-core.protected_move_failed	無法把結果移到 {0}（{1}）。	8f4f7d89
-main.drag_nothing_written	沒有放進去任何檔案。如果那個資料夾需要系統管理員權限，請改用「解壓縮到…」，或在設定關閉「拖出檔案時直接串流」。	d7f177dc
-main.safety_title	請留意這個壓縮檔	5298c70e
+main.convert_names_note	檔名會依目前顯示的內容（{0}）寫入。若顯示為亂碼，請先返回並選擇其他編碼。	27179ba1
+main.tar_names_title	要以 UTF-8 儲存檔名嗎？	1cc12cbc
+main.tar_names_text	此 tar 壓縮檔的檔名沒有編碼標記。修改時，所有檔名都會依下方顯示的內容以 UTF-8 永久儲存。若顯示為亂碼，請取消，並先在右上角選擇其他編碼。	0f7ef943
+core.protected_move_cancelled	未放入 {0}：此資料夾需要系統管理員權限，但未取得權限。	22f8dbad
+core.protected_move_failed	無法將結果移至 {0}（{1}）	7af78f29
+main.drag_nothing_written	未放入任何檔案。若該資料夾需要系統管理員權限，請改用「解壓縮到…」，或在設定中關閉「拖出檔案時直接串流」。	d7f177dc
+main.safety_title	請留意此壓縮檔	5298c70e
 main.safety_disguised	{0} 個檔案偽裝成其他類型，可能是程式，例如 {1}	0591efb1
-main.safety_unsafe_paths	{0} 個項目的路徑不安全，解壓縮時會略過，例如 {1}	6618dcd9
+main.safety_unsafe_paths	{0} 個項目的路徑不安全，解壓縮時會略過，例如 {1}	2aa19e93
 main.safety_both	{0} 個檔案偽裝成其他類型，{1} 個路徑不安全，例如 {2}	6c0af725
 win11.trust_title	要信任 LycanZip 的憑證嗎？	9d36cd0b
-win11.trust_text	Windows 11 的新式右鍵選單需要已簽章的套件。LycanZip 用自己的憑證簽章，但 Windows 還不認得這個憑證。接著 Windows 會要求系統管理員權限，把這個憑證加入這台電腦的「受信任的人」。\n\n之後，用這個憑證簽章的套件在這台電腦上安裝時不會出現警告；LycanZip 只用它簽自己的選單套件。之後也可以移除這個憑證（certlm.msc 的「受信任的人」）。Microsoft Store 版不需要這一步。	6d4479fc
+win11.trust_text	Windows 11 的新式右鍵選單需要已簽署的套件。LycanZip 使用自己的憑證簽署，但 Windows 尚未信任此憑證。接下來 Windows 會要求系統管理員權限，將此憑證加入此電腦的「受信任的人」。\n\n之後，以此憑證簽署的套件在此電腦上安裝時不會出現警告。LycanZip 僅使用此憑證簽署自己的選單套件。您之後可以移除此憑證（certlm.msc 的「受信任的人」）。Microsoft Store 版不需要此步驟。	455f440a
 win11.trust_button	信任並加入選單	0c5d5389
 main.copy_tree	複製目錄結構	acea5f18
 main.copy_tree_text	純文字樹狀圖	0f85a1a9
 main.copy_tree_markdown	Markdown 清單	94e22505
 main.copy_tree_copied	已複製目錄結構（共 {0} 個項目）到剪貼簿	59b16418
 main.copy_tree_truncated	… 另有 {0} 個項目未顯示	88cb7cb4
-main.safety_details	查看清單	badd3851
+main.safety_details	檢視清單	badd3851
 main.safety_dialog_title	此壓縮檔中的可疑項目	4f840fbd
 main.safety_reason_bidi	含隱藏文字方向控制字元	613d42d3
 main.safety_reason_disguised	偽裝雙重副檔名	511d2fd9
-main.safety_reason_unsafe_path	不安全的路徑（解壓時將略過）	2f29e198
-main.safety_lookup_vt	以 VirusTotal 查詢	43a0dc49
+main.safety_reason_unsafe_path	不安全的路徑（解壓縮時會略過）	2f29e198
+main.safety_lookup_vt	在 VirusTotal 查詢	43a0dc49
 main.list_font_size	清單字型大小	a2eaa935
-main.list_font_size_desc	檔案清單與圖示檢視中的文字大小；資料夾樹跟著調整，最大 18 px	c9a1971e
+main.list_font_size_desc	檔案清單與圖示檢視中的文字大小。資料夾樹會隨之調整，最大 18 px	c9a1971e
 main.font_small	小（12 px）	09c6beb0
 main.font_medium	中（14 px）	7685e9ce
 main.font_large	大（16 px）	a2e86cb2
@@ -1552,48 +1552,92 @@ preview.reading_spread_vertical	條漫捲動	9d96cf39
 preview.pdf_continuous_scroll	連續捲動	bf2bf036
 preview.pdf_page_jump	跳至頁碼	15e97338
 main.smart_estimate_bar	可壓縮 {0}%（{1}）· 已壓縮略過 {2}%（{3}）	d17c1654
-main.smart_estimate_all_compressed	皆為已壓縮格式（{0}），智慧儲存將直接封存以節省時間	88a12e6a
+main.smart_estimate_all_compressed	皆為已壓縮格式（{0}），智慧儲存會直接存入以節省時間	88a12e6a
 main.smart_estimate_all_compressible	全部可壓縮（{0}）	c2875a4e
 main.normalize_archive	整理 / 淨化壓縮檔…	69ffdbcf
 main.normalize_title	整理 / 淨化壓縮檔	f53ac5af
 main.normalize_intro	移除系統垃圾檔與多餘的單層根資料夾，並以現代 UTF-8 格式重新封裝。	afb680cf
 main.normalize_strip_junk	清除 macOS / Windows 垃圾檔（__MACOSX、.DS_Store、Thumbs.db、desktop.ini）	a1afb67a
-main.normalize_unwrap_root	剝除多餘的單層根資料夾	e4c5f418
-main.normalize_in_place	直接取代原壓縮檔（通過完整性測試後原子替換）	c2c417fd
+main.normalize_unwrap_root	移除多餘的單層根資料夾	e4c5f418
+main.normalize_in_place	直接取代原壓縮檔（通過完整性測試後才取代）	c2c417fd
 main.normalize_output_hint	輸出檔案：{0}	33bf7452
 main.normalize_summary_found	偵測結果：{0} 個垃圾項目，單層根資料夾：{1}	b734986b
 main.normalize_do	開始整理	67b991b2
 main.normalize_done	壓縮檔已整理並更新完成	248cc2ac
-main.normalize_nothing_to_do	此壓縮檔已經很乾淨，沒有需要整理的項目。	ab4e01d9
+main.normalize_nothing_to_do	此壓縮檔沒有需要整理的項目	ab4e01d9
 welcome.store_default_apps_hint	Microsoft Store 版需在 Windows 設定中將 LycanZip 設為預設壓縮檔開啟程式。	54ce397c
-main.store_removed_title	要恢復右鍵選單與檔案關聯嗎？	fdef8d9c
-main.store_removed_text	偵測到先前共存的 Microsoft Store 版 LycanZip 已移除。此版本先前為避免重複而停用了自身的右鍵選單與檔案關聯，要現在恢復嗎？	e2b5c532
-main.store_removed_restore	立即恢復	1e4932de
-main.store_removed_restored	已恢復右鍵選單與檔案關聯。	8f80624f
+main.store_removed_title	要還原右鍵選單與檔案關聯嗎？	77a6f9fa
+main.store_removed_text	偵測到 Microsoft Store 版的 LycanZip 已移除。此版本先前為避免重複而關閉自己的右鍵選單與檔案關聯。要立即還原嗎？	fd86d06c
+main.store_removed_restore	立即還原	1e4932de
+main.store_removed_restored	已還原右鍵選單與檔案關聯	a0a64ab1
 core.par2_tool_missing	找不到 PAR2 工具：{0}	163badfa
 core.par2_cannot_start	無法啟動 PAR2 工具 ({0})	b4444837
 core.par2_bad_file	{0} 不是可用的 PAR2 修復資料	4d8fa7d2
-core.par2_failed	PAR2 執行失敗（結束碼 {0}）：{1}	1a11f85c
-main.about_par2_tool	PAR2 修復資料由 par2cmdline-turbo（GPL）產生，它是隨 LycanZip 附帶的獨立程式，授權文件在 licenses 資料夾。	90eb5cac
-core.par2_repairable	已損壞，但修復資料可以修復	f5a2f39d
-core.par2_not_repairable	損壞太多，修復資料不足以修復：還需要 {0} 個修復區塊	65885920
+core.par2_failed	PAR2 執行失敗（結束代碼 {0}）：{1}	1a11f85c
+main.about_par2_tool	PAR2 修復資料由 par2cmdline-turbo（GPL）產生，該工具是隨 LycanZip 附帶的獨立程式，授權文件位於 licenses 資料夾。	90eb5cac
+core.par2_repairable	已損毀，但修復資料可以修復	f5a2f39d
+core.par2_not_repairable	損毀過多，修復資料不足以修復：還需要 {0} 個修復區塊	65885920
 task.par2_verify	修復資料檢查	8b1e0318
 task.par2_repair	修復	5f60b1c2
 task.par2_all_correct	完成　所有檔案都正確	2a5b468e
 task.par2_repaired	完成　已修復	2fb2defb
-task.par2_backup_kept	，損壞的檔案保留為 {0}	d1c4a912
+task.par2_backup_kept	，損毀的檔案保留為 {0}	d1c4a912
 task.par2_added	，已加入修復資料 (PAR2)	6ff44ecd
-task.par2_not_made	沒有產生修復資料 (PAR2)：{0}	0c7d4e14
-task.par2_can_repair	；找到修復資料 (PAR2)，可以試試「修復」	6dff42e3
+task.par2_not_made	未產生修復資料 (PAR2)：{0}	0c7d4e14
+task.par2_can_repair	；找到修復資料 (PAR2)，可嘗試使用「修復」	6dff42e3
 main.par2_add	附加修復資料 (PAR2)	fee1acb1
-main.par2_caption	在壓縮檔旁邊產生 .par2 檔，壓縮檔部分損壞或少了一個分卷時可以用來修復。請和壓縮檔放在一起保存。	6be36b49
+main.par2_caption	在壓縮檔所在的資料夾產生 .par2 檔，壓縮檔部分損毀或缺少一個分卷時可用來修復。請與壓縮檔存放在一起。	6be36b49
 main.par2_level	修復資料大小	9bd88ce3
-main.par2_level_caption	可以修復的部分佔壓縮檔大小的百分比。越大越安全，也越佔空間。	f9e130f2
-main.repair_with_recovery_data	用修復資料 (PAR2) 修復	4ae38637
-main.par2_found_offer_repair	壓縮檔旁邊有修復資料 (PAR2)。要用它修復壓縮檔嗎？損壞的檔案會移到資源回收筒。	9363cdc4
+main.par2_level_caption	可修復的部分佔壓縮檔大小的百分比。數值越大越安全，但佔用的空間也越多。	f9e130f2
+main.repair_with_recovery_data	使用修復資料 (PAR2) 修復	4ae38637
+main.par2_found_offer_repair	壓縮檔所在的資料夾有修復資料 (PAR2)。要使用修復資料修復壓縮檔嗎？損毀的檔案會移至資源回收筒。	9363cdc4
 main.font_larger	較大（18 px）	acd9f24a
 main.font_extra_large	特大（20 px）	77b01782
 main.font_largest	最大（24 px）	d429225e
 shell.verify_par2	用 LycanZip 驗證修復資料	cfe072e1
-core.volume_missing	分卷壓縮檔少了一個分卷：{0}	f6188009
-core.volume_damaged	這些分卷無法合成一個壓縮檔開啟（有分卷遺失或損壞）：{0}	96f78bf5
+core.volume_missing	分卷壓縮檔缺少一個分卷：{0}	f6188009
+core.volume_damaged	無法將這些分卷合併為一個壓縮檔開啟（有分卷遺失或損毀）：{0}	515c08be
+main.browse_folders	瀏覽資料夾	f757eb7f
+main.back_previous_folder	返回上一個資料夾	c00b41e7
+main.back_previous_folder_tip	返回上一個資料夾（Alt+←）	e9a8bbcf
+main.refresh_folder	重新整理	56e3badc
+main.cannot_open_folder	無法開啟資料夾	6109bf43
+main.online_only	僅限線上（開啟時會下載）	f0de25d6
+main.cut	剪下	38d13bda
+main.copy	複製	af74f7c5
+main.drop_move_to	移至 {0}	5b834774
+main.drop_copy_to	複製到 {0}	27908652
+main.drop_add_to	加入到 {0}	237fd567
+main.delete_permanently_title	要永久刪除嗎？	afd1aa16
+main.delete_permanently_one	要永久刪除「{0}」嗎？此動作無法復原。	cce2a4d4
+main.delete_permanently_many	要永久刪除這 {0} 個項目嗎？此動作無法復原。	1ff226ed
+main.drive_has_no_recycle_bin	此磁碟沒有資源回收筒	38ac7e9e
+main.file_operation_failed	無法變更檔案	217d5a4c
+main.file_operation_running	Windows 仍在複製、移動或刪除檔案。請等待作業完成，或在該作業的視窗中取消。	1ffa9910
+main.open_archive_to_add	「{0}」已加密，或使用舊編碼的檔名。請先開啟此壓縮檔，再將檔案拖曳至其中。	25fa6082
+main.delete_files_keys	刪除選取的檔案：移至資源回收筒 / 永久刪除（瀏覽資料夾）	e8a74beb
+main.cut_copy_files_keys	剪下 / 複製選取的檔案（瀏覽資料夾）	e2bea0bf
+main.selected_count	已選 {0} 項	e5084bff
+main.koi8_r_cyrillic	KOI8-R (西里爾文，Unix)	77ea6573
+main.cp857_turkish_dos	CP857 (土耳其文，DOS)	9a65bd98
+main.windows_874_thai	Windows-874 (泰文)	fd55522b
+core.zip_comment_too_long	註解太長：{0} 位元組（上限是 {1}）	fb4899d1
+core.zip_comment_cannot_edit	無法修改此壓縮檔的註解：{0}	e4ec2dcd
+core.zip_comment_changed	壓縮檔在讀取後已由其他程式修改。請重新開啟壓縮檔，然後再試一次。	faf1eca4
+core.zip_comment_write_failed	無法寫入註解（檔案可能正被其他程式使用，或沒有寫入權限）：{0}	63999b4c
+core.zip_comment_reason_not_zip	此檔案不是 ZIP 壓縮檔	8f7a6a7e
+core.zip_comment_reason_no_end_record	ZIP 壓縮檔的結尾記錄遺失或損毀	6d0689e0
+core.zip_comment_reason_data_after_end	壓縮檔結尾之後還有其他資料	ba1697b8
+core.zip_comment_reason_split	此檔案是分卷壓縮檔	c2ef6a97
+core.zip_comment_reason_read_only	檔案是唯讀的	ede81c2a
+core.zip_comment_volume_failed	壓縮檔已建立，但註解無法寫入最後一個分卷	83ed1be9
+core.zip_comment_not_kept	壓縮檔已修改，但無法保留原本的註解	6d63447e
+main.add_comment	新增註解…	a527a0d0
+main.edit_comment	編輯註解…	9a48ed39
+main.no_comment	沒有註解	8e785c90
+main.comment_bytes_used	{0} / {1} 位元組	cfefec86
+main.remove_comment	移除註解	fc3b84eb
+main.save_comment	儲存	efc007a3
+main.add_archive_comment	新增壓縮檔註解…	5ef4e7c1
+main.edit_path	編輯路徑	9bf5f294
+main.edit_path_browsing	編輯路徑（瀏覽資料夾）	62b1a707

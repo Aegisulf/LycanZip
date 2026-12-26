@@ -76,7 +76,7 @@ int main() {
     {
         _wputenv_s(L"LYCAN_7Z_DLL", bad.c_str());
         const std::string o = Run(cli);
-        EXPECT(Has(o, "not the one that LycanZip came with") && !Has(o, "(7-Zip "));
+        EXPECT(Has(o, "7z.dll isn't the one that LycanZip came with") && !Has(o, "(7-Zip "));
         // the development switch lets it through
         _wputenv_s(L"LYCAN_ALLOW_OTHER_7Z", L"1");
         const std::string o2 = Run(cli);

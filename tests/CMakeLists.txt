@@ -12,6 +12,10 @@ add_executable(test_encoding test_encoding.cpp)
 target_link_libraries(test_encoding PRIVATE lycan_core)
 add_test(NAME encoding COMMAND test_encoding)
 
+add_executable(test_zipcomment test_zipcomment.cpp)
+target_link_libraries(test_zipcomment PRIVATE lycan_core)
+add_test(NAME zipcomment COMMAND test_zipcomment)
+
 add_executable(test_taskqueue test_taskqueue.cpp)
 target_link_libraries(test_taskqueue PRIVATE lycan_core)
 add_test(NAME taskqueue COMMAND test_taskqueue)
@@ -45,6 +49,18 @@ add_test(NAME i18n COMMAND test_i18n)
 add_executable(test_tree test_tree.cpp)
 target_link_libraries(test_tree PRIVATE lycan_core)
 add_test(NAME tree COMMAND test_tree)
+
+add_executable(test_localfolder test_localfolder.cpp)
+target_link_libraries(test_localfolder PRIVATE lycan_core)
+add_test(NAME localfolder COMMAND test_localfolder)
+
+add_executable(test_fileops test_fileops.cpp)
+target_link_libraries(test_fileops PRIVATE lycan_core)
+add_test(NAME fileops COMMAND test_fileops)
+
+add_executable(test_spreads test_spreads.cpp)
+target_link_libraries(test_spreads PRIVATE lycan_core)
+add_test(NAME spreads COMMAND test_spreads)
 
 add_executable(test_junk test_junk.cpp)
 target_link_libraries(test_junk PRIVATE lycan_core)

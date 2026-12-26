@@ -57,14 +57,14 @@ std::wstring MissingDecoderHint(const std::wstring& name);
 
 // A picture for the preview pane (PreviewPane.h): decoded at most maxWidth pixels wide (same size and pixel limits as the preview
 // window), with the EXIF turn that is still to be applied (rotate = clockwise quarter turns, mirror first). UI thread; throws when the
-// picture cannot be decoded.
+// picture cannot be decoded, or when it had to wait for its turn (HEIC) and `wanted` said no by then.
 struct PaneImage {
     winrt::Microsoft::UI::Xaml::Media::ImageSource image{nullptr};
     uint32_t w = 0, h = 0;   // the size of the picture (upright)
     int rotate = 0;
     bool mirror = false;
 };
-winrt::Windows::Foundation::IAsyncAction DecodePaneImage(std::shared_ptr<std::vector<uint8_t>> data, uint32_t maxWidth, std::shared_ptr<PaneImage> out);
+winrt::Windows::Foundation::IAsyncAction DecodePaneImage(std::shared_ptr<std::vector<uint8_t>> data, uint32_t maxWidth, std::shared_ptr<PaneImage> out, std::function<bool()> wanted = {});
 
 // Opens (or reuses the one that is open) the preview window and loads the picture req.start
 void ShowImagePreview(PreviewRequest req);

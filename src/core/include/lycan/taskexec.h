@@ -49,7 +49,7 @@ struct TaskSpec {
     bool repackInPlace = false, repackSkipDamaged = false, repackTest = true;
     bool repackStripJunk = false, repackUnwrapSingleDir = false;
     TaskPriority priority = TaskPriority::Normal; // at start (later changes arrive through TaskControl)
-    unsigned par2Redundancy = 0;                  // compress: > 0 = PAR2 recovery data (per cent) is made next to the archive afterwards
+    unsigned par2Redundancy = 0;                  // compress, repack (not in place): > 0 = PAR2 recovery data (per cent) is made next to the archive afterwards
     bool par2Repair = false;                      // par2: `archive` is the .par2 file; false = verify, true = repair
 };
 

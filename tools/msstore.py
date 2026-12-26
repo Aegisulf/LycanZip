@@ -1,6 +1,6 @@
 """Upload LycanZip's MSIX, release notes and store listing to the Microsoft Store (Partner Center submission API).
 
-Adapted from the same tool of another project; apply() is unchanged (tools/test_msstore.py).
+Adapted from the same tool of another project; apply() also adds languages and the license terms (tools/test_msstore.py).
 The metadata folder is made by tools/store_listing.py (no arguments) in dist/store-listing/<VERSION>/msstore/:
 
   msstore/release-notes/<lang>.txt                  "What's new in this version" (max 1500)
@@ -30,6 +30,7 @@ and a submission once changed in Partner Center can no longer be changed through
 """
 
 import argparse
+import copy
 import io
 import json
 import re
@@ -58,6 +59,7 @@ def lines(path):
 
 VERSION = read(ROOT / "VERSION")
 STORE_MSIX = ROOT / "dist" / f"LycanZip-{VERSION}-x64-store.msix"
+LICENSE_TERMS = ROOT / "assets" / "store" / "license-terms.txt"
 
 
 def identity_name(msix):
@@ -88,15 +90,13 @@ def collect(app, want_notes, want_listing, want_images):
             errors.append(f"{store / 'release-notes'}: no <lang>.txt")
     for lang_dir in sorted(p for p in (store / "listings").glob("*") if p.is_dir()):
         lang = lang_dir.name
-        if want_listing:
+        # A language without description.txt keeps its texts in Partner Center (only the license terms change)
+        if want_listing and (lang_dir / "description.txt").exists():
             listing = {}
             f = lang_dir / "description.txt"
-            if not f.exists():
-                errors.append(f"{f}: missing")
-            else:
-                listing["description"] = read(f)
-                if len(listing["description"]) > DESCRIPTION_LIMIT:
-                    errors.append(f"{f}: {len(listing['description'])} > {DESCRIPTION_LIMIT} characters")
+            listing["description"] = read(f)
+            if len(listing["description"]) > DESCRIPTION_LIMIT:
+                errors.append(f"{f}: {len(listing['description'])} > {DESCRIPTION_LIMIT} characters")
             f = lang_dir / "features.txt"
             if f.exists():
                 listing["features"] = lines(f)
@@ -127,8 +127,10 @@ def collect(app, want_notes, want_listing, want_images):
     return notes, listings, shots, errors
 
 
-def apply(sub, msix, notes, listings, shots):
-    """Changes the submission (a copy of the last published one) in place; returns {name in the zip: file}."""
+def apply(sub, msix, notes, listings, shots, license_terms=None):
+    """Changes the submission (a copy of the last published one) in place; returns {name in the zip: file}.
+    A language the submission does not have yet is added as a copy of the en-us listing without its images, but only
+    when its own description comes with it (--listing); license_terms goes into every listing."""
     files = {}
     if msix:
         for p in sub["applicationPackages"]:
@@ -140,8 +142,19 @@ def apply(sub, msix, notes, listings, shots):
 
     def base(lang):
         if lang.lower() not in by_lang:
-            sys.exit(f"the submission has no {lang.lower()} listing (add the language in Partner Center first)")
+            if lang not in listings or "en-us" not in by_lang:
+                sys.exit(f"the submission has no {lang.lower()} listing (pass --listing to add it with its own texts)")
+            new = copy.deepcopy(by_lang["en-us"]["baseListing"])
+            new["images"] = []
+            new.pop("releaseNotes", None)
+            sub["listings"][lang.lower()] = by_lang[lang.lower()] = {"baseListing": new, "platformOverrides": {}}
         return by_lang[lang.lower()]["baseListing"]
+
+    for lang in listings:
+        base(lang)
+    if license_terms is not None:
+        for v in by_lang.values():
+            v["baseListing"]["licenseTerms"] = license_terms
 
     for lang, text in notes.items():
         base(lang)["releaseNotes"] = text
@@ -165,7 +178,9 @@ def main():
                         help="the folder holding msstore/ (default: dist/store-listing/<VERSION>)")
     parser.add_argument("--msix", nargs="?", const="",
                         help="upload the package and the release notes (default: dist/LycanZip-<VERSION>-x64-store.msix)")
-    parser.add_argument("--listing", action="store_true", help="update description, features and search terms")
+    parser.add_argument("--listing", action="store_true",
+                        help="update description, features, search terms and the license terms (assets/store/license-terms.txt); "
+                             "adds a language the submission does not have yet")
     parser.add_argument("--images", action="store_true", help="replace the desktop screenshots")
     parser.add_argument("--no-commit", action="store_true",
                         help="leave the submission uncommitted (Partner Center does not show the uploaded files until the commit)")
@@ -185,8 +200,12 @@ def main():
         parser.error("nothing to do: pass --msix, --listing, --images and/or --status")
 
     notes, listings, shots, errors = collect(app, msix is not None, args.listing, args.images)
+    license_terms = read(LICENSE_TERMS) if args.listing else None
+    if license_terms is not None and len(license_terms) > DESCRIPTION_LIMIT:
+        errors.append(f"{LICENSE_TERMS}: {len(license_terms)} > {DESCRIPTION_LIMIT} characters")
     if not args.status:
         print(f"{ident}: msix={msix.name if msix else '-'} notes={sorted(notes)} listings={sorted(listings)} "
+              f"license_terms={'-' if license_terms is None else str(len(license_terms)) + ' characters'} "
               f"screenshots={ {l: len(v) for l, v in shots.items()} }")
     if errors:
         sys.exit("\n".join(["errors:"] + errors))
@@ -236,7 +255,7 @@ def main():
     # A new in-progress submission, copied from the last published one; nothing changes in the Store until the commit.
     sub = call("POST", f"applications/{app_id}/submissions")
     sub_id, upload_url = sub["id"], sub["fileUploadUrl"]
-    files = apply(sub, msix, notes, listings, shots)
+    files = apply(sub, msix, notes, listings, shots, license_terms)
     if args.manual:
         sub["targetPublishMode"] = "Manual"
     call("PUT", f"applications/{app_id}/submissions/{sub_id}", json=sub)

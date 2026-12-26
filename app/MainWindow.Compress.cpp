@@ -237,6 +237,16 @@ namespace winrt::LycanZip::implementation
         CPar2Level().SelectionChanged(par2Changed);
         CSumsArchive().Click(changed);   // part of the template (the settings page has the defaults for the right-click compress without a template)
         CSumsFiles().Click(changed);
+        CZipCommentLink().Click([weak](auto&&, auto&&) {
+            auto s = weak.get();
+            if (!s) return;
+            s->CZipCommentLink().Visibility(Visibility::Collapsed);
+            s->CZipComment().Visibility(Visibility::Visible);
+            s->CZipCommentCount().Visibility(Visibility::Visible);
+            s->CZipComment().Focus(FocusState::Programmatic);
+            s->RefreshCompressUi();
+        });
+        CZipComment().TextChanged(changed);
         CNameBox().TextChanged([weak](auto&&, auto&&) {
             auto s = weak.get();
             if (!s || s->cLoading_) return;
@@ -468,6 +478,15 @@ namespace winrt::LycanZip::implementation
         const auto method = EffectiveMethod(p);
         // an ISO image holds the files as they are: nothing of the compression is used
         CIsoCard().Visibility(iso ? Visibility::Visible : Visibility::Collapsed);
+        CZipCommentCard().Visibility(zip ? Visibility::Visible : Visibility::Collapsed);
+        size_t commentBytes = 0;
+        if (zip)
+        {
+            // the size as it is stored (UTF-8, CR LF); over the limit the archive cannot be created
+            commentBytes = lycan::SanitizeZipComment(TrimW(std::wstring{CZipComment().Text()})).size();
+            CZipCommentCount().Text(hstring{lycan::Tf(L"main.comment_bytes_used", commentBytes, lycan::kZipCommentMax)});
+            CZipCommentCount().Opacity(commentBytes > lycan::kZipCommentMax ? 1.0 : 0.65);
+        }
         for (auto c : {CProfileCombo(), CLevelCombo(), CThreadsCombo(), CPathModeCombo()}) c.IsEnabled(!iso);
         CParamsBox().IsEnabled(!iso);
         CPwText().IsEnabled(arch);
@@ -493,6 +512,10 @@ namespace winrt::LycanZip::implementation
         CEncNames().IsEnabled(sz);
         CEncNames().Visibility(sz && (!cConvert_ || CConvertPwCombo().SelectedIndex() != 1) ? Visibility::Visible : Visibility::Collapsed);
         CStoreCompressed().IsEnabled(arch);
+        // converting always tests the new archive, and there are no source files on disk to list in a checksum file
+        CTestAfter().IsEnabled(!cConvert_);
+        if (cConvert_) CTestAfter().IsChecked(true);
+        CSumsFiles().IsEnabled(!cConvert_);
         if (!arch && !CompressPassword().empty()) SetCompressPassword(L"");
 
         const bool showPw = CShowPw().IsChecked().Value();
@@ -536,6 +559,8 @@ namespace winrt::LycanZip::implementation
         if (badName && blocker.empty()) blocker = lycan::Tr(L"main.invalid_file_name");
         if (cSources_.empty() && blocker.empty()) blocker = lycan::Tr(L"main.please_add_files_folders_compress");
         if (arch && customVol && cVolInvalid_ && blocker.empty()) blocker = lycan::Tr(L"main.invalid_split_size_enter_size_like");
+        if (commentBytes > lycan::kZipCommentMax && blocker.empty())
+            blocker = lycan::Message::Make(L"core.zip_comment_too_long", commentBytes, lycan::kZipCommentMax).Text();
 
         // Preset state
         const bool modified = !(p.SameSettings(cBaseNorm_));
@@ -753,7 +778,7 @@ namespace winrt::LycanZip::implementation
     bool MainWindow::TryPasteFiles()
     {
         const bool compress = view_ == View::Compress && cPageActive_;
-        const bool archive = view_ == View::Archive && current_ && tree_ && !compact_ && current_->Caps().canModify;
+        const bool archive = view_ == View::Archive && tree_ && !compact_ && (folder_ || current_ && current_->Caps().canModify);
         if (dialogOpen_ || (!compress && !archive)) return false;
         if (!ClipboardHasFiles()) return false;
         if (FocusInTextInput() && IsClipboardFormatAvailable(CF_UNICODETEXT)) return false;
@@ -774,6 +799,8 @@ namespace winrt::LycanZip::implementation
         PlaySfx(L"drop");
         if (view_ == View::Compress && cPageActive_)
             StartCompress(std::move(paths));
+        else if (view_ == View::Archive && folder_ && !compact_)
+            PasteIntoFolder(paths, targeted ? fs::path(into) : folder_->Folder());
         else if (view_ == View::Archive && current_ && tree_ && !compact_ && current_->Caps().canModify)
             AddPathsToArchive(std::move(paths), targeted ? into : CurrentFolderPath());
         co_return;
@@ -816,6 +843,10 @@ namespace winrt::LycanZip::implementation
 
         SetCompressPassword(L"");
         CShowPw().IsChecked(true);  // show the password by default: a hidden password box cannot type Chinese and other characters
+        CZipComment().Text(L"");    // a new page starts without a comment (it is not part of a template)
+        CZipComment().Visibility(Visibility::Collapsed);
+        CZipCommentCount().Visibility(Visibility::Collapsed);
+        CZipCommentLink().Visibility(Visibility::Visible);
         cPageActive_ = true;
         FillPresetCombo(want);
         LoadPresetToUi(cBase_);
@@ -844,12 +875,12 @@ namespace winrt::LycanZip::implementation
         if (cFromCompact_)
         {
             cFromCompact_ = false;
-            ShowView(cReturnView_ == View::Archive && !current_ ? View::Home : cReturnView_);
+            ShowView(cReturnView_ == View::Archive && !Source() ? View::Home : cReturnView_);
             EnterCompact();
             CheckCompactAutoClose();
             return;
         }
-        ShowView(cReturnView_ == View::Archive && !current_ ? View::Home : cReturnView_);
+        ShowView(cReturnView_ == View::Archive && !Source() ? View::Home : cReturnView_);
     }
 
     void MainWindow::OnCompressStart() { StartCompressAsync(); }
@@ -873,6 +904,7 @@ namespace winrt::LycanZip::implementation
         co.encryptFileNames = p.encryptFileNames && !co.password.empty();
         co.isoLabel = TrimW(std::wstring{CIsoLabel().Text()});
         co.isoKeepTimes = CIsoKeepTimes().IsOn();
+        if (p.type == lycan::ArchiveType::Zip) co.zipComment = TrimW(std::wstring{CZipComment().Text()});
 
         // what is compressed: taken now, the dialogs below wait for the user (and the page may change meanwhile)
         const std::vector<fs::path> sources = cSources_;
@@ -1188,11 +1220,14 @@ namespace winrt::LycanZip::implementation
         lycan::ApplyPreset(p, base);
         base.isoLabel = TrimW(std::wstring{CIsoLabel().Text()});
         base.isoKeepTimes = CIsoKeepTimes().IsOn();
+        // empty: a zip keeps the comment of the archive it is converted from (RepackArchive)
+        if (p.type == lycan::ArchiveType::Zip) base.zipComment = TrimW(std::wstring{CZipComment().Text()});
         const auto sources = cSources_;
         const bool single = sources.size() == 1;
         const std::wstring name = TrimW(std::wstring{CNameBox().Text()});
         const fs::path chosenDir = cOutDir_;
         const bool dirChanged = !sources.empty() && cOutDir_ != sources[0].parent_path();   // otherwise each one goes next to its archive
+        const bool sumsArchive = CSumsArchive().IsChecked() && CSumsArchive().IsChecked().Value();
         const auto known = cConvertPw_;
         const auto codepages = cConvertCp_;
         settings_.lastPreset = cBase_.name;
@@ -1220,12 +1255,13 @@ namespace winrt::LycanZip::implementation
             if (!sourcePw.empty()) oo.password = [sourcePw](std::wstring& out) { out = sourcePw; return true; };
             lycan::diag::Info(L"convert {} to {}", lycan::diag::Name(archive), kFormatExt[fi]);
             std::lock_guard lk(metaM_);
-            const uint64_t id = queue_.EnqueueRepack(archive, output, co, oo, false, false, true);
+            const uint64_t id = queue_.EnqueueRepack(archive, output, co, oo, false, false, true, false, false, settings_.par2AfterCompress ? settings_.par2Redundancy : 0);
             CompressMeta m;
             m.password = co.password;
             m.sources = {archive};
             m.output = output;
             m.convert = true;
+            m.sumsArchive = sumsArchive;
             compressMeta_[id] = std::move(m);
         }
     }
@@ -1280,11 +1316,11 @@ namespace winrt::LycanZip::implementation
         }
         if (info.repack.outputs.empty() || !(info.state == lycan::TaskState::Completed || info.repack.tested)) return;
         const int testState = !info.repack.tested ? 0 : info.repack.ok() ? 1 : 2;
-        bool have = false;
+        bool have = false, sumsArchive = false;
         {
             std::lock_guard lk(metaM_);
             auto it = compressMeta_.find(info.id);
-            if (it != compressMeta_.end()) { it->second.output = info.repack.output; it->second.testState = testState; have = true; }
+            if (it != compressMeta_.end()) { it->second.output = info.repack.output; it->second.testState = testState; sumsArchive = it->second.sumsArchive; have = true; }
         }
         auto row = taskById_.find(info.id);
         auto self = row != taskById_.end() ? get_self<implementation::TaskRow>(row->second) : nullptr;
@@ -1295,6 +1331,7 @@ namespace winrt::LycanZip::implementation
             self->SetDeletable(complete, hstring{lycan::Tr(L"main.delete_original_archive")});
             if (!complete) self->SetNote(lycan::Tr(L"main.items_left_out_original_kept"));
         }
+        if (sumsArchive && info.repack.ok()) WriteSumsAfterCompressAsync(info.id, info.repack.outputs, {}, true, false);
         if (info.state == lycan::TaskState::Completed && settings_.revealAfterCompress)
         {
             if (PIDLIST_ABSOLUTE pidl = ILCreateFromPathW(info.repack.output.c_str()))

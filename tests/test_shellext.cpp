@@ -218,7 +218,7 @@ int main(int argc, char** argv) {
         auto [c, subs] = menuOf(kFiles, txtItems);
         auto t = Titles(subs);
         EXPECT(t.size() == 7 && t[0] == L"加入壓縮檔…" && t[1] == L"壓縮成 \"" + rootName + L".zip\"" && t[2] == L"壓縮成 \"" + rootName + L".7z\"" &&
-               t[3] == L"分別壓縮成 ZIP" && t[4] == L"用範本壓縮" && t[5] == L"計算雜湊值…" && t[6] == L"計算並儲存為 \"" + rootName + L".sha256\"");   // several items: the name of the folder they are in
+               t[3] == L"分別壓縮成 ZIP" && t[4] == L"使用範本壓縮" && t[5] == L"計算雜湊值…" && t[6] == L"計算並儲存為 \"" + rootName + L".sha256\"");   // several items: the name of the folder they are in
     }
     {
         // the icons: the format's file-type icon for compressing to it, a badge icon for what the entry does (lycan/fileicons.h, shellext.cpp)
@@ -246,7 +246,7 @@ int main(int argc, char** argv) {
             f << "\xEF\xBB\xBF[我的範本]\nformat=7z\n\n[Backup]\nformat=zip\n\n[Bad [name]\nformat=zip\n";  // "Backup" is a built-in: not listed twice
         }
         auto [c, subs] = menuOf(kFiles, oneTxt);
-        auto tmpl = Find(subs, L"用範本壓縮");
+        auto tmpl = Find(subs, L"使用範本壓縮");
         EXPECT(tmpl != nullptr);
         EXPCMDFLAGS fl = ECF_DEFAULT;
         if (tmpl) tmpl->GetFlags(&fl);
@@ -266,7 +266,7 @@ int main(int argc, char** argv) {
             f << "[顯示]\nformat=zip\nin_menu=true\n\n[隱藏]\nformat=zip\nin_menu=false\nlevel=5\n\n[隱藏2]\nin_menu=false\nformat=7z\n\n[預設]\nformat=zip\n";
         }
         auto [c2, subs2] = menuOf(kFiles, oneTxt);
-        auto tmpl2 = Find(subs2, L"用範本壓縮");
+        auto tmpl2 = Find(subs2, L"使用範本壓縮");
         EXPECT(tmpl2 != nullptr);
         EXPECT(tmpl2 && Titles(Subs(tmpl2)) == (std::vector<std::wstring>{L"一般 ZIP", L"快速", L"顯示", L"預設"}));
         writeSettings("language=zh-TW\nshell_presets=-\n");
@@ -275,7 +275,7 @@ int main(int argc, char** argv) {
             f << "[隱藏]\nformat=zip\nin_menu=false\n";
         }
         auto [c3, subs3] = menuOf(kFiles, oneTxt);
-        EXPECT(Find(subs3, L"用範本壓縮") == nullptr);
+        EXPECT(Find(subs3, L"使用範本壓縮") == nullptr);
         writeSettings("language=zh-TW\n");
         DeleteFileW((settingsDir / L"presets.ini").c_str());
     }
@@ -293,10 +293,10 @@ int main(int argc, char** argv) {
         auto [c, subs] = menuOf(kArchive, oneZip);
         auto t = Titles(subs);
         EXPECT(t.size() == 8 && t[0] == L"開啟" && t[1] == L"解壓縮到此處" && t[2] == L"解壓縮到 \"x\\\"" && t[3] == L"解壓縮到…" && t[4] == L"測試完整性" &&
-               t[5] == L"圖形預覽" && t[6] == L"計算雜湊值…" && t[7] == L"計算並儲存為 \"x.ZIP.sha256\"");   // one item: its own name
+               t[5] == L"圖片預覽" && t[6] == L"計算雜湊值…" && t[7] == L"計算並儲存為 \"x.ZIP.sha256\"");   // one item: its own name
         auto [c2, subs2] = menuOf(kArchive, zipItems);  // several: the generic folder entry, no previews
         auto t2 = Titles(subs2);
-        EXPECT(t2.size() == 7 && t2[2] == L"解壓縮到同名資料夾" && !contains(t2, L"圖形預覽") && contains(t2, L"計算雜湊值…"));
+        EXPECT(t2.size() == 7 && t2[2] == L"解壓縮到同名資料夾" && !contains(t2, L"圖片預覽") && contains(t2, L"計算雜湊值…"));
         auto [c3, subs3] = menuOf(kArchive, tgzItem);  // "data.tar.gz" -> "data"
         EXPECT(subs3.size() == 8 && subs3[2].first == L"解壓縮到 \"data\\\"");
         // icons: open shows the type of the archive; extract, test, images and hash have their own
@@ -317,9 +317,9 @@ int main(int argc, char** argv) {
         auto kids = more ? Subs(more) : std::vector<Entry>{};
         EXPECT(Titles(kids) == (std::vector<std::wstring>{L"tar.gz", L"tar.xz", L"tar.bz2", L"tar.zst"}));
         auto [c2, subs2] = menuOf(kArchive, oneZip);
-        EXPECT(Titles(subs2) == (std::vector<std::wstring>{L"測試完整性", L"圖形預覽", L"音訊預覽"}));
+        EXPECT(Titles(subs2) == (std::vector<std::wstring>{L"測試完整性", L"圖片預覽", L"音訊預覽"}));
         auto [c3, subs3] = menuOf(kArchive, zipItems);
-        EXPECT(Titles(subs3) == (std::vector<std::wstring>{L"多個壓縮檔合併解壓", L"測試完整性"}));  // merge only for several archives
+        EXPECT(Titles(subs3) == (std::vector<std::wstring>{L"多個壓縮檔合併解壓縮", L"測試完整性"}));  // merge only for several archives
         writeSettings("language=zh-TW\nshell_format_1=tar.xz\nshell_format_2=7z\n");
         auto [c4, subs4] = menuOf(kFiles, oneTxt);
         EXPECT(subs4.size() == 6 && subs4[1].first == L"壓縮成 \"a b.tar.xz\"" && subs4[2].first == L"壓縮成 \"a b.7z\"");
@@ -343,7 +343,7 @@ int main(int argc, char** argv) {
     {
         writeSettings("language=zh-TW\nshell_items=recent\nrecent_extract_dirs=D:\\Out One|E:\\中文 資料夾|relative\\no\n");
         auto [c, subs] = menuOf(kArchive, oneZip);
-        auto recent = Find(subs, L"解壓縮到最近用過的位置");
+        auto recent = Find(subs, L"解壓縮到最近使用的位置");
         EXPECT(subs.size() == 1 && recent != nullptr);
         auto kids = recent ? Subs(recent) : std::vector<Entry>{};
         EXPECT(kids.size() == 2 && kids[0].first == L"D:\\Out One" && kids[1].first == L"E:\\中文 資料夾");  // the relative path is dropped
@@ -400,8 +400,8 @@ int main(int argc, char** argv) {
     invoke(kArchive, zipItems, L"解壓縮到同名資料夾");
     invoke(kArchive, zipItems, L"解壓縮到…");
     invoke(kArchive, zipItems, L"測試完整性");
-    invoke(kArchive, zipItems, L"多個壓縮檔合併解壓");
-    invoke(kArchive, oneZip, L"圖形預覽");
+    invoke(kArchive, zipItems, L"多個壓縮檔合併解壓縮");
+    invoke(kArchive, oneZip, L"圖片預覽");
     invoke(kArchive, oneZip, L"音訊預覽");
     invoke(kClassicArchive, oneZip, L"解壓縮到此處");  // the classic registration behaves the same
     invoke(kClassicFiles, oneTxt, L"加入壓縮檔…");
@@ -662,8 +662,8 @@ int main(int argc, char** argv) {
         EXPECT(!Titles(menuOf(kAuto, txtItems).second).empty() && !Titles(menuOf(kAuto, zipItems).second).empty());
         {   // the files' menu in full: the presets (by default smallest, backup, store only) and the other formats in place, each with the icon of its command
             auto subs = menuOf(kAuto, oneTxt).second;
-            EXPECT(Titles(subs) == (std::vector<std::wstring>{L"加入壓縮檔…", L"壓縮成 \"a b.zip\"", L"", L"用範本壓縮：最小體積", L"用範本壓縮：備份",
-                                                              L"用範本壓縮：僅儲存不壓縮", L"", L"其他格式：tar.gz", L"其他格式：tar.xz", L"其他格式：tar.bz2", L"其他格式：tar.zst", L"",
+            EXPECT(Titles(subs) == (std::vector<std::wstring>{L"加入壓縮檔…", L"壓縮成 \"a b.zip\"", L"", L"使用範本壓縮：最小體積", L"使用範本壓縮：備份",
+                                                              L"使用範本壓縮：僅儲存不壓縮", L"", L"其他格式：tar.gz", L"其他格式：tar.xz", L"其他格式：tar.bz2", L"其他格式：tar.zst", L"",
                                                               L"計算雜湊值…"}));
             for (auto& e : subs) {
                 EXPCMDFLAGS fl = ECF_DEFAULT;
@@ -682,7 +682,7 @@ int main(int argc, char** argv) {
         }
         {   // the recent folders of the archives, and no line at the end
             writeSettings("language=zh-TW\nshell_items=here,recent\nrecent_extract_dirs=D:\\Out One\n");
-            EXPECT(Titles(menuOf(kAuto, oneZip).second) == (std::vector<std::wstring>{L"解壓縮到此處", L"", L"解壓縮到最近用過的位置：D:\\Out One"}));
+            EXPECT(Titles(menuOf(kAuto, oneZip).second) == (std::vector<std::wstring>{L"解壓縮到此處", L"", L"解壓縮到最近使用的位置：D:\\Out One"}));
             writeSettings("language=en-US\nshell_items=template\nshell_presets=zip\n");   // only a sub menu: no line at all
             EXPECT(Titles(menuOf(kAuto, oneTxt).second) == (std::vector<std::wstring>{L"Compress with a template: General ZIP"}));
         }
@@ -724,8 +724,8 @@ int main(int argc, char** argv) {
             EXPECT(c && SUCCEEDED(c.As(&ows)) && SUCCEEDED(ows->SetSelection(oneTxt.Get())));
             EXPECT(state(c, oneTxt) == ECS_ENABLED);
             const auto subs = Subs(c);
-            EXPECT(Titles(subs) == (std::vector<std::wstring>{L"加入壓縮檔…", L"用範本壓縮"}));
-            auto tmpl = Find(const_cast<std::vector<Entry>&>(subs), L"用範本壓縮");
+            EXPECT(Titles(subs) == (std::vector<std::wstring>{L"加入壓縮檔…", L"使用範本壓縮"}));
+            auto tmpl = Find(const_cast<std::vector<Entry>&>(subs), L"使用範本壓縮");
             EXPECT(tmpl && Titles(Subs(tmpl)) == (std::vector<std::wstring>{L"最小體積", L"備份", L"僅儲存不壓縮"}));
             SetEnvironmentVariableW(L"LYCAN_TEST_WIN_BUILD", nullptr);
         }

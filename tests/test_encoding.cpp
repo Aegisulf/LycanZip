@@ -180,6 +180,8 @@ int main() {
     EXPECT(std::wstring(CodepageName(kCpKoi8r)) == L"KOI8-R (Cyrillic)");
     EXPECT(std::wstring(CodepageName(kCpOem857)) == L"CP857 (DOS Turkish)");
     EXPECT(std::wstring(CodepageName(kCpThai)) == L"Windows-874 (Thai)");
+    EXPECT(std::wstring(CodepageName(kCpOem850)) == L"CP850 (DOS Western European)");
+    EXPECT(std::wstring(CodepageName(kCpOem437)) == L"CP437 (DOS US)");
 
     // UTF-8 bytes (the common case of Info-ZIP without the flag)
     {

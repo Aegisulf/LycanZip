@@ -56,7 +56,8 @@ namespace winrt::LycanZip::implementation
                               Enc{lycan::Tr(L"main.shift_jis_japanese"), 932}, Enc{lycan::Tr(L"main.euc_kr_korean"), 949},
                               Enc{lycan::Tr(L"main.cp866_cyrillic_dos"), 866}, Enc{lycan::Tr(L"main.windows_1251_cyrillic"), 1251},
                               Enc{lycan::Tr(L"main.koi8_r_cyrillic"), 20866}, Enc{lycan::Tr(L"main.cp857_turkish_dos"), 857},
-                              Enc{lycan::Tr(L"main.windows_874_thai"), 874}})
+                              Enc{lycan::Tr(L"main.windows_874_thai"), 874}, Enc{lycan::Tr(L"main.cp850_western_dos"), 850},
+                              Enc{lycan::Tr(L"main.cp437_us_dos"), 437}})
         {
             ComboBoxItem item;
             item.Content(box_value(e.label));

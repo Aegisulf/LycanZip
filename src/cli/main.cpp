@@ -85,7 +85,7 @@ void Usage() {
         "                                            Recycle Bin unless --keep-backup. Exit code 0 = fine / repaired, 1 = damaged but repairable,\n"
         "                                            2 = not repairable, 3 = error. The PAR2 work is done by par2.exe (par2cmdline-turbo, GPL)\n"
         "  lycanzip-cli scan <archive> [-p pw]          hands every file to the installed antivirus (AMSI); exit code 0 = nothing found, 5 = suspicious files found, 1 = could not scan\n"
-        "  common option: --encoding auto|utf8|big5|gbk|sjis|kr|cp866|cp1251|koi8r|cp857|cp874|oem|<code page>  sets the encoding of zip/tar names (detected automatically by default)\n"
+        "  common option: --encoding auto|utf8|big5|gbk|sjis|kr|cp866|cp1251|koi8r|cp857|cp874|cp850|cp437|oem|<code page>  sets the encoding of zip/tar names (detected automatically by default)\n"
         "  lycanzip-cli cat <archive> <index> [-p pw]    writes one item to stdout\n");
 }
 
@@ -518,6 +518,8 @@ static int CliMain(int argc, wchar_t** argv) {
             else if (e == L"koi8r" || e == L"koi8-r") nameCp = 20866;
             else if (e == L"cp857" || e == L"turkish") nameCp = 857;
             else if (e == L"cp874" || e == L"windows-874" || e == L"tis-620" || e == L"thai") nameCp = 874;
+            else if (e == L"cp850") nameCp = 850;
+            else if (e == L"cp437") nameCp = 437;
             else if (e == L"oem") nameCp = GetOEMCP();
             else if (e != L"auto") nameCp = static_cast<unsigned>(_wtoi(e.c_str()));
             if (e != L"auto" && !nameCp) { Usage(); return 2; }

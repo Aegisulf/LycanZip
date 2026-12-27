@@ -23,7 +23,7 @@ IconFamily IconFamilyForExtension(std::wstring_view ext) {
 }
 
 IconFamily IconFamilyForPath(std::wstring_view path) {
-    const auto slash = path.find_last_of(L"\/");
+    const auto slash = path.find_last_of(L"\\/");
     if (slash != std::wstring_view::npos) path.remove_prefix(slash + 1);
     const auto dot = path.rfind(L'.');
     if (dot == std::wstring_view::npos) return IconFamily::Other;

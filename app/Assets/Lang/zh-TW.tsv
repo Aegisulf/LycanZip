@@ -1641,3 +1641,5 @@ main.save_comment	儲存	efc007a3
 main.add_archive_comment	新增壓縮檔註解…	5ef4e7c1
 main.edit_path	編輯路徑	9bf5f294
 main.edit_path_browsing	編輯路徑（瀏覽資料夾）	62b1a707
+main.cp850_western_dos	CP850 (西歐語言，DOS)	79f78694
+main.cp437_us_dos	CP437 (美國，DOS)	975995a8

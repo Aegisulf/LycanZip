@@ -1641,3 +1641,5 @@ main.save_comment	Salvar	efc007a3
 main.add_archive_comment	Adicionar um comentário ao arquivo compactado…	5ef4e7c1
 main.edit_path	Editar caminho	9bf5f294
 main.edit_path_browsing	Editar o caminho (Procurar pastas)	62b1a707
+main.cp850_western_dos	CP850 (europeu ocidental, DOS)	79f78694
+main.cp437_us_dos	CP437 (EUA, DOS)	975995a8

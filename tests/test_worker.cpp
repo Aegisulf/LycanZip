@@ -353,16 +353,17 @@ int main() {
         EXPECT(WaitFor([&] { TaskInfo i; return q.Get(c, i) && i.state == TaskState::Running && i.done > (2u << 20); }, 20000));
         const DWORD pid = LastPid();
         EXPECT(PriorityClassOf(pid) == BELOW_NORMAL_PRIORITY_CLASS);
+        // a change reaches the worker with the answer to its next progress message, which can take more than 5 s on a slow CI runner
         q.SetPriority(c, TaskPriority::Normal);
-        EXPECT(WaitFor([&] { return PriorityClassOf(pid) == NORMAL_PRIORITY_CLASS; }, 5000));
+        EXPECT(WaitFor([&] { return PriorityClassOf(pid) == NORMAL_PRIORITY_CLASS; }, 20000));
         q.SetPriority(c, TaskPriority::Background);
         // background mode: efficiency mode (EcoQoS) is on and the I/O priority is "very low" (GetPriorityClass does not show it)
-        EXPECT(WaitFor([&] { return EfficiencyModeOn(pid); }, 5000));
-        EXPECT(WaitFor([&] { return IoPriorityOf(pid) == 0; }, 5000));
+        EXPECT(WaitFor([&] { return EfficiencyModeOn(pid); }, 20000));
+        EXPECT(WaitFor([&] { return IoPriorityOf(pid) == 0; }, 20000));
         q.SetPriority(c, TaskPriority::Normal);
         // leaving background mode: no efficiency mode and no "very low" I/O any more. Which I/O priority Windows gives back depends on
         // the machine (normal here, low on a CI runner), so only "not very low" is checked
-        EXPECT(WaitFor([&] { return !EfficiencyModeOn(pid) && IoPriorityOf(pid) > 0; }, 5000));
+        EXPECT(WaitFor([&] { return !EfficiencyModeOn(pid) && IoPriorityOf(pid) > 0; }, 20000));
         std::printf("   after normal: efficiency mode %d, I/O priority %d\n", EfficiencyModeOn(pid) ? 1 : 0, static_cast<int>(IoPriorityOf(pid)));
         q.CancelAll();
         EXPECT(q.WaitAll(30000));

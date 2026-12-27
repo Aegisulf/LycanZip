@@ -1,15 +1,15 @@
-# Downloads official Zstandard (v1.5.7) sources and verifies against fixed SHA256.
+# Downloads official Zstandard (v1.6.0) sources and verifies against fixed SHA256.
 # Only third_party/zstd/lib and LICENSE are extracted into third_party/zstd.
 param(
-    [string]$Version = "1.5.7"
+    [string]$Version = "1.6.0"
 )
 $ErrorActionPreference = "Stop"
 $root = Split-Path $PSScriptRoot -Parent
 
 $pins = @{
-    "1.5.7" = @{
-        name = "zstd-1.5.7.tar.gz"
-        sha256 = "EB33E51F49A15E023950CD7825CA74A4A2B43DB8354825AC24FC1B7EE09E6FA3"
+    "1.6.0" = @{
+        name = "zstd-1.6.0.tar.gz"
+        sha256 = "2BA599AE2A257976278E7E71E998433A387BFD18AA7B78678229FD5D84F5E9B8"
     }
 }
 if (-not $pins.ContainsKey($Version)) { throw "There is no pinned hash for zstd $Version, add it to `$pins in scripts\fetch-zstd.ps1 first" }

@@ -25,7 +25,7 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
     names.push_back(cur);
     EncodingGuess g = DetectNameEncoding(names, acp);
     (void)g;
-    for (unsigned cp : {kCpUtf8, kCpBig5, kCpGbk, kCpShiftJis, kCpEucKr, kCpOem437, kCpOem866, kCpCyrillic, kCpKoi8r, kCpOem857, kCpThai}) {
+    for (unsigned cp : {kCpUtf8, kCpBig5, kCpGbk, kCpShiftJis, kCpEucKr, kCpOem437, kCpOem850, kCpOem866, kCpCyrillic, kCpKoi8r, kCpOem857, kCpThai}) {
         for (auto& n : names) {
             std::wstring w = DecodeName(n, cp);
             std::string raw;

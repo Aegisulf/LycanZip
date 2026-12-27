@@ -17,9 +17,9 @@ No ads, no bundled software, no telemetry.
 
 | Home | Browsing an archive |
 |---|---|
-| ![Home](assets/screenshots/1.3-home.webp) | ![Details view](assets/screenshots/1.3-details.webp) |
+| ![Home](assets/screenshots/1.5-home.webp) | ![Details view](assets/screenshots/1.5-details.webp) |
 | **Quick Look (Space)** | **Creating an archive** |
-| ![Quick Look](assets/screenshots/1.3-quicklook.webp) | ![Compress](assets/screenshots/1.3-compress.webp) |
+| ![Quick Look](assets/screenshots/1.5-quicklook.webp) | ![Compress](assets/screenshots/1.5-compress.webp) |
 
 ## Why LycanZip
 
@@ -100,7 +100,7 @@ lycanzip-cli hash <files...> [-a sha256,...]  checksums;  verify <checksum files
 lycanzip-cli par create <files...> [-r 10]   PAR2 recovery data;  par verify|repair <archive or .par2>
 lycanzip-cli comment <archive> [--set <text> | --file <path> | --clear]   the comment of a zip
 lycanzip-cli cat <archive> <index> [-p pw]    writes one item to stdout
-common option: --encoding auto|utf8|big5|gbk|sjis|kr|cp866|cp1251|koi8r|cp857|cp874|oem|<code page>
+common option: --encoding auto|utf8|big5|gbk|sjis|kr|cp866|cp1251|koi8r|cp857|cp874|cp850|cp437|oem|<code page>
 ```
 
 Run `lycanzip-cli` without arguments for the complete list. Without `-o`, `x` extracts smartly next to the archive; with `-o` it puts the content exactly into that folder. `lycanzip-cli info` prints the version and the environment (please attach it to a bug report).

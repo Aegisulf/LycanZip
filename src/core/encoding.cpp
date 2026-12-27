@@ -403,7 +403,8 @@ const wchar_t* CodepageName(unsigned cp) {
         case kCpGbk: return L"GBK (CP936)";
         case kCpShiftJis: return L"Shift-JIS (CP932)";
         case kCpEucKr: return L"EUC-KR (CP949)";
-        case kCpOem437: return L"CP437";
+        case kCpOem437: return L"CP437 (DOS US)";
+        case kCpOem850: return L"CP850 (DOS Western European)";
         case kCpOem866: return L"CP866 (DOS Cyrillic)";
         case kCpCyrillic: return L"Windows-1251 (Cyrillic)";
         case kCpKoi8r: return L"KOI8-R (Cyrillic)";

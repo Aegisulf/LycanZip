@@ -1641,3 +1641,5 @@ main.save_comment	Enregistrer	efc007a3
 main.add_archive_comment	Ajouter un commentaire à l’archive…	5ef4e7c1
 main.edit_path	Modifier le chemin	9bf5f294
 main.edit_path_browsing	Modifier le chemin (Parcourir les dossiers)	62b1a707
+main.cp850_western_dos	CP850 (Europe occidentale, DOS)	79f78694
+main.cp437_us_dos	CP437 (États-Unis, DOS)	975995a8

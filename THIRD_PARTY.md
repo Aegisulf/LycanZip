@@ -19,7 +19,7 @@
 ## Zstandard (Meta Platforms, Inc. and affiliates)
 
 - Use: reading and writing `.zst`, `.tar.zst` and `.tzst`. The official `libzstd` C sources are compiled into the program (`third_party/zstd`, downloaded by `scripts/fetch-zstd.ps1`, not under version control).
-- Pinned version: 1.5.7 (SHA256 is verified in the script).
+- Pinned version: 1.6.0 (SHA256 is verified in the script).
 - License: BSD 3-Clause (used under this one of its two licenses; the other is GPLv2). See `LICENSE` in the Zstandard sources.
 - Source: https://github.com/facebook/zstd
 

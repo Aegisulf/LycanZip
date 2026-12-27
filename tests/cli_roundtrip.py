@@ -243,6 +243,13 @@ try:
     check("使用手冊.pdf" not in wrong, "forcing a wrong encoding changes the names")
     right = run("l", str(arc), "--encoding", "big5", check_rc=0).stdout.decode("utf-8", errors="replace")
     check("使用手冊.pdf" in right and "[given]" in right, "forcing the right encoding works")
+    # Western names cannot be told apart from others reliably, so they are chosen by hand
+    for tag, names in [("cp850", ["Año nuevo/Canción.mp3", "Ação/Informação.pdf"]), ("cp437", ["Año nuevo/Canción.mp3", "Größe.txt"])]:
+        arc = root / f"enc_{tag}.zip"
+        make_legacy_zip(arc, [(n.encode(tag), b"x") for n in names])
+        out = root / f"out_enc_{tag}"
+        run("x", str(arc), "-o", str(out), "--encoding", tag, check_rc=0)
+        check(all((out / n).exists() for n in names), f"{tag}: the chosen encoding gives the right names")
     # a zip with the UTF-8 flag is not affected
     uarc = root / "enc_utf8flag.zip"
     with zipfile.ZipFile(uarc, "w") as zf:  # Python sets the UTF-8 flag automatically for non-ASCII names

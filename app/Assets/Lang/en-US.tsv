@@ -1641,3 +1641,5 @@ main.save_comment	Save	Button of the comment editor: writes the comment into the
 main.add_archive_comment	Add an archive comment…	Link on the create page (ZIP only); shows a text box for the comment of the new archive
 main.edit_path	Edit path	Menu item of the path bar (Alt+D): the path of the folder becomes text that can be typed over
 main.edit_path_browsing	Edit the path (Browse folders)	Table of the keyboard shortcuts
+main.cp850_western_dos	CP850 (Western European, DOS)	File name encoding menu: what zip tools of a Spanish, Portuguese, French or German system write
+main.cp437_us_dos	CP437 (US, DOS)	File name encoding menu: what zip tools of a US system write

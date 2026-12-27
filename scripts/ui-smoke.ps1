@@ -2055,6 +2055,14 @@ z.close()
     Check ($rows.Count -ge 2) "encoding: after switching encoding the list still shows the two files ($($rows.Count) rows)"
     Check (($null -eq (Find-Row $win "docs")) -and ($null -eq (Find-Row $win "sub"))) "encoding: switching the encoding keeps the current folder (still inside docs/sub)"
     Stop-AndWait $p
+    # Western names are not detected: the user chooses CP850
+    (Get-Content $py -Raw -Encoding UTF8).Replace('"docs/sub/測試.txt", "docs/sub/二.txt", "其他.txt"', '"Año nuevo.txt", "Canção.txt"').Replace('cp950', 'cp850') | Set-Content $py -Encoding UTF8
+    python $py "$ed\cp850.zip"
+    $p = Start-App "$ed\cp850.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 1000
+    Select-Combo $win "檔名編碼" "CP850 (西歐語言，DOS)"
+    Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 1500
+    Check (($null -ne (Find-Row $win "Año nuevo.txt")) -and ($null -ne (Find-Row $win "Canção.txt"))) "encoding: CP850 shows the Spanish and Portuguese names"
+    Stop-AndWait $p
     }
 
     if (Want "i18n") {

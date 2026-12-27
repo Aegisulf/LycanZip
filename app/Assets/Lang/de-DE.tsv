@@ -1641,3 +1641,5 @@ main.save_comment	Speichern	efc007a3
 main.add_archive_comment	Archivkommentar hinzufügen…	5ef4e7c1
 main.edit_path	Pfad bearbeiten	9bf5f294
 main.edit_path_browsing	Pfad bearbeiten (Ordner durchsuchen)	62b1a707
+main.cp850_western_dos	CP850 (Westeuropäisch, DOS)	79f78694
+main.cp437_us_dos	CP437 (USA, DOS)	975995a8

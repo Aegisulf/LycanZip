@@ -4,6 +4,11 @@ All notable changes to LycanZip are listed here, one section per version. Versio
 [Semantic Versioning](https://semver.org/): from 1.0 on, the settings files (`settings.ini`, `presets.ini`) and the command line
 stay compatible within a major version. Release notes are taken from this file.
 
+## 1.5.1 (2026-12-27)
+
+- File name encoding menu: CP850 (Western European, DOS) and CP437 (US, DOS) can be chosen for old archives with Spanish, Portuguese, French or German names that are shown garbled. They are not detected automatically. The command line has `--encoding cp850` / `cp437`.
+- Zstandard library updated from 1.5.7 to 1.6.0, which fixes memory errors, one of them when a compression with several threads is cancelled.
+
 ## 1.5.0 (2026-12-26)
 
 - Browse folders: the button on the start page shows the drives and folders of the PC in the same window as archives, with the same list, preview pane and Quick Look. Archives open in place, and Back returns to the folder. Copy, cut, paste, drag and drop, rename, new folder and delete (to the Recycle Bin) are done by Windows itself, so File Explorer can undo them; Shift+Delete, or a drive without a Recycle Bin, deletes permanently after a question; dropping files on an archive adds them to it. A click on the path bar (or Alt+D) shows the full path as text to copy or type over, and Enter goes there; the folder tree and the path bar have "Copy path" in their context menu. Drives, Desktop, Downloads and other folders with an icon of their own show it.

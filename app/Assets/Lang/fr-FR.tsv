@@ -95,7 +95,7 @@ main.close	Fermer	bbfa773e
 main.animations	Animations	c77dcded
 main.page_transitions_list_loading_drag	Changements de page et d’onglet, passage d’un dossier à l’autre, notifications, cartes des tâches, étapes de la fenêtre d’accueil, image suivante de l’aperçu et quelques étoiles scintillantes sur la page d’accueil. Non lues lorsque les animations sont désactivées dans Windows.	695074f5
 main.sound_effects	Effets sonores	a41e30af
-main.sounds_opening_completion_errors	Sons à l’ouverture, à la fin, en cas d’erreur et pour d’autres événements. Désactivés par défaut.	f2ce9860
+main.sounds_opening_completion_errors	Sons à la fin, en cas d’erreur et pour d’autres événements. Désactivés par défaut.	57c21774
 main.sound_set	Jeu de sons	0b3e2886
 main.synth_default_set_synthesized	Synth est le jeu par défaut de sons synthétisés. Wave est un jeu de tonalités plus simple. Sélectionner un jeu fait entendre le son de fin.	bd241e88
 main.system_notifications	Notifications système	78adbf5b
@@ -1137,7 +1137,7 @@ core.create_failed	Impossible de créer l’archive	90d456f9
 core.temp_space_plain	Espace disque temporaire insuffisant : la compression normale a été utilisée (les fichiers déjà compressés n’ont pas été stockés directement)	74e430a7
 core.cannot_read_back_temp	Impossible de relire l’archive temporaire	b0e76526
 core.zip_password_ascii	Le chiffrement ZIP ne prend en charge que les caractères ASCII (lettres, chiffres et symboles courants) ; utilisez 7z pour les mots de passe contenant d’autres caractères	eb33d87a
-core.zip_aes_password_long	Les mots de passe ZIP AES ne peuvent pas dépasser 99 caractères ; utilisez un mot de passe plus court ou le format 7z	05192267
+core.zip_aes_password_long	Les mots de passe ZIP AES ne peuvent pas dépasser {0} caractères ; utilisez un mot de passe plus court ou le format 7z	50d2aa06
 core.no_input	Aucune entrée	8dc8debc
 core.iso_no_volumes	ISO ne prend pas en charge les volumes	149d6cad
 core.iso_no_password	ISO ne prend pas en charge les mots de passe	86b1e5bf
@@ -1643,3 +1643,8 @@ main.edit_path	Modifier le chemin	9bf5f294
 main.edit_path_browsing	Modifier le chemin (Parcourir les dossiers)	62b1a707
 main.cp850_western_dos	CP850 (Europe occidentale, DOS)	79f78694
 main.cp437_us_dos	CP437 (États-Unis, DOS)	975995a8
+main.big5_uao	Big5-UAO (Unicode-At-On)	b0e88bdd
+shell.browse_here	Ouvrir avec LycanZip	e2413a8c
+preview.show_file_list	Afficher la liste des fichiers	45bc3c52
+main.menu_open_folder	Ouvrir (si un seul dossier est sélectionné)	16b68913
+main.menu_open_here	Ouvrir avec LycanZip (zone vide d’un dossier ou du bureau)	4618c7f5

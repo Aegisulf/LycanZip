@@ -110,6 +110,7 @@ namespace winrt::LycanZip::implementation
     void MainWindow::UpdateCompactDone()
     {
         bool show = false, allOk = true;
+        uint64_t firstBad = 0;
         if (compact_ && !closing_ && busyOps_ == 0 && !dialogOpen_ && !quickRunning_ && pendingPaths_.empty())
         {
             bool any = false;
@@ -120,7 +121,7 @@ namespace winrt::LycanZip::implementation
                 any = true;
                 const bool ok = t.state == lycan::TaskState::Completed && (t.kind != lycan::TaskKind::Extract || t.extract.ok()) &&
                                 (t.kind != lycan::TaskKind::Compress || t.compress.ok()) && (t.kind != lycan::TaskKind::Update || t.update.ok());
-                if (!ok && !(t.kind == lycan::TaskKind::Test && t.state == lycan::TaskState::Cancelled)) allOk = false;
+                if (!ok && !(t.kind == lycan::TaskKind::Test && t.state == lycan::TaskState::Cancelled)) { allOk = false; if (!firstBad) firstBad = t.id; }
             }
             show = show && any;
         }
@@ -133,6 +134,7 @@ namespace winrt::LycanZip::implementation
         }
         CompactDoneButton().Visibility(show ? Visibility::Visible : Visibility::Collapsed);
         if (show && !was) CompactDoneButton().Focus(FocusState::Programmatic);
+        if (show && !was && firstBad) ScrollToTask(firstBad);   // a failure further up in a long list is not missed
     }
 
     void MainWindow::OnCompactDoneClick(Windows::Foundation::IInspectable const&, RoutedEventArgs const&)
@@ -615,7 +617,9 @@ namespace winrt::LycanZip::implementation
         {
             row = make<implementation::TaskRow>(info.id);
             taskById_.insert_or_assign(info.id, row);
-            taskRows_.InsertAt(0, row);  // newest on top
+            if (compact_) taskRows_.Append(row);   // in the order they run
+            else taskRows_.InsertAt(0, row);       // newest on top
+            UpdateCompactTemplate();
             PlaySfx(L"start");
         }
         else row = it->second;
@@ -633,6 +637,7 @@ namespace winrt::LycanZip::implementation
         }
         else UpdateTaskbar(nullptr);
         UpdateTaskSummary();
+        if (compact_ && info.state == lycan::TaskState::Running && compactRunning_ != info.id) { compactRunning_ = info.id; ScrollToTask(info.id); }
         if (compact_) UpdateCompactDone();
 
         if (info.Finished() && info.state == lycan::TaskState::Failed && info.tempSpace) HandleTempSpaceTask(info);  // no room for the scratch file: ask where else

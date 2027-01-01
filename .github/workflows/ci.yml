@@ -4,10 +4,8 @@ name: CI
 # context-menu DLL with all unit tests (Release), and the WinUI app (Release, framework-dependent and self-contained).
 # The UI smoke tests need an interactive desktop and are not run here. Packaging (installer, zips, MSIX) is not part of
 # this repository.
+# Runs only by hand: "Run workflow" in the Actions tab, or: gh workflow run CI
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 
 concurrency:

@@ -40,6 +40,7 @@ struct PreviewRequest {
     bool thumbReads = true;            // files are read actively for thumbnails only when the archive has random access (not solid)
     const void* owner = nullptr;       // the main window that made the request (several windows: closing a main window closes only its own preview)
     std::function<void()> onClosed;    // the preview window was closed (UI thread)
+    std::function<void()> showArchive; // a preview without a main window: "Show file list" opens the archive in one, and the preview closes (empty = no such button)
     // Reading mode (DESIGN.md "閱讀模式"): every picture of the archive in path order, two pages side by side, right to left
     std::vector<PreviewItem> book;     // the pages of the reading mode; empty = `items` is the whole archive already
     bool reading = false;              // start in the reading mode (a comic book archive opened from Explorer)

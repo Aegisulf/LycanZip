@@ -7,6 +7,7 @@
 #include <shlobj.h>
 #include <shobjidl.h>
 #include <wrl/client.h>
+#include <wrl/implements.h>
 
 #include <algorithm>
 #include <cstdio>
@@ -107,6 +108,30 @@ static bool IconIs(const ComPtr<IExplorerCommand>& c, const wchar_t* suffix) {
     const std::wstring s = IconOf(c), e = suffix;
     return s.size() > e.size() && s.compare(s.size() - e.size(), e.size(), e) == 0;
 }
+
+// A folder window as the menu command sees it (its site): only the folder that is shown can be asked
+class FakeWindow : public Microsoft::WRL::RuntimeClass<Microsoft::WRL::RuntimeClassFlags<Microsoft::WRL::ClassicCom>, IServiceProvider, IFolderView> {
+public:
+    fs::path folder;
+    IFACEMETHODIMP QueryService(REFGUID service, REFIID riid, void** out) override {
+        *out = nullptr;
+        return service == SID_SFolderView ? QueryInterface(riid, out) : E_NOINTERFACE;
+    }
+    IFACEMETHODIMP GetFolder(REFIID riid, void** out) override { return SHCreateItemFromParsingName(folder.c_str(), nullptr, riid, out); }
+    IFACEMETHODIMP GetCurrentViewMode(UINT*) override { return E_NOTIMPL; }
+    IFACEMETHODIMP SetCurrentViewMode(UINT) override { return E_NOTIMPL; }
+    IFACEMETHODIMP Item(int, PITEMID_CHILD*) override { return E_NOTIMPL; }
+    IFACEMETHODIMP ItemCount(UINT, int*) override { return E_NOTIMPL; }
+    IFACEMETHODIMP Items(UINT, REFIID, void**) override { return E_NOTIMPL; }
+    IFACEMETHODIMP GetSelectionMarkedItem(int*) override { return E_NOTIMPL; }
+    IFACEMETHODIMP GetFocusedItem(int*) override { return E_NOTIMPL; }
+    IFACEMETHODIMP GetItemPosition(PCUITEMID_CHILD, POINT*) override { return E_NOTIMPL; }
+    IFACEMETHODIMP GetSpacing(POINT*) override { return E_NOTIMPL; }
+    IFACEMETHODIMP GetDefaultSpacing(POINT*) override { return E_NOTIMPL; }
+    IFACEMETHODIMP GetAutoArrange() override { return E_NOTIMPL; }
+    IFACEMETHODIMP SelectItem(int, DWORD) override { return E_NOTIMPL; }
+    IFACEMETHODIMP SelectAndPositionItems(UINT, PCUITEMID_CHILD_ARRAY, POINT*, DWORD) override { return E_NOTIMPL; }
+};
 
 static std::vector<std::wstring> Titles(const std::vector<Entry>& v) {
     std::vector<std::wstring> t;
@@ -236,7 +261,87 @@ int main(int argc, char** argv) {
         auto t = Titles(subs);
         EXPECT(t.size() == 6 && t[1] == L"壓縮成 \"a b.zip\"" && t[2] == L"壓縮成 \"a b.7z\"" && !contains(t, L"分別壓縮成 ZIP") && contains(t, L"計算雜湊值…"));
         auto [c2, subs2] = menuOf(kFiles, dirItems);
-        EXPECT(subs2.size() == 6 && subs2[1].first == L"壓縮成 \"子資料夾.zip\"" && contains(Titles(subs2), L"計算雜湊值…"));  // folders too: every file in them
+        EXPECT(subs2.size() == 7 && subs2[1].first == L"壓縮成 \"子資料夾.zip\"" && subs2[3].first == L"開啟" && IconIs(subs2[3].second, L",0") && contains(Titles(subs2), L"計算雜湊值…"));  // folders too: every file in them
+        auto [c3, subs3] = menuOf(kFiles, MakeArray({dir, a}));
+        EXPECT(!subs3.empty() && !contains(Titles(subs3), L"開啟"));   // only one folder can be opened
+        DeleteFileW(echoOut.c_str());
+        if (subs2.size() > 3) EXPECT(SUCCEEDED(subs2[3].second->Invoke(dirItems.Get(), nullptr)));
+        EXPECT(WaitForEcho(echoOut, 1));
+        EXPECT(ReadEcho(echoOut).find(L"--browse \"" + dir.wstring() + L"\"") != std::wstring::npos);
+    }
+    {
+        // the empty area of a folder window: one entry for the folder that is shown, which comes as the selection or from the window
+        const GUID kBrowseClassic = {0x5E7C1F3A, 0x8B44, 0x4D6E, {0x9A, 0x21, 0x3C, 0x0F, 0x7D, 0x2B, 0x6A, 0x28}};
+        const GUID kBrowsePackaged = {0x5E7C1F3A, 0x8B44, 0x4D6E, {0x9A, 0x21, 0x3C, 0x0F, 0x7D, 0x2B, 0x6A, 0x29}};
+        auto window = Microsoft::WRL::Make<FakeWindow>();
+        window->folder = dir;
+        auto browses = [&](ComPtr<IExplorerCommand>& c, IShellItemArray* items) {
+            DeleteFileW(echoOut.c_str());
+            return SUCCEEDED(c->Invoke(items, nullptr)) && WaitForEcho(echoOut, 1) && ReadEcho(echoOut).find(L"--browse \"" + dir.wstring() + L"\"") != std::wstring::npos;
+        };
+        for (const GUID& id : {kBrowseClassic, kBrowsePackaged}) {
+            auto c = create(id);
+            EXPECT(c != nullptr);
+            if (!c) continue;
+            PWSTR t = nullptr;
+            EXPECT(SUCCEEDED(c->GetTitle(nullptr, &t)) && Str(t) == L"以 LycanZip 開啟" && IconIs(c, L",0"));
+            EXPCMDFLAGS fl = ECF_HASSUBCOMMANDS;
+            EXPECT(SUCCEEDED(c->GetFlags(&fl)) && fl == ECF_DEFAULT);
+            EXPECT(state(c, nullptr) == ECS_HIDDEN);       // no folder known
+            EXPECT(state(c, dirItems) == ECS_ENABLED && browses(c, dirItems.Get()));
+            auto c2 = create(id);
+            ComPtr<IObjectWithSite> site;
+            EXPECT(SUCCEEDED(c2.As(&site)) && SUCCEEDED(site->SetSite(static_cast<IServiceProvider*>(window.Get()))));
+            EXPECT(state(c2, nullptr) == ECS_ENABLED && browses(c2, nullptr));
+            EXPECT(SUCCEEDED(site->SetSite(nullptr)) && state(c2, nullptr) == ECS_HIDDEN);
+            // "Show more options" hands the selection over first: the classic command stays, the one of a package leaves the place to it
+            auto c3 = create(id);
+            ComPtr<IObjectWithSelection> ows;
+            EXPECT(SUCCEEDED(c3.As(&ows)) && SUCCEEDED(ows->SetSelection(dirItems.Get())));
+            EXPECT(state(c3, nullptr) == (id == kBrowseClassic ? ECS_ENABLED : ECS_HIDDEN));
+        }
+        // the classic menu of the Store package: no data object, only the folder
+        auto background = [&](const fs::path& folder) {
+            ComPtr<IClassFactory> f;
+            ComPtr<IShellExtInit> init;
+            ComPtr<IContextMenu> cm;
+            if (FAILED(getClass(kPackagedClassic, IID_PPV_ARGS(&f))) || FAILED(f->CreateInstance(nullptr, IID_PPV_ARGS(&init)))) return cm;
+            PIDLIST_ABSOLUTE pidl = nullptr;
+            SHParseDisplayName(folder.c_str(), nullptr, &pidl, 0, nullptr);
+            if (SUCCEEDED(init->Initialize(pidl, nullptr, nullptr))) init.As(&cm);
+            CoTaskMemFree(pidl);
+            return cm;
+        };
+        auto count = [](ComPtr<IContextMenu>& cm, std::wstring& first) {
+            HMENU menu = CreatePopupMenu();
+            cm->QueryContextMenu(menu, 0, 1, 0x7FFF, CMF_NORMAL);
+            wchar_t t[128] = {};
+            GetMenuStringW(menu, 0, t, 128, MF_BYPOSITION);
+            first = t;
+            const int n = GetMenuItemCount(menu);
+            DestroyMenu(menu);
+            return n;
+        };
+        auto cm = background(dir);
+        std::wstring first;
+        EXPECT(cm && count(cm, first) == 1 && first == L"以 LycanZip 開啟");
+        if (cm) {
+            DeleteFileW(echoOut.c_str());
+            CMINVOKECOMMANDINFO ci{sizeof(ci)};
+            ci.lpVerb = MAKEINTRESOURCEA(0);
+            EXPECT(SUCCEEDED(cm->InvokeCommand(&ci)) && WaitForEcho(echoOut, 1));
+            EXPECT(ReadEcho(echoOut).find(L"--browse \"" + dir.wstring() + L"\"") != std::wstring::npos);
+        }
+        EXPECT(!background(L"::{20D04FE0-3AEA-1069-A2D8-08002B30309D}"));   // This PC is no folder of the file system
+        // switched off: the entry, or the whole menu
+        for (const char* off : {"language=zh-TW\nshell_items=add\n", "language=zh-TW\nshell_menu=false\n"}) {
+            writeSettings(off);
+            auto c = create(kBrowseClassic);
+            EXPECT(state(c, dirItems) == ECS_HIDDEN);
+            auto cm2 = background(dir);
+            EXPECT(cm2 && count(cm2, first) == 0);
+        }
+        writeSettings("language=zh-TW\n");
     }
     {
         // the preset sub menu: the built-in presets that are switched on (by default smallest, backup, store only), the user's
@@ -428,12 +533,13 @@ int main(int argc, char** argv) {
     EXPECT(has(L"--preview-images " + q(z)));
     EXPECT(has(L"--preview-audio " + q(z)));
     EXPECT(has(L"--extract-here " + q(z) + L"\n"));
-    EXPECT(has(q(z) + L"\n") && has(q(z2) + L"\n"));  // Open: the path alone, one process per archive
+    EXPECT(has(L"--open " + q(z) + L"\n") && has(L"--open " + q(z2) + L"\n"));  // Open: one process per archive
 
     // every command line the menu sends must be understood by LycanZip's own parser
     for (const wchar_t* line : {L"--compress tar.xz \"x\"", L"--compress zip --template \"我的 範本\" \"x\"", L"--compress-each 7z \"x\" \"y\"",
                                 L"--add-encrypted \"x\"", L"--extract-to --dest \"D:\\Out One\" \"x.zip\"", L"--extract-merge \"x.zip\" \"y.zip\"",
-                                L"--test \"x.zip\"", L"--preview-images \"x.zip\"", L"--preview-audio \"x.zip\"", L"--open-content \"x.exe\""}) {
+                                L"--test \"x.zip\"", L"--preview-images \"x.zip\"", L"--preview-audio \"x.zip\"", L"--open-content \"x.exe\"",
+                                L"--open \"x.zip\"", L"--browse \"C:\\x y\""}) {
         const std::wstring full = std::wstring(L"\"x.exe\" ") + line;
         int n = 0;
         LPWSTR* av = CommandLineToArgvW(full.c_str(), &n);

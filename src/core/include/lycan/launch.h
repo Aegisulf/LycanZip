@@ -1,7 +1,9 @@
 #pragma once
 // Launch requests: what the command line (context menu, file associations, drag onto the exe) and the single-instance
 // hand-over ask LycanZip to do.
-//   LycanZip.exe <archive>                          open
+//   LycanZip.exe <archive>                          open (a comic book archive: in the reading mode, when that setting is on)
+//   LycanZip.exe --open <archive>                   open, always with the file list ("Open" of the context menu)
+//   LycanZip.exe --browse <folder>                  show the folder in LycanZip
 //   LycanZip.exe <paths...>                         several paths = create an archive (shows the page)
 //   LycanZip.exe --add <paths...>                   create an archive (shows the page)
 //   LycanZip.exe --compress <fmt> <paths...>        compress right away (no page); fmt = zip 7z tar.gz tar.xz tar.bz2
@@ -39,8 +41,8 @@ enum class LaunchAction {
     Compress,  // format / preset in the request
     ExtractHere, ExtractFolder,
     CompressEach, AddEncrypted, ExtractTo, ExtractMerge, Test, PreviewImages, PreviewAudio, OpenContent, Hash, Verify, HashSave,
-    Convert,
-    Last = Convert
+    Convert, Browse,
+    Last = Browse
 };
 
 struct LaunchRequest {

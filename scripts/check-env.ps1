@@ -43,15 +43,18 @@ Section "Visual Studio Build Tools and the Windows SDK"
 $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
 $vsPath = $null
 if (-not (Test-Path $vswhere)) {
-    Report "fail" "vswhere not found (Visual Studio / Build Tools are not installed)" "Install the Visual Studio 2022 Build Tools: choose the workload Desktop development with C++, and tick the Windows 11 SDK"
+    Report "fail" "vswhere not found (Visual Studio / Build Tools are not installed)" "Install the Visual Studio 2026 Build Tools: choose the workload Desktop development with C++, and tick the Windows 11 SDK"
 } else {
     $vsPath = (& $vswhere -latest -products * -property installationPath) | Select-Object -First 1
     $vsVer = (& $vswhere -latest -products * -property catalog_productDisplayVersion) | Select-Object -First 1
-    if (-not $vsPath) { Report "fail" "vswhere found no Visual Studio installation" "Install the Visual Studio 2022 Build Tools" }
+    if (-not $vsPath) { Report "fail" "vswhere found no Visual Studio installation" "Install the Visual Studio 2026 Build Tools" }
     else {
         Report "ok" "Visual Studio: $vsPath ($vsVer)"
         $vcvars = Join-Path $vsPath "VC\Auxiliary\Build\vcvars64.bat"
-        if (Test-Path $vcvars) { Report "ok" "MSVC tools (vcvars64.bat)" }
+        $msvcFile = Join-Path $vsPath "VC\Auxiliary\Build\Microsoft.VCToolsVersion.default.txt"
+        $msvc = if (Test-Path $msvcFile) { (Get-Content $msvcFile -Raw).Trim() }
+        if ((Test-Path $vcvars) -and $msvc -and [version]$msvc -ge [version]"14.52") { Report "ok" "MSVC tools $msvc" }
+        elseif ($msvc) { Report "fail" "MSVC $msvc is too old (14.52 or later is needed)" "Install or update the Visual Studio 2026 Build Tools" }
         else { Report "fail" "No C++ compiler (vcvars64.bat not found)" "Add the workload Desktop development with C++ in the Visual Studio Installer" }
         $msbuild = Join-Path $vsPath "MSBuild\Current\Bin\MSBuild.exe"
         if (Test-Path $msbuild) { Report "ok" "MSBuild" } else { Report "fail" "MSBuild.exe not found" "Add MSBuild in the Visual Studio Installer (it comes with the C++ workload)" }

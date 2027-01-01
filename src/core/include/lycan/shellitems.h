@@ -26,6 +26,8 @@ inline constexpr ShellItemInfo kShellItems[] = {
     {"fmt1", ShellGroup::Files, true},         // Compress to "name.<format 1>" (zip by default)
     {"fmt2", ShellGroup::Files, true},         // Compress to "name.<format 2>" (7z by default)
     {"each", ShellGroup::Files, true},         // Compress each item separately (only shown for several items)
+    {"browse", ShellGroup::Files, true},       // Open: one folder, shown in LycanZip
+    {"browsehere", ShellGroup::Files, true},   // Open in LycanZip: the empty area of a folder window or the desktop
     {"template", ShellGroup::Files, true},     // Compress with a preset >
     {"more", ShellGroup::Files, false},        // Other formats > (tar.gz / tar.xz / tar.bz2)
     {"encrypt", ShellGroup::Files, false},     // Encrypted archive...

@@ -2,7 +2,7 @@
 #   Default: the sources (only the headers are used) -> third_party/7zip
 #   -Binaries: the x64 installer, unpacks 7z.dll and the license documents -> third_party/7zip-bin (shipped by the packaging scripts, same version as the headers)
 param(
-    [string]$Version = "26.06",
+    [string]$Version = "26.07",
     [switch]$Binaries
 )
 $ErrorActionPreference = "Stop"
@@ -10,6 +10,10 @@ $root = Split-Path $PSScriptRoot -Parent
 
 # version -> (file name, SHA256). To upgrade 7-Zip add a row here (hashes: see the asset digest at https://github.com/ip7z/7zip/releases)
 $pins = @{
+    "26.07" = @{
+        src = @{ name = "7z2607-src.7z";  sha256 = "15FFD4DDBB2E161C2E42C620BEDD5683767612694E8FF2599C464CBBFDEAD5C0" }
+        x64 = @{ name = "7z2607-x64.exe"; sha256 = "8E060D5A418D7F546BFE731676C8ECCF7955F529F17B15A33BF4059200C37E49" }
+    }
     "26.06" = @{
         src = @{ name = "7z2606-src.7z";  sha256 = "E0364D39E8208557D939472C9A12D02ED1C12F45CA402E3B408BCAA63B36DD93" }
         x64 = @{ name = "7z2606-x64.exe"; sha256 = "9B697F65ECC2D9B0152F5EE96D72DDE522A7827690349D9307935DACF40F42EC" }

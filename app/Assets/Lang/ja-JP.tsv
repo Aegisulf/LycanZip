@@ -95,7 +95,7 @@ main.close	閉じる	bbfa773e
 main.animations	アニメーション	c77dcded
 main.page_transitions_list_loading_drag	ページやタブの切り替え、フォルダー間の移動、通知、タスク カード、ウェルカム ウィンドウの各ステップ、プレビューの次の画像、ホーム画面できらめく星。Windows でアニメーションがオフの場合は再生されません。	695074f5
 main.sound_effects	効果音	a41e30af
-main.sounds_opening_completion_errors	開いたとき、完了時、エラー時などのサウンドです。既定ではオフです。	f2ce9860
+main.sounds_opening_completion_errors	完了時、エラー時などのサウンドです。既定ではオフです。	57c21774
 main.sound_set	サウンド セット	0b3e2886
 main.synth_default_set_synthesized	Synth は合成音による既定のセットです。Wave はよりシンプルなトーンのセットです。セットを選択すると完了音が再生されます。	bd241e88
 main.system_notifications	システム通知	78adbf5b
@@ -1137,7 +1137,7 @@ core.create_failed	圧縮ファイルを作成できませんでした	90d456f9
 core.temp_space_plain	一時ディスク領域が足りないため、通常の圧縮に切り替えました（圧縮済みのファイルもそのまま格納されていません）	74e430a7
 core.cannot_read_back_temp	一時的な圧縮ファイルを読み戻せませんでした	b0e76526
 core.zip_password_ascii	ZIP の暗号化は ASCII 文字（英字、数字、一般的な記号）にのみ対応しています。ASCII 以外のパスワードには 7z を使ってください	eb33d87a
-core.zip_aes_password_long	ZIP AES のパスワードは 99 文字以内にする必要があります。短いパスワードか 7z 形式を使ってください	05192267
+core.zip_aes_password_long	ZIP AES のパスワードは {0} 文字以内にする必要があります。短いパスワードか 7z 形式を使ってください	50d2aa06
 core.no_input	入力がありません	8dc8debc
 core.iso_no_volumes	ISO は分割に対応していません	149d6cad
 core.iso_no_password	ISO はパスワードに対応していません	86b1e5bf
@@ -1643,3 +1643,8 @@ main.edit_path	パスを編集	9bf5f294
 main.edit_path_browsing	パスを編集 (フォルダーを参照)	62b1a707
 main.cp850_western_dos	CP850（西ヨーロッパ言語、DOS）	79f78694
 main.cp437_us_dos	CP437（米国、DOS）	975995a8
+main.big5_uao	Big5-UAO（Unicode 補完計画）	b0e88bdd
+shell.browse_here	LycanZip で開く	e2413a8c
+preview.show_file_list	ファイル一覧を表示	45bc3c52
+main.menu_open_folder	開く（フォルダーを 1 つ選んだとき）	16b68913
+main.menu_open_here	LycanZip で開く（フォルダーやデスクトップの何もない場所）	4618c7f5

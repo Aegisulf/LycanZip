@@ -464,7 +464,7 @@ private:
         bar_.Background(dim(0x55));
         bar_.Padding(ThicknessHelper::FromLengths(10, 6, 150, 6));
         bar_.ColumnSpacing(8);
-        for (int i = 0; i < 9; ++i) {   // previous, next, counter, name (the drag area), reading mode, direction, pages, zoom, menu
+        for (int i = 0; i < 10; ++i) {   // previous, next, counter, name (the drag area), reading mode, direction, pages, zoom, file list, menu
             ColumnDefinition cd;
             cd.Width(i == 3 ? GridLength{1, GridUnitType::Star} : GridLength{0, GridUnitType::Auto});
             bar_.ColumnDefinitions().Append(cd);
@@ -520,6 +520,9 @@ private:
         Grid::SetColumn(dirBtn_, 5);
         Grid::SetColumn(spreadBtn_, 6);
         Grid::SetColumn(fit_, 7);
+        listBtn_ = mkBtn(L"\uE8FD", lycan::Tr(L"preview.show_file_list"));
+        listBtn_.Click([self = weak_from_this()](auto&&, auto&&) { if (auto s = self.lock()) s->ShowArchive(); });
+        Grid::SetColumn(listBtn_, 8);
         menuBtn_ = Button{};
         {
             FontIcon ic;
@@ -532,7 +535,7 @@ private:
             m.Placement(Microsoft::UI::Xaml::Controls::Primitives::FlyoutPlacementMode::BottomEdgeAlignedRight);
             menuBtn_.Flyout(m);
         }
-        Grid::SetColumn(menuBtn_, 8);
+        Grid::SetColumn(menuBtn_, 9);
         bar_.Children().Append(prev_);
         bar_.Children().Append(next_);
         bar_.Children().Append(counter_);
@@ -541,6 +544,7 @@ private:
         bar_.Children().Append(dirBtn_);
         bar_.Children().Append(spreadBtn_);
         bar_.Children().Append(fit_);
+        bar_.Children().Append(listBtn_);
         bar_.Children().Append(menuBtn_);
         Grid::SetColumnSpan(bar_, 2);
         root_.Children().Append(bar_);
@@ -890,12 +894,20 @@ private:
         win_.AppWindow().Resize(Windows::Graphics::SizeInt32{static_cast<int32_t>(1100 * scale), static_cast<int32_t>(720 * scale)});
     }
 
+    // The main window first: while it is only the hidden host of this preview, closing the preview ends the program
+    void ShowArchive() {
+        if (!req_.showArchive) return;
+        req_.showArchive();
+        Close();
+    }
+
     // Starts (or restarts) a list
     void Start(PreviewRequest req) {
         SaveReading();   // the book that was open (when it was read)
         ++session_;
         ++gen_;
         req_ = std::move(req);
+        listBtn_.Visibility(req_.showArchive ? Visibility::Visible : Visibility::Collapsed);
         readerA_.Reset(req_.archive, req_.open);
         readerB_.Reset(req_.archive, req_.open);
         readerC_.Reset(req_.archive, req_.open);
@@ -2074,9 +2086,11 @@ private:
         sep();
         auto info = toggle(lycan::Tr(L"preview.image_info"), L"I", [](PreviewWindow& s) { s.ToggleInfo(); });
         sep();
+        auto fileList = item(lycan::Tr(L"preview.show_file_list"), L"", [](PreviewWindow& s) { s.ShowArchive(); }, L"\uE8FD");
         item(lycan::Tr(L"main.close"), L"Esc", [](PreviewWindow& s) { s.Close(); }, L"\uE711");
-        m.Opening([weak, full, thumbs, info, play, fitW, fitWd, fitH, actual, enlarge, openExt, readItem, rtlItem, spreadItem, shiftItem](auto&&, auto&&) {
+        m.Opening([weak, fileList, full, thumbs, info, play, fitW, fitWd, fitH, actual, enlarge, openExt, readItem, rtlItem, spreadItem, shiftItem](auto&&, auto&&) {
             if (auto s = weak.lock()) {
+                fileList.Visibility(s->req_.showArchive ? Visibility::Visible : Visibility::Collapsed);
                 readItem.IsChecked(s->reading_);
                 rtlItem.IsChecked(s->rtl_);
                 spreadItem.Visibility(s->reading_ ? Visibility::Visible : Visibility::Collapsed);
@@ -2827,7 +2841,7 @@ private:
     ListView strip_{nullptr};
     int pressedTile_ = -1;   // the tile of the strip under the pointer when the button went down
     Image img0_{nullptr}, img1_{nullptr};
-    Button menuBtn_{nullptr};
+    Button menuBtn_{nullptr}, listBtn_{nullptr};
     Border infoPanel_{nullptr};
     StackPanel infoList_{nullptr};
     Grid bodyGrid_{nullptr};

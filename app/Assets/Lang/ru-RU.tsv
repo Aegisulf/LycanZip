@@ -95,7 +95,7 @@ main.close	Закрыть	bbfa773e
 main.animations	Анимация	c77dcded
 main.page_transitions_list_loading_drag	Смена страниц и вкладок, переходы между папками, уведомления, карточки задач, шаги окна приветствия, следующее изображение при просмотре и несколько мерцающих звезд на начальной странице. Не воспроизводится, если анимация отключена в Windows.	695074f5
 main.sound_effects	Звуковые эффекты	a41e30af
-main.sounds_opening_completion_errors	Звуки при открытии, завершении, ошибках и других событиях. По умолчанию отключены.	f2ce9860
+main.sounds_opening_completion_errors	Звуки при завершении, ошибках и других событиях. По умолчанию отключены.	57c21774
 main.sound_set	Набор звуков	0b3e2886
 main.synth_default_set_synthesized	Synth — набор синтезированных звуков по умолчанию. Wave — более простой набор тонов. При выборе набора воспроизводится звук завершения.	bd241e88
 main.system_notifications	Системные уведомления	78adbf5b
@@ -1137,7 +1137,7 @@ core.create_failed	Не удалось создать архив	90d456f9
 core.temp_space_plain	Недостаточно временного места на диске: использовано обычное сжатие (уже сжатые файлы не обойдены)	74e430a7
 core.cannot_read_back_temp	Не удалось прочитать временный архив	b0e76526
 core.zip_password_ascii	Шифрование ZIP поддерживает только символы ASCII (латинские буквы, цифры и распространенные символы); для паролей с другими символами используйте 7z	eb33d87a
-core.zip_aes_password_long	Пароль ZIP AES не может быть длиннее 99 символов; используйте более короткий пароль или формат 7z	05192267
+core.zip_aes_password_long	Пароль ZIP AES не может быть длиннее {0} символов; используйте более короткий пароль или формат 7z	50d2aa06
 core.no_input	Нет входных данных	8dc8debc
 core.iso_no_volumes	ISO не поддерживает тома	149d6cad
 core.iso_no_password	ISO не поддерживает пароли	86b1e5bf
@@ -1643,3 +1643,8 @@ main.edit_path	Изменить путь	9bf5f294
 main.edit_path_browsing	Изменить путь (обзор папок)	62b1a707
 main.cp850_western_dos	CP850 (западноевропейский, DOS)	79f78694
 main.cp437_us_dos	CP437 (США, DOS)	975995a8
+main.big5_uao	Big5-UAO (Unicode-At-On)	b0e88bdd
+shell.browse_here	Открыть в LycanZip	e2413a8c
+preview.show_file_list	Показать список файлов	45bc3c52
+main.menu_open_folder	Открыть (если выбрана одна папка)	16b68913
+main.menu_open_here	Открыть в LycanZip (пустое место в папке или на рабочем столе)	4618c7f5

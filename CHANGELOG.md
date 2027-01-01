@@ -4,6 +4,21 @@ All notable changes to LycanZip are listed here, one section per version. Versio
 [Semantic Versioning](https://semver.org/): from 1.0 on, the settings files (`settings.ini`, `presets.ini`) and the command line
 stay compatible within a major version. Release notes are taken from this file.
 
+## 1.5.2 (2027-01-01)
+
+- File name encoding menu: Big5-UAO (Unicode-At-On) can be chosen for old Taiwanese archives whose names have Japanese kana, Simplified Chinese or rare characters that are shown as blanks or boxes. It is not detected automatically. The command line has `--encoding big5-uao`.
+- Up (also Backspace and Alt+Up) at the top of an archive goes to the folder the archive is in, also when it was opened from File Explorer.
+- Opening an archive no longer plays a sound.
+- File Explorer context menu: a folder has "Open" in its LycanZip menu, and the empty area of a folder window or the desktop has "Open in LycanZip". Both show that folder in LycanZip, in a window of its own. They can be switched off in Settings > File Explorer. The command line has `LycanZip.exe --browse <folder>`.
+- A comic book archive that was opened in the reading mode (or any archive opened with Shift or "Image preview") has "Show file list" in the toolbar and the menu of the preview: it closes the preview and shows the files of the archive. "Open" in the context menu always shows the file list; a double-click still opens the reading mode.
+- Toolbar: with one of the Add, Preview, View and More menus open, one click on another of them switches to it. Before, the first click only closed the open menu.
+- ZIP files with an AES password longer than 99 characters (7-Zip 26.07 can make them) can be opened. For a new ZIP the limit stays 99, so that other programs can open it, and the New archive page now says so while you type.
+- 7-Zip engine updated from 26.06 to 26.07, which fixes bugs and vulnerabilities, among them in damaged WIM and ISO files.
+- Built with Visual Studio 2026 (MSVC 14.52). The Microsoft Store package now carries the Visual C++ runtime files itself, like the installer and the zip packages.
+- Fixed: the small window of the context menu actions is now as high as its content. With several archives at once, the options and the Done button could be outside the window.
+- Fixed: when many archives were opened at once and the first window took long to appear, the question how many to open was left out and all of them were opened.
+- Fixed: "Extract here" lost its accent color while the mouse was over it or its arrow, and a selected item in the icon and list views lost its colored frame while the mouse was over it.
+
 ## 1.5.1 (2026-12-27)
 
 - File name encoding menu: CP850 (Western European, DOS) and CP437 (US, DOS) can be chosen for old archives with Spanish, Portuguese, French or German names that are shown garbled. They are not detected automatically. The command line has `--encoding cp850` / `cp437`.

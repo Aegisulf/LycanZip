@@ -19,7 +19,7 @@ std::filesystem::path ScratchDirectory(const std::filesystem::path& custom);
 bool ScratchFreeBytes(const std::filesystem::path& dir, uint64_t& freeBytes);
 
 struct LocalVolume {
-    std::filesystem::path root;  // e.g. D:\ 
+    std::filesystem::path root;  // e.g. "D:\"
     uint64_t freeBytes = 0;
 };
 // Fixed local disks (no network shares, no removable media) with their free space

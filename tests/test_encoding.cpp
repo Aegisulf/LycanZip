@@ -183,6 +183,30 @@ int main() {
     EXPECT(std::wstring(CodepageName(kCpOem850)) == L"CP850 (DOS Western European)");
     EXPECT(std::wstring(CodepageName(kCpOem437)) == L"CP437 (DOS US)");
 
+    // Big5-UAO: the example of the uao-rs project (Traditional, Simplified and Japanese), characters of the extension, what is broken
+    {
+        EXPECT(std::wstring(CodepageName(kCpBig5Uao)) == L"Big5-UAO");
+        EXPECT(DecodeName("\xa4\x40\xa4\x70\xac\x71\xa4\xa4\xa4\xe5\xb4\xfa\xb8\xd5\x9d\xde\xa4\x40\xa4\x70\xac\x71\xa4\xa4\xa4\xe5\x84\xf2\x86\x49\x9d\xde"
+                          "\xa4\xa4\x83\xf6\xc7\x55\xb5\x75\xc6\xea\xc7\xc2\xc7\xb5\xc7\xc4\x9d\xde", kCpBig5Uao) ==
+               L"一小段中文測試♥一小段中文测试♥中国の短いテスト♥");
+        EXPECT(DecodeName("\x95\x4a\x95\xed.txt", kCpBig5Uao) == L"堃喆.txt");
+        EXPECT(DecodeName("\x98\x41", kCpBig5Uao) == L"\x2776");
+        for (auto& n : tw) EXPECT(DecodeName(Enc(n, 950), kCpBig5Uao) == n);   // plain Big5 stays the same
+        // a lead byte without its trail byte must not swallow what follows (a path separator)
+        EXPECT(DecodeName("a\xa4/b\x80\xff\xa4", kCpBig5Uao) == L"a\xFFFD/b\xFFFD\xFFFD\xFFFD");
+        // every character that Windows has in CP950 (outside its user-defined area) is the same in UAO
+        int same = 0, other = 0;
+        for (int l = 0x81; l <= 0xFE; ++l)
+            for (int b = 0x40; b <= 0xFE; ++b) {
+                const std::string two{static_cast<char>(l), static_cast<char>(b)};
+                const std::wstring win = DecodeName(two, 950);
+                if (win.size() != 1 || win[0] == L'?' || (win[0] >= 0xE000 && win[0] < 0xF900)) continue;
+                ++(DecodeName(two, kCpBig5Uao) == win ? same : other);
+            }
+        std::printf("Big5-UAO: %d characters as in CP950, %d not\n", same, other);
+        EXPECT(same > 13000 && other == 0);
+    }
+
     // UTF-8 bytes (the common case of Info-ZIP without the flag)
     {
         std::vector<std::string> raw;

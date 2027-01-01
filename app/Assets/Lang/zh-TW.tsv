@@ -95,7 +95,7 @@ main.close	關閉	bbfa773e
 main.animations	動畫	c77dcded
 main.page_transitions_list_loading_drag	頁面與分頁切換、進出資料夾、提示列、工作卡片、歡迎視窗換頁、預覽換圖，以及首頁幾顆閃爍的星星。Windows 的「顯示動畫」關閉時不會播放。	695074f5
 main.sound_effects	音效	a41e30af
-main.sounds_opening_completion_errors	開啟、完成、錯誤等事件的提示音。預設為關閉。	f2ce9860
+main.sounds_opening_completion_errors	完成、錯誤等事件的提示音。預設為關閉。	57c21774
 main.sound_set	音效組	0b3e2886
 main.synth_default_set_synthesized	Synth 為預設的合成音；Wave 為較簡單的音調。選取後會播放完成音效。	bd241e88
 main.system_notifications	系統通知	78adbf5b
@@ -1137,7 +1137,7 @@ core.create_failed	無法建立壓縮檔	90d456f9
 core.temp_space_plain	暫存空間不足，已改為一般壓縮（未略過已壓縮的檔案）	74e430a7
 core.cannot_read_back_temp	無法讀回暫存的壓縮檔	b0e76526
 core.zip_password_ascii	ZIP 加密只支援英數字與一般符號的密碼；若要使用中文等字元，請改用 7z 格式	eb33d87a
-core.zip_aes_password_long	ZIP 的 AES 加密密碼最長 99 個字元；請縮短密碼，或改用 7z 格式	05192267
+core.zip_aes_password_long	ZIP 的 AES 加密密碼最長 {0} 個字元；請縮短密碼，或改用 7z 格式	50d2aa06
 core.no_input	沒有輸入	8dc8debc
 core.iso_no_volumes	ISO 不支援分卷	149d6cad
 core.iso_no_password	ISO 不支援密碼	86b1e5bf
@@ -1643,3 +1643,8 @@ main.edit_path	編輯路徑	9bf5f294
 main.edit_path_browsing	編輯路徑（瀏覽資料夾）	62b1a707
 main.cp850_western_dos	CP850 (西歐語言，DOS)	79f78694
 main.cp437_us_dos	CP437 (美國，DOS)	975995a8
+main.big5_uao	Big5-UAO (Unicode 補完計畫)	b0e88bdd
+shell.browse_here	以 LycanZip 開啟	e2413a8c
+preview.show_file_list	顯示檔案清單	45bc3c52
+main.menu_open_folder	開啟（選取一個資料夾時）	16b68913
+main.menu_open_here	以 LycanZip 開啟（資料夾或桌面的空白處）	4618c7f5

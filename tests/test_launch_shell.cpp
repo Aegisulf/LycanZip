@@ -87,6 +87,14 @@ int main() {
         EXPECT(r.valid && r.action == LaunchAction::OpenContent && r.paths.size() == 1);
         EXPECT(!ParseLaunchArgs({L"--preview-images", L"C:\\a.zip", L"C:\\b.zip"}).valid);  // exactly one file
         EXPECT(!ParseLaunchArgs({L"--open-content"}).valid);
+        r = ParseLaunchArgs({L"--open", L"C:\\a.cbz"});   // "Open" of the context menu
+        EXPECT(r.valid && r.action == LaunchAction::Open && r.paths.size() == 1);
+        EXPECT(!ParseLaunchArgs({L"--open"}).valid && !ParseLaunchArgs({L"--open", L"C:\\a.zip", L"C:\\b.zip"}).valid);
+        r = ParseLaunchArgs({L"--browse", L"C:\\"});
+        EXPECT(r.valid && r.action == LaunchAction::Browse && r.paths.size() == 1 && r.paths[0] == fs::path(L"C:\\") && !r.IsQuickAction() && !r.IsPreviewOnly());
+        EXPECT(DeserializeLaunchRequest(SerializeLaunchRequest(r)).action == LaunchAction::Browse);
+        EXPECT(ParseLaunchArgs({L"--browse", L"."}).paths[0].is_absolute());
+        EXPECT(!ParseLaunchArgs({L"--browse"}).valid && !ParseLaunchArgs({L"--browse", L"C:\\a", L"C:\\b"}).valid);
         r = ParseLaunchArgs({L"--hash", L"C:\\a.zip", L"C:\\b.txt"});  // several files, not a quick action (the hash dialog is shown in the main window)
         EXPECT(r.valid && r.action == LaunchAction::Hash && r.paths.size() == 2 && !r.IsQuickAction() && !r.IsPreviewOnly());
         // checksum files: --verify, or the files alone (one or several); a mix with other files is a normal add
@@ -244,6 +252,8 @@ int main() {
         // the verbs only point to the COM classes
         EXPECT(ReadReg(c + L"\\*\\shell\\LycanZipFiles", L"ExplorerCommandHandler") == kClassicFilesClsid);
         EXPECT(ReadReg(c + L"\\Directory\\shell\\LycanZipFiles", L"ExplorerCommandHandler") == kClassicFilesClsid);
+        EXPECT(ReadReg(c + L"\\Directory\\Background\\shell\\LycanZipBrowse", L"ExplorerCommandHandler") == kClassicBrowseClsid);
+        EXPECT(ReadReg(c + L"\\CLSID\\" + kClassicBrowseClsid + L"\\InprocServer32", nullptr) == ShellDllPath(tmp).wstring());
         EXPECT(ReadReg(c + L"\\SystemFileAssociations\\.zip\\shell\\LycanZipArchive", L"ExplorerCommandHandler") == kClassicArchiveClsid);
         EXPECT(ReadReg(c + L"\\SystemFileAssociations\\.cbt\\shell\\LycanZipArchive", L"ExplorerCommandHandler") == kClassicArchiveClsid);
         EXPECT(ReadReg(c + L"\\SystemFileAssociations\\.txt\\shell\\LycanZipArchive", L"ExplorerCommandHandler") == L"<missing>");
@@ -283,6 +293,8 @@ int main() {
         EXPECT(ReadReg(c + L"\\SystemFileAssociations\\.sha256\\shell\\LycanZipVerify", L"ExplorerCommandHandler") == L"<missing>");
         EXPECT(ReadReg(c + L"\\CLSID\\" + kClassicVerifyClsid + L"\\InprocServer32", nullptr) == L"<missing>");
         EXPECT(ReadReg(c + L"\\CLSID\\" + kDragDropClsid + L"\\InprocServer32", nullptr) == L"<missing>");
+        EXPECT(ReadReg(c + L"\\Directory\\Background\\shell\\LycanZipBrowse", L"ExplorerCommandHandler") == L"<missing>");
+        EXPECT(ReadReg(c + L"\\CLSID\\" + kClassicBrowseClsid + L"\\InprocServer32", nullptr) == L"<missing>");
         EXPECT(UnregisterShellMenu(o, &err));  // not there is fine
 
         // no exe path, or no DLL next to the exe: fails and says why

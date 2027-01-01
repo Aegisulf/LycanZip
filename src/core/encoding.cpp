@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 
 namespace lycan {
 namespace {
@@ -373,8 +374,31 @@ EncodingGuess DetectNameEncoding(const std::vector<std::string>& names, unsigned
     return g;
 }
 
+// ---- Big5-UAO ---------------------------------------------------------------
+constexpr wchar_t kBig5Uao[] = {
+#include "big5_uao.inc"
+};
+constexpr unsigned kUaoTrails = 157;
+static_assert(std::size(kBig5Uao) == (0xFE - 0x81 + 1) * kUaoTrails);
+
+static std::wstring DecodeBig5Uao(const std::string& s) {
+    std::wstring w;
+    w.reserve(s.size());
+    for (size_t i = 0; i < s.size(); ++i) {
+        const unsigned lead = static_cast<unsigned char>(s[i]);
+        if (lead < 0x80) { w += static_cast<wchar_t>(lead); continue; }
+        const unsigned trail = i + 1 < s.size() ? static_cast<unsigned char>(s[i + 1]) : 0;
+        const bool low = Between(trail, 0x40, 0x7E);
+        if (!Between(lead, 0x81, 0xFE) || !(low || Between(trail, 0xA1, 0xFE))) { w += L'\xFFFD'; continue; }  // the next byte stands for itself
+        w += kBig5Uao[(lead - 0x81) * kUaoTrails + (low ? trail - 0x40 : trail - 0xA1 + 63)];
+        ++i;
+    }
+    return w;
+}
+
 std::wstring DecodeName(const std::string& raw, unsigned codepage) {
     if (raw.empty()) return {};
+    if (codepage == kCpBig5Uao) return DecodeBig5Uao(raw);
     int n = MultiByteToWideChar(codepage, 0, raw.data(), static_cast<int>(raw.size()), nullptr, 0);
     if (n <= 0) return {};
     std::wstring w(static_cast<size_t>(n), L'\0');
@@ -400,6 +424,7 @@ const wchar_t* CodepageName(unsigned cp) {
     switch (cp) {
         case kCpUtf8: return L"UTF-8";
         case kCpBig5: return L"Big5 (CP950)";
+        case kCpBig5Uao: return L"Big5-UAO";
         case kCpGbk: return L"GBK (CP936)";
         case kCpShiftJis: return L"Shift-JIS (CP932)";
         case kCpEucKr: return L"EUC-KR (CP949)";

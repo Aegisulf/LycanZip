@@ -21,7 +21,7 @@
 {L"core.temp_space_plain", L"Not enough temporary disk space: fell back to normal compression (already-compressed files weren't bypassed)"},
 {L"core.cannot_read_back_temp", L"Couldn't read back the temporary archive"},
 {L"core.zip_password_ascii", L"ZIP encryption only supports ASCII characters (letters, digits, and common symbols); use 7z for non-ASCII passwords"},
-{L"core.zip_aes_password_long", L"ZIP AES passwords can't exceed 99 characters; use a shorter password or the 7z format"},
+{L"core.zip_aes_password_long", L"ZIP AES passwords can't exceed {0} characters; use a shorter password or the 7z format"},
 {L"core.no_input", L"There is no input"},
 {L"core.iso_no_volumes", L"ISO doesn't support volumes"},
 {L"core.iso_no_password", L"ISO doesn't support passwords"},

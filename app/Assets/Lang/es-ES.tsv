@@ -95,7 +95,7 @@ main.close	Cerrar	bbfa773e
 main.animations	Animaciones	c77dcded
 main.page_transitions_list_loading_drag	Cambios de página y de pestaña, el paso de una carpeta a otra, los avisos, las tarjetas de tareas, los pasos de la ventana de bienvenida, la siguiente imagen de la vista previa y algunas estrellas que titilan en la página de inicio. No se reproducen si las animaciones están desactivadas en Windows.	695074f5
 main.sound_effects	Efectos de sonido	a41e30af
-main.sounds_opening_completion_errors	Sonidos al abrir, al terminar, en errores y en otros eventos. Desactivados de forma predeterminada.	f2ce9860
+main.sounds_opening_completion_errors	Sonidos al terminar, en errores y en otros eventos. Desactivados de forma predeterminada.	57c21774
 main.sound_set	Conjunto de sonidos	0b3e2886
 main.synth_default_set_synthesized	Synth es el conjunto predeterminado de sonidos sintetizados. Wave es un conjunto de tonos más sencillo. Al seleccionar un conjunto se reproduce el sonido de finalización.	bd241e88
 main.system_notifications	Notificaciones del sistema	78adbf5b
@@ -1137,7 +1137,7 @@ core.create_failed	No se pudo crear el archivo comprimido	90d456f9
 core.temp_space_plain	No hay espacio temporal suficiente en disco: se usó la compresión normal (los archivos ya comprimidos no se almacenaron directamente)	74e430a7
 core.cannot_read_back_temp	No se pudo volver a leer el archivo comprimido temporal	b0e76526
 core.zip_password_ascii	El cifrado ZIP solo admite caracteres ASCII (letras, dígitos y símbolos comunes); usa 7z para contraseñas con otros caracteres	eb33d87a
-core.zip_aes_password_long	Las contraseñas ZIP AES no pueden superar los 99 caracteres; usa una contraseña más corta o el formato 7z	05192267
+core.zip_aes_password_long	Las contraseñas ZIP AES no pueden superar los {0} caracteres; usa una contraseña más corta o el formato 7z	50d2aa06
 core.no_input	No hay entrada	8dc8debc
 core.iso_no_volumes	ISO no admite volúmenes	149d6cad
 core.iso_no_password	ISO no admite contraseñas	86b1e5bf
@@ -1643,3 +1643,8 @@ main.edit_path	Editar ruta	9bf5f294
 main.edit_path_browsing	Editar la ruta (Examinar carpetas)	62b1a707
 main.cp850_western_dos	CP850 (europeo occidental, DOS)	79f78694
 main.cp437_us_dos	CP437 (EE. UU., DOS)	975995a8
+main.big5_uao	Big5-UAO (Unicode-At-On)	b0e88bdd
+shell.browse_here	Abrir con LycanZip	e2413a8c
+preview.show_file_list	Mostrar la lista de archivos	45bc3c52
+main.menu_open_folder	Abrir (si hay una sola carpeta seleccionada)	16b68913
+main.menu_open_here	Abrir con LycanZip (zona vacía de una carpeta o del escritorio)	4618c7f5

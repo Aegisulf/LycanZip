@@ -17,12 +17,11 @@ if (-not $NoBuild) {
 }
 $bin = Join-Path $root "build\fuzz\bin"
 
-# the ASan runtime DLL must sit next to the executables
-$vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-$vs = & $vswhere -latest -products * -property installationPath
-$asan = Get-ChildItem (Join-Path $vs "VC\Tools\MSVC\*\bin\Hostx64\x64\clang_rt.asan_dynamic-x86_64.dll") | Select-Object -Last 1
-if (-not $asan) { throw "AddressSanitizer runtime not found (install the 'C++ AddressSanitizer' component)" }
-Copy-Item $asan.FullName $bin -Force
+# the ASan runtime DLL must sit next to the executables: the one of the compiler that built them
+$cl = (Select-String (Join-Path $root "build\fuzz\CMakeCache.txt") -Pattern '^CMAKE_CXX_COMPILER:\w+=(.+)$').Matches[0].Groups[1].Value
+$asan = Join-Path (Split-Path $cl) "clang_rt.asan_dynamic-x86_64.dll"
+if (-not (Test-Path $asan)) { throw "AddressSanitizer runtime not found (install the 'C++ AddressSanitizer' component)" }
+Copy-Item $asan $bin -Force
 
 & python (Join-Path $root "tests\robust\make_fuzz_seeds.py") $CorpusDir
 # the hand-built hostile archives of test_hostile (links, reserved names ...) also go into the corpus of "open",

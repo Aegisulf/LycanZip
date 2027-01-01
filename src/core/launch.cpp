@@ -86,6 +86,8 @@ LaunchRequest ParseLaunchArgs(const std::vector<std::wstring>& args) {
 
     struct Simple { const wchar_t* flag; LaunchAction action; };
     static const Simple kSimple[] = {
+        {L"--open", LaunchAction::Open},
+        {L"--browse", LaunchAction::Browse},
         {L"--add", LaunchAction::Add},
         {L"--add-encrypted", LaunchAction::AddEncrypted},
         {L"--extract-here", LaunchAction::ExtractHere},
@@ -138,10 +140,15 @@ LaunchRequest ParseLaunchArgs(const std::vector<std::wstring>& args) {
     if (haveAction) {
         r.action = explicitAction;
         if (r.paths.empty()) { r.valid = false; r.error = Message::Make(L"core.launch_no_files"); }
-        else if ((r.action == LaunchAction::PreviewImages || r.action == LaunchAction::PreviewAudio || r.action == LaunchAction::OpenContent) &&
+        else if ((r.action == LaunchAction::PreviewImages || r.action == LaunchAction::PreviewAudio || r.action == LaunchAction::OpenContent ||
+                  r.action == LaunchAction::Open || r.action == LaunchAction::Browse) &&
                  r.paths.size() != 1) {
             r.valid = false;
             r.error = L"This option takes exactly one file";
+        }
+        else if (r.action == LaunchAction::Browse) {   // "--browse .": the running LycanZip that may get the request has another current folder
+            std::error_code ec;
+            if (auto full = std::filesystem::absolute(r.paths[0], ec); !ec) r.paths[0] = std::move(full);
         }
     } else if (!r.paths.empty() && std::all_of(r.paths.begin(), r.paths.end(), [](const std::filesystem::path& p) { return IsSumFile(p) || IsPar2File(p); })) {
         r.action = LaunchAction::Verify;   // a checksum or .par2 file given alone (or several): check it, do not compress it

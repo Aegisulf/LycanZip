@@ -95,7 +95,7 @@ main.close	Close
 main.animations	Animations	
 main.page_transitions_list_loading_drag	Page and tab changes, moving between folders, notices, task cards, the steps of the welcome window, the next picture of the preview, and a few twinkling stars on the home page. Not played when animations are off in Windows.	
 main.sound_effects	Sound effects	
-main.sounds_opening_completion_errors	Sounds for opening, completion, errors, and other events. Off by default.	
+main.sounds_opening_completion_errors	Sounds for completion, errors, and other events. Off by default.	
 main.sound_set	Sound set	
 main.synth_default_set_synthesized	Synth is the default set of synthesized sounds. Wave is a simpler set of tones. Selecting a set plays the completion sound.	
 main.system_notifications	System notifications	
@@ -1137,7 +1137,7 @@ core.create_failed	Couldn't create the archive
 core.temp_space_plain	Not enough temporary disk space: fell back to normal compression (already-compressed files weren't bypassed)	
 core.cannot_read_back_temp	Couldn't read back the temporary archive	
 core.zip_password_ascii	ZIP encryption only supports ASCII characters (letters, digits, and common symbols); use 7z for non-ASCII passwords	
-core.zip_aes_password_long	ZIP AES passwords can't exceed 99 characters; use a shorter password or the 7z format	
+core.zip_aes_password_long	ZIP AES passwords can't exceed {0} characters; use a shorter password or the 7z format	
 core.no_input	There is no input	
 core.iso_no_volumes	ISO doesn't support volumes	
 core.iso_no_password	ISO doesn't support passwords	
@@ -1643,3 +1643,8 @@ main.edit_path	Edit path	Menu item of the path bar (Alt+D): the path of the fold
 main.edit_path_browsing	Edit the path (Browse folders)	Table of the keyboard shortcuts
 main.cp850_western_dos	CP850 (Western European, DOS)	File name encoding menu: what zip tools of a Spanish, Portuguese, French or German system write
 main.cp437_us_dos	CP437 (US, DOS)	File name encoding menu: what zip tools of a US system write
+main.big5_uao	Big5-UAO (Unicode-At-On)	File name encoding menu: Big5 with the unofficial Unicode-At-On extension (Taiwan, about 2000 to 2010); its Chinese name is Unicode 補完計畫
+shell.browse_here	Open in LycanZip	Context menu entry on the empty area of a folder window and the desktop: shows that folder in LycanZip
+preview.show_file_list	Show file list	Picture preview that was opened without a main window (a comic book archive): closes the preview and shows the files of the archive in the main window
+main.menu_open_folder	Open (when one folder is selected)	Settings, context menu entries
+main.menu_open_here	Open in LycanZip (empty area of a folder or the desktop)	Settings, context menu entries

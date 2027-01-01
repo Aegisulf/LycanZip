@@ -37,6 +37,11 @@ namespace winrt::LycanZip::implementation
         dispatcher_ = DispatcherQueue();
         taskRows_ = single_threaded_observable_vector<Windows::Foundation::IInspectable>();  // must be an "observable" collection, so that added / removed rows are shown
         TaskList().ItemsSource(taskRows_);
+        TaskPanel().SizeChanged([weak = get_weak()](auto&&, auto&&) { if (auto self = weak.get()) self->FitCompact(); });
+
+        // One click goes from an open drop-down of the toolbar to another (a menu takes the click that closes it). Not for the menus of
+        // the split buttons: their arrow could not close its own menu any more.
+        for (auto const& b : {AddButton(), PreviewButton(), ViewButton(), MoreButton()}) b.Flyout().OverlayInputPassThroughElement(ArchiveToolRow());
 
         lycan_app::StartupMark(L"window: search box measured");
         LoadBrandImages();
@@ -52,7 +57,8 @@ namespace winrt::LycanZip::implementation
 
         // File name encoding menu
         struct Enc { const wchar_t* label; unsigned cp; };
-        for (auto const& e : {Enc{lycan::Tr(L"main.auto_detect"), 0}, Enc{L"UTF-8", 65001}, Enc{lycan::Tr(L"main.big5_traditional_chinese"), 950}, Enc{lycan::Tr(L"main.gbk_simplified_chinese"), 936},
+        for (auto const& e : {Enc{lycan::Tr(L"main.auto_detect"), 0}, Enc{L"UTF-8", 65001}, Enc{lycan::Tr(L"main.big5_traditional_chinese"), 950},
+                              Enc{lycan::Tr(L"main.big5_uao"), lycan::kCpBig5Uao}, Enc{lycan::Tr(L"main.gbk_simplified_chinese"), 936},
                               Enc{lycan::Tr(L"main.shift_jis_japanese"), 932}, Enc{lycan::Tr(L"main.euc_kr_korean"), 949},
                               Enc{lycan::Tr(L"main.cp866_cyrillic_dos"), 866}, Enc{lycan::Tr(L"main.windows_1251_cyrillic"), 1251},
                               Enc{lycan::Tr(L"main.koi8_r_cyrillic"), 20866}, Enc{lycan::Tr(L"main.cp857_turkish_dos"), 857},
@@ -79,7 +85,7 @@ namespace winrt::LycanZip::implementation
         RootGrid().ActualThemeChanged([weak = get_weak()](auto&&, auto&&) { if (auto self = weak.get()) self->UpdateBackdrop(); });
         // the twinkling stars of the home page rest while the window is not the active one (minimized included)
         Activated([weak = get_weak()](auto&&, WindowActivatedEventArgs const& e) {
-            if (auto self = weak.get()) { self->windowActive_ = e.WindowActivationState() != WindowActivationState::Deactivated; self->UpdateTwinkle(); if (self->windowActive_) self->RefreshFolder(); }
+            if (auto self = weak.get()) { self->windowActive_ = e.WindowActivationState() != WindowActivationState::Deactivated; self->UpdateTwinkle(); if (self->windowActive_) { self->RefreshFolder(); self->ApplyCompactSize(); } }
         });
         // a contrast theme switched on or off while the program runs: the background goes away / comes back, and the rows get their colours again
         hcWatch_ = lycan_app::WatchHighContrast([weak = get_weak()] {
@@ -274,6 +280,96 @@ namespace winrt::LycanZip::implementation
     }
 
     void MainWindow::ResizeToDefault() { ResizeDip(1000, 700); }
+
+    static constexpr double kCompactMinDip = 256;    // the lowest compact window: one task card with a little room around it
+    static constexpr double kCompactListDip = 400;   // the task list of the compact window scrolls above this (about six rows)
+    static constexpr double kCompactDialogDip = 780; // a dialog in the compact window scrolls above this
+
+    // The height (DIP) a window may have on its screen: 95% of the work area (LYCAN_TEST_WORK_HEIGHT: tests of a small screen)
+    static double WindowRoomDip(HWND h)
+    {
+        wchar_t test[16];
+        if (const DWORD n = GetEnvironmentVariableW(L"LYCAN_TEST_WORK_HEIGHT", test, static_cast<DWORD>(std::size(test))); n && n < std::size(test)) return _wtof(test);
+        MONITORINFO mi{sizeof(mi)};
+        if (!GetMonitorInfoW(MonitorFromWindow(h, MONITOR_DEFAULTTONEAREST), &mi)) return 700;
+        return (mi.rcWork.bottom - mi.rcWork.top) * 0.95 * 96.0 / GetDpiForWindow(h);
+    }
+
+    // The size of the compact window is set here only: as wide as its texts need, as high as FitCompact / FitCompactDialog measured (client area, DIP).
+    void MainWindow::ApplyCompactSize()
+    {
+        HWND h = Hwnd();
+        if (!compact_ || closing_ || IsIconic(h)) return;   // minimized: again when it is back (Activated)
+        const double scale = GetDpiForWindow(h) / 96.0;
+        RECT win{}, client{};
+        MONITORINFO mi{sizeof(mi)};
+        if (!GetWindowRect(h, &win) || !GetClientRect(h, &client) || !GetMonitorInfoW(MonitorFromWindow(h, MONITOR_DEFAULTTONEAREST), &mi)) return;
+        const int frameW = (win.right - win.left) - client.right, frameH = (win.bottom - win.top) - client.bottom;
+        const double width = dialogOpen_ ? dialogWidthDip_ : CompactWidthDip();
+        const int w = std::min(static_cast<int>(std::ceil(width * scale)) + frameW, static_cast<int>((mi.rcWork.right - mi.rcWork.left) * 0.95));
+        const int ht = static_cast<int>(std::min(std::ceil(std::max(compactHeight_, kCompactMinDip) * scale) + frameH, WindowRoomDip(h) * scale));
+        // it grows to the right and down: moved back when that would leave the screen
+        const int x = std::max(static_cast<int>(mi.rcWork.left), std::min(static_cast<int>(win.left), static_cast<int>(mi.rcWork.right) - w));
+        const int y = std::max(static_cast<int>(mi.rcWork.top), std::min(static_cast<int>(win.top), static_cast<int>(mi.rcWork.bottom) - ht));
+        if (w != win.right - win.left || ht != win.bottom - win.top) AppWindow().MoveAndResize({x, y, w, ht});
+    }
+
+    // As high as the title strip and the task panel (its row has the height of its content, also when the window is lower). It only grows while tasks run,
+    // so that it does not jump with every line of status; a card that goes away and a dialog that closes start again from the lowest height.
+    void MainWindow::FitCompact()
+    {
+        if (!compact_ || closing_ || dialogOpen_) return;
+        if (TaskPanel().Visibility() == Visibility::Visible)
+        {
+            const auto m = TaskPanel().Margin();
+            const double rest = AppTitleBar().ActualHeight() + m.Top + m.Bottom + TaskPanel().ActualHeight() - TaskScroll().ActualHeight();
+            // a long list scrolls: the options and the button below it stay in the window
+            const double list = std::max(60.0, std::min(kCompactListDip, WindowRoomDip(Hwnd()) - rest - 10));   // (10: the frame of the window)
+            TaskScroll().MaxHeight(list);
+            compactHeight_ = std::max(compactHeight_, rest + std::min(TaskScroll().ActualHeight(), list));
+        }
+        ApplyCompactSize();
+    }
+
+    // As high as the dialog on it needs: its title and content (they scroll when the screen is too small) and its row of buttons.
+    void MainWindow::FitCompactDialog(FrameworkElement const& content)
+    {
+        using Microsoft::UI::Xaml::Media::VisualTreeHelper;
+        if (!compact_ || closing_ || !dialogOpen_) return;
+        ScrollViewer sv{nullptr};   // in the template of ContentDialog: ContentScrollViewer (title and content) above CommandSpace, in one grid
+        for (DependencyObject o = VisualTreeHelper::GetParent(content); o && !sv; o = VisualTreeHelper::GetParent(o))
+            if (auto s = o.try_as<ScrollViewer>(); s && s.Name() == L"ContentScrollViewer") sv = s;
+        auto top = sv ? sv.Content().try_as<UIElement>() : nullptr;
+        auto space = sv ? VisualTreeHelper::GetParent(sv).try_as<Panel>() : nullptr;
+        if (!top || !space) return;
+        sv.VerticalScrollBarVisibility(ScrollBarVisibility::Auto);
+        // DesiredSize is cut to the room there is; ActualHeight of the content is what it needs (it is aligned to the top)
+        double want = top.DesiredSize().Height - content.DesiredSize().Height + content.ActualHeight();
+        for (auto const& child : space.Children())
+            if (child != sv) want += child.DesiredSize().Height;
+        lycan::diag::Debug(L"compact dialog: needs {} (content {})", want, content.ActualHeight());
+        compactHeight_ = std::max(compactHeight_, std::min(want, kCompactDialogDip));
+        ApplyCompactSize();
+    }
+
+    // One task: the card with the big moon. Several: the rows of the task panel of the main window.
+    void MainWindow::UpdateCompactTemplate()
+    {
+        if (!compact_) return;
+        auto wanted = RootGrid().Resources().Lookup(box_value(taskRows_.Size() > 1 ? L"TaskRowTemplate" : L"TaskHeroTemplate")).as<DataTemplate>();
+        if (TaskList().ItemTemplate() != wanted) TaskList().ItemTemplate(wanted);
+    }
+
+    void MainWindow::ScrollToTask(uint64_t id)
+    {
+        dispatcher_.TryEnqueue(Microsoft::UI::Dispatching::DispatcherQueuePriority::Low, [weak = get_weak(), id] {   // after the layout: the row may be new
+            auto self = weak.get();
+            if (!self || self->closing_) return;
+            auto it = self->taskById_.find(id);
+            if (it == self->taskById_.end()) return;
+            if (auto el = self->TaskList().ContainerFromItem(it->second).try_as<UIElement>()) el.StartBringIntoView();
+        });
+    }
 
     // The width of the compact window: 620 DIP fit the buttons under the task in English ("Open folder", "Test integrity", "Delete the
     // originals"); a language with longer texts (German, French, Spanish) gets as much more as its buttons are wider than the English ones.
@@ -926,29 +1022,16 @@ namespace winrt::LycanZip::implementation
             res.Insert(box_value(L"OverlayCornerRadius"), box_value(CornerRadiusHelper::FromUniformRadius(0)));
             res.Insert(box_value(L"ContentDialogMinWidth"), box_value(static_cast<double>(dialogWidthDip_)));
             res.Insert(box_value(L"ContentDialogMaxWidth"), box_value(static_cast<double>(dialogWidthDip_)));
-            // the height follows the content (a short question does not need a tall window); long content scrolls inside the dialog
-            double height = 780;
-            if (auto el = dlg.Content().try_as<UIElement>())
-            {
-                try
-                {
-                    el.Measure(Windows::Foundation::Size{static_cast<float>(dialogWidthDip_ - 48), 4000.0f});
-                    height = std::clamp(static_cast<double>(el.DesiredSize().Height) + 210.0, 300.0, 780.0);
-                }
-                catch (...) {}
-            }
-            res.Insert(box_value(L"ContentDialogMinHeight"), box_value(height - 38));
             res.Insert(box_value(L"ContentDialogMaxHeight"), box_value(2000.0));
-            compactDialogHeight_ = height;
-            // content that grows while the dialog is open (the results of the checksums, a list that gets longer) makes the window grow too
+            res.Insert(box_value(L"ContentDialogTitleMargin"), box_value(ThicknessHelper::FromLengths(0, 14, 0, 12)));   // clear of the buttons of the window
+            dlg.FullSizeDesired(true);   // always as high as the window, so its buttons are at the bottom of it
+            compactHeight_ = kCompactMinDip;
             if (auto fe = dlg.Content().try_as<FrameworkElement>())
-                fe.SizeChanged([weak = get_weak()](auto&&, SizeChangedEventArgs const& e) {
-                    auto s = weak.get();
-                    if (!s || !s->compact_ || !s->dialogOpen_) return;
-                    const double want = std::clamp(static_cast<double>(e.NewSize().Height) + 210.0, 300.0, 780.0);
-                    if (want > s->compactDialogHeight_ + 1) { s->compactDialogHeight_ = want; s->ResizeDip(s->dialogWidthDip_, static_cast<int>(want)); }
-                });
-            ResizeDip(dialogWidthDip_, static_cast<int>(height));  // the compact window is small, and dialogs (new archive, conflict ...) need more room
+            {
+                fe.VerticalAlignment(VerticalAlignment::Top);   // its own height, not that of the window: SizeChanged tells when it needs more
+                // the first layout, and content that grows while the dialog is open (the results of the checksums, a list that gets longer)
+                fe.SizeChanged([weak = get_weak()](IInspectable const& c, auto&&) { if (auto s = weak.get()) s->FitCompactDialog(c.as<FrameworkElement>()); });
+            }
         }
         ContentDialogResult r = ContentDialogResult::None;
         try { r = co_await dlg.ShowAsync(); }
@@ -964,7 +1047,9 @@ namespace winrt::LycanZip::implementation
         auto strong = get_strong();
         co_await resume_after(250ms);
         co_await resume_ui{dispatcher_};
-        if (compact_ && !dialogOpen_ && !closing_) ResizeDip(CompactWidthDip(), 256);
+        if (!compact_ || dialogOpen_ || closing_) co_return;
+        compactHeight_ = kCompactMinDip;
+        FitCompact();
     }
 
     // "cannot open the archive"; with PAR2 recovery data next to it the question offers the repair (a task of its own)
@@ -1078,15 +1163,15 @@ namespace winrt::LycanZip::implementation
         TaskPanel().Background(nullptr);
         TaskPanel().BorderThickness(ThicknessHelper::FromUniformLength(0));
         TaskPanel().Margin(ThicknessHelper::FromLengths(16, 0, 16, 12));
-        TaskScroll().MaxHeight(900);
-        TaskList().ItemTemplate(RootGrid().Resources().Lookup(box_value(L"TaskHeroTemplate")).as<DataTemplate>());
-        ResizeDip(CompactWidthDip(), 256);
+        UpdateCompactTemplate();
+        compactHeight_ = kCompactMinDip;
+        FitCompact();
         SetCompactResizable(false);
         UpdateBackdrop();
         UpdateCompactOptions();
     }
 
-    // The compact window has a fixed size (it grows by itself for a dialog and shrinks back): no dragging the edges, no maximizing; it can still be minimized
+    // The compact window has a fixed size (it follows its content: FitCompact): no dragging the edges, no maximizing; it can still be minimized
     void MainWindow::SetCompactResizable(bool resizable)
     {
         try
@@ -1202,7 +1287,7 @@ namespace winrt::LycanZip::implementation
             compactTest_ = req.action == LaunchAction::Test;
             EnterCompact();
         }
-        else if (!fromLaunch) ActivateWindow();
+        else if (!fromLaunch && !(req.action == LaunchAction::Browse && deferredShow_)) ActivateWindow();   // (a new window for a folder is shown with the folder in it: BrowseAsync)
 
         switch (req.action)
         {
@@ -1308,9 +1393,12 @@ namespace winrt::LycanZip::implementation
             ExitCompact();
             OpenArchiveAsync(req.paths[0], 0, L"");  // whatever the extension is: treat the file as an archive
             break;
+        case LaunchAction::Browse:
+            BrowseAsync(req.paths[0], {}, BrowseKind::Go);
+            break;
         default: break;
         }
-        if ((pendingKind_ == LaunchAction::None || compact_) && req.action != LaunchAction::HashSave) RevealWindow();   // the screen that fits the request is set (a request that ends on the compress page shows the window when the page is up)
+        if ((pendingKind_ == LaunchAction::None || compact_) && req.action != LaunchAction::HashSave && req.action != LaunchAction::Browse) RevealWindow();   // the screen that fits the request is set (a request that ends on the compress page shows the window when the page is up)
     }
 
     // Ask for the destination once (unless the menu gave one), then extract every archive there (merge = contents straight into it)
@@ -1925,7 +2013,6 @@ namespace winrt::LycanZip::implementation
         ShowSumsBanner();
         ShowSafetyBannerAsync();
         listFxUntil_ = GetTickCount64() + 400;
-        PlaySfx(L"open");
         ShowView(View::Archive);
         NotifyStateChanged(true);
         if (!openNote_.empty()) { ShowStatusNote(openNote_); openNote_.clear(); }
@@ -2301,7 +2388,7 @@ namespace winrt::LycanZip::implementation
         if (!folder_) for (uint32_t x : crumbNodes_)
             names.push_back(make<implementation::CrumbItem>(x == tree_->Root() ? hstring{currentPath_.filename().wstring()} : hstring{tree_->Node(x).name}, x == curNode_));
         Crumbs().ItemsSource(single_threaded_vector<Windows::Foundation::IInspectable>(std::move(names)));
-        UpButton().IsEnabled(folder_ ? crumbPaths_.size() > 1 : curNode_ != tree_->Root() || !returnFolder_.empty());
+        UpButton().IsEnabled(curNode_ != tree_->Root() || !FolderAboveView().empty());
         UpdateViewMenuChecks();
 
         std::wstring status = lycan::Tf(L"fmt.n_items", ids.size());
@@ -2395,9 +2482,8 @@ namespace winrt::LycanZip::implementation
 
     void MainWindow::OnUpClick(Windows::Foundation::IInspectable const&, RoutedEventArgs const&)
     {
-        if (folder_) BrowseUp();
-        else if (tree_ && curNode_ == tree_->Root() && !returnFolder_.empty()) OnNavBackClick(nullptr, nullptr);
-        else if (tree_ && curNode_ != tree_->Root()) NavigateTo(tree_->Node(curNode_).parent, true);
+        if (tree_ && curNode_ != tree_->Root()) NavigateTo(tree_->Node(curNode_).parent, true);
+        else BrowseUp();
     }
 
     void MainWindow::OnSortClick(Windows::Foundation::IInspectable const& sender, RoutedEventArgs const&)
@@ -4813,7 +4899,7 @@ namespace winrt::LycanZip::implementation
                 sep();
                 add(lycan::Tr(L"main.select_all"), [this] { ActiveList().SelectAll(); }, L"Ctrl+A", L"\uE8B3");
                 add(lycan::Tr(L"main.refresh_folder"), [this] { RefreshFolder(); }, L"F5", L"\uE72C");
-                if (crumbPaths_.size() > 1) add(lycan::Tr(L"main.up_one_level"), [this] { OnUpClick(nullptr, nullptr); }, L"Backspace", L"\uE74A");
+                if (UpButton().IsEnabled()) add(lycan::Tr(L"main.up_one_level"), [this] { OnUpClick(nullptr, nullptr); }, L"Backspace", L"\uE74A");
             }
             else
             {
@@ -4830,7 +4916,7 @@ namespace winrt::LycanZip::implementation
                 syncingUi_ = false;
                 RefreshList();
             });
-            if (curNode_ != tree_->Root()) add(lycan::Tr(L"main.up_one_level"), [this] { OnUpClick(nullptr, nullptr); }, L"Backspace", L"\uE74A");
+            if (UpButton().IsEnabled()) add(lycan::Tr(L"main.up_one_level"), [this] { OnUpClick(nullptr, nullptr); }, L"Backspace", L"\uE74A");
             }
         }
 

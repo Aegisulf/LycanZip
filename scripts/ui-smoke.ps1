@@ -6,7 +6,7 @@
 # -Background: on a hidden desktop, so the PC can be used meanwhile; the sections that cannot run there ($ForegroundOnly) are listed as NOT RUN.
 param([ValidateSet("Debug", "Release")][string]$Config = "Debug", [switch]$KeepShots, [string[]]$Section = @(), [switch]$List, [switch]$Background)
 $ErrorActionPreference = "Stop"
-$AllSections = @("conflict", "settings", "password", "shell", "compress", "instance", "view", "viewmodes", "accent", "open", "listui", "preview", "flicker", "previewmeta", "animated", "fitmodes", "thumbs", "layout", "ctxmenu", "columns", "iconview", "nodecoder", "descend", "encoding", "i18n", "multiwin", "closeguard", "previewleak", "multipreview", "crash", "extractmodes", "compactopts", "afterbuttons", "saveimage", "workerproc", "background", "execopen", "audiopreview", "loadview", "bandfull", "tempdir", "previewpane", "settingssearch", "settingstabs", "titlebar", "paste", "tplmenu", "hash", "checksums", "firstframe", "hashsave", "feedbacka", "diaglog", "win11menu", "stalepath", "compactdone", "dataafterend", "keepdamaged", "dragimage", "previewonly", "shiftopen", "passwords", "masterpw", "repack", "reading", "stripdrag", "lockopen", "updatecheck", "installupdate", "virustotal", "colscroll", "newcols", "solidstream", "convertwall", "shellitems", "macmeta", "dupnames", "dragorder", "dragtemp", "treemenu", "previewfix", "smartstore", "modify", "editfile", "scan", "volumes", "existingout", "isocreate", "zipcomment", "contrast", "welcome", "bombcheck", "par2", "browse", "browseops", "browsedrag")
+$AllSections = @("conflict", "settings", "password", "shell", "compress", "instance", "view", "viewmodes", "accent", "open", "listui", "preview", "flicker", "previewmeta", "animated", "fitmodes", "thumbs", "layout", "ctxmenu", "columns", "iconview", "nodecoder", "descend", "encoding", "encpick", "i18n", "multiwin", "closeguard", "previewleak", "multipreview", "crash", "extractmodes", "compactopts", "afterbuttons", "saveimage", "workerproc", "background", "execopen", "audiopreview", "loadview", "bandfull", "tempdir", "previewpane", "settingssearch", "settingstabs", "titlebar", "paste", "tplmenu", "hash", "checksums", "firstframe", "hashsave", "feedbacka", "diaglog", "win11menu", "stalepath", "compactdone", "dataafterend", "keepdamaged", "dragimage", "previewonly", "shiftopen", "passwords", "masterpw", "repack", "reading", "stripdrag", "lockopen", "updatecheck", "installupdate", "virustotal", "colscroll", "newcols", "solidstream", "convertwall", "shellitems", "macmeta", "dupnames", "dragorder", "dragtemp", "treemenu", "previewfix", "smartstore", "modify", "editfile", "scan", "volumes", "existingout", "isocreate", "zipcomment", "contrast", "welcome", "bombcheck", "par2", "browse", "browseops", "browsedrag", "compactfit")
 # Not on the hidden desktop: they send real mouse or keyboard events, or change something the user shares with it (the clipboard: hash, diaglog; a package
 # or a program is installed: win11menu, installupdate)
 $ForegroundOnly = @("browsedrag", "view", "viewmodes", "open", "listui", "preview", "flicker", "previewmeta", "animated", "fitmodes", "thumbs", "ctxmenu", "columns", "iconview", "nodecoder", "encoding", "multiwin", "previewleak", "multipreview", "extractmodes", "saveimage", "execopen", "audiopreview", "loadview", "bandfull", "tempdir", "previewpane", "settingssearch", "titlebar", "paste", "hash", "feedbacka", "diaglog", "win11menu", "compactdone", "dragimage", "previewonly", "masterpw", "repack", "reading", "stripdrag", "installupdate", "virustotal", "colscroll", "newcols", "solidstream", "convertwall", "macmeta", "dupnames", "dragorder", "dragtemp", "treemenu", "previewfix", "modify", "editfile")
@@ -699,6 +699,16 @@ try {
     Type-Into (Find $w2 "密碼") "中文密碼123"
     Start-Sleep -Milliseconds 500
     Check ($null -eq (Find $w2 "再次輸入密碼")) "password: no confirmation box while the password is visible"
+    # a zip (AES) takes at most 99 characters: said while typing, not after the start
+    Select-Combo $w2 "格式" "ZIP"
+    Type-Into (Find $w2 "密碼") ("x" * 100); Start-Sleep -Milliseconds 500
+    Check (($null -ne (Find $w2 "ZIP 的 AES 加密密碼最長 99 個字元；請縮短密碼，或改用 7z 格式")) -and -not (Find $w2 "開始壓縮").Current.IsEnabled) "password: 100 characters for a zip show the limit and disable Start"
+    Type-Into (Find $w2 "密碼") ("x" * 99); Start-Sleep -Milliseconds 500
+    Check (($null -eq (Find $w2 "ZIP 的 AES 加密密碼最長 99 個字元；請縮短密碼，或改用 7z 格式")) -and (Find $w2 "開始壓縮").Current.IsEnabled) "password: 99 characters are fine"
+    Type-Into (Find $w2 "密碼") ("x" * 100)
+    Select-Combo $w2 "格式" "7z"; Start-Sleep -Milliseconds 500
+    Check ((Find $w2 "開始壓縮").Current.IsEnabled) "password: 7z has no such limit"
+    Type-Into (Find $w2 "密碼") "中文密碼123"; Start-Sleep -Milliseconds 300
     $expander = $null
     foreach ($e in $w2.FindAll($TS::Descendants, (ByName "進階選項"))) { $pt = $null; if ($e.TryGetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern, [ref]$pt)) { $expander = $pt; break } }
     Check ($null -ne $expander) "advanced options: the expander is available"
@@ -858,6 +868,36 @@ try {
     $r1 = Find-Row $win "資料夾"; $r2 = Find-Row $win "readme.txt"
     Check ($r1.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected -and $r2.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) "select: the row checkbox adds to the selection"
     Check ($null -ne (Find $win "將選取的項目解壓縮到此處")) "select: selection bar appears for a multi-selection"
+    Stop-AndWait $p
+
+    # The drop-downs of the toolbar: while one is open, one click on another switches to it; a click on its own button closes it. Real mouse clicks: UI Automation goes past the layer that takes the first click
+    $p = Start-App "$vw\sample.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 800
+    $sb = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+    function VM-Id($root, $id) { $root.FindFirst($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::AutomationIdProperty, $id))) }
+    function VM-Hit($id, [switch]$arrow) {
+        $r = (VM-Id $win $id).Current.BoundingRectangle
+        $x = if ($arrow) { $r.Right - 14 } else { $r.X + $r.Width / 2 }; $y = $r.Y + $r.Height / 2
+        foreach ($d in 4, 0) { [SafeInput]::mouse_event(0x8001, [uint32](($x + $d) * 65535 / $sb.Width), [uint32]($y * 65535 / $sb.Height), 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 60 }
+        [SafeInput]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 60; [SafeInput]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 900
+    }
+    function VM-Open {   # the names of the drop-downs that are open
+        $tops = $AE::RootElement.FindAll($TS::Children, (New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $p.Id)))
+        $open = foreach ($m in @(@("add", "AddFilesItem"), @("preview", "PreviewImageItem"), @("view", "ViewDetailsItem"), @("more", "TestItem"))) {
+            foreach ($w in $tops) { $e = VM-Id $w $m[1]; if ($e -and -not $e.Current.IsOffscreen) { $m[0]; break } }
+        }
+        return (@($open) -join "+")
+    }
+    VM-Hit "ViewButton"; $o = VM-Open; Check ($o -eq "view") "toolbar menus: a click opens the drop-down (open: $o)"
+    foreach ($m in @(@("PreviewButton", "preview"), @("MoreButton", "more"), @("AddButton", "add"), @("ViewButton", "view"))) {
+        VM-Hit $m[0]; $o = VM-Open; Check ($o -eq $m[1]) "toolbar menus: one click switches to '$($m[1])' (open: $o)"
+        if ($o -ne $m[1]) { VM-Hit $m[0] }
+    }
+    VM-Hit "ViewButton"; $o = VM-Open; Check ($o -eq "") "toolbar menus: a click on the button of the open drop-down closes it (open: $o)"
+    # The split buttons keep the usual way for their own menu: the arrow closes what it opened
+    $noFolder = "解壓縮到此處（不建立資料夾）"
+    function VM-Split { $e = $AE::RootElement.FindFirst($TS::Descendants, (New-Object Windows.Automation.AndCondition((New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $p.Id)), (ByName $noFolder)))); return ($e -and -not $e.Current.IsOffscreen) }
+    VM-Hit "ExtractHereButton" -arrow; Check (VM-Split) "toolbar menus: the arrow of 'Extract here' opens its menu"
+    VM-Hit "ExtractHereButton" -arrow; Check (-not (VM-Split)) "toolbar menus: the arrow of 'Extract here' closes its menu again"
     Stop-AndWait $p
     }
 
@@ -1597,6 +1637,17 @@ fr[0].save(d + '/c.webp', save_all=True, append_images=fr[1:], duration=300, loo
     foreach ($f in 0.25, 0.5, 0.75, 1.0) { MoveAbsI ([int]($sx + ($r3.X + $r3.Width / 2 - $sx) * $f)) ([int]($sy + 20 * $f)); Start-Sleep -Milliseconds 120 }
     [SafeInput]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 700
     Check (Has-Text $win "已選 *" 3) "icon view: dragging from the gap between items selects the items it touches"
+    # The mouse over a selected item keeps the accent frame, and over the arrow of "Extract here" the other half keeps the accent colour (both were grey until 1.5.2)
+    function Pixel-At($x, $y) { $bmp = Grab-Window $win; $o = New-Object Native.W+RECT; [Native.W]::GetWindowRect([IntPtr]$win.Current.NativeWindowHandle, [ref]$o) | Out-Null; try { $bmp.GetPixel([int]$x - $o.L, [int]$y - $o.T) } finally { $bmp.Dispose() } }
+    function Same-Color($a, $b) { ([Math]::Abs($a.R - $b.R) + [Math]::Abs($a.G - $b.G) + [Math]::Abs($a.B - $b.B)) -lt 40 }
+    $fx = $r1.X + 1; $fy = $r1.Y + $r1.Height / 2   # on the left edge of the frame of the second item
+    $xb = $win.FindFirst($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::AutomationIdProperty, "ExtractHereButton"))).Current.BoundingRectangle
+    $bx = $xb.X + 8; $by = $xb.Y + $xb.Height / 2
+    MoveAbsI ([int]($r0.X + 40)) ([int]($r0.Y + 3 * $r0.Height)); Start-Sleep -Milliseconds 600; $frame = Pixel-At $fx $fy; $fill = Pixel-At $bx $by
+    MoveAbsI ([int]($r1.X + $r1.Width / 2)) ([int]$fy); Start-Sleep -Milliseconds 600; $hot = Pixel-At $fx $fy
+    Check (Same-Color $frame $hot) "icon view: the frame of a selected item keeps its colour under the mouse ($frame / $hot)"
+    MoveAbsI ([int]($xb.Right - 12)) ([int]$by); Start-Sleep -Milliseconds 600; $hot = Pixel-At $bx $by
+    Check (Same-Color $fill $hot) "toolbar: 'Extract here' keeps its colour while the mouse is over its arrow ($fill / $hot)"
     }
 
     if (Want "nodecoder") {
@@ -1725,10 +1776,57 @@ fr[0].save(d + '/c.webp', save_all=True, append_images=fr[1:], duration=300, loo
     # an archive opened directly has no way "back", and a folder that is gone falls back to Downloads
     $p = Start-App "$bd\pack.zip"; $win = Get-Win $p; Wait-Row $win "packed.txt" | Out-Null
     Check (-not (Shown $win "返回上一個資料夾")) "browse: an archive opened directly has no 'back to the folder'"
+    # ... but "up" at its top leads to the folder it is in
+    Check ((Find $win "上一層").Current.IsEnabled) "browse: up is on at the top of an archive that was opened directly"
+    if ((Find $win "上一層").Current.IsEnabled) { Click (Find $win "上一層") }
+    Check (Row-Selected $win "pack.zip") "browse: up from it shows the folder of the archive, with the archive selected"
+    Check (-not (Find $win "返回上一個資料夾").Current.IsEnabled) "browse: and there is nothing to go back to"
     Stop-AndWait $p
+    # up inside the archive first goes to its top; an archive opened from inside another one (a copy in our temporary folder) has no way out
+    Push-Location $bd; 7z a -tzip "$bd\wrapped.zip" "src" | Out-Null; Pop-Location   # (its only folder is entered by itself)
+    $p = Start-App "$bd\wrapped.zip"; $win = Get-Win $p; Wait-Row $win "packed.txt" | Out-Null
+    Click (Find $win "上一層")
+    Check (($null -ne (Wait-Row $win "src")) -and ($null -eq (Find-Row $win "wrapped.zip"))) "browse: up from a folder of an archive goes to the top of the archive"
+    Stop-AndWait $p
+    $inner = "$env:TEMP\LycanZip\open\$PID-uitest"; New-Item -ItemType Directory $inner -Force | Out-Null; Copy-Item "$bd\pack.zip" $inner
+    $p = Start-App "$inner\pack.zip"; $win = Get-Win $p; Wait-Row $win "packed.txt" | Out-Null
+    Check (-not (Find $win "上一層").Current.IsEnabled) "browse: up is off for an archive that was opened from inside another one"
+    Stop-AndWait $p; Remove-Item -LiteralPath $inner -Recurse -Force
     Reset-State; Add-Content $settingsFile "browse_folder=$bd\gone" -Encoding UTF8
     $p = Start-Raw @(); $win = Get-Win $p; Click (Wait-Find $win "瀏覽資料夾")
     Check ($null -ne (Wait-Find $win "返回上一個資料夾")) "browse: a folder that no longer exists: Downloads is shown instead"
+    Stop-AndWait $p
+
+    # from the context menu: a folder (--browse), "Open" on an archive (--open)
+    $p = Start-Raw @("--browse", (Q $bd)); $win = Get-Win $p
+    Check ($null -ne (Wait-Row $win "note.txt")) "browse: --browse shows the folder"
+    Check (-not (Find $win "返回上一個資料夾").Current.IsEnabled) "browse: and there is nothing to go back to"
+    Start-Raw @("--browse", (Q "$bd\子資料夾")) | Out-Null
+    $end = (Get-Date).AddSeconds(12); $second = $null
+    do { Start-Sleep -Milliseconds 300; $second = $AE::RootElement.FindAll($TS::Children, (New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $p.Id))) | Where-Object { $_.Current.Name -like "*子資料夾*" } | Select-Object -First 1 } while (-not $second -and (Get-Date) -lt $end)
+    Check (($null -ne $second) -and ($null -ne (Wait-Row $second "inner.txt")) -and ($null -ne (Find-Row $win "note.txt"))) "browse: a second folder gets a window of its own"
+    Stop-AndWait $p
+    $p = Start-Raw @("--browse", (Q "$bd\gone")); $win = Get-Win $p
+    Check ($null -ne (Wait-Find $win "瀏覽資料夾")) "browse: --browse with a folder that is gone: the window still appears"
+    Stop-AndWait $p
+    New-Item -ItemType Directory "$bd\comic" | Out-Null; Copy-Item "$bd\pic.png" "$bd\comic\page1.png"
+    Push-Location "$bd\comic"; 7z a -tzip "$bd\book.cbz" "page1.png" | Out-Null; Pop-Location
+    $p = Start-Raw @("--open", (Q "$bd\book.cbz")); $win = Get-Win $p
+    Check ($null -ne (Wait-Row $win "page1.png")) "browse: 'Open' of the context menu shows the files of a comic"
+    Stop-AndWait $p
+    # the reading mode of a comic leads to its files
+    $p = Start-Raw @((Q "$bd\book.cbz")); $win = Get-Win $p
+    $toFiles = Wait-Find $win "顯示檔案清單" 12
+    Check ($null -ne $toFiles) "browse: a comic opens in the preview, which has 'Show file list'"
+    if ($toFiles) {
+        Click $toFiles
+        $end = (Get-Date).AddSeconds(12); $main = $null
+        do { Start-Sleep -Milliseconds 300; $main = $AE::RootElement.FindAll($TS::Children, (New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $p.Id))) | Where-Object { $_.Current.Name -like "*book.cbz*" } | Select-Object -First 1 } while (-not $main -and (Get-Date) -lt $end)
+        Check (($null -ne $main) -and ($null -ne (Wait-Row $main "page1.png"))) "browse: it shows the files of the comic in the main window"
+        Start-Sleep -Milliseconds 800
+        $left = @($AE::RootElement.FindAll($TS::Children, (New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $p.Id))) | Where-Object { $_.Current.Name -like "page1.png*" })
+        Check (($left.Count -eq 0) -and -not $p.HasExited) "browse: the preview is closed and the program stays"
+    }
     Stop-AndWait $p
     Remove-Item Env:\LYCAN_TEST_NO_OPEN -ErrorAction SilentlyContinue
     }
@@ -2025,7 +2123,8 @@ public static bool IsAt(IntPtr top, int x, int y) { return GetAncestor(WindowFro
     Stop-AndWait $p
     }
 
-    if (Want "encoding") {
+    $wantEncoding = Want "encoding"; $wantEncPick = Want "encpick"
+    if ($wantEncoding -or $wantEncPick) {
         Reset-State
     # ===== 15. After switching the file name encoding, go back to the folder where we were =====
     # Write a zip with Python whose names are Big5 bytes (no UTF-8 flag): docs/sub/ has two Chinese file names, and the root has one more file (to avoid the automatic descent)
@@ -2043,6 +2142,7 @@ for name in ["docs/sub/測試.txt", "docs/sub/二.txt", "其他.txt"]:
     z.writestr(zi, "x")
 z.close()
 '@
+    if ($wantEncoding) {
     python $py "$ed\big5.zip"
     $p = Start-App "$ed\big5.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 1000
     Check ($null -ne (Find-Row $win "docs")) "encoding: the archive root lists the 'docs' folder"
@@ -2055,6 +2155,8 @@ z.close()
     Check ($rows.Count -ge 2) "encoding: after switching encoding the list still shows the two files ($($rows.Count) rows)"
     Check (($null -eq (Find-Row $win "docs")) -and ($null -eq (Find-Row $win "sub"))) "encoding: switching the encoding keeps the current folder (still inside docs/sub)"
     Stop-AndWait $p
+    }
+    if ($wantEncPick) {   # no mouse: runs in the background too
     # Western names are not detected: the user chooses CP850
     (Get-Content $py -Raw -Encoding UTF8).Replace('"docs/sub/測試.txt", "docs/sub/二.txt", "其他.txt"', '"Año nuevo.txt", "Canção.txt"').Replace('cp950', 'cp850') | Set-Content $py -Encoding UTF8
     python $py "$ed\cp850.zip"
@@ -2063,6 +2165,15 @@ z.close()
     Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 1500
     Check (($null -ne (Find-Row $win "Año nuevo.txt")) -and ($null -ne (Find-Row $win "Canção.txt"))) "encoding: CP850 shows the Spanish and Portuguese names"
     Stop-AndWait $p
+    # Big5-UAO is chosen by hand too. Python has no such codec: the bytes of 堃.txt and テスト.txt
+    (Get-Content $py -Raw -Encoding UTF8).Replace('"Año nuevo.txt", "Canção.txt"', '"954a2e747874", "c7c2c7b5c7c42e747874"').Replace('name.encode("cp850")', 'bytes.fromhex(name)') | Set-Content $py -Encoding UTF8
+    python $py "$ed\uao.zip"
+    $p = Start-App "$ed\uao.zip"; $win = Get-Win $p; Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 1000
+    Select-Combo $win "檔名編碼" "Big5-UAO (Unicode 補完計畫)"
+    Wait-Find $win "解壓縮到此處" | Out-Null; Start-Sleep -Milliseconds 1500
+    Check (($null -ne (Find-Row $win "堃.txt")) -and ($null -ne (Find-Row $win "テスト.txt"))) "encoding: Big5-UAO shows the characters of the extension"
+    Stop-AndWait $p
+    }
     }
 
     if (Want "i18n") {
@@ -2118,7 +2229,11 @@ z.close()
     # ===== 17. Several windows: one process, one window for each archive =====
     $mw = Join-Path $t "multiwin"; New-Item -ItemType Directory $mw | Out-Null
     foreach ($i in 1..10) { New-Item -ItemType Directory "$mw/s$i" | Out-Null; Set-Content "$mw/s$i/f.txt" "x$i"; Push-Location "$mw/s$i"; 7z a -tzip "$mw/a$i.zip" "./f.txt" | Out-Null; Pop-Location }
-    function MW-Wins($procId) { @($AE::RootElement.FindAll($TS::Children, (New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $procId)))) | Where-Object { $_.Current.Name -ne "" } }
+    # UI Automation leaves a window out of the list now and then (2 of 5767 readings, 2026-12-29): read twice, take the longer list
+    function MW-Wins($procId) {
+        $reads = foreach ($k in 1..2) { , @(@($AE::RootElement.FindAll($TS::Children, (New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $procId)))) | Where-Object { $_.Current.Name -ne "" }) }
+        if ($reads[1].Count -gt $reads[0].Count) { $reads[1] } else { $reads[0] }
+    }
     function MW-Wait-Count($procId, [int]$n, [int]$sec = 20) {
         $end = (Get-Date).AddSeconds($sec)
         do { if ((MW-Wins $procId).Count -ge $n) { return $true }; Start-Sleep -Milliseconds 200 } while ((Get-Date) -lt $end)
@@ -2127,7 +2242,8 @@ z.close()
     Add-Type -Namespace U2 -Name W -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte sc, uint fl, UIntPtr ex);' -ErrorAction SilentlyContinue
     function MW-Activate($w) { [U2.W]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero); [U2.W]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero); [U2.W]::SetForegroundWindow([IntPtr]$w.Current.NativeWindowHandle) | Out-Null }
 
-    # Open three archives in a row: one process, three windows
+    # Open three archives in a row: one process, three windows. The first window of a batch is made slower than the 400 ms that hold a batch together
+    $env:LYCAN_TEST_FIRST_OPEN_DELAY = "500"
     $p = Start-Process $exe -ArgumentList (Q "$mw/a1.zip") -PassThru; Check (MW-Wait-Count $p.Id 1) "multiwin: the first archive opens a window"
     foreach ($i in 2..3) { Start-Process $exe -ArgumentList (Q "$mw/a$i.zip"); Start-Sleep -Milliseconds 1500 }
     Check (MW-Wait-Count $p.Id 3) "multiwin: opening more archives opens more windows (3)"
@@ -2137,7 +2253,7 @@ z.close()
     # Open the same archive again (here with a path written in different case on purpose): no second window, the one that is open comes to the front
     Start-Process $exe -ArgumentList (Q "$mw/A2.ZIP"); Start-Sleep -Seconds 2.5
     Check ((MW-Wins $p.Id).Count -eq 3) "multiwin: opening an archive that is already open does not open another window (still 3)"
-    Check ((MW-Wins $p.Id | Where-Object { $_.Current.Name -like "*a2.zip*" }).Count -eq 1) "multiwin: still exactly one window shows a2.zip"
+    Check ((MW-Wins $p.Id | Where-Object { $_.Current.Name -like "*a2.zip*" }).Count -eq 1) "multiwin: still exactly one window shows a2.zip ($((MW-Wins $p.Id | ForEach-Object { $_.Current.Name }) -join ' | '))"
 
     # Open 7 at once (simulates an Explorer multi-select): more than 5 asks, choose "open only the first 5"
     foreach ($i in 4..10) { Start-Process $exe -ArgumentList (Q "$mw/a$i.zip") }
@@ -2171,6 +2287,7 @@ z.close()
         Start-Sleep -Milliseconds 500
     }
     Check ($p.WaitForExit(10000)) "multiwin: the process exits after the last window is closed"
+    $env:LYCAN_TEST_FIRST_OPEN_DELAY = $null
     Reset-State
 
     # An empty start page window is reused
@@ -4142,6 +4259,93 @@ public static class SilentProbe {
     Set-Content -Path $settingsFile -Value "compact_close_when_done=true" -Encoding ascii
     $p = Start-Raw @("--extract-here", (Q "$t\cd1\sample.zip"))
     Check (Wait-Exit $p 20) "compact done: with 'close the window' on it still closes by itself"
+    Reset-State
+    }
+
+    if (Want "compactfit") {
+        Reset-State
+    # ===== The compact window is as high as what it shows: the options and the Done button are inside it, whatever the number of tasks, the texts or the screen =====
+    $cf = Join-Path $t "compactfit"; New-Item -ItemType Directory $cf | Out-Null
+    function CF-Id($w, $id) { $w.FindFirst($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::AutomationIdProperty, $id))) }
+    function CF-In($w, $el) { if (-not $el -or $el.Current.IsOffscreen) { return $false }; $a = $w.Current.BoundingRectangle; $b = $el.Current.BoundingRectangle; ($b.Height -gt 20) -and ($b.Top -ge $a.Top) -and ($b.Bottom -le $a.Bottom) -and ($b.Left -ge $a.Left) -and ($b.Right -le $a.Right) }
+    function CF-Scale($w) { [Win.D]::GetDpiForWindow([IntPtr]$w.Current.NativeWindowHandle) / 96 }
+    function CF-Zips($dir, [int]$n, [switch]$bad) {   # n archives, each with a file of its own name (no conflicts)
+        New-Item -ItemType Directory "$cf\$dir" | Out-Null
+        foreach ($i in 1..$n) {
+            "hello" * 5000 | Set-Content "$cf\$dir\r$i.txt"; 7z a -tzip -mx=0 "$cf\$dir\a$i.zip" "$cf\$dir\r$i.txt" | Out-Null; Remove-Item "$cf\$dir\r$i.txt"
+            if ($bad) { $b = [IO.File]::ReadAllBytes("$cf\$dir\a$i.zip"); $b[200] = 88; [IO.File]::WriteAllBytes("$cf\$dir\a$i.zip", $b) }   # CRC error: a long message on the card
+            Q "$cf\$dir\a$i.zip"
+        }
+    }
+    function CF-Run($what, [string[]]$argList, [int]$maxDip) {
+        Set-Content -Path $settingsFile -Value "compact_close_when_done=false" -Encoding ascii
+        $p = Start-Raw $argList; $win = Get-Win $p
+        $end = (Get-Date).AddSeconds(20); do { Start-Sleep -Milliseconds 200; $done = CF-Id $win "CompactDoneButton" } while (-not $done -and (Get-Date) -lt $end)
+        Start-Sleep -Milliseconds 500   # the last layout
+        Check (CF-In $win $done) "compact fit: $what - the Done button is inside the window"
+        Check ((CF-In $win (CF-Id $win "OptFirst")) -and (CF-In $win (CF-Id $win "OptClose"))) "compact fit: $what - the 'when done' options are inside the window"
+        $dip = $win.Current.BoundingRectangle.Height / (CF-Scale $win)
+        Check ($dip -le $maxDip) "compact fit: $what - the window is not higher than $maxDip DIP (got $([int]$dip))"
+        if ($KeepShots) { $bmp = Grab-Window $win; $bmp.Save((Join-Path $shots "compactfit-$($what -replace '\W+', '-').png")); $bmp.Dispose() }
+        return $win
+    }
+    $win = CF-Run "one archive" (@("--extract-here") + (CF-Zips "one" 1)) 280; Stop-AndWait (Get-Tested LycanZip)
+    $win = CF-Run "three archives" (@("--extract-here") + (CF-Zips "three" 3)) 400
+    Check (@(1..3 | Where-Object { CF-In $win (Find $win "解壓縮　a$_.zip") }).Count -eq 3 -or @(All-Elements $win | Where-Object { $_.Current.Name -match "a[123]\.zip$" -and -not $_.Current.IsOffscreen }).Count -eq 3) "compact fit: three archives - all three tasks are in the window"
+    Stop-AndWait (Get-Tested LycanZip)
+    $win = CF-Run "twelve archives" (@("--extract-here") + (CF-Zips "twelve" 12)) 600; Stop-AndWait (Get-Tested LycanZip)
+    $win = CF-Run "three failures" (@("--extract-here") + (CF-Zips "bad" 3 -bad)) 480; Stop-AndWait (Get-Tested LycanZip)
+    $env:LYCAN_LANG = "de-DE"
+    $win = CF-Run "a compression in German" @("--compress", "zip", (Q "$t\src\readme.txt")) 300; Stop-AndWait (Get-Tested LycanZip); Remove-Item "$t\src\readme*.zip" -ErrorAction SilentlyContinue
+    $env:LYCAN_LANG = "zh-TW"
+    $env:LYCAN_TEST_WORK_HEIGHT = "420"   # a small screen: the list scrolls, the rest stays
+    $win = CF-Run "a small screen" (@("--extract-here") + (CF-Zips "small" 12)) 420; Stop-AndWait (Get-Tested LycanZip)
+
+    # a dialog: no empty space above its buttons, and on a small screen its buttons are still in the window
+    CF-Zips "conf" 1 | Out-Null; "other" | Set-Content "$cf\conf\r1.txt"
+    foreach ($h in "", "420") {
+        $env:LYCAN_TEST_WORK_HEIGHT = $h; $what = if ($h) { "conflict dialog on a small screen" } else { "conflict dialog" }
+        $p = Start-Raw @("--extract-here", (Q "$cf\conf\a1.zip")); $win = Get-Win $p
+        $ok = Wait-Find $win "確定" 10; Start-Sleep -Milliseconds 700
+        Check (CF-In $win $ok) "compact fit: $what - the OK button is inside the window"
+        if ($KeepShots) { $bmp = Grab-Window $win; $bmp.Save((Join-Path $shots "compactfit-$($what -replace '\W+', '-').png")); $bmp.Dispose() }
+        if (-not $h) {
+            $last = $win.FindFirst($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::ComboBox)))
+            Check (CF-In $win $last) "compact fit: $what - the last control of the content is inside the window"
+            $gap = ($ok.Current.BoundingRectangle.Top - $last.Current.BoundingRectangle.Bottom) / (CF-Scale $win)
+            Check (($gap -ge 40) -and ($gap -le 60)) "compact fit: $what - only the usual margin above the buttons (got $gap DIP)"
+        } else {
+            $sv = CF-Id $win "ContentScrollViewer"; $sp = $sv.GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern)
+            $sp.SetScrollPercent(-1, 100); Start-Sleep -Milliseconds 600
+            $last = $win.FindFirst($TS::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::ComboBox)))
+            Check (CF-In $win $last) "compact fit: $what - the content scrolls to its last control"
+        }
+        Stop-AndWait (Get-Tested LycanZip)
+    }
+    Remove-Item Env:LYCAN_TEST_WORK_HEIGHT -ErrorAction SilentlyContinue
+
+    # a dialog whose content grows after it opened (the results come in)
+    $what = "hash values of six files"; $files = 1..6 | ForEach-Object { "f$_" | Set-Content "$cf\h$_.txt"; Q "$cf\h$_.txt" }
+    $p = Start-Raw (@("--hash") + $files); $win = Get-Win $p
+    $close = Wait-Find $win "關閉" 10; Start-Sleep -Milliseconds 1200
+    Check (CF-In $win $close) "compact fit: $what - the Close button is inside the window"
+    if ($KeepShots) { $bmp = Grab-Window $win; $bmp.Save((Join-Path $shots "compactfit-hash.png")); $bmp.Dispose() }
+    Stop-AndWait (Get-Tested LycanZip)
+
+    # minimized while the tasks come in: the size is right when the window is back
+    $three = CF-Zips "mini" 3; $p = Start-Raw (@("--extract-here") + $three); $win = Get-Win $p
+    $wp = $win.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern); $wp.SetWindowVisualState([Windows.Automation.WindowVisualState]::Minimized)
+    Start-Sleep -Seconds 3; Check ($wp.Current.WindowVisualState -eq [Windows.Automation.WindowVisualState]::Minimized) "compact fit: minimized - the window stays minimized while the tasks run"
+    $wp.SetWindowVisualState([Windows.Automation.WindowVisualState]::Normal); Start-Sleep -Milliseconds 1200
+    Check ((CF-In $win (CF-Id $win "CompactDoneButton")) -and (CF-In $win (CF-Id $win "OptClose"))) "compact fit: minimized - after restoring, the options and the Done button are inside the window"
+    Stop-AndWait (Get-Tested LycanZip)
+
+    # many tasks: the one that runs is in view (the tasks are in the order they run; the last one takes long)
+    $many = @(CF-Zips "run" 11); New-SlowZip "$cf\run\slow.zip" 6; $many += Q "$cf\run\slow.zip"
+    $p = Start-Raw (@("--extract-here") + $many); $win = Get-Win $p
+    $pause = Wait-Find $win "暫停" 15; $end = (Get-Date).AddSeconds(5)
+    do { Start-Sleep -Milliseconds 200; $row = All-Elements $win | Where-Object { $_.Current.Name -match "slow\.zip$" } | Select-Object -First 1; $seen = CF-In $win (Find $win "暫停") } while (-not ($seen -and $row -and -not $row.Current.IsOffscreen) -and (Get-Date) -lt $end)
+    Check ($seen -and $row -and -not $row.Current.IsOffscreen) "compact fit: twelve tasks - the running one is scrolled into view"
     Reset-State
     }
 

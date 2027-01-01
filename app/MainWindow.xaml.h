@@ -428,6 +428,11 @@ namespace winrt::LycanZip::implementation
         void UpdateArchiveIcon();
         void ResizeDip(int widthDip, int heightDip);
         fire_and_forget ShrinkCompactSoon();
+        void FitCompact();
+        void FitCompactDialog(Microsoft::UI::Xaml::FrameworkElement const& content);
+        void ApplyCompactSize();
+        void UpdateCompactTemplate();
+        void ScrollToTask(uint64_t id);
         void UpdateTaskSummary();
         void UpdateLangNote();
         fire_and_forget OpenArchiveChecked(std::filesystem::path path);  // a later volume of a split archive: asks whether to open the first one
@@ -756,7 +761,8 @@ namespace winrt::LycanZip::implementation
         void UnlockArchiveFile();
         HANDLE archiveLock_ = INVALID_HANDLE_VALUE;   // read-only handle that keeps others from changing or deleting the shown archive
         bool toolbarIconsOnly_ = false;
-        double compactDialogHeight_ = 0;   // the height (dip) the compact window was given for the dialog that is open
+        double compactHeight_ = 0;   // the height (DIP, client area) the content of the compact window needs: FitCompact, FitCompactDialog
+        uint64_t compactRunning_ = 0;   // the task the compact window scrolled to last
         void BuildAccentPicker();
         void ApplyViewChoice(wchar_t category, int n);  // shared by the View menu and the context menu of an empty part: v view mode, t thumbnails on/off, z thumbnail size, s sort key, d ascending / descending
         void ApplyViewMode();
@@ -826,6 +832,7 @@ namespace winrt::LycanZip::implementation
         fire_and_forget BrowseAsync(std::filesystem::path dir, std::wstring select, BrowseKind kind);
         fire_and_forget ShowBrowseBusyAsync(uint64_t seq);
         void EndBrowse();
+        std::filesystem::path FolderAboveView() const;
         void BrowseUp();
         void BeginPathEdit();
         void EndPathEdit();

@@ -8,6 +8,7 @@
 //
 //   *\shell\LycanZipFiles                          files        -> FilesCommand   (hides itself when everything is an archive)
 //   Directory\shell\LycanZipFiles                  folders      -> FilesCommand
+//   Directory\Background\shell\LycanZipBrowse      the empty area of a folder window, the desktop -> BrowseHereCommand
 //   SystemFileAssociations\<ext>\shell\LycanZipArchive   archives -> ArchiveCommand
 //   SystemFileAssociations\<ext>\shell\LycanZipVerify   checksum files (.sha256 .md5 .sfv ...) -> VerifyCommand
 //   Directory | Drive | Folder \shellex\DragDropHandlers\LycanZip   right-button drag -> DragDropCommand (an IContextMenu)
@@ -61,5 +62,6 @@ inline constexpr const wchar_t* kClassicFilesClsid = L"{5E7C1F3A-8B44-4D6E-9A21-
 inline constexpr const wchar_t* kClassicArchiveClsid = L"{5E7C1F3A-8B44-4D6E-9A21-3C0F7D2B6A21}";
 inline constexpr const wchar_t* kDragDropClsid = L"{5E7C1F3A-8B44-4D6E-9A21-3C0F7D2B6A22}";
 inline constexpr const wchar_t* kClassicVerifyClsid = L"{5E7C1F3A-8B44-4D6E-9A21-3C0F7D2B6A23}";
+inline constexpr const wchar_t* kClassicBrowseClsid = L"{5E7C1F3A-8B44-4D6E-9A21-3C0F7D2B6A28}";
 
 }  // namespace lycan

@@ -100,14 +100,14 @@ lycanzip-cli hash <files...> [-a sha256,...]  checksums;  verify <checksum files
 lycanzip-cli par create <files...> [-r 10]   PAR2 recovery data;  par verify|repair <archive or .par2>
 lycanzip-cli comment <archive> [--set <text> | --file <path> | --clear]   the comment of a zip
 lycanzip-cli cat <archive> <index> [-p pw]    writes one item to stdout
-common option: --encoding auto|utf8|big5|gbk|sjis|kr|cp866|cp1251|koi8r|cp857|cp874|cp850|cp437|oem|<code page>
+common option: --encoding auto|utf8|big5|big5-uao|gbk|sjis|kr|cp866|cp1251|koi8r|cp857|cp874|cp850|cp437|oem|<code page>
 ```
 
 Run `lycanzip-cli` without arguments for the complete list. Without `-o`, `x` extracts smartly next to the archive; with `-o` it puts the content exactly into that folder. `lycanzip-cli info` prints the version and the environment (please attach it to a bug report).
 
 ## Build
 
-Requirements: Visual Studio 2022 Build Tools (Desktop development with C++ and the Windows 11 SDK), CMake, Ninja, PowerShell, Python 3 (tests), and a copy of `7z.dll`.
+Requirements: Visual Studio 2026 Build Tools (Desktop development with C++, MSVC 14.52 or later, and the Windows 11 SDK), CMake, Ninja, PowerShell, Python 3 (tests), and a copy of `7z.dll`.
 
 ```powershell
 .\scripts\check-env.ps1         # checks the tools and tells what is missing

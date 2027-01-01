@@ -18,6 +18,7 @@ constexpr const wchar_t* kFilesVerb = L"LycanZipFiles";
 constexpr const wchar_t* kArchiveVerb = L"LycanZipArchive";
 constexpr const wchar_t* kOldVerb = L"LycanZip";  // the registry-only menu of earlier versions
 constexpr const wchar_t* kVerifyVerb = L"LycanZipVerify";
+constexpr const wchar_t* kBrowseKey = L"Directory\\Background\\shell\\LycanZipBrowse";   // the empty area of a folder window and the desktop
 // The menu of a right-button drag: where files are dropped (a folder, a drive, the desktop is a folder)
 constexpr const wchar_t* kDragHandlerName = L"LycanZip";
 constexpr const wchar_t* const kDragTargets[] = {L"Directory", L"Drive", L"Folder"};
@@ -72,6 +73,7 @@ std::vector<std::wstring> AllKeys(const std::wstring& root) {
     std::vector<std::wstring> keys = {Join(root, L"*\\shell\\") + kFilesVerb, Join(root, L"Directory\\shell\\") + kFilesVerb,
                                       Join(Join(root, L"CLSID"), kClassicFilesClsid), Join(Join(root, L"CLSID"), kClassicArchiveClsid),
                                       Join(Join(root, L"CLSID"), kDragDropClsid), Join(Join(root, L"CLSID"), kClassicVerifyClsid),
+                                      Join(root, kBrowseKey), Join(Join(root, L"CLSID"), kClassicBrowseClsid),
                                       // earlier versions
                                       Join(root, L"*\\shell\\") + kOldVerb, Join(root, L"Directory\\shell\\") + kOldVerb};
     for (auto ext : kSumExts) keys.push_back(Join(root, std::wstring(L"SystemFileAssociations\\") + ext + L"\\shell\\" + kVerifyVerb));
@@ -103,6 +105,8 @@ bool RegisterShellMenu(const ShellRegOptions& opt, std::wstring* error) {
     if (!WriteClass(root, kDragDropClsid, L"LycanZip right-drag menu", dll.wstring(), error)) return false;
     for (auto cls : kDragTargets)
         if (!SetValue(Join(root, std::wstring(cls) + L"\\shellex\\DragDropHandlers\\" + kDragHandlerName), nullptr, kDragDropClsid, error)) return false;
+    if (!WriteClass(root, kClassicBrowseClsid, L"LycanZip context menu (empty area of a folder)", dll.wstring(), error)) return false;
+    if (!WriteVerb(Join(root, kBrowseKey), kClassicBrowseClsid, error)) return false;
     if (!WriteVerb(Join(root, L"*\\shell\\") + kFilesVerb, kClassicFilesClsid, error)) return false;
     if (!WriteVerb(Join(root, L"Directory\\shell\\") + kFilesVerb, kClassicFilesClsid, error)) return false;
     for (auto ext : kArchiveExts)

@@ -3,6 +3,7 @@
 Usage: python cli_roundtrip.py <path-to-lycanzip.exe>
 Needs 7z.exe on PATH (a Scoop shim is fine). The zip slip malicious files are made by hand with the Python zipfile.
 """
+import base64
 import hashlib
 import os
 import shutil
@@ -250,6 +251,18 @@ try:
         out = root / f"out_enc_{tag}"
         run("x", str(arc), "-o", str(out), "--encoding", tag, check_rc=0)
         check(all((out / n).exists() for n in names), f"{tag}: the chosen encoding gives the right names")
+    # Big5 with the Unicode-At-On extension (kana, simplified characters, 堃): chosen by hand. Python has no such codec, hence the bytes.
+    arc = root / "enc_uao.zip"
+    make_legacy_zip(arc, [(b"\xa4\xa4\x83\xf6\xc7\x55/\xc7\xc2\xc7\xb5\xc7\xc4.txt", b"x"), (b"\x95\x4a.txt", b"y"), (b"\xa5\x5c.txt", b"z")])
+    uao = ["中国の/テスト.txt", "堃.txt", "功.txt"]   # the second byte of the last one is a backslash
+    out = root / "out_enc_uao"
+    run("x", str(arc), "-o", str(out), "--encoding", "big5-uao", check_rc=0)
+    check(all((out / n).exists() for n in uao), "big5-uao: the chosen encoding gives the right names")
+    up = root / "enc_uao_up.zip"
+    shutil.copy(arc, up)
+    run("upgrade", str(up), "--encoding", "big5-uao", check_rc=0)
+    with zipfile.ZipFile(up) as zf:
+        check(set(uao) <= set(zf.namelist()), "big5-uao: the upgraded archive has the names in UTF-8")
     # a zip with the UTF-8 flag is not affected
     uarc = root / "enc_utf8flag.zip"
     with zipfile.ZipFile(uarc, "w") as zf:  # Python sets the UTF-8 flag automatically for non-ASCII names
@@ -329,6 +342,25 @@ try:
         if name == "e_7zhdr.7z":
             r = subprocess.run(["7z", "l", str(arc)], capture_output=True)
             check(b"a.txt" not in r.stdout, f"{label}: file names hidden without password")
+
+    # a new AES zip takes at most 99 characters (7-Zip up to 26.06 cannot open more); 7z and ZipCrypto have no such limit
+    for name, n, extra, rc in [("l99.zip", 99, [], 0), ("l100.zip", 100, [], None), ("l100c.zip", 100, ["--profile", "compatible"], 0), ("l100.7z", 100, [], 0)]:
+        p = run("a", str(root / name), str(csrc / "single.txt"), "-p", "x" * n, *extra, check_rc=rc)
+        if rc is None:
+            check(p.returncode != 0 and b"99 characters" in p.stdout + p.stderr and not (root / name).exists(), "zip AES: a password of 100 characters is refused")
+    # a zip made by 7-Zip 26.07 with 120 characters: it opens, and a file can be added to it with the same password
+    long_pw = "abcdefghij" * 12
+    arc = root / "long120.zip"
+    arc.write_bytes(base64.b64decode(
+        "UEsDBDMAAQBjAB2bIV4AAAAAKQAAAA0AAAAFAAsAYS50eHQBmQcAAgBBRQMAANSgdpSC/bM9kZkrF2E7j1xwQ+ERw1Ic0PWEAsUV9fxbwhaM2S7ID8beUEsBAj8AMwABAGMAHZsh"
+        "XgAAAAApAAAADQAAAAUALwAAAAAAAAAgAAAAAAAAAGEudHh0CgAgAAAAAAABABgAR6uCu+KZ3QEAAAAAAAAAAAAAAAAAAAAAAZkHAAIAQUUDAABQSwUGAAAAAAEAAQBiAAAAVwAA"
+        "AAAA"))
+    run("x", str(arc), "-o", str(root / "xl120"), "-p", long_pw, check_rc=0)
+    check((root / "xl120" / "a.txt").read_bytes() == b"long password", "zip AES: a password of 120 characters opens the archive")
+    check(run("t", str(arc), "-p", long_pw[:-1]).returncode != 0, "zip AES: 119 of the 120 characters are a wrong password")
+    run("u", str(arc), "--add", str(csrc / "single.txt"), "-p", long_pw, check_rc=0)
+    run("x", str(arc), "-o", str(root / "xl120b"), "-p", long_pw, check_rc=0)
+    check((root / "xl120b" / "a.txt").exists() and (root / "xl120b" / "single.txt").exists(), "zip AES: a file added with a password of 120 characters")
 
     # split volumes: 7z / zip
     bigdir = root / "bigsrc2"

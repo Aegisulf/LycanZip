@@ -778,15 +778,15 @@ std::wstring TarNameFor(const fs::path& output) {
 }
 
 // What 7-Zip's zip encryption accepts as a password; a clear message instead of its bare E_INVALIDARG
-void CheckZipPassword(const CompressOptions& options) {
+void CheckZipPassword(const CompressOptions& options, size_t aesMax = kZipAesPasswordMax) {
     // Encryption in zip (AES / ZipCrypto) takes ASCII passwords only; 7-Zip answers E_INVALIDARG for other characters, so say it in plain words
     if (options.type == ArchiveType::Zip &&
         std::any_of(options.password.begin(), options.password.end(), [](wchar_t c) { return c > 0x7F; }))
         throw Error(E_INVALIDARG, Message::Make(L"core.zip_password_ascii"));
-    // 7-Zip's zip AES handler rejects passwords longer than 99 characters (ZipCrypto and 7z have no such limit)
-    if (options.type == ArchiveType::Zip && options.password.size() > 99 && options.profile != Profile::Compatible &&
+    // ZipCrypto and 7z have no such limit
+    if (options.type == ArchiveType::Zip && options.password.size() > aesMax && options.profile != Profile::Compatible &&
         (options.zipEncryption.empty() || _wcsicmp(options.zipEncryption.c_str(), L"AES256") == 0))
-        throw Error(E_INVALIDARG, Message::Make(L"core.zip_aes_password_long"));
+        throw Error(E_INVALIDARG, Message::Make(L"core.zip_aes_password_long", aesMax));
 }
 
 }  // namespace
@@ -1421,7 +1421,7 @@ void Prepare(Prepared& pr, const fs::path& archive, const std::vector<UpdateOp>&
     pr.co.type = pr.type;
     pr.co.volumeSize = 0;
     if (!pr.co.password.empty() && pr.type == ArchiveType::Tar) throw Error(E_INVALIDARG, Message::Make(L"core.tar_no_password_short"));
-    CheckZipPassword(pr.co);
+    CheckZipPassword(pr.co, caps.encrypted ? 511 : kZipAesPasswordMax);   // the password is that of the archive: only the limit of 7-Zip itself counts
     // a 7z whose names are encrypted asked for the password while opening: keep it that way
     pr.co.encryptFileNames = pr.type == ArchiveType::SevenZip && !pr.co.password.empty() && pr.src->impl().passwordAsked;
     BuildPlan(pr, archive, ops, uo);

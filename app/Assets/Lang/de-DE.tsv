@@ -95,7 +95,7 @@ main.close	Schließen	bbfa773e
 main.animations	Animationen	c77dcded
 main.page_transitions_list_loading_drag	Seiten- und Registerkartenwechsel, Wechsel zwischen Ordnern, Hinweise, Aufgabenkarten, die Schritte des Willkommensfensters, das nächste Bild der Vorschau und ein paar funkelnde Sterne auf der Startseite. Wird nicht abgespielt, wenn Animationen in Windows deaktiviert sind.	695074f5
 main.sound_effects	Soundeffekte	a41e30af
-main.sounds_opening_completion_errors	Sounds beim Öffnen, bei Abschluss, bei Fehlern und anderen Ereignissen. Standardmäßig aus.	f2ce9860
+main.sounds_opening_completion_errors	Sounds bei Abschluss, bei Fehlern und anderen Ereignissen. Standardmäßig aus.	57c21774
 main.sound_set	Soundset	0b3e2886
 main.synth_default_set_synthesized	Synth ist das Standardset mit synthetischen Klängen. Wave ist ein einfacheres Set mit Tönen. Beim Auswählen eines Sets wird der Abschlusssound abgespielt.	bd241e88
 main.system_notifications	Systembenachrichtigungen	78adbf5b
@@ -1137,7 +1137,7 @@ core.create_failed	Das Archiv konnte nicht erstellt werden	90d456f9
 core.temp_space_plain	Nicht genug temporärer Speicherplatz: Es wurde auf normale Komprimierung zurückgegriffen (bereits komprimierte Dateien wurden nicht direkt gespeichert)	74e430a7
 core.cannot_read_back_temp	Das temporäre Archiv konnte nicht zurückgelesen werden	b0e76526
 core.zip_password_ascii	Die ZIP-Verschlüsselung unterstützt nur ASCII-Zeichen (Buchstaben, Ziffern und gängige Symbole); verwenden Sie 7z für Kennwörter mit anderen Zeichen	eb33d87a
-core.zip_aes_password_long	ZIP-AES-Kennwörter dürfen höchstens 99 Zeichen lang sein; verwenden Sie ein kürzeres Kennwort oder das 7z-Format	05192267
+core.zip_aes_password_long	ZIP-AES-Kennwörter dürfen höchstens {0} Zeichen lang sein; verwenden Sie ein kürzeres Kennwort oder das 7z-Format	50d2aa06
 core.no_input	Keine Eingabe vorhanden	8dc8debc
 core.iso_no_volumes	ISO unterstützt kein Teilen	149d6cad
 core.iso_no_password	ISO unterstützt keine Kennwörter	86b1e5bf
@@ -1643,3 +1643,8 @@ main.edit_path	Pfad bearbeiten	9bf5f294
 main.edit_path_browsing	Pfad bearbeiten (Ordner durchsuchen)	62b1a707
 main.cp850_western_dos	CP850 (Westeuropäisch, DOS)	79f78694
 main.cp437_us_dos	CP437 (USA, DOS)	975995a8
+main.big5_uao	Big5-UAO (Unicode-At-On)	b0e88bdd
+shell.browse_here	Mit LycanZip öffnen	e2413a8c
+preview.show_file_list	Dateiliste anzeigen	45bc3c52
+main.menu_open_folder	Öffnen (wenn ein Ordner ausgewählt ist)	16b68913
+main.menu_open_here	Mit LycanZip öffnen (freier Bereich eines Ordners oder des Desktops)	4618c7f5

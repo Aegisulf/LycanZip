@@ -354,6 +354,7 @@ namespace winrt::LycanZip::implementation
             // a comic book archive (.cbz .cb7 .cbr .cbt) opens in the reading mode (setting)
             req.reading = settings_.comicReading && lycan::IconFamilyForPath(path.wstring()) == lycan::IconFamily::Comic;
             req.readingStore = ReadingStorePath();
+            req.showArchive = [weak = get_weak(), path] { if (auto s = weak.get()) s->LeavePreviewOnly(path, L""); };
             req.onClosed = onClosed;  // no main window to hand files to: "open with the associated program" (Enter) is unavailable
             lycan_app::ShowImagePreview(std::move(req));
         }
@@ -552,6 +553,9 @@ namespace winrt::LycanZip::implementation
             compressMeta_.erase(id);
         }
         if (taskRows_.Size() == 0) TaskPanel().Visibility(Visibility::Collapsed);
+        if (!dialogOpen_) compactHeight_ = 0;   // the compact window may get lower again
+        UpdateCompactTemplate();
+        FitCompact();
         UpdateTaskSummary();
     }
 
@@ -712,7 +716,7 @@ namespace winrt::LycanZip::implementation
 
     bool MainWindow::IsPristine() const
     {
-        return view_ == View::Home && !current_ && !compact_ && openPending_ == 0 && busyOps_ == 0 && !dialogOpen_ && !cPageActive_ &&
+        return view_ == View::Home && !current_ && !compact_ && !previewOnly_ && !browsePending_ && openPending_ == 0 && busyOps_ == 0 && !dialogOpen_ && !cPageActive_ &&
                taskById_.empty() && pendingPaths_.empty() && !quickRunning_ && !closing_;
     }
 
@@ -1660,7 +1664,8 @@ namespace winrt::LycanZip::implementation
         std::vector<ShellItemLabel> FileItems()
         {
             return {{"add", lycan::Tr(L"main.menu_add_to_archive")}, {"fmt1", lycan::Tr(L"main.compress_name_format")}, {"fmt2", lycan::Tr(L"main.compress_name_format")},
-                    {"each", lycan::Tr(L"main.compress_each_separately_when")}, {"template", lycan::Tr(L"main.compress_with_preset")},
+                    {"each", lycan::Tr(L"main.compress_each_separately_when")},
+                    {"browse", lycan::Tr(L"main.menu_open_folder")}, {"browsehere", lycan::Tr(L"main.menu_open_here")}, {"template", lycan::Tr(L"main.compress_with_preset")},
                     {"more", lycan::Tr(L"main.other_formats_tar_gz_tar_xz")}, {"encrypt", lycan::Tr(L"main.encrypted_archive")},
                     {"opencontent", lycan::Tr(L"main.open_contents_with_lycanzip_exe")},
                     {"hash", lycan::Tr(L"main.hash_values_menu_files_archives")}, {"hashsave", lycan::Tr(L"sums.menu_hash_save")}};

@@ -6,6 +6,7 @@
 // Two menu classes, each in two registrations (the same code, different CLSIDs):
 //   FilesCommand   : LycanZip > Add to archive... / Compress to "name.zip" / ...   (hidden when everything is an archive)
 //   ArchiveCommand : LycanZip > Open / Extract here / Extract to "name\" / ...     (shown only when everything is an archive)
+// and BrowseHereCommand: "Open in LycanZip", on the empty area of a folder window and the desktop.
 // "Classic" CLSIDs are registered under HKCU for the classic menu (ExplorerCommandHandler verbs, Windows 10 and "Show
 // more options" of Windows 11); the others belong to the Windows 11 sparse package and the Store package (their manifests are
 // made by the release flow).
@@ -309,6 +310,15 @@ bool HasContentExt(const std::wstring& path) {
     return std::any_of(std::begin(lycan::kContentExts), std::end(lycan::kContentExts), [&](const wchar_t* e) { return _wcsicmp(ext, e) == 0; });
 }
 
+bool GetPath(IShellItem* item, std::wstring& out) {
+    PWSTR p = nullptr;
+    if (FAILED(item->GetDisplayName(SIGDN_FILESYSPATH, &p)) || !p) return false;
+    out = p;
+    CoTaskMemFree(p);
+    while (out.size() > 3 && (out.back() == L'\\' || out.back() == L'/')) out.pop_back();  // a trailing '\' would eat the closing quote
+    return true;
+}
+
 // The paths of the selection; any item that is not a file system path (This PC, virtual search items) -> fails
 bool GetPaths(IShellItemArray* items, std::vector<std::wstring>& out) {
     if (!items) return false;
@@ -317,11 +327,8 @@ bool GetPaths(IShellItemArray* items, std::vector<std::wstring>& out) {
     for (DWORD i = 0; i < n; ++i) {
         ComPtr<IShellItem> it;
         if (FAILED(items->GetItemAt(i, &it))) return false;
-        PWSTR p = nullptr;
-        if (FAILED(it->GetDisplayName(SIGDN_FILESYSPATH, &p)) || !p) return false;
-        std::wstring s = p;
-        CoTaskMemFree(p);
-        while (s.size() > 3 && (s.back() == L'\\' || s.back() == L'/')) s.pop_back();  // a trailing '\' would eat the closing quote
+        std::wstring s;
+        if (!GetPath(it.Get(), s)) return false;
         out.push_back(std::move(s));
     }
     return true;
@@ -340,6 +347,7 @@ struct Selection {
     std::wstring extractName;   // "project" for Extract to "project\"
     std::wstring sumName;       // "project.zip" for Calculate and save as "project.zip.sha256": one item = its name, several = the folder they are in
     bool contentFile = false;   // a single .exe / .docx ... (open its contents)
+    bool folder = false;        // a single folder (open it)
 };
 
 // Same rule as the app's DefaultArchiveOutput: a single file -> its name without the extension, a folder -> its name,
@@ -354,7 +362,7 @@ Selection Analyze(std::vector<std::wstring> paths) {
     if (s.single) {
         s.sumName = LastComponent(first);
         const std::wstring name = LastComponent(first);
-        if (PathIsDirectoryW(first.c_str())) s.compressName = name;
+        if (PathIsDirectoryW(first.c_str())) { s.compressName = name; s.folder = true; }
         else {
             const wchar_t* ext = PathFindExtensionW(name.c_str());
             const size_t extPos = static_cast<size_t>(ext - name.c_str());
@@ -377,8 +385,8 @@ Selection Analyze(std::vector<std::wstring> paths) {
 
 struct Node {
     std::wstring title;
-    std::wstring flags;          // command line before the paths; empty with eachOpen: open every archive on its own
-    bool eachOpen = false;
+    std::wstring flags;          // command line before the paths
+    bool eachOpen = false;       // open every archive on its own (--open, one process each)
     std::wstring icon;           // "file,index" for the entry's icon; empty = none
     std::vector<Node> kids;
     bool separator = false;      // a line between entries (the Windows 11 menu, FlatMenu)
@@ -419,7 +427,7 @@ std::wstring IconFor(const Node& n, const std::vector<std::wstring>& paths) {
             return FamilyIcon(lycan::IconFamilyForExtension(dot == std::wstring::npos ? fmt : fmt.substr(dot + 1)));
         }
     }
-    if (starts(L"--add") || starts(L"--open-content")) return ExePath() + L",0";
+    if (starts(L"--add") || starts(L"--open-content") || starts(L"--browse")) return ExePath() + L",0";
     return {};
 }
 
@@ -448,6 +456,7 @@ std::vector<Node> FilesMenu(const Selection& sel, const Config& c) {
     if (on("fmt1")) v.push_back(leaf(Fmt(Tr(L"shell.compress_to", c), Shorten(sel.compressName) + ExtOf(c.fmt1)), L"--compress " + c.fmt1));
     if (on("fmt2")) v.push_back(leaf(Fmt(Tr(L"shell.compress_to", c), Shorten(sel.compressName) + ExtOf(c.fmt2)), L"--compress " + c.fmt2));
     if (on("each") && sel.paths.size() >= 2) v.push_back(leaf(Fmt(Tr(L"shell.compress_each", c), FormatLabel(c.fmt1)), L"--compress-each " + c.fmt1));
+    if (on("browse") && sel.folder) v.push_back(leaf(Tr(L"shell.open", c), L"--browse"));   // not first: people click the first entry to compress
     if (on("template")) {
         Node n;
         n.title = Tr(L"shell.compress_with_preset", c);
@@ -565,9 +574,9 @@ public:
             if (!node_.kids.empty() || node_.separator) return E_NOTIMPL;
             std::vector<std::wstring> paths;
             if (!GetPaths(items, paths)) return E_FAIL;
-            if (node_.eachOpen) {  // several archives: one window each (a single path = open it)
+            if (node_.eachOpen) {  // several archives: one window each
                 bool ok = true;
-                for (auto& p : paths) ok = Launch(L"", {p}) && ok;
+                for (auto& p : paths) ok = Launch(L"--open", {p}) && ok;
                 return ok ? S_OK : E_FAIL;
             }
             return Launch(node_.flags, paths) ? S_OK : E_FAIL;
@@ -908,6 +917,8 @@ std::vector<Node> FlatMenu(std::vector<Node> nodes, const std::vector<std::wstri
     return v;
 }
 
+bool BrowseHereEnabled(const Config& c) { return !c.menuOff && lycan::ShellItemEnabled(c.items, "browsehere"); }
+
 AutoMenu BuildAuto(std::vector<std::wstring> paths, bool flat) {
     AutoMenu m;
     const Config c = LoadConfig();
@@ -987,16 +998,89 @@ private:
     bool stateAsked_ = false, inClassicMenu_ = false;
 };
 
+// The empty area of a folder window and the desktop: one entry, "Open in LycanZip", for the folder that is shown. Explorer hands that folder
+// over as the "selection", or nothing at all; then the window the menu belongs to (the site) is asked.
+// Packaged: the command of the two packages. Like RootAuto it hides itself in "Show more options", where the classic handler is the entry.
+template <bool Packaged>
+class BrowseHereCommand : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IExplorerCommand, IObjectWithSelection, IObjectWithSite> {
+public:
+    IFACEMETHODIMP GetTitle(IShellItemArray*, PWSTR* name) override {
+        try { return SHStrDupW(Tr(L"shell.browse_here", LoadConfig()).c_str(), name); } catch (...) { *name = nullptr; return E_FAIL; }
+    }
+    IFACEMETHODIMP GetIcon(IShellItemArray*, PWSTR* icon) override {
+        try { return SHStrDupW((ExePath() + L",0").c_str(), icon); } catch (...) { *icon = nullptr; return E_FAIL; }
+    }
+    IFACEMETHODIMP GetToolTip(IShellItemArray*, PWSTR* tip) override { *tip = nullptr; return E_NOTIMPL; }
+    IFACEMETHODIMP GetCanonicalName(GUID* guid) override { *guid = GUID_NULL; return S_OK; }
+    IFACEMETHODIMP GetFlags(EXPCMDFLAGS* flags) override { *flags = ECF_DEFAULT; return S_OK; }
+    IFACEMETHODIMP EnumSubCommands(IEnumExplorerCommand** e) override { *e = nullptr; return E_NOTIMPL; }
+    IFACEMETHODIMP GetState(IShellItemArray* items, BOOL, EXPCMDSTATE* state) override {
+        stateAsked_ = true;
+        *state = ECS_HIDDEN;
+        if (inClassicMenu_) return S_OK;
+        try {
+            if (BrowseHereEnabled(LoadConfig()) && !Folder(items).empty()) *state = ECS_ENABLED;
+        } catch (...) {}
+        return S_OK;
+    }
+    IFACEMETHODIMP Invoke(IShellItemArray* items, IBindCtx*) override {
+        try {
+            const std::wstring folder = Folder(items);
+            return !folder.empty() && Launch(L"--browse", {folder}) ? S_OK : E_FAIL;
+        } catch (...) { return E_FAIL; }
+    }
+
+    IFACEMETHODIMP SetSelection(IShellItemArray* items) override {
+        if (Packaged && !stateAsked_ && WindowsElevenShell()) inClassicMenu_ = true;
+        selection_ = items;
+        return S_OK;
+    }
+    IFACEMETHODIMP GetSelection(REFIID riid, void** out) override {
+        if (!selection_) { *out = nullptr; return E_FAIL; }
+        return selection_->QueryInterface(riid, out);
+    }
+    IFACEMETHODIMP SetSite(IUnknown* site) override { site_ = site; return S_OK; }
+    IFACEMETHODIMP GetSite(REFIID riid, void** out) override {
+        if (!site_) { *out = nullptr; return E_FAIL; }
+        return site_->QueryInterface(riid, out);
+    }
+
+private:
+    std::wstring Folder(IShellItemArray* items) {
+        for (IShellItemArray* a : {items, selection_.Get()}) {
+            std::vector<std::wstring> paths;
+            if (GetPaths(a, paths) && paths.size() == 1) return paths[0];
+        }
+        ComPtr<IServiceProvider> services;
+        ComPtr<IFolderView> view;
+        ComPtr<IShellItem> shown;
+        std::wstring path;
+        if (site_ && SUCCEEDED(site_.As(&services)) && SUCCEEDED(services->QueryService(SID_SFolderView, IID_PPV_ARGS(&view))) &&
+            SUCCEEDED(view->GetFolder(IID_PPV_ARGS(&shown))) && shown && GetPath(shown.Get(), path)) return path;
+        return {};   // not a folder of the file system (This PC)
+    }
+    ComPtr<IShellItemArray> selection_;
+    ComPtr<IUnknown> site_;
+    bool stateAsked_ = false, inClassicMenu_ = false;
+};
+
 // The same menu for the classic context menu of a PACKAGED program (the Microsoft Store version): the menu that Windows 11 shows under "Show more options"
 // and the only one of a Windows 11 that has the new menu switched off. A package declares it in its manifest (desktop9:FileExplorerClassicContextMenuHandler)
 // and Windows asks for an IContextMenu, not an IExplorerCommand: the selection comes in the data object of Initialize, the menu is made of HMENUs and the
 // icons are bitmaps.
 class ClassicAutoMenu : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IShellExtInit, IContextMenu> {
 public:
-    IFACEMETHODIMP Initialize(PCIDLIST_ABSOLUTE, IDataObject* data, HKEY) override {
+    IFACEMETHODIMP Initialize(PCIDLIST_ABSOLUTE folder, IDataObject* data, HKEY) override {
         try {
             paths_.clear();
-            return PathsOfDataObject(data, paths_) ? S_OK : E_INVALIDARG;
+            background_ = !data;
+            if (data) return PathsOfDataObject(data, paths_) ? S_OK : E_INVALIDARG;
+            // nothing selected: the empty area of this folder ("Open in LycanZip")
+            ComPtr<IShellItem> item;
+            std::wstring path;
+            if (!folder || FAILED(SHCreateItemFromIDList(folder, IID_PPV_ARGS(&item))) || !GetPath(item.Get(), path)) return E_INVALIDARG;
+            paths_.push_back(std::move(path));
+            return S_OK;
         } catch (...) { return E_FAIL; }
     }
 
@@ -1004,13 +1088,15 @@ public:
         try {
             cmds_.clear();
             if ((flags & (CMF_DEFAULTONLY | CMF_NOVERBS)) || paths_.empty() || !menu) return MAKE_HRESULT(SEVERITY_SUCCESS, FACILITY_NULL, 0);
-            AutoMenu m = BuildAuto(paths_, false);   // the classic menu has sub menus
+            AutoMenu m;
+            if (!background_) m = BuildAuto(paths_, false);   // the classic menu has sub menus
+            else if (!BrowseHereEnabled(LoadConfig())) return MAKE_HRESULT(SEVERITY_SUCCESS, FACILITY_NULL, 0);
             UINT next = idFirst;
-            if (m.verify) {
+            if (m.verify || background_) {
                 Node n;
-                n.title = VerifyTitle(m.sel.paths, LoadConfig());
-                n.flags = L"--verify";
-                n.icon = ExeIcon(kIconHash);
+                n.title = background_ ? Tr(L"shell.browse_here", LoadConfig()) : VerifyTitle(m.sel.paths, LoadConfig());
+                n.flags = background_ ? L"--browse" : L"--verify";
+                n.icon = background_ ? ExePath() + L",0" : ExeIcon(kIconHash);
                 std::vector<Node> one;
                 one.push_back(std::move(n));
                 UINT pos = index;
@@ -1039,9 +1125,9 @@ public:
             if (!info || HIWORD(info->lpVerb) != 0) return E_INVALIDARG;
             const size_t i = LOWORD(info->lpVerb);
             if (i >= cmds_.size() || (cmds_[i].flags.empty() && !cmds_[i].eachOpen)) return E_INVALIDARG;
-            if (cmds_[i].eachOpen) {   // several archives: one window each (a single path = open it)
+            if (cmds_[i].eachOpen) {   // several archives: one window each
                 bool ok = true;
-                for (auto& p : paths_) ok = Launch(L"", {p}) && ok;
+                for (auto& p : paths_) ok = Launch(L"--open", {p}) && ok;
                 return ok ? S_OK : E_FAIL;
             }
             return Launch(cmds_[i].flags, paths_) ? S_OK : E_FAIL;
@@ -1089,7 +1175,8 @@ private:
         }
         return true;
     }
-    std::vector<std::wstring> paths_;
+    std::vector<std::wstring> paths_;   // the selection, or the folder itself (background_)
+    bool background_ = false;
     std::vector<Cmd> cmds_;   // by command offset
     std::vector<HBITMAP> bitmaps_;
 };
@@ -1106,6 +1193,8 @@ class __declspec(uuid("5E7C1F3A-8B44-4D6E-9A21-3C0F7D2B6A12")) VerifyCommandW11 
 class __declspec(uuid("5E7C1F3A-8B44-4D6E-9A21-3C0F7D2B6A23")) ClassicVerifyCommand : public VerifyCommand {};
 class __declspec(uuid("5E7C1F3A-8B44-4D6E-9A21-3C0F7D2B6A24")) PackagedClassicMenu : public ClassicAutoMenu {};
 class __declspec(uuid("5E7C1F3A-8B44-4D6E-9A21-3C0F7D2B6A27")) AutoCommand : public RootAuto {};
+class __declspec(uuid("5E7C1F3A-8B44-4D6E-9A21-3C0F7D2B6A28")) ClassicBrowseCommand : public BrowseHereCommand<false> {};
+class __declspec(uuid("5E7C1F3A-8B44-4D6E-9A21-3C0F7D2B6A29")) BrowseCommand : public BrowseHereCommand<true> {};
 
 CoCreatableClass(FilesCommand)
 CoCreatableClass(ArchiveCommand)
@@ -1116,6 +1205,8 @@ CoCreatableClass(VerifyCommandW11)
 CoCreatableClass(ClassicVerifyCommand)
 CoCreatableClass(PackagedClassicMenu)
 CoCreatableClass(AutoCommand)
+CoCreatableClass(ClassicBrowseCommand)
+CoCreatableClass(BrowseCommand)
 CoCreatableClassWrlCreatorMapInclude(FilesCommand)
 CoCreatableClassWrlCreatorMapInclude(ArchiveCommand)
 CoCreatableClassWrlCreatorMapInclude(ClassicFilesCommand)
@@ -1125,6 +1216,8 @@ CoCreatableClassWrlCreatorMapInclude(VerifyCommandW11)
 CoCreatableClassWrlCreatorMapInclude(ClassicVerifyCommand)
 CoCreatableClassWrlCreatorMapInclude(PackagedClassicMenu)
 CoCreatableClassWrlCreatorMapInclude(AutoCommand)
+CoCreatableClassWrlCreatorMapInclude(ClassicBrowseCommand)
+CoCreatableClassWrlCreatorMapInclude(BrowseCommand)
 
 STDAPI DllGetClassObject(REFCLSID clsid, REFIID riid, void** out) {
     return Module<InProc>::GetModule().GetClassObject(clsid, riid, out);

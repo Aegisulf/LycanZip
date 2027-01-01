@@ -31,6 +31,9 @@ constexpr int64_t kSolidAuto = -1;                       // 7-Zip decides from t
 constexpr int64_t kSolidOff = 0;                         // not solid: every file is compressed on its own (can be unpacked alone, larger)
 constexpr int64_t kSolidAll = INT64_MAX;                 // everything in one block (smallest; unpacking one file has to read what comes before it)
 
+// The longest password for a new AES encrypted zip. 7-Zip up to 26.06 cannot open a zip with a longer one, 26.07 reads longer ones too.
+inline constexpr size_t kZipAesPasswordMax = 99;
+
 struct CompressOptions {
     ArchiveType type = ArchiveType::Zip;
     Profile profile = Profile::Balanced;

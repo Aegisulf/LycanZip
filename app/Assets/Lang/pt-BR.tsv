@@ -95,7 +95,7 @@ main.close	Fechar	bbfa773e
 main.animations	Animações	c77dcded
 main.page_transitions_list_loading_drag	Mudanças de página e de guia, navegação entre pastas, avisos, cartões de tarefa, as etapas da janela de boas-vindas, a próxima imagem da visualização e algumas estrelas cintilantes na página inicial. Não são exibidas quando as animações estão desativadas no Windows.	695074f5
 main.sound_effects	Efeitos sonoros	a41e30af
-main.sounds_opening_completion_errors	Sons para abertura, conclusão, erros e outros eventos. Desativado por padrão.	f2ce9860
+main.sounds_opening_completion_errors	Sons para conclusão, erros e outros eventos. Desativado por padrão.	57c21774
 main.sound_set	Conjunto de sons	0b3e2886
 main.synth_default_set_synthesized	Synth é o conjunto padrão de sons sintetizados. Wave é um conjunto de tons mais simples. Selecionar um conjunto reproduz o som de conclusão.	bd241e88
 main.system_notifications	Notificações do sistema	78adbf5b
@@ -1137,7 +1137,7 @@ core.create_failed	Não foi possível criar o arquivo compactado	90d456f9
 core.temp_space_plain	Espaço temporário em disco insuficiente: foi usada a compactação normal (arquivos já compactados não foram armazenados diretamente)	74e430a7
 core.cannot_read_back_temp	Não foi possível ler de volta o arquivo compactado temporário	b0e76526
 core.zip_password_ascii	A criptografia ZIP só aceita caracteres ASCII (letras, dígitos e símbolos comuns); use 7z para senhas com outros caracteres	eb33d87a
-core.zip_aes_password_long	Senhas ZIP AES não podem ter mais de 99 caracteres; use uma senha mais curta ou o formato 7z	05192267
+core.zip_aes_password_long	Senhas ZIP AES não podem ter mais de {0} caracteres; use uma senha mais curta ou o formato 7z	50d2aa06
 core.no_input	Não há entrada	8dc8debc
 core.iso_no_volumes	ISO não aceita volumes	149d6cad
 core.iso_no_password	ISO não aceita senhas	86b1e5bf
@@ -1643,3 +1643,8 @@ main.edit_path	Editar caminho	9bf5f294
 main.edit_path_browsing	Editar o caminho (Procurar pastas)	62b1a707
 main.cp850_western_dos	CP850 (europeu ocidental, DOS)	79f78694
 main.cp437_us_dos	CP437 (EUA, DOS)	975995a8
+main.big5_uao	Big5-UAO (Unicode-At-On)	b0e88bdd
+shell.browse_here	Abrir com o LycanZip	e2413a8c
+preview.show_file_list	Mostrar a lista de arquivos	45bc3c52
+main.menu_open_folder	Abrir (quando uma pasta estiver selecionada)	16b68913
+main.menu_open_here	Abrir com o LycanZip (área vazia de uma pasta ou da área de trabalho)	4618c7f5

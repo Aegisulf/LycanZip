@@ -536,10 +536,13 @@ namespace winrt::LycanZip::implementation
 
         // Reasons that block the start (shown in the password area or the status bar)
         std::wstring pwNote, blocker, warning;
+        const bool zipCrypto = zip && (p.zipEncryption == L"ZipCrypto" || (p.zipEncryption.empty() && p.profile == lycan::Profile::Compatible));
         if (hasPw && !showPw && std::wstring{CPwConfirm().Password()} != pw) { pwNote = lycan::Tr(L"main.two_passwords_do_not_match"); blocker = pwNote; }
         else if (zip && std::any_of(pw.begin(), pw.end(), [](wchar_t c) { return c > 0x7F; }))
         { pwNote = lycan::Tr(L"main.zip_passwords_can_only_use_letters"); blocker = pwNote; }
-        else if (hasPw && zip && (p.zipEncryption == L"ZipCrypto" || (p.zipEncryption.empty() && p.profile == lycan::Profile::Compatible)))
+        else if (hasPw && zip && !zipCrypto && pw.size() > lycan::kZipAesPasswordMax)
+        { pwNote = lycan::Tf(L"core.zip_aes_password_long", lycan::kZipAesPasswordMax); blocker = pwNote; }
+        else if (hasPw && zipCrypto)
             pwNote = lycan::Tr(L"main.zipcrypto_weakly_encrypted");
         else if (iso) pwNote = lycan::Tr(L"main.iso_images_not_compressed_do_not");
         else if (!arch) pwNote = lycan::Tr(L"main.tar_family_does_not_support");

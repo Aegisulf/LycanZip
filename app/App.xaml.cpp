@@ -287,13 +287,26 @@ namespace winrt::LycanZip::implementation
             for (auto const& p : req.paths)
                 if (std::find(openBatch_.begin(), openBatch_.end(), p) == openBatch_.end()) openBatch_.push_back(p);
             openTimer_.Stop();
-            if (newBurst && req.paths.size() == 1) FlushOpenBatch();
+            if (newBurst && req.paths.size() == 1)
+            {
+                FlushOpenBatch();
+                if (const wchar_t* d = _wgetenv(L"LYCAN_TEST_FIRST_OPEN_DELAY")) Sleep(static_cast<DWORD>(_wtoi(d)));  // tests: a first window that takes long
+                // the rest of the selection waited in the queue while the window was made: the moment counts from here, however long that took
+                burstUntil_ = std::chrono::steady_clock::now() + std::chrono::milliseconds(400);
+            }
             else openTimer_.Start();
             return;
         }
         if (req.IsPreviewOnly())
         {
             Impl(NewWindow(true))->HandleRequest(req, false);
+            return;
+        }
+        if (req.action == lycan::LaunchAction::Browse)   // like an archive: a window of its own, or an empty start page
+        {
+            Window w = FindPristineWindow();
+            if (!w) w = NewWindow(false, true);
+            Impl(w)->HandleRequest(req, false);
             return;
         }
         // A context-menu action (compress, extract, test, add, hash) has a window of its own, like when no window is open: its progress must
@@ -390,6 +403,7 @@ namespace winrt::LycanZip::implementation
             else ++i;
         }
         lycan::LaunchRequest request = lycan::ParseLaunchArgs(args);
+        const bool fileList = std::any_of(args.begin(), args.end(), [](std::wstring const& a) { return _wcsicmp(a.c_str(), L"--open") == 0; });
         // an archive opened with the key of the setting held (Shift by default) goes straight to the picture preview; without pictures it
         // opens as usual (PreviewOnlyAsync). Read here, in the process that Explorer started, before it forwards to the running one.
         if (request.valid && request.action == lycan::LaunchAction::Open && request.paths.size() == 1 && MainWindow::IsOpenableArchive(request.paths[0]))
@@ -401,8 +415,9 @@ namespace winrt::LycanZip::implementation
             GetEnvironmentVariableW(L"LYCAN_TEST_KEYS", fake, 16);
             const bool testHeld = (vk == VK_SHIFT && _wcsicmp(fake, L"shift") == 0) || (vk == VK_CONTROL && _wcsicmp(fake, L"ctrl") == 0);
             if (vk && (testHeld || (GetAsyncKeyState(vk) & 0x8000) || (vk == VK_SHIFT ? sShiftAtLoad : sCtrlAtLoad))) request.action = lycan::LaunchAction::PreviewImages;
-            // a comic book archive goes straight to the reading mode of the picture preview (setting; PreviewOnlyAsync sees the extension)
-            else if (lycan::IconFamilyForPath(request.paths[0].wstring()) == lycan::IconFamily::Comic && lycan::LoadSettings(lycan::DefaultSettingsPath()).comicReading)
+            // a comic book archive goes straight to the reading mode of the picture preview (setting; PreviewOnlyAsync sees the extension), but
+            // not from "Open" of the context menu, which has "Image preview" beside it
+            else if (!fileList && lycan::IconFamilyForPath(request.paths[0].wstring()) == lycan::IconFamily::Comic && lycan::LoadSettings(lycan::DefaultSettingsPath()).comicReading)
                 request.action = lycan::LaunchAction::PreviewImages;
         }
         return request;

@@ -11,6 +11,8 @@ namespace lycan {
 
 constexpr unsigned kCpUtf8 = 65001;
 constexpr unsigned kCpBig5 = 950;
+constexpr unsigned kCpBig5Uao = 0x10000 + 950;  // Big5 with the Unicode-At-On extension: not a Windows code page (those have 16 bits), so only
+                                                // DecodeName understands it; chosen by hand only, never detected
 constexpr unsigned kCpGbk = 936;
 constexpr unsigned kCpShiftJis = 932;
 constexpr unsigned kCpEucKr = 949;
@@ -37,7 +39,7 @@ struct EncodingGuess {
 // names: the raw file name bytes of the items. The ANSI code page of the system is used as the preference in a tie.
 EncodingGuess DetectNameEncoding(const std::vector<std::string>& names, unsigned systemAcp);
 
-// Decodes with the given code page; bytes that cannot be decoded are replaced by U+FFFD.
+// Decodes with the given code page (or kCpBig5Uao); bytes that cannot be decoded are replaced by U+FFFD.
 std::wstring DecodeName(const std::string& raw, unsigned codepage);
 
 // Reverse: turns a string that 7-Zip decoded as CP437 back into the original bytes. If the string has a character that CP437 cannot represent

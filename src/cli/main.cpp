@@ -85,7 +85,7 @@ void Usage() {
         "                                            Recycle Bin unless --keep-backup. Exit code 0 = fine / repaired, 1 = damaged but repairable,\n"
         "                                            2 = not repairable, 3 = error. The PAR2 work is done by par2.exe (par2cmdline-turbo, GPL)\n"
         "  lycanzip-cli scan <archive> [-p pw]          hands every file to the installed antivirus (AMSI); exit code 0 = nothing found, 5 = suspicious files found, 1 = could not scan\n"
-        "  common option: --encoding auto|utf8|big5|gbk|sjis|kr|cp866|cp1251|koi8r|cp857|cp874|cp850|cp437|oem|<code page>  sets the encoding of zip/tar names (detected automatically by default)\n"
+        "  common option: --encoding auto|utf8|big5|big5-uao|gbk|sjis|kr|cp866|cp1251|koi8r|cp857|cp874|cp850|cp437|oem|<code page>  sets the encoding of zip/tar names (detected automatically by default)\n"
         "  lycanzip-cli cat <archive> <index> [-p pw]    writes one item to stdout\n");
 }
 
@@ -510,6 +510,7 @@ static int CliMain(int argc, wchar_t** argv) {
             for (auto& c : e) c = static_cast<wchar_t>(towlower(c));
             if (e == L"utf8" || e == L"utf-8") nameCp = 65001;
             else if (e == L"big5") nameCp = 950;
+            else if (e == L"big5-uao" || e == L"uao") nameCp = kCpBig5Uao;
             else if (e == L"gbk" || e == L"gb2312") nameCp = 936;
             else if (e == L"sjis" || e == L"shift-jis") nameCp = 932;
             else if (e == L"euckr" || e == L"kr") nameCp = 949;

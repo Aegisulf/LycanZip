@@ -90,10 +90,20 @@ namespace winrt::LycanZip::implementation
         BrowseAsync(to, lycan::FolderAbove(from) == to ? from.filename().wstring() : std::wstring(), BrowseKind::Back);
     }
 
+    // Where "up" leads from the folder that is shown, or from the top of the archive (empty: nowhere). An archive that was opened from
+    // inside another one is a copy in our temporary folder, which is no place to browse.
+    fs::path MainWindow::FolderAboveView() const
+    {
+        if (folder_) return lycan::FolderAbove(folder_->Folder());
+        return current_ && lycan_app::OpenTempOwnerDir(currentPath_).empty() ? lycan::FolderAbove(currentPath_) : fs::path();
+    }
+
     void MainWindow::BrowseUp()
     {
-        const fs::path from = folder_->Folder(), up = lycan::FolderAbove(from);
-        if (!up.empty()) BrowseAsync(up, from.filename().wstring(), BrowseKind::Go);
+        const fs::path up = FolderAboveView();
+        if (up.empty()) return;
+        if (!folder_ && up == returnFolder_) OnNavBackClick(nullptr, nullptr);   // it was opened from there: no new step in the history
+        else BrowseAsync(up, (folder_ ? folder_->Folder() : currentPath_).filename().wstring(), BrowseKind::Go);
     }
 
     // ---------------------------------------------------------------- The path bar as text
@@ -252,6 +262,7 @@ namespace winrt::LycanZip::implementation
         co_await resume_ui{dispatcher_};
         if (closing_ || seq != browseSeq_) co_return;   // the user went somewhere else meanwhile
         EndBrowse();
+        if (deferredShow_) ActivateWindow();   // a window opened for this folder: nothing is drawn before this function ends, so the home page does not flash
 
         if (!src)
         {
@@ -279,7 +290,12 @@ namespace winrt::LycanZip::implementation
             co_return;
         }
         if (kind == BrowseKind::Start) browseHistory_.clear();
-        else if (kind == BrowseKind::Go && folder_ && folder_->Folder() != dir) browseHistory_.push_back(folder_->Folder());
+        else if (kind == BrowseKind::Go)
+        {
+            const fs::path from = folder_ ? folder_->Folder() : returnFolder_;
+            if (from.empty()) browseHistory_.clear();   // up from an archive that was opened directly: what was browsed before it is not "back"
+            else if (from != dir) browseHistory_.push_back(from);
+        }
         ShowFolder(std::move(src), select, false);
     }
 
